@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.13</title>
+<title>Moulinette EAP V4.3.14</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -277,7 +277,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.13</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.14</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -316,8 +316,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
          <summary>⚙ Options avancées (facultatif)</summary>
          <label for="indexprovider">Moteur d’indexation</label>
          <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
-         <label class="chk" style="display:none"><input id="indexfallback" type="checkbox"><span>Autoriser le relais Ollama si Gemini est indisponible ou à court de quota</span></label>
-         <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
+                  <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
          <input id="indexpace" type="number" min="0" max="180" value="5">
          <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
          <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
@@ -361,7 +360,6 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <label for="prov">Fournisseur</label>
     <select id="prov">
       <option value="local">IA dans le navigateur (WebGPU, sans installation)</option>
-      <option value="ollama">Ollama sur ce PC (rapide, confidentiel)</option>
       <option value="gemini">Google Gemini (en ligne, meilleure qualité)</option>
     </select>
 
@@ -381,29 +379,6 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <p class="note" id="lstat"></p>
       <p class="note" id="gpuinfo"></p>
       <p class="note">Premier chargement : téléchargement de l’ordre de 1 à 2 Go, puis mis en cache. Aucune donnée ne quitte ton PC. Le contexte est court : les documents longs sont tronqués, ajoute-les un par un pour une analyse complète.</p>
-    </div>
-
-    <div id="oll" hidden>
-      <label for="ohost">Adresse d’Ollama</label>
-      <input id="ohost" value="http://localhost:11434">
-      <label for="omodel">Modèle installé</label>
-      <div class="row"><select id="omodel"></select><button id="orefresh" type="button" style="flex:none;width:44px" title="Actualiser la liste" aria-label="Actualiser la liste des modèles Ollama">↻</button></div>
-      <input id="omanual" placeholder="ex. qwen2.5:3b" style="margin-top:6px" hidden>
-      <label for="octx">Taille du contexte</label>
-      <select id="octx"><option value="8192">8 192 tokens</option><option value="16384" selected>16 384 tokens</option><option value="32768">32 768 tokens (plus de mémoire)</option></select>
-      <label for="olen">Longueur de réponse</label>
-      <select id="olen"><option value="800">Courte</option><option value="1500" selected>Moyenne</option><option value="3000">Longue</option></select>
-      <p class="note" id="ostat"></p>
-      <p class="note">Aucune donnée ne quitte ton PC. Le texte est lu par Ollama, pas par un service en ligne.</p>
-      <details>
-        <summary>Installer et connecter Ollama</summary>
-        <ol>
-          <li>Installe Ollama (ollama.com/download). Selon ton poste, les droits administrateur peuvent être nécessaires.</li>
-          <li>Dans un terminal, télécharge un modèle : <code>ollama pull qwen2.5:3b</code> (rapide) ou <code>ollama pull mistral</code> (plus lourd, souvent meilleur en français).</li>
-          <li>Autorise la page. Le plus sûr : dans le dossier de ce fichier, lance <code>python -m http.server 8000</code>, puis ouvre <code>http://localhost:8000/moulinette-eap.html</code> (Ollama accepte localhost par défaut). Sinon, définis la variable <code>OLLAMA_ORIGINS=*</code> et redémarre Ollama : retire-la ensuite, car elle ouvre l’accès à tout site web de ton navigateur.</li>
-          <li>Clique sur ↻ pour lister les modèles installés.</li>
-        </ol>
-      </details>
     </div>
 
     <div id="gem">
@@ -1790,7 +1765,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.13';
+const APP_VERSION='4.3.14';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -1892,8 +1867,7 @@ $("key").addEventListener("input", () => { try { sessionStorage.setItem("eap_key
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 function setProv() {
   const v = $("prov").value;
-  $("loc").hidden = v !== "local"; $("oll").hidden = v !== "ollama"; $("gem").hidden = v !== "gemini";
-  if (v === "ollama" && !$("omodel").options.length) loadOllama();
+  $("loc").hidden = v !== "local"; $("gem").hidden = v !== "gemini";
   refresh();
 }
 $("prov").addEventListener("change", setProv);
@@ -2191,7 +2165,7 @@ function refresh() {
   renderGf();
   renderCtx();
   renderIndexStatus();
-  const pv = $("prov").value, ok = pv === "local" ? !!engine : pv === "ollama" ? !!ollamaModel() : !!$("key").value.trim();
+  const pv = $("prov").value, ok = pv === "local" ? !!engine : !!$("key").value.trim();
   const selected=pick().length;
   const ready=selected>0&&ok&&!busy&&!batchRunning&&!indexing;
   const steps=applicableActions();
@@ -2211,7 +2185,7 @@ function refresh() {
   $("facts").disabled=busy||batchRunning||indexing||!pick().length;
   $("factsreset").disabled=$("facts").disabled;
   for(const id of ["yrs","dfile","addtext"])$(id).disabled=busy||batchRunning||indexing;
-  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || ($("indexprovider").value === "ollama" ? !ollamaModel() : $("indexprovider").value === "gemini" ? !$("key").value.trim() : !$("key").value.trim() && !ollamaModel());
+  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || !$("key").value.trim();
 }
 
 /* ---------- Affichage ---------- */
@@ -2379,7 +2353,6 @@ async function dbPut(key,value,name=INDEX_DB) { const db=await openIndexDB(name)
 async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.name,d.text].join('\n')); const hash=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
-async function ollamaOnce(messages, maxOut=700){const host=$('ohost').value.trim().replace(/\/$/, '');const r=await fetch(host+'/api/chat',{method:'POST',headers:{'content-type':'application/json'},signal:ctrl?.signal,body:JSON.stringify({model:ollamaModel(),stream:false,messages,options:{num_ctx:+$('octx').value,num_predict:maxOut,temperature:0.1}})});if(!r.ok)throw new Error('Ollama HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(j.error);return j.message?.content||'';}
 async function geminiIndexOnce(messages, maxOut, model, signal){
  const key=$('key').value.trim();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
@@ -2397,10 +2370,7 @@ async function indexNote(messages){
 }
 async function buildIndex(){
  if(indexing||busy||batchRunning)return;
- const choice='gemini';
- let provider='gemini';
- if(provider==='gemini'&&!$('key').value.trim()){addMsg('err','Renseigne la clé API Gemini ou sélectionne Ollama dans les options avancées.');return;}
- if(provider==='ollama'&&!ollamaModel()){addMsg('err','Aucun modèle Ollama disponible. Connecte Ollama ou renseigne la clé Gemini.');return;}
+ if(!$('key').value.trim()){addMsg('err','Renseigne la clé API Gemini.');return;}
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0;
  try{
   for(const d of docs){
@@ -2411,8 +2381,8 @@ async function buildIndex(){
     const notes=Array.isArray(rec?.notes)&&rec.notes.length<chunks.length?rec.notes.slice():[];
     for(let i=notes.length;i<chunks.length;i++){
      if(indexAbort)break;
-     $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length} (${provider})…`;
-     const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\n${provider==='gemini'?anonIndex(chunks[i]):chunks[i]}`;
+     $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length} (Gemini)…`;
+     const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\nanonIndex(chunks[i])`;
      const messages=[{role:'system',content:'Extraction factuelle fidèle, en français. Ne rien inventer.'},{role:'user',content:prompt}];
      const result=await indexNote(messages);
      notes.push(result.note);
@@ -2471,10 +2441,8 @@ function allocate(lens, total) {
 }
 function outTokens() { return +$("llen").value || 500; }
 function docBudget() {
-  const o = $("prov").value === "ollama";
-  const ctx = o ? +$("octx").value : loadedCtx, out = o ? +$("olen").value : outTokens();
-  const base = Math.floor((ctx - out - 1300) * 2.1);
-  return (!o && localCap) ? Math.min(base, localCap) : base;
+  const base = Math.floor((loadedCtx - outTokens() - 1300) * 2.1);
+  return localCap ? Math.min(base, localCap) : base;
 }
 function context(limit) {
   truncated = false;
@@ -2510,7 +2478,7 @@ function renderCtx() {
   const sel = pick(), n = sel.reduce((a, d) => a + d.text.length, 0);
   if ($("prov").value !== "gemini") {
     const cap = docBudget();
-    $("ctx").textContent = sel.length ? ($("prov").value === "ollama" ? "Ollama : " : "IA locale : ") + n.toLocaleString("fr-FR") + " caractères de documents pour " + cap.toLocaleString("fr-FR") + " utilisables" + ($("prov").value === "ollama" && $("smartindex").checked ? ". Mode index : fiches + extraits pertinents (indexation préalable requise)." : n > cap ? ". Les documents seront tronqués : filtre les années ci-dessus ou choisis un contexte plus grand." : ".") : "";
+    $("ctx").textContent = sel.length ? "IA locale : " + n.toLocaleString("fr-FR") + " caractères de documents pour " + cap.toLocaleString("fr-FR") + " utilisables" + (n > cap ? ". Les documents seront tronqués : filtre les années ci-dessus ou choisis un contexte plus grand." : ".") : "";
     return;
   }
   $("ctx").textContent = n ? "Contexte envoyé à chaque requête : environ " + n.toLocaleString("fr-FR") + " caractères (≈ " + Math.round(n / 3500) + " k tokens)." : "";
@@ -2531,7 +2499,6 @@ function quotaInfo(err) {
 }
 function friendly(err) {
   if(err.fatal)return err.message;
-  if ($("prov").value === "ollama" && (err instanceof TypeError || /Failed to fetch|NetworkError/i.test(err.message))) return "Impossible de joindre Ollama (" + $("ohost").value + "). Vérifie qu’il est lancé et l’autorisation d’accès : voir « Installer et connecter Ollama ».";
   if (err.status === 429 || /quota/i.test(err.message)) {
     if (err.fatal) return err.message;
     const q = quotaInfo(err);
@@ -3173,7 +3140,7 @@ async function ask(prompt, label, opt = {}) {
   try {
     refresh();
     const chapter=ACTIONS.findIndex(([,action])=>action===prompt);
-    const user = anon(rolePrompt(prompt)+(chapter>=0?'\n'+chapterCue430[chapter]:'')+($('prov').value==='gemini'?'':'\n'+chapterContext433(chapter)));
+    const user = anon(rolePrompt(prompt)+(chapter>=0?'\n'+chapterCue430[chapter]:''));
     const scope = currentRole, dossier = dossierSignature();
     if(chapter>=0)chapterGaps430.delete(batchSignature()+'|'+chapter);
     let hist = opt.isolated ? [] : msgs.filter(message=>message.perspective===scope&&message.dossier===dossier).slice(-4);
@@ -3221,48 +3188,6 @@ async function ask(prompt, label, opt = {}) {
       if (!text) throw new Error("Réponse vide.");
       if (cut) text += CUT;
       if (truncated) text += "\n\nNote : documents tronqués en mode local ; ajoute-les un par un pour une analyse complète.";
-    } else if ($("prov").value === "ollama") {
-      const model = ollamaModel();
-      if (!model) throw new Error("Choisis ou saisis un modèle Ollama (bouton ↻ pour lister ceux installés).");
-      const host = $("ohost").value.trim().replace(/\/$/, ""), ctx = +$("octx").value, out = +$("olen").value;
-      truncated = false;
-      const useSmart = $('smartindex').checked;
-      const docText = useSmart ? smartContext(prompt,docBudget()) : context(docBudget());
-      const sys = SYS + gfLine() + "\n\nDocuments de l’utilisateur :\n" + docText;
-      st.phase = "lecture des documents (Ollama)";
-      const r = await fetch(host + "/api/chat", {
-        method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model, stream: true, messages: [{ role: "system", content: sys }, ...turn], options: { num_ctx: ctx, num_predict: out, temperature: 0.3 } })
-      });
-      if (!r.ok) { let m = ""; try { m = (await r.json()).error || ""; } catch (e) {} throw new Error(m || ("Ollama a répondu " + r.status)); }
-      const reader = r.body.getReader(), dec = new TextDecoder();
-      let buf = "", fin = null, last = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let i;
-        while ((i = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-          if (!line) continue;
-          let j; try { j = JSON.parse(line); } catch (e) { continue; }
-          if (j.error) throw new Error(j.error);
-          const d = (j.message && j.message.content) || "";
-          if (d) {
-            if (!st.toks) { st.tFirst = Date.now(); st.phase = "rédaction"; }
-            st.toks++; text += d; st.chars = text.length;
-            if (Date.now() - last > 200) { wait.innerHTML = md(text); last = Date.now(); }
-          }
-          if (j.done) fin = j;
-        }
-      }
-      if (!text) throw new Error("Réponse vide.");
-      if (fin) {
-        if (fin.eval_duration) $("ostat").textContent = "Dernière génération : " + (fin.eval_count / (fin.eval_duration / 1e9)).toFixed(1) + " tokens/s en écriture" + (fin.prompt_eval_duration ? ", " + Math.round(fin.prompt_eval_count / (fin.prompt_eval_duration / 1e9)) + " tokens/s en lecture des documents." : ".");
-        if (fin.done_reason === "length") text += CUT;
-        if (fin.prompt_eval_count >= ctx - 10) text += "\n\n> Attention : le contexte est saturé, Ollama a pu couper le début du prompt. Réduis les années à inclure ou augmente la taille du contexte.";
-      }
-      if (truncated) text += "\n\n> Attention : une partie du contenu a été abrégée pour respecter le contexte. Pour une vérification exhaustive, filtre les années ou documents pertinents.";
     } else if(chapter===9&&rpcRegister432()){
       text=rpcRegister432();
     } else {
@@ -3413,7 +3338,7 @@ async function runAll(resume=false) {
  if(busy||batchRunning||indexing||!pick().length)return;
  const steps=applicableActions();
  evidenceDeferred431.clear();
- const total=steps.length,pause=$('prov').value!=='gemini'?0:Math.max(0,Math.min(120,+$('pause').value||0));
+ const total=steps.length,pause=Math.max(0,Math.min(120,+$('pause').value||0));
  let b=resume?getBatch():null;
  if(!b)b={signature:batchSignature(),completed:[],incomplete:[]};
  if(!resume){
@@ -3582,36 +3507,6 @@ $("key").addEventListener("change", () => { quotaContext(); modelLoadPromise=loa
 if ($("key").value.trim().length >= 20) modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null);
 $("all").addEventListener("click", () => runAll(false));
 $("stop").addEventListener("click", () => { aborted = true; try { if (ctrl) ctrl.abort(); if (engine) engine.interruptGenerate(); } catch (e) {} });
-/* ---------- Ollama ---------- */
-function ollamaModel() { const v = $("omodel").value; return v === "__manual" ? $("omanual").value.trim() : v; }
-function fillOllama(names) {
-  const sel = $("omodel"), cur = sel.value;
-  sel.innerHTML = "";
-  names.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
-  const m = document.createElement("option"); m.value = "__manual"; m.textContent = "Saisir un nom manuellement…"; sel.appendChild(m);
-  sel.value = names.includes(cur) ? cur : (names[0] || "__manual");
-  $("omanual").hidden = sel.value !== "__manual";
-  refresh();
-}
-async function loadOllama() {
-  const host = $("ohost").value.trim().replace(/\/$/, "");
-  $("ostat").textContent = "Connexion à Ollama…";
-  try {
-    const r = await fetch(host + "/api/tags");
-    const d = await r.json();
-    const names = (d.models || []).map(m => m.name);
-    fillOllama(names);
-    $("ostat").textContent = names.length ? names.length + " modèle(s) installé(s)." : "Ollama répond, mais aucun modèle n’est installé : voir « Installer et connecter Ollama ».";
-  } catch (e) {
-    fillOllama([]);
-    $("ostat").textContent = "Ollama injoignable à " + host + ". Vérifie qu’il est lancé, puis l’autorisation d’accès (voir ci-dessous).";
-  }
-}
-$("orefresh").addEventListener("click", loadOllama);
-$("ohost").addEventListener("change", loadOllama);
-$("omodel").addEventListener("change", () => { $("omanual").hidden = $("omodel").value !== "__manual"; refresh(); });
-$("omanual").addEventListener("input", refresh);
-["octx", "olen"].forEach(id => $(id).addEventListener("change", refresh));
 (async () => {
   try {
     const ad = navigator.gpu && await navigator.gpu.requestAdapter();
@@ -3629,7 +3524,6 @@ setProv();
 $("prov").style.display="none";
 document.querySelector('label[for="prov"]').style.display="none";
 $("loc").style.display="none";
-$("oll").style.display="none";
 $("gem").hidden=false;
 $("gcap").value="0";
 $("anon").checked=false;

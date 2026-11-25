@@ -8,9 +8,8 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 ## Lancer
 
 - **Ouvrir directement le fichier** `LH82SdlM-*.html` dans un navigateur (double-clic,
-  `file://`) : suffisant pour tout le parcours Gemini. Aucune installation.
-- **`localhost` utile uniquement pour un moteur local (Ollama)** : `python -m http.server 8000`
-  dans le dossier du fichier, puis ouvrir `http://localhost:8000/…` (CORS Ollama).
+  `file://`) : aucune installation, aucun serveur local requis (le moteur est Gemini,
+  en ligne, avec ta clé API).
 
 ## Confidentialité
 
@@ -46,3 +45,5 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.12 : pause globale pendant les surcharges (échec instantané des appels suivants).
 - v4.3.13 : interface simplifiée — 3 onglets (Dossier / Analyser / Réglages), barre
   du haut réduite (menu ⋯), bloc « Avancé » replié, résumé des analyses + choix détaillé.
+- v4.3.14 : suppression de tout le code Ollama (tests non concluants) — panneau, options,
+  branche d'appel, messages et aides associés retirés.
