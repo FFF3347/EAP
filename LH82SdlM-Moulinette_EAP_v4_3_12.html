@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.11</title>
+<title>Moulinette EAP V4.3.12</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -277,7 +277,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.11</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.12</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   <section id="perspectivepanel"><h2>Perspective EAP</h2>
@@ -1766,7 +1766,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.11';
+const APP_VERSION='4.3.12';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2616,6 +2616,7 @@ function restoreGeminiState439(){
  }catch(e){}
 }
 let geminiPaceBoost439=0;
+let geminiGlobalPauseUntil439=0;
 restoreGeminiState439();
 function geminiRecord439(model,kind,status,until=0,description=''){
   geminiObservations439.set(model,{kind,status,until,description,at:Date.now()});
@@ -2641,7 +2642,7 @@ function quotaContext(){
  const key=$('key').value.trim();
  if(key===quotaKeyFingerprint)return;
  quotaKeyFingerprint=key;
- geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';geminiPaceBoost439=0;try{localStorage.removeItem('eap_gemini_state439')}catch(e){}renderGeminiHealth439();
+ geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';geminiPaceBoost439=0;geminiGlobalPauseUntil439=0;try{localStorage.removeItem('eap_gemini_state439')}catch(e){}renderGeminiHealth439();
 }
 function geminiNotice(message,job){
  $('gmstat').textContent=message;
@@ -2720,6 +2721,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  if(!candidates.length)throw new Error('Aucun modèle Gemini compatible découvert. Actualise la liste ou sélectionne un modèle manuellement.');
  let lastError;
  const pause=(message,status)=>{const err=new Error(message+' Les lots déjà enregistrés seront réutilisés à la reprise.');err.status=status;err.fatal=true;return err;};
+ if(Date.now()<geminiGlobalPauseUntil439)throw pause('Gemini en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);
  // Ne jamais boucler jusqu'à épuisement des quotas lorsque tous les modèles sont en pause.
  // Trois passes maximum, 10 min au total : une nouvelle passe n'a lieu que si un modèle est bloqué pour une courte fenêtre (rate/transient/network).
  const routeStart=Date.now();
@@ -2742,7 +2744,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
      notify('Gemini · '+model+' en cours',job);
      geminiRecord439(model,'running',null);
      const result=await request(model,signal);
-     geminiWorkingModel.set(job,model);geminiFailures430.delete(model);geminiAvailability.delete(model);geminiPaceBoost439=0;
+     geminiWorkingModel.set(job,model);geminiFailures430.delete(model);geminiAvailability.delete(model);geminiPaceBoost439=0;geminiGlobalPauseUntil439=0;
      geminiRecord439(model,'ok',200);
      notify('Gemini · réponse reçue de '+model+(job==='evidence'?' · validation du relevé en cours':''),job);
      return {result,model};
@@ -2791,6 +2793,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  const next=blocks.filter(x=>Number.isFinite(x.info.until)).sort((a,b)=>a.info.until-b.info.until)[0];
  const when=next?' Premier nouvel essai possible : '+next.model+' après '+new Date(next.info.until).toLocaleString('fr-FR')+'.':'';
  const reasons=blocks.map(({model,info})=>model+' (HTTP '+info.status+', '+({daily:'quota quotidien',rate:'quota temporaire',transient:'surcharge / délai',network:'problème réseau',unavailable:'modèle indisponible'})[info.kind]+')').join(', ');
+ if(next)geminiGlobalPauseUntil439=Math.min(next.info.until,Date.now()+600000);
  throw pause('Gemini en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
 }
 async function geminiWithRetries(body,onText,job='analysis',signal=ctrl?.signal,progress){
