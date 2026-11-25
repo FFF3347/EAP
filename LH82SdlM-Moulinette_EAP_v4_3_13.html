@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.12</title>
+<title>Moulinette EAP V4.3.13</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -277,10 +277,62 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.12</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.13</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
-  <section id="perspectivepanel"><h2>Perspective EAP</h2>
+  
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="dossier" aria-pressed="true">📁 Dossier</button>
+    <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Analyser</button>
+    <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
+  </div>
+
+  <div class="tabpane" data-tabpane="dossier">
+<section>
+    <h2>Documents</h2>
+    <div class="row">
+      <div><label for="dtype">Type</label>
+        <select id="dtype"><option value="auto" selected>Auto</option><option value="EA">EA (appréciation)</option><option value="EP">EP (professionnel)</option><option>Fiche C01</option><option>PIF</option><option>CV</option><option>Contrat CERNE</option><option>Historique RPC</option></select></div>
+      <div><label for="dyear">Année</label><input id="dyear" inputmode="numeric" placeholder="Auto"></div>
+    </div>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Ajouter des fichiers PDF ou texte">
+      <span class="ico" aria-hidden="true">📄</span><b>Glisser vos fichiers (PDF, texte, Excel)</b><small>ou cliquer pour parcourir</small>
+    </div>
+    <input id="dfile" type="file" accept=".pdf,.txt,.md,.xlsx,.xls,.csv" multiple hidden>
+    <label for="dtext">Ou coller le texte</label>
+    <textarea id="dtext" placeholder="Contenu du document…"></textarea>
+    <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
+    <p class="note" id="dstat"></p><div id="docdashboard" aria-live="polite">Aucun document chargé.</div>
+    <ul class="docs" id="docs"></ul>
+    <p class="note" id="cov" style="white-space:pre-line"></p>
+    <div id="gf"></div>
+    <p class="note" id="ctx"></p>
+     <div id="indexpanel" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px">
+       <b>📚 Index documentaire (Gemini)</b>
+       <p class="note">Les fiches déjà enregistrées dans ce navigateur sont réutilisées lorsque les documents correspondent. Les nouvelles fiches sont traitées avec Gemini et enregistrées après chaque extrait. L’analyse Gemini utilise son propre relevé commun, créé une seule fois pour les pièces sélectionnées.</p>
+       <button id="buildindex" type="button" class="primary" style="width:100%;margin-top:8px">▶ Indexer / reprendre automatiquement</button>
+       <p id="indexstat" class="note" aria-live="polite">Index non créé.</p>
+       <details id="indexoptions" style="margin-top:8px">
+         <summary>⚙ Options avancées (facultatif)</summary>
+         <label for="indexprovider">Moteur d’indexation</label>
+         <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
+         <label class="chk" style="display:none"><input id="indexfallback" type="checkbox"><span>Autoriser le relais Ollama si Gemini est indisponible ou à court de quota</span></label>
+         <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
+         <input id="indexpace" type="number" min="0" max="180" value="5">
+         <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
+         <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
+       </details>
+     </div>
+    <label for="yrs">Années à inclure dans l’analyse</label>
+    <input id="yrs" placeholder="Toutes les années">
+    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
+    <p class="note">Les noms propres ne sont pas masqués : vérifie la politique SI/RGPD avant d’envoyer des données RH.</p>
+  </section>
+
+    </div>
+
+  <div class="tabpane" data-tabpane="analyser" hidden>
+<section id="perspectivepanel"><h2>Perspective EAP</h2>
     <div class="perspective-switch" role="group" aria-label="Perspective d'analyse">
       <button id="role-employee" type="button" class="primary" aria-pressed="true">👤 Salarié</button>
       <button id="role-manager" type="button" aria-pressed="false">👥 Manager</button>
@@ -289,6 +341,22 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <p class="note">Même dossier documentaire, analyses contextualisées. Le changement de perspective ne modifie pas les droits d’accès.</p>
   </section>
   <section>
+    <h2>Analyses</h2>
+    <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
+    <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
+    <p class="note" id="evidence-status431" aria-live="polite"></p>
+    <p class="note" id="batchstatus" aria-live="polite"></p>
+    <button class="act" id="qa" style="width:100%;margin-top:6px">🙋 Me poser des questions</button>
+
+    <p id="analysis-state" class="note" role="status" aria-live="polite"></p>
+    <p class="note" id="batchsummary"></p>
+    <details id="acts-details"><summary>Choisir les analyses individuellement</summary>
+    <div class="acts" id="acts" style="margin-top:8px"></div></details>
+  </section>
+  </div>
+
+  <div class="tabpane" data-tabpane="reglages" hidden>
+<section>
     <h2>Google Gemini</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div style="display:none">
     <label for="prov">Fournisseur</label>
     <select id="prov">
@@ -374,55 +442,21 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
   </section>
 
   <section>
-    <h2>Documents</h2>
-    <div class="row">
-      <div><label for="dtype">Type</label>
-        <select id="dtype"><option value="auto" selected>Auto</option><option value="EA">EA (appréciation)</option><option value="EP">EP (professionnel)</option><option>Fiche C01</option><option>PIF</option><option>CV</option><option>Contrat CERNE</option><option>Historique RPC</option></select></div>
-      <div><label for="dyear">Année</label><input id="dyear" inputmode="numeric" placeholder="Auto"></div>
-    </div>
-    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Ajouter des fichiers PDF ou texte">
-      <span class="ico" aria-hidden="true">📄</span><b>Glisser vos fichiers (PDF, texte, Excel)</b><small>ou cliquer pour parcourir</small>
-    </div>
-    <input id="dfile" type="file" accept=".pdf,.txt,.md,.xlsx,.xls,.csv" multiple hidden>
-    <label for="dtext">Ou coller le texte</label>
-    <textarea id="dtext" placeholder="Contenu du document…"></textarea>
-    <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
+    <h2>Précisions de l’agent</h2>
+    <textarea id="facts" rows="9" placeholder="Tes précisions pour l’IA…"></textarea>
+
+    <button id="factsreset" type="button" style="margin-top:6px">Réinitialiser</button>
+    <p class="note">Facultatives. Ajoute les précisions propres à ce dossier. Elles sont transmises à l’IA avec les documents sélectionnés.</p>
+  </section>
+
+    <details id="advanced-panel"><summary>⚙ Avancé</summary>
     <details>
       <summary>Cache OCR</summary>
       <label class="chk"><input type="checkbox" id="ocr-cache-enabled" checked> Réutiliser le texte OCR dans ce navigateur</label>
       <button id="ocr-cache-clear" type="button">Vider le cache OCR</button>
       <p class="note" id="ocr-cache-status" role="status" aria-live="polite">Le cache contient le texte reconnu.</p>
     </details>
-    <p class="note" id="dstat"></p><div id="docdashboard" aria-live="polite">Aucun document chargé.</div><div id="searchpanel"><label for="docsearch">🔎 Recherche dans les documents</label><input id="docsearch" placeholder="Mot, date, compétence…"><div id="searchresults"></div></div>
-    <ul class="docs" id="docs"></ul>
-    <p class="note" id="cov" style="white-space:pre-line"></p>
-    <div id="gf"></div>
-    <p class="note" id="ctx"></p>
-     <div id="indexpanel" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px">
-       <b>📚 Index documentaire (Gemini)</b>
-       <p class="note">Les fiches déjà enregistrées dans ce navigateur sont réutilisées lorsque les documents correspondent. Les nouvelles fiches sont traitées avec Gemini et enregistrées après chaque extrait. L’analyse Gemini utilise son propre relevé commun, créé une seule fois pour les pièces sélectionnées.</p>
-       <button id="buildindex" type="button" class="primary" style="width:100%;margin-top:8px">▶ Indexer / reprendre automatiquement</button>
-       <p id="indexstat" class="note" aria-live="polite">Index non créé.</p>
-       <details id="indexoptions" style="margin-top:8px">
-         <summary>⚙ Options avancées (facultatif)</summary>
-         <label for="indexprovider">Moteur d’indexation</label>
-         <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
-         <label class="chk" style="display:none"><input id="indexfallback" type="checkbox"><span>Autoriser le relais Ollama si Gemini est indisponible ou à court de quota</span></label>
-         <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
-         <input id="indexpace" type="number" min="0" max="180" value="5">
-         <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
-         <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
-       </details>
-     </div>
-    <label for="yrs">Années à inclure dans l’analyse</label>
-    <input id="yrs" placeholder="Toutes les années">
-    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
-    <p class="note">Les noms propres ne sont pas masqués : vérifie la politique SI/RGPD avant d’envoyer des données RH.</p>
-  </section>
-
-  <section>
-    <h2>Précisions de l’agent</h2>
-    <textarea id="facts" rows="9" placeholder="Tes précisions pour l’IA…"></textarea>
+<div id="searchpanel"><label for="docsearch">🔎 Recherche dans les documents</label><input id="docsearch" placeholder="Mot, date, compétence…"><div id="searchresults"></div></div>
     <details id="pay-dossier432">
       <summary>CERNE et RPCM de ce dossier</summary>
       <p class="note">Ces précisions sont enregistrées dans ce navigateur pour la sélection de pièces actuelle, pour les deux vues.</p>
@@ -437,28 +471,18 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <select id="rpc-year432"><option value="">Sens à confirmer</option><option value="exercise">Exercice des résultats</option><option value="eap">Année de l’EAP</option></select>
       <p class="note" id="pay-state432" role="status"></p>
     </details>
-    <button id="factsreset" type="button" style="margin-top:6px">Réinitialiser</button>
-    <p class="note">Facultatives. Ajoute les précisions propres à ce dossier. Elles sont transmises à l’IA avec les documents sélectionnés.</p>
-  </section>
-
-  <section>
-    <h2>Analyses</h2>
-    <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
-    <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
-    <p class="note" id="evidence-status431" aria-live="polite"></p>
-    <p class="note" id="batchstatus" aria-live="polite"></p>
-    <button class="act" id="qa" style="width:100%;margin-top:6px">🙋 Me poser des questions</button>
     <details><summary>⚙ Options avancées — analyses en lot</summary><label for="pause">Pause entre deux analyses (secondes)</label>
     <input id="pause" type="number" min="0" max="120" value="20">
     <p class="note">Évite les erreurs de quota : chaque analyse est envoyée seule, avec une pause entre deux.</p></details>
-    <p id="analysis-state" class="note" role="status" aria-live="polite"></p>
-    <div class="acts" id="acts" style="margin-top:8px"></div>
-  </section>
+  <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
+  </details>
+  </div>
 </aside>
 
 <div id="resizer" role="separator" aria-label="Ajuster la largeur des documents" aria-orientation="vertical" tabindex="0" title="Glisser pour redimensionner, double-cliquer pour réinitialiser"></div>
 <main>
-  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="quickimport">＋ Importer</button><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button></div></div>
+  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button></div></div></div></div>
+  <div id="key-banner" class="warn" hidden>Clé API Gemini absente : les analyses et l’indexation en ont besoin. <button id="key-banner-go" type="button">Ouvrir les réglages</button></div>
   <section id="visualdashboard" class="visual-dashboard" hidden aria-label="Visualisations documentaires">
     <div class="visual-head"><div><span class="eyebrow">EXPLORATION DOCUMENTAIRE</span><h2 id="role-visual-title">Vue d'ensemble de carrière</h2><p>Visualisations calculées sur les fichiers chargés, sans évaluation inventée.</p></div><button id="visualclose" aria-label="Fermer les visualisations">✕</button></div>
     <div class="ci-kpis" id="ci-kpis" aria-label="Indicateurs du dossier"></div>
@@ -471,7 +495,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
   </section>
   <div id="gemini-activity" class="gemini-activity" hidden aria-live="polite"><span class="activity-orb" aria-hidden="true"></span><div><strong>Gemini travaille sur tes documents</strong><div id="activity-detail">Analyse en cours…</div></div></div>
   
-  <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
+
   <div id="sourceviewer" hidden><button id="closesource" style="float:right">Fermer ×</button><h3 id="sourcetitle">Document source</h3><p class="note" id="sourcehint"></p><pre id="sourcetext"></pre></div>
   <div class="reading-column">
    <details id="role-dashboard" class="role-dashboard" aria-live="polite">
@@ -1766,7 +1790,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.12';
+const APP_VERSION='4.3.13';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -3383,6 +3407,7 @@ function renderBatch(){
  $('resumeall').hidden=!batch||!total||n>=total;
  $('resumeall').disabled=busy||batchRunning||indexing;
  $('batchstatus').textContent=batch?n+'/'+total+' chapitres prêts'+(failed?' · '+failed+' à reprendre':'')+(n<total&&!batchRunning?' · Traitement à reprendre.':''):'';
+ const bs=$('batchsummary');if(bs)bs.textContent=total+' analyse(s) prévue(s)'+(n?' · '+n+' réalisée(s)':'')+(failed?' · '+failed+' à reprendre':'');
 }
 async function runAll(resume=false) {
  if(busy||batchRunning||indexing||!pick().length)return;
@@ -5297,5 +5322,40 @@ body.eap-classic420 .thread{padding-bottom:60px}
 @media print{#eap-actions430{display:none!important}}
 
 </style>
+
+<style>
+.tabs{display:flex;gap:6px;padding-bottom:12px;border-bottom:2px dashed var(--line)}
+.tabs button{flex:1;padding:8px 4px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on)}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:4px;min-width:190px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:60}
+.menu button{text-align:left;white-space:nowrap}
+#acts-details{margin-top:8px}
+#acts-details summary{cursor:pointer;font-size:12px;color:var(--mute)}
+#advanced-panel{margin-top:14px}
+#key-banner{margin:10px 18px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media print{.tabs,.menu-wrap{display:none!important}}
+</style>
+<script>
+const EAP_TAB_KEY='eap_tab_v1';
+function switchTab(name){
+ document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'));
+ document.querySelectorAll('.tabpane').forEach(p=>{p.hidden=p.dataset.tabpane!==name;});
+ try{localStorage.setItem(EAP_TAB_KEY,name);}catch(e){}
+}
+document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+window.updateKeyBanner=()=>{const kb=$('key-banner');if(kb)kb.hidden=!!String($('key').value||'').trim();};
+$('key').addEventListener('input',()=>window.updateKeyBanner());
+$('key-banner-go').addEventListener('click',()=>{switchTab('reglages');setTimeout(()=>$('key').focus(),60);});
+(function(){
+ let t='dossier';try{t=localStorage.getItem(EAP_TAB_KEY)||'dossier';}catch(e){}
+ switchTab(['dossier','analyser','reglages'].includes(t)?t:'dossier');
+ window.updateKeyBanner();
+ const tm=$('topmenu'),tl=$('topmenu-list');
+ tm.addEventListener('click',e=>{e.stopPropagation();tl.hidden=!tl.hidden;tm.setAttribute('aria-expanded',String(!tl.hidden));});
+ document.addEventListener('click',e=>{if(!tl.hidden&&!tl.contains(e.target)&&e.target!==tm){tl.hidden=true;tm.setAttribute('aria-expanded','false');}});
+ tl.addEventListener('click',()=>{tl.hidden=true;tm.setAttribute('aria-expanded','false');});
+})();
+</script>
 </body>
 </html>

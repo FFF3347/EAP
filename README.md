@@ -1,1 +1,48 @@
-# EAP
+# EAP — Moulinette EAP
+
+Application web **mono-fichier** (HTML autonome) pour préparer l'entretien annuel
+(EA/EP) à partir d'un dossier documentaire : CV, entretiens, fiche C01, PIF,
+contrat CERNE, historique RPC… Analyse par **Google Gemini**, rapports structurés,
+visualisations de carrière, fiche A4, exports HTML/Word/PDF.
+
+## Lancer
+
+- **Ouvrir directement le fichier** `LH82SdlM-*.html` dans un navigateur (double-clic,
+  `file://`) : suffisant pour tout le parcours Gemini. Aucune installation.
+- **`localhost` utile uniquement pour un moteur local (Ollama)** : `python -m http.server 8000`
+  dans le dossier du fichier, puis ouvrir `http://localhost:8000/…` (CORS Ollama).
+
+## Confidentialité
+
+- La **clé API reste dans l'onglet** (jamais écrite dans le fichier).
+- Cache OCR / relevés / réglages : **IndexedDB + localStorage locaux** uniquement.
+- Option « masquer e-mails, téléphones et matricules avant envoi » (cochée par défaut).
+  Les noms propres ne sont pas masqués : anonymise tes documents avant envoi.
+- Palier gratuit Google : contenus potentiellement relus — **ne rien envoyer de sensible**.
+
+## Astuces quota (palier gratuit)
+
+- Quotas **par minute et par modèle** (et par jour) : éviter les heures de pointe
+  (constaté : 19h–20h souvent saturé côté Google, HTTP 503/408).
+- Mode **Auto** (relais automatique entre modèles) recommandé ; les « flash-lite »
+  sont privilégiés pour l'indexation.
+- Filtrer les « Années à inclure », lancer **« Indexer »** une fois (cache réutilisé),
+  garder une pause entre analyses (20–60 s), délai entre requêtes 5–15 s.
+- En cas de pause globale : le message indique l'horaire de reprise ; utiliser
+  **« Reprendre les analyses interrompues »** (les chapitres faits ne sont pas refaits).
+
+## Dépôt
+
+- `LH82SdlM-Moulinette_EAP_vX_Y_Z.html` : l'application (version dans `APP_VERSION`).
+- `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
+  logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
+- `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
+
+## Versions
+
+- v4.3.10 : fiabilité appels Gemini (réseau retenté, retry rapide, 2e passe bornée).
+- v4.3.11 : relais immédiat sur 503 en mode Auto, état persistant (dernier modèle OK),
+  3 passes/10 min, rythme adaptatif, lots plus gros, sélection de faits plus pertinente.
+- v4.3.12 : pause globale pendant les surcharges (échec instantané des appels suivants).
+- v4.3.13 : interface simplifiée — 3 onglets (Dossier / Analyser / Réglages), barre
+  du haut réduite (menu ⋯), bloc « Avancé » replié, résumé des analyses + choix détaillé.
