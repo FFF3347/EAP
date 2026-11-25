@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.15</title>
+<title>Moulinette EAP V4.3.16</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
@@ -279,7 +279,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.15</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.16</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -364,6 +364,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <p class="note" id="evidence-status431" aria-live="polite"></p>
     <p class="note" id="batchstatus" aria-live="polite"></p>
     <button class="act" id="qa" style="width:100%;margin-top:6px">🙋 Me poser des questions</button>
+    <button class="act" id="simstart" type="button" style="width:100%;margin-top:6px">🎤 Simuler un entretien (mode jury)</button>
 
     <p id="analysis-state" class="note" role="status" aria-live="polite"></p>
     <p class="note" id="batchsummary"></p>
@@ -474,7 +475,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 
 <div id="resizer" role="separator" aria-label="Ajuster la largeur des documents" aria-orientation="vertical" tabindex="0" title="Glisser pour redimensionner, double-cliquer pour réinitialiser"></div>
 <main>
-  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button></div></div></div></div>
+  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button><button id="tts-toggle" title="Lecture vocale 100 % locale (Web Speech API) — aucune donnée envoyée">🔊 Lire le dernier rapport</button></div></div></div></div>
   <div id="key-banner" class="warn" hidden>Clé API Gemini absente : les analyses et l’indexation en ont besoin. <button id="key-banner-go" type="button">Ouvrir les réglages</button></div>
   <section id="visualdashboard" class="visual-dashboard" hidden aria-label="Visualisations documentaires">
     <div class="visual-head"><div><span class="eyebrow">EXPLORATION DOCUMENTAIRE</span><h2 id="role-visual-title">Vue d'ensemble de carrière</h2><p>Visualisations calculées sur les fichiers chargés, sans évaluation inventée.</p></div><button id="visualclose" aria-label="Fermer les visualisations">✕</button></div>
@@ -1783,7 +1784,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.15';
+const APP_VERSION='4.3.16';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -3420,6 +3421,7 @@ function sendQ() {
   const t = $("q").value.trim();
   if (!t || busy) return;
   $("q").value = "";
+  if (typeof sim !== "undefined" && sim && sim.waiting) { const r = sim.waiting; sim.waiting = null; r(t); return; }
   ask(t);
 }
 $("send").addEventListener("click", sendQ);
@@ -5316,6 +5318,75 @@ $('profile-save').addEventListener('click',()=>{const name=window.prompt('Nom du
 $('profile-load').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll()[name];if(!p)return;$('yrs').value=p.yrs||'';$('facts').value=p.facts||'';$('cerne-nr432').value=p['cerne-nr432']||'';$('cerne-month432').value=p['cerne-month432']||'';$('cerne-points432').value=p['cerne-points432']||'';$('rpc-enabled432').checked=!!p.rpcEnabled;$('rpc-year432').value=p.rpcYear||'';syncDossier();refresh();$('profile-status').textContent='Dossier « '+name+' » chargé. Fichiers attendus : '+(p.docs||[]).map(d=>d.name).join(', ');});
 $('profile-del').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll();delete p[name];profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name+' » supprimé.';});
 profileRender();
+// --- simulation d'entretien (mode jury) ---
+var sim=null;
+function simHistory(){try{return JSON.parse(localStorage.getItem('eap_sim_history')||'[]');}catch(e){return[];}}
+function simSaveHistory(h){try{localStorage.setItem('eap_sim_history',JSON.stringify(h.slice(-20)));}catch(e){}}
+function simTotal(h){return ['clarté','preuves','pertinence','honnêteté'].reduce((n,k)=>n+(+h[k]||0),0);}
+async function simCall(body,label){
+ const {result}=await routeGemini('analysis',(m,s)=>geminiStream(m,body,t=>{st.phase=label;},s),ctrl?.signal,p=>{st.phase=p;});
+ return result.text||'';
+}
+async function runSimulation(){
+ if(typeof sim!=='undefined'&&sim&&sim.running)return;
+ if(busy||batchRunning||indexing)return;
+ if(!$('key').value.trim()){addMsg('err','Renseigne la clé API Gemini (onglet Réglages).');return;}
+ if(!pick().length){addMsg('err','Sélectionne d’abord des documents (onglet Dossier).');return;}
+ sim={running:true,round:0,total:5,transcript:[],waiting:null};
+ for(const id of ['all','qa','resumeall','simstart'])try{$(id).disabled=true;}catch(e){}
+ addMsg('user','🎤 Simulation d’entretien lancée — 5 questions, puis évaluation sur grille (clarté, preuves, pertinence, honnêteté). Réponds dans la barre du bas.');
+ const intro=addMsg('assistant','Préparation du jury à partir des documents…');
+ try{
+  aborted=false;ctrl=new AbortController();
+  const evidence=await deepEvidence('Simulation d’entretien : relevés utiles pour un jury (parcours, réalisations, objectifs, demandes, CERNE/RPC).',p=>{intro.textContent='Préparation du jury… '+p;});
+  intro.textContent='Jury prêt ('+pick().length+' document(s)). À chaque question, réponds dans la barre du bas.';
+  for(sim.round=1;sim.round<=sim.total;sim.round++){
+   if(aborted||ctrl.signal.aborted)break;
+   const qPrompt='Tu es un jury d’entretien annuel. À partir des relevés et de la transcription ci-dessous, pose UNE SEULE question réaliste et courte en français (question '+sim.round+'/'+sim.total+'). Une seule question, aucun commentaire.\n\nTRANSCRIPTION :\n'+(sim.transcript.map((x,i)=>'Q'+(i+1)+' : '+x.q+'\nR'+(i+1)+' : '+x.a).join('\n')||'(début de simulation)')+'\n\nRELEVÉS :\n'+evidence;
+   const body={systemInstruction:{parts:[{text:SYS+' Tu conduis une simulation d’entretien : une question à la fois, en citant les pièces quand c’est utile.'}]},contents:[{role:'user',parts:[{text:qPrompt}]}],generationConfig:{maxOutputTokens:600,temperature:0.3}};
+   const q=addMsg('assistant','Question '+sim.round+'/'+sim.total+' en cours…');
+   const text=await simCall(body,'Question '+sim.round+'/'+sim.total);
+   const question=(text.trim()||'(question non reçue)').slice(0,900);
+   q.textContent='❓ '+question;q.dataset.simQuestion=String(sim.round);
+   let abortIv=null;
+   const answer=await new Promise(res=>{sim.waiting=res;abortIv=setInterval(()=>{if(aborted||ctrl.signal.aborted){clearInterval(abortIv);res(null);}},500);});
+   clearInterval(abortIv);
+   if(answer==null)break;
+   sim.transcript.push({q:question,a:answer});
+   addMsg('user',answer);
+  }
+  if(aborted||ctrl.signal.aborted)throw new DOMException('Arrêt demandé','AbortError');
+  const rubric='Tu es un jury d’entretien annuel. Évalue la simulation ci-dessous. Grille, chaque critère de 0 à 5 : clarté, preuves documentées (citations de pièces), pertinence, honnêteté sur les lacunes. Réponds UNIQUEMENT en JSON : {"clarté":0-5,"preuves":0-5,"pertinence":0-5,"honnêteté":0-5,"commentaire":"2-3 phrases","points_forts":["…"],"axes":["…"]}.\n\nTRANSCRIPTION :\n'+sim.transcript.map((x,i)=>'Q'+(i+1)+' : '+x.q+'\nR'+(i+1)+' : '+x.a).join('\n')+'\n\nRELEVÉS :\n'+evidence;
+  const evalBody={systemInstruction:{parts:[{text:SYS+' Jury d’entretien : évaluation factuelle, tu t’appuies sur les relevés.'}]},contents:[{role:'user',parts:[{text:rubric}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:1200,temperature:0.1}};
+  const raw=await simCall(evalBody,'Évaluation du jury');
+  let scores=null;
+  try{scores=JSON.parse(raw.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,''));}catch(e){const m=raw.match(/\{[\s\S]*\}/);if(m)try{scores=JSON.parse(m[0]);}catch(e2){}}
+  const hist=simHistory();
+  if(scores&&['clarté','preuves','pertinence','honnêteté'].every(k=>isFinite(+scores[k]))){scores.date=Date.now();hist.push(scores);simSaveHistory(hist);}
+  const prog=hist.slice(-6).map(h=>'• '+new Date(h.date).toLocaleString('fr-FR')+' — **'+simTotal(h)+'/20**').join('\n')||'première simulation';
+  const report=addMsg('assistant','');
+  report.dataset.reportReady='1';
+  report.innerHTML=md('## 🎤 Rapport de simulation\n\n'+(scores?('**Note : '+simTotal(scores)+'/20** — clarté '+scores['clarté']+', preuves '+scores['preuves']+', pertinence '+scores['pertinence']+', honnêteté '+scores['honnêteté']+'\n\n'+scores.commentaire+'\n\n**Points forts** : '+(scores.points_forts||[]).join(' ; ')+'\n\n**Axes d’amélioration** : '+(scores.axes||[]).join(' ; ')):'Évaluation illisible — relancer la simulation.')+'\n\n### Progression (cet appareil)\n'+prog);
+ }catch(e){ if(e.name!=='AbortError'&&!(aborted&&/arr/i.test(e.message||''))) addMsg('err','Simulation interrompue : '+friendly(e)); }
+ finally{ if(sim)sim.running=false; if(sim)sim.waiting=null; for(const id of ['all','qa','resumeall','simstart'])try{$(id).disabled=false;}catch(e){} refresh(); }
+}
+$('simstart').addEventListener('click',runSimulation);
+// --- lecture vocale locale (Web Speech API, aucune donnée envoyée) ---
+$('tts-toggle').addEventListener('click',()=>{
+ const b=$('tts-toggle'),label='🔊 Lire le dernier rapport';
+ if(!('speechSynthesis' in window)){b.textContent='🔊 Non disponible';setTimeout(()=>b.textContent=label,1500);return;}
+ if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();b.textContent=label;return;}
+ const last=[...document.querySelectorAll('#thread .msg.assistant')].pop();
+ if(!last){b.textContent='🔊 Aucun rapport';setTimeout(()=>b.textContent=label,1500);return;}
+ const txt=last.textContent.replace(/\[[^\]]*\]/g,' ').replace(/[#*`>_|]/g,' ').replace(/\s+/g,' ').trim().slice(0,6000);
+ if(!txt)return;
+ const u=new SpeechSynthesisUtterance(txt);
+ u.lang='fr-FR';u.rate=1;
+ const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;
+ u.onend=()=>{b.textContent=label;};u.onerror=()=>{b.textContent=label;};
+ b.textContent='⏹ Arrêter la lecture';
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+});
 </script>
 </body>
 </html>
