@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.12</title>
+<title>Moulinette EAP V4.3.15</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
+<script src="lib/xlsx.full.min.js"></script>
+<script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
 <style>
 .nexus-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 #nexus-detail[hidden]{display:none}
@@ -277,10 +279,71 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.12</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.15</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
-  <section id="perspectivepanel"><h2>Perspective EAP</h2>
+  
+  <div class="tabs" role="tablist" aria-label="Sections">
+    <button type="button" role="tab" data-tab="dossier" aria-pressed="true">📁 Dossier</button>
+    <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Analyser</button>
+    <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
+  </div>
+
+  <div class="tabpane" data-tabpane="dossier">
+<section>
+    <h2>Documents</h2>
+    <div class="row">
+      <div><label for="dtype">Type</label>
+        <select id="dtype"><option value="auto" selected>Auto</option><option value="EA">EA (appréciation)</option><option value="EP">EP (professionnel)</option><option>Fiche C01</option><option>PIF</option><option>CV</option><option>Contrat CERNE</option><option>Historique RPC</option></select></div>
+      <div><label for="dyear">Année</label><input id="dyear" inputmode="numeric" placeholder="Auto"></div>
+    </div>
+    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Ajouter des fichiers PDF ou texte">
+      <span class="ico" aria-hidden="true">📄</span><b>Glisser vos fichiers (PDF, texte, Excel)</b><small>ou cliquer pour parcourir</small>
+    </div>
+    <input id="dfile" type="file" accept=".pdf,.txt,.md,.xlsx,.xls,.csv" multiple hidden>
+    <label for="dtext">Ou coller le texte</label>
+    <textarea id="dtext" placeholder="Contenu du document…"></textarea>
+    <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
+    <p class="note" id="dstat"></p><div id="docdashboard" aria-live="polite">Aucun document chargé.</div>
+    <ul class="docs" id="docs"></ul>
+    <details id="dossier-profiles" style="margin-top:8px"><summary>💾 Dossiers nommés (ce navigateur)</summary>
+      <div class="row"><select id="profile-select"></select><button id="profile-save" type="button" title="Enregistre années, précisions, CERNE/RPC et la liste des fichiers attendus">Enregistrer…</button></div>
+      <div class="row" style="margin-top:6px"><button id="profile-load" type="button">Charger</button><button id="profile-del" type="button">Supprimer</button></div>
+      <p class="note" id="profile-status" role="status"></p>
+    </details>
+    <p class="note" id="cov" style="white-space:pre-line"></p>
+    <div id="gf"></div>
+    <p class="note" id="ctx"></p>
+     <div id="indexpanel" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px">
+       <b>📚 Index documentaire (Gemini)</b>
+       <p class="note">Les fiches déjà enregistrées dans ce navigateur sont réutilisées lorsque les documents correspondent. Les nouvelles fiches sont traitées avec Gemini et enregistrées après chaque extrait. L’analyse Gemini utilise son propre relevé commun, créé une seule fois pour les pièces sélectionnées.</p>
+       <button id="buildindex" type="button" class="primary" style="width:100%;margin-top:8px">▶ Indexer / reprendre automatiquement</button>
+       <p id="indexstat" class="note" aria-live="polite">Index non créé.</p>
+       <details id="indexoptions" style="margin-top:8px">
+         <summary>⚙ Options avancées (facultatif)</summary>
+         <label for="indexprovider">Moteur d’indexation</label>
+         <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
+                  <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
+         <input id="indexpace" type="number" min="0" max="180" value="5">
+         <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
+         <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
+       </details>
+     </div>
+    <label for="yrs">Années à inclure dans l’analyse</label>
+    <input id="yrs" placeholder="Toutes les années">
+    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
+    <p class="note">Les noms propres ne sont pas masqués : vérifie la politique SI/RGPD avant d’envoyer des données RH.</p>
+  </section>
+
+    </div>
+
+  <div class="tabpane" data-tabpane="analyser" hidden>
+  <section id="guide-panel" hidden><h2>Bienvenue — 3 étapes</h2><ol class="guide">
+    <li id="guide-key">Renseigner la clé API Gemini <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
+    <li id="guide-docs">Déposer les documents du dossier <button type="button" data-goto="dossier">Ouvrir le dossier</button></li>
+    <li id="guide-run">Indexer, puis lancer « Tout analyser »</li>
+  </ol></section>
+<section id="perspectivepanel"><h2>Perspective EAP</h2>
     <div class="perspective-switch" role="group" aria-label="Perspective d'analyse">
       <button id="role-employee" type="button" class="primary" aria-pressed="true">👤 Salarié</button>
       <button id="role-manager" type="button" aria-pressed="false">👥 Manager</button>
@@ -289,11 +352,32 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <p class="note">Même dossier documentaire, analyses contextualisées. Le changement de perspective ne modifie pas les droits d’accès.</p>
   </section>
   <section>
+    <h2>Analyses</h2>
+    <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
+    <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
+    <details id="schedule-details" style="margin-top:6px"><summary>⏰ Programmer le lancement à une heure</summary>
+      <label for="sched-time">Heure de lancement</label>
+      <input id="sched-time" type="time" value="22:00">
+      <div class="row" style="margin-top:6px"><button id="sched-go" type="button">Programmer « Tout analyser »</button><button id="sched-cancel" type="button" hidden>Annuler</button></div>
+      <p class="note" id="sched-status" role="status"></p>
+    </details>
+    <p class="note" id="evidence-status431" aria-live="polite"></p>
+    <p class="note" id="batchstatus" aria-live="polite"></p>
+    <button class="act" id="qa" style="width:100%;margin-top:6px">🙋 Me poser des questions</button>
+
+    <p id="analysis-state" class="note" role="status" aria-live="polite"></p>
+    <p class="note" id="batchsummary"></p>
+    <details id="acts-details"><summary>Choisir les analyses individuellement</summary>
+    <div class="acts" id="acts" style="margin-top:8px"></div></details>
+  </section>
+  </div>
+
+  <div class="tabpane" data-tabpane="reglages" hidden>
+<section>
     <h2>Google Gemini</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div style="display:none">
     <label for="prov">Fournisseur</label>
     <select id="prov">
       <option value="local">IA dans le navigateur (WebGPU, sans installation)</option>
-      <option value="ollama">Ollama sur ce PC (rapide, confidentiel)</option>
       <option value="gemini">Google Gemini (en ligne, meilleure qualité)</option>
     </select>
 
@@ -313,29 +397,6 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <p class="note" id="lstat"></p>
       <p class="note" id="gpuinfo"></p>
       <p class="note">Premier chargement : téléchargement de l’ordre de 1 à 2 Go, puis mis en cache. Aucune donnée ne quitte ton PC. Le contexte est court : les documents longs sont tronqués, ajoute-les un par un pour une analyse complète.</p>
-    </div>
-
-    <div id="oll" hidden>
-      <label for="ohost">Adresse d’Ollama</label>
-      <input id="ohost" value="http://localhost:11434">
-      <label for="omodel">Modèle installé</label>
-      <div class="row"><select id="omodel"></select><button id="orefresh" type="button" style="flex:none;width:44px" title="Actualiser la liste" aria-label="Actualiser la liste des modèles Ollama">↻</button></div>
-      <input id="omanual" placeholder="ex. qwen2.5:3b" style="margin-top:6px" hidden>
-      <label for="octx">Taille du contexte</label>
-      <select id="octx"><option value="8192">8 192 tokens</option><option value="16384" selected>16 384 tokens</option><option value="32768">32 768 tokens (plus de mémoire)</option></select>
-      <label for="olen">Longueur de réponse</label>
-      <select id="olen"><option value="800">Courte</option><option value="1500" selected>Moyenne</option><option value="3000">Longue</option></select>
-      <p class="note" id="ostat"></p>
-      <p class="note">Aucune donnée ne quitte ton PC. Le texte est lu par Ollama, pas par un service en ligne.</p>
-      <details>
-        <summary>Installer et connecter Ollama</summary>
-        <ol>
-          <li>Installe Ollama (ollama.com/download). Selon ton poste, les droits administrateur peuvent être nécessaires.</li>
-          <li>Dans un terminal, télécharge un modèle : <code>ollama pull qwen2.5:3b</code> (rapide) ou <code>ollama pull mistral</code> (plus lourd, souvent meilleur en français).</li>
-          <li>Autorise la page. Le plus sûr : dans le dossier de ce fichier, lance <code>python -m http.server 8000</code>, puis ouvre <code>http://localhost:8000/moulinette-eap.html</code> (Ollama accepte localhost par défaut). Sinon, définis la variable <code>OLLAMA_ORIGINS=*</code> et redémarre Ollama : retire-la ensuite, car elle ouvre l’accès à tout site web de ton navigateur.</li>
-          <li>Clique sur ↻ pour lister les modèles installés.</li>
-        </ol>
-      </details>
     </div>
 
     <div id="gem">
@@ -374,55 +435,21 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
   </section>
 
   <section>
-    <h2>Documents</h2>
-    <div class="row">
-      <div><label for="dtype">Type</label>
-        <select id="dtype"><option value="auto" selected>Auto</option><option value="EA">EA (appréciation)</option><option value="EP">EP (professionnel)</option><option>Fiche C01</option><option>PIF</option><option>CV</option><option>Contrat CERNE</option><option>Historique RPC</option></select></div>
-      <div><label for="dyear">Année</label><input id="dyear" inputmode="numeric" placeholder="Auto"></div>
-    </div>
-    <div class="drop" id="drop" role="button" tabindex="0" aria-label="Ajouter des fichiers PDF ou texte">
-      <span class="ico" aria-hidden="true">📄</span><b>Glisser vos fichiers (PDF, texte, Excel)</b><small>ou cliquer pour parcourir</small>
-    </div>
-    <input id="dfile" type="file" accept=".pdf,.txt,.md,.xlsx,.xls,.csv" multiple hidden>
-    <label for="dtext">Ou coller le texte</label>
-    <textarea id="dtext" placeholder="Contenu du document…"></textarea>
-    <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
+    <h2>Précisions de l’agent</h2>
+    <textarea id="facts" rows="9" placeholder="Tes précisions pour l’IA…"></textarea>
+
+    <button id="factsreset" type="button" style="margin-top:6px">Réinitialiser</button>
+    <p class="note">Facultatives. Ajoute les précisions propres à ce dossier. Elles sont transmises à l’IA avec les documents sélectionnés.</p>
+  </section>
+
+    <details id="advanced-panel"><summary>⚙ Avancé</summary>
     <details>
       <summary>Cache OCR</summary>
       <label class="chk"><input type="checkbox" id="ocr-cache-enabled" checked> Réutiliser le texte OCR dans ce navigateur</label>
       <button id="ocr-cache-clear" type="button">Vider le cache OCR</button>
       <p class="note" id="ocr-cache-status" role="status" aria-live="polite">Le cache contient le texte reconnu.</p>
     </details>
-    <p class="note" id="dstat"></p><div id="docdashboard" aria-live="polite">Aucun document chargé.</div><div id="searchpanel"><label for="docsearch">🔎 Recherche dans les documents</label><input id="docsearch" placeholder="Mot, date, compétence…"><div id="searchresults"></div></div>
-    <ul class="docs" id="docs"></ul>
-    <p class="note" id="cov" style="white-space:pre-line"></p>
-    <div id="gf"></div>
-    <p class="note" id="ctx"></p>
-     <div id="indexpanel" style="border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:8px">
-       <b>📚 Index documentaire (Gemini)</b>
-       <p class="note">Les fiches déjà enregistrées dans ce navigateur sont réutilisées lorsque les documents correspondent. Les nouvelles fiches sont traitées avec Gemini et enregistrées après chaque extrait. L’analyse Gemini utilise son propre relevé commun, créé une seule fois pour les pièces sélectionnées.</p>
-       <button id="buildindex" type="button" class="primary" style="width:100%;margin-top:8px">▶ Indexer / reprendre automatiquement</button>
-       <p id="indexstat" class="note" aria-live="polite">Index non créé.</p>
-       <details id="indexoptions" style="margin-top:8px">
-         <summary>⚙ Options avancées (facultatif)</summary>
-         <label for="indexprovider">Moteur d’indexation</label>
-         <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
-         <label class="chk" style="display:none"><input id="indexfallback" type="checkbox"><span>Autoriser le relais Ollama si Gemini est indisponible ou à court de quota</span></label>
-         <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
-         <input id="indexpace" type="number" min="0" max="180" value="5">
-         <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
-         <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
-       </details>
-     </div>
-    <label for="yrs">Années à inclure dans l’analyse</label>
-    <input id="yrs" placeholder="Toutes les années">
-    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
-    <p class="note">Les noms propres ne sont pas masqués : vérifie la politique SI/RGPD avant d’envoyer des données RH.</p>
-  </section>
-
-  <section>
-    <h2>Précisions de l’agent</h2>
-    <textarea id="facts" rows="9" placeholder="Tes précisions pour l’IA…"></textarea>
+<div id="searchpanel"><label for="docsearch">🔎 Recherche dans les documents</label><input id="docsearch" placeholder="Mot, date, compétence…"><div id="searchresults"></div></div>
     <details id="pay-dossier432">
       <summary>CERNE et RPCM de ce dossier</summary>
       <p class="note">Ces précisions sont enregistrées dans ce navigateur pour la sélection de pièces actuelle, pour les deux vues.</p>
@@ -437,28 +464,18 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <select id="rpc-year432"><option value="">Sens à confirmer</option><option value="exercise">Exercice des résultats</option><option value="eap">Année de l’EAP</option></select>
       <p class="note" id="pay-state432" role="status"></p>
     </details>
-    <button id="factsreset" type="button" style="margin-top:6px">Réinitialiser</button>
-    <p class="note">Facultatives. Ajoute les précisions propres à ce dossier. Elles sont transmises à l’IA avec les documents sélectionnés.</p>
-  </section>
-
-  <section>
-    <h2>Analyses</h2>
-    <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
-    <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
-    <p class="note" id="evidence-status431" aria-live="polite"></p>
-    <p class="note" id="batchstatus" aria-live="polite"></p>
-    <button class="act" id="qa" style="width:100%;margin-top:6px">🙋 Me poser des questions</button>
     <details><summary>⚙ Options avancées — analyses en lot</summary><label for="pause">Pause entre deux analyses (secondes)</label>
     <input id="pause" type="number" min="0" max="120" value="20">
     <p class="note">Évite les erreurs de quota : chaque analyse est envoyée seule, avec une pause entre deux.</p></details>
-    <p id="analysis-state" class="note" role="status" aria-live="polite"></p>
-    <div class="acts" id="acts" style="margin-top:8px"></div>
-  </section>
+  <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
+  </details>
+  </div>
 </aside>
 
 <div id="resizer" role="separator" aria-label="Ajuster la largeur des documents" aria-orientation="vertical" tabindex="0" title="Glisser pour redimensionner, double-cliquer pour réinitialiser"></div>
 <main>
-  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="quickimport">＋ Importer</button><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button></div></div>
+  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button></div></div></div></div>
+  <div id="key-banner" class="warn" hidden>Clé API Gemini absente : les analyses et l’indexation en ont besoin. <button id="key-banner-go" type="button">Ouvrir les réglages</button></div>
   <section id="visualdashboard" class="visual-dashboard" hidden aria-label="Visualisations documentaires">
     <div class="visual-head"><div><span class="eyebrow">EXPLORATION DOCUMENTAIRE</span><h2 id="role-visual-title">Vue d'ensemble de carrière</h2><p>Visualisations calculées sur les fichiers chargés, sans évaluation inventée.</p></div><button id="visualclose" aria-label="Fermer les visualisations">✕</button></div>
     <div class="ci-kpis" id="ci-kpis" aria-label="Indicateurs du dossier"></div>
@@ -471,7 +488,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
   </section>
   <div id="gemini-activity" class="gemini-activity" hidden aria-live="polite"><span class="activity-orb" aria-hidden="true"></span><div><strong>Gemini travaille sur tes documents</strong><div id="activity-detail">Analyse en cours…</div></div></div>
   
-  <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
+
   <div id="sourceviewer" hidden><button id="closesource" style="float:right">Fermer ×</button><h3 id="sourcetitle">Document source</h3><p class="note" id="sourcehint"></p><pre id="sourcetext"></pre></div>
   <div class="reading-column">
    <details id="role-dashboard" class="role-dashboard" aria-live="polite">
@@ -1147,7 +1164,7 @@ function disposeC01Pdf437(pdf){
 }
 async function openC01Pdf436(doc,signal){
  if(!window.pdfjsLib)throw new Error('Le lecteur PDF est indisponible.');
- pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
  const data=await c01Await437(doc.pdfFile.arrayBuffer(),signal);
  signal?.throwIfAborted();
  const task=pdfjsLib.getDocument({data});
@@ -1766,7 +1783,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.12';
+const APP_VERSION='4.3.15';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -1868,8 +1885,7 @@ $("key").addEventListener("input", () => { try { sessionStorage.setItem("eap_key
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 function setProv() {
   const v = $("prov").value;
-  $("loc").hidden = v !== "local"; $("oll").hidden = v !== "ollama"; $("gem").hidden = v !== "gemini";
-  if (v === "ollama" && !$("omodel").options.length) loadOllama();
+  $("loc").hidden = v !== "local"; $("gem").hidden = v !== "gemini";
   refresh();
 }
 $("prov").addEventListener("change", setProv);
@@ -2050,7 +2066,7 @@ async function readPdf(file,onCacheHit=()=>{}) {
    }
   }
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
   const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
   let out = "";
   for (let i = 1; i <= pdf.numPages; i++) {
@@ -2121,6 +2137,7 @@ $("addtext").addEventListener("click", () => {
   $("dtext").value = "";
 });
 function renderDocs() {
+  window.updateGuide?.();
   const ul = $("docs");
   ul.innerHTML = "";
   [...docs].sort((a, b) => (+a.year || 0) - (+b.year || 0)).forEach(d => {
@@ -2167,7 +2184,7 @@ function refresh() {
   renderGf();
   renderCtx();
   renderIndexStatus();
-  const pv = $("prov").value, ok = pv === "local" ? !!engine : pv === "ollama" ? !!ollamaModel() : !!$("key").value.trim();
+  const pv = $("prov").value, ok = pv === "local" ? !!engine : !!$("key").value.trim();
   const selected=pick().length;
   const ready=selected>0&&ok&&!busy&&!batchRunning&&!indexing;
   const steps=applicableActions();
@@ -2187,7 +2204,7 @@ function refresh() {
   $("facts").disabled=busy||batchRunning||indexing||!pick().length;
   $("factsreset").disabled=$("facts").disabled;
   for(const id of ["yrs","dfile","addtext"])$(id).disabled=busy||batchRunning||indexing;
-  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || ($("indexprovider").value === "ollama" ? !ollamaModel() : $("indexprovider").value === "gemini" ? !$("key").value.trim() : !$("key").value.trim() && !ollamaModel());
+  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || !$("key").value.trim();
 }
 
 /* ---------- Affichage ---------- */
@@ -2355,7 +2372,6 @@ async function dbPut(key,value,name=INDEX_DB) { const db=await openIndexDB(name)
 async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.name,d.text].join('\n')); const hash=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
-async function ollamaOnce(messages, maxOut=700){const host=$('ohost').value.trim().replace(/\/$/, '');const r=await fetch(host+'/api/chat',{method:'POST',headers:{'content-type':'application/json'},signal:ctrl?.signal,body:JSON.stringify({model:ollamaModel(),stream:false,messages,options:{num_ctx:+$('octx').value,num_predict:maxOut,temperature:0.1}})});if(!r.ok)throw new Error('Ollama HTTP '+r.status);const j=await r.json();if(j.error)throw new Error(j.error);return j.message?.content||'';}
 async function geminiIndexOnce(messages, maxOut, model, signal){
  const key=$('key').value.trim();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
@@ -2373,10 +2389,7 @@ async function indexNote(messages){
 }
 async function buildIndex(){
  if(indexing||busy||batchRunning)return;
- const choice='gemini';
- let provider='gemini';
- if(provider==='gemini'&&!$('key').value.trim()){addMsg('err','Renseigne la clé API Gemini ou sélectionne Ollama dans les options avancées.');return;}
- if(provider==='ollama'&&!ollamaModel()){addMsg('err','Aucun modèle Ollama disponible. Connecte Ollama ou renseigne la clé Gemini.');return;}
+ if(!$('key').value.trim()){addMsg('err','Renseigne la clé API Gemini.');return;}
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0;
  try{
   for(const d of docs){
@@ -2387,8 +2400,8 @@ async function buildIndex(){
     const notes=Array.isArray(rec?.notes)&&rec.notes.length<chunks.length?rec.notes.slice():[];
     for(let i=notes.length;i<chunks.length;i++){
      if(indexAbort)break;
-     $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length} (${provider})…`;
-     const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\n${provider==='gemini'?anonIndex(chunks[i]):chunks[i]}`;
+     $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length} (Gemini)…`;
+     const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\nanonIndex(chunks[i])`;
      const messages=[{role:'system',content:'Extraction factuelle fidèle, en français. Ne rien inventer.'},{role:'user',content:prompt}];
      const result=await indexNote(messages);
      notes.push(result.note);
@@ -2447,10 +2460,8 @@ function allocate(lens, total) {
 }
 function outTokens() { return +$("llen").value || 500; }
 function docBudget() {
-  const o = $("prov").value === "ollama";
-  const ctx = o ? +$("octx").value : loadedCtx, out = o ? +$("olen").value : outTokens();
-  const base = Math.floor((ctx - out - 1300) * 2.1);
-  return (!o && localCap) ? Math.min(base, localCap) : base;
+  const base = Math.floor((loadedCtx - outTokens() - 1300) * 2.1);
+  return localCap ? Math.min(base, localCap) : base;
 }
 function context(limit) {
   truncated = false;
@@ -2486,7 +2497,7 @@ function renderCtx() {
   const sel = pick(), n = sel.reduce((a, d) => a + d.text.length, 0);
   if ($("prov").value !== "gemini") {
     const cap = docBudget();
-    $("ctx").textContent = sel.length ? ($("prov").value === "ollama" ? "Ollama : " : "IA locale : ") + n.toLocaleString("fr-FR") + " caractères de documents pour " + cap.toLocaleString("fr-FR") + " utilisables" + ($("prov").value === "ollama" && $("smartindex").checked ? ". Mode index : fiches + extraits pertinents (indexation préalable requise)." : n > cap ? ". Les documents seront tronqués : filtre les années ci-dessus ou choisis un contexte plus grand." : ".") : "";
+    $("ctx").textContent = sel.length ? "IA locale : " + n.toLocaleString("fr-FR") + " caractères de documents pour " + cap.toLocaleString("fr-FR") + " utilisables" + (n > cap ? ". Les documents seront tronqués : filtre les années ci-dessus ou choisis un contexte plus grand." : ".") : "";
     return;
   }
   $("ctx").textContent = n ? "Contexte envoyé à chaque requête : environ " + n.toLocaleString("fr-FR") + " caractères (≈ " + Math.round(n / 3500) + " k tokens)." : "";
@@ -2507,7 +2518,6 @@ function quotaInfo(err) {
 }
 function friendly(err) {
   if(err.fatal)return err.message;
-  if ($("prov").value === "ollama" && (err instanceof TypeError || /Failed to fetch|NetworkError/i.test(err.message))) return "Impossible de joindre Ollama (" + $("ohost").value + "). Vérifie qu’il est lancé et l’autorisation d’accès : voir « Installer et connecter Ollama ».";
   if (err.status === 429 || /quota/i.test(err.message)) {
     if (err.fatal) return err.message;
     const q = quotaInfo(err);
@@ -2721,7 +2731,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  if(!candidates.length)throw new Error('Aucun modèle Gemini compatible découvert. Actualise la liste ou sélectionne un modèle manuellement.');
  let lastError;
  const pause=(message,status)=>{const err=new Error(message+' Les lots déjà enregistrés seront réutilisés à la reprise.');err.status=status;err.fatal=true;return err;};
- if(Date.now()<geminiGlobalPauseUntil439)throw pause('Gemini en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);
+ if(Date.now()<geminiGlobalPauseUntil439){const pe=pause('Gemini en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);pe.nextRetry=geminiGlobalPauseUntil439;throw pe;}
  // Ne jamais boucler jusqu'à épuisement des quotas lorsque tous les modèles sont en pause.
  // Trois passes maximum, 10 min au total : une nouvelle passe n'a lieu que si un modèle est bloqué pour une courte fenêtre (rate/transient/network).
  const routeStart=Date.now();
@@ -2794,7 +2804,9 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  const when=next?' Premier nouvel essai possible : '+next.model+' après '+new Date(next.info.until).toLocaleString('fr-FR')+'.':'';
  const reasons=blocks.map(({model,info})=>model+' (HTTP '+info.status+', '+({daily:'quota quotidien',rate:'quota temporaire',transient:'surcharge / délai',network:'problème réseau',unavailable:'modèle indisponible'})[info.kind]+')').join(', ');
  if(next)geminiGlobalPauseUntil439=Math.min(next.info.until,Date.now()+600000);
- throw pause('Gemini en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
+ const perr=pause('Gemini en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
+ if(next)perr.nextRetry=next.info.until;
+ throw perr;
 }
 async function geminiWithRetries(body,onText,job='analysis',signal=ctrl?.signal,progress){
  const {result,model}=await routeGemini(job,(model,requestSignal)=>geminiStream(model,body,onText,requestSignal),signal,progress);
@@ -3149,7 +3161,7 @@ async function ask(prompt, label, opt = {}) {
   try {
     refresh();
     const chapter=ACTIONS.findIndex(([,action])=>action===prompt);
-    const user = anon(rolePrompt(prompt)+(chapter>=0?'\n'+chapterCue430[chapter]:'')+($('prov').value==='gemini'?'':'\n'+chapterContext433(chapter)));
+    const user = anon(rolePrompt(prompt)+(chapter>=0?'\n'+chapterCue430[chapter]:''));
     const scope = currentRole, dossier = dossierSignature();
     if(chapter>=0)chapterGaps430.delete(batchSignature()+'|'+chapter);
     let hist = opt.isolated ? [] : msgs.filter(message=>message.perspective===scope&&message.dossier===dossier).slice(-4);
@@ -3197,48 +3209,6 @@ async function ask(prompt, label, opt = {}) {
       if (!text) throw new Error("Réponse vide.");
       if (cut) text += CUT;
       if (truncated) text += "\n\nNote : documents tronqués en mode local ; ajoute-les un par un pour une analyse complète.";
-    } else if ($("prov").value === "ollama") {
-      const model = ollamaModel();
-      if (!model) throw new Error("Choisis ou saisis un modèle Ollama (bouton ↻ pour lister ceux installés).");
-      const host = $("ohost").value.trim().replace(/\/$/, ""), ctx = +$("octx").value, out = +$("olen").value;
-      truncated = false;
-      const useSmart = $('smartindex').checked;
-      const docText = useSmart ? smartContext(prompt,docBudget()) : context(docBudget());
-      const sys = SYS + gfLine() + "\n\nDocuments de l’utilisateur :\n" + docText;
-      st.phase = "lecture des documents (Ollama)";
-      const r = await fetch(host + "/api/chat", {
-        method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json" },
-        body: JSON.stringify({ model, stream: true, messages: [{ role: "system", content: sys }, ...turn], options: { num_ctx: ctx, num_predict: out, temperature: 0.3 } })
-      });
-      if (!r.ok) { let m = ""; try { m = (await r.json()).error || ""; } catch (e) {} throw new Error(m || ("Ollama a répondu " + r.status)); }
-      const reader = r.body.getReader(), dec = new TextDecoder();
-      let buf = "", fin = null, last = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buf += dec.decode(value, { stream: true });
-        let i;
-        while ((i = buf.indexOf("\n")) >= 0) {
-          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
-          if (!line) continue;
-          let j; try { j = JSON.parse(line); } catch (e) { continue; }
-          if (j.error) throw new Error(j.error);
-          const d = (j.message && j.message.content) || "";
-          if (d) {
-            if (!st.toks) { st.tFirst = Date.now(); st.phase = "rédaction"; }
-            st.toks++; text += d; st.chars = text.length;
-            if (Date.now() - last > 200) { wait.innerHTML = md(text); last = Date.now(); }
-          }
-          if (j.done) fin = j;
-        }
-      }
-      if (!text) throw new Error("Réponse vide.");
-      if (fin) {
-        if (fin.eval_duration) $("ostat").textContent = "Dernière génération : " + (fin.eval_count / (fin.eval_duration / 1e9)).toFixed(1) + " tokens/s en écriture" + (fin.prompt_eval_duration ? ", " + Math.round(fin.prompt_eval_count / (fin.prompt_eval_duration / 1e9)) + " tokens/s en lecture des documents." : ".");
-        if (fin.done_reason === "length") text += CUT;
-        if (fin.prompt_eval_count >= ctx - 10) text += "\n\n> Attention : le contexte est saturé, Ollama a pu couper le début du prompt. Réduis les années à inclure ou augmente la taille du contexte.";
-      }
-      if (truncated) text += "\n\n> Attention : une partie du contenu a été abrégée pour respecter le contexte. Pour une vérification exhaustive, filtre les années ou documents pertinents.";
     } else if(chapter===9&&rpcRegister432()){
       text=rpcRegister432();
     } else {
@@ -3383,12 +3353,13 @@ function renderBatch(){
  $('resumeall').hidden=!batch||!total||n>=total;
  $('resumeall').disabled=busy||batchRunning||indexing;
  $('batchstatus').textContent=batch?n+'/'+total+' chapitres prêts'+(failed?' · '+failed+' à reprendre':'')+(n<total&&!batchRunning?' · Traitement à reprendre.':''):'';
+ const bs=$('batchsummary');if(bs)bs.textContent=total+' analyse(s) prévue(s)'+(n?' · '+n+' réalisée(s)':'')+(failed?' · '+failed+' à reprendre':'');
 }
 async function runAll(resume=false) {
  if(busy||batchRunning||indexing||!pick().length)return;
  const steps=applicableActions();
  evidenceDeferred431.clear();
- const total=steps.length,pause=$('prov').value!=='gemini'?0:Math.max(0,Math.min(120,+$('pause').value||0));
+ const total=steps.length,pause=Math.max(0,Math.min(120,+$('pause').value||0));
  let b=resume?getBatch():null;
  if(!b)b={signature:batchSignature(),completed:[],incomplete:[]};
  if(!resume){
@@ -3429,7 +3400,13 @@ async function runAll(resume=false) {
    if(b.completed.length<total&&!aborted)await countdown(pause,`Analyse ${i+1}/${total} terminée, pause anti-quota`,(i+1)/total);
   }
  }catch(error){
-  addMsg('err','Échec du traitement : '+friendly(error)).dataset.dossier=dossierSignature();
+  const emsg=addMsg('err','Échec du traitement : '+friendly(error));emsg.dataset.dossier=dossierSignature();
+  if(error.nextRetry&&error.nextRetry>Date.now()&&!aborted){
+   const btn=document.createElement('button');btn.type='button';btn.style.marginLeft='8px';let timer=null;
+   btn.textContent='⏰ Reprendre automatiquement à '+new Date(error.nextRetry).toLocaleTimeString('fr-FR');
+   btn.onclick=()=>{if(timer){clearTimeout(timer);timer=null;btn.textContent='Reprise annulée';return;}btn.textContent='Reprise programmée à '+new Date(error.nextRetry).toLocaleTimeString('fr-FR')+' — cliquer pour annuler';timer=setTimeout(()=>{btn.textContent='Reprise en cours…';runAll(true);},Math.max(0,error.nextRetry-Date.now()));};
+   emsg.appendChild(btn);
+  }
  }finally{
   hideProg();batchRunning=false;refresh();renderBatch();
  }
@@ -3557,36 +3534,6 @@ $("key").addEventListener("change", () => { quotaContext(); modelLoadPromise=loa
 if ($("key").value.trim().length >= 20) modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null);
 $("all").addEventListener("click", () => runAll(false));
 $("stop").addEventListener("click", () => { aborted = true; try { if (ctrl) ctrl.abort(); if (engine) engine.interruptGenerate(); } catch (e) {} });
-/* ---------- Ollama ---------- */
-function ollamaModel() { const v = $("omodel").value; return v === "__manual" ? $("omanual").value.trim() : v; }
-function fillOllama(names) {
-  const sel = $("omodel"), cur = sel.value;
-  sel.innerHTML = "";
-  names.forEach(n => { const o = document.createElement("option"); o.value = n; o.textContent = n; sel.appendChild(o); });
-  const m = document.createElement("option"); m.value = "__manual"; m.textContent = "Saisir un nom manuellement…"; sel.appendChild(m);
-  sel.value = names.includes(cur) ? cur : (names[0] || "__manual");
-  $("omanual").hidden = sel.value !== "__manual";
-  refresh();
-}
-async function loadOllama() {
-  const host = $("ohost").value.trim().replace(/\/$/, "");
-  $("ostat").textContent = "Connexion à Ollama…";
-  try {
-    const r = await fetch(host + "/api/tags");
-    const d = await r.json();
-    const names = (d.models || []).map(m => m.name);
-    fillOllama(names);
-    $("ostat").textContent = names.length ? names.length + " modèle(s) installé(s)." : "Ollama répond, mais aucun modèle n’est installé : voir « Installer et connecter Ollama ».";
-  } catch (e) {
-    fillOllama([]);
-    $("ostat").textContent = "Ollama injoignable à " + host + ". Vérifie qu’il est lancé, puis l’autorisation d’accès (voir ci-dessous).";
-  }
-}
-$("orefresh").addEventListener("click", loadOllama);
-$("ohost").addEventListener("change", loadOllama);
-$("omodel").addEventListener("change", () => { $("omanual").hidden = $("omodel").value !== "__manual"; refresh(); });
-$("omanual").addEventListener("input", refresh);
-["octx", "olen"].forEach(id => $(id).addEventListener("change", refresh));
 (async () => {
   try {
     const ad = navigator.gpu && await navigator.gpu.requestAdapter();
@@ -3604,7 +3551,6 @@ setProv();
 $("prov").style.display="none";
 document.querySelector('label[for="prov"]').style.display="none";
 $("loc").style.display="none";
-$("oll").style.display="none";
 $("gem").hidden=false;
 $("gcap").value="0";
 $("anon").checked=false;
@@ -3731,7 +3677,7 @@ function docSearch(){const q=$('docsearch').value.trim().toLowerCase(),out=$('se
 $('docsearch').addEventListener('input',docSearch);
 function historyGet(){try{return JSON.parse(localStorage.getItem(V31_HISTORY)||'[]');}catch(e){return [];}}
 function historySave(items){try{localStorage.setItem(V31_HISTORY,JSON.stringify(items.slice(0,40)));}catch(e){console.warn('Historique non enregistré (stockage navigateur saturé)',e);}}
-function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);root.appendChild(b);}}
+function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
 function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION});historySave(items);historyRender();}
 function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Moulinette EAP — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Moulinette_EAP_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // V3.7 : export Word/PDF configurables installés ci-dessous.
@@ -5297,5 +5243,79 @@ body.eap-classic420 .thread{padding-bottom:60px}
 @media print{#eap-actions430{display:none!important}}
 
 </style>
+
+<style>
+.tabs{display:flex;gap:6px;padding-bottom:12px;border-bottom:2px dashed var(--line)}
+.tabs button{flex:1;padding:8px 4px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on)}
+.menu-wrap{position:relative}
+.menu{position:absolute;right:0;top:calc(100% + 6px);display:flex;flex-direction:column;gap:4px;min-width:190px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);z-index:60}
+.menu button{text-align:left;white-space:nowrap}
+#acts-details{margin-top:8px}
+#acts-details summary{cursor:pointer;font-size:12px;color:var(--mute)}
+#advanced-panel{margin-top:14px}
+#key-banner{margin:10px 18px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+@media print{.tabs,.menu-wrap{display:none!important}}
+.guide{margin:0;padding-left:20px}
+.guide li{margin:6px 0}
+.guide li.done{opacity:.5;text-decoration:line-through}
+#guide-panel button{margin-left:6px;padding:2px 8px;font-size:11px}
+.hist-row{display:flex;gap:6px;align-items:center;margin:4px 0}
+.hist-row button:last-child{padding:2px 8px}
+.hist-row button.selected{outline:2px solid var(--primary)}
+.cmp{border-collapse:collapse;width:100%}
+.cmp-del{background:#f8d7da33}
+.cmp-add{background:#d4edda33}
+.cmp td{padding:2px 8px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border:0}
+.cmp .mk{width:2ch;color:var(--mute)}
+</style>
+<script>
+const EAP_TAB_KEY='eap_tab_v1';
+function switchTab(name){
+ document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'));
+ document.querySelectorAll('.tabpane').forEach(p=>{p.hidden=p.dataset.tabpane!==name;});
+ try{localStorage.setItem(EAP_TAB_KEY,name);}catch(e){}
+}
+document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+window.updateKeyBanner=()=>{const kb=$('key-banner');if(kb)kb.hidden=!!String($('key').value||'').trim();};
+$('key').addEventListener('input',()=>window.updateKeyBanner());
+$('key-banner-go').addEventListener('click',()=>{switchTab('reglages');setTimeout(()=>$('key').focus(),60);});
+(function(){
+ let t='dossier';try{t=localStorage.getItem(EAP_TAB_KEY)||'dossier';}catch(e){}
+ switchTab(['dossier','analyser','reglages'].includes(t)?t:'dossier');
+ window.updateKeyBanner();
+ const tm=$('topmenu'),tl=$('topmenu-list');
+ tm.addEventListener('click',e=>{e.stopPropagation();tl.hidden=!tl.hidden;tm.setAttribute('aria-expanded',String(!tl.hidden));});
+ document.addEventListener('click',e=>{if(!tl.hidden&&!tl.contains(e.target)&&e.target!==tm){tl.hidden=true;tm.setAttribute('aria-expanded','false');}});
+ tl.addEventListener('click',()=>{tl.hidden=true;tm.setAttribute('aria-expanded','false');});
+})();
+// --- guide 3 étapes ---
+window.updateGuide=()=>{const g=$('guide-panel');if(!g)return;const hasKey=!!String($('key').value||'').trim(),hasDocs=docs.length>0;g.hidden=hasKey&&hasDocs;$('guide-key').classList.toggle('done',hasKey);$('guide-docs').classList.toggle('done',hasDocs);};
+document.querySelectorAll('#guide-panel [data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
+$('key').addEventListener('input',()=>window.updateGuide());
+window.updateGuide();
+// --- thème clair/sombre ---
+function applyTheme(){const light=document.documentElement.dataset.theme==='light';try{localStorage.setItem('eap_theme',light?'light':'');}catch(e){}const b=$('themetoggle');if(b)b.textContent=light?'🌙 Thème sombre':'☀️ Thème clair';}
+try{if(localStorage.getItem('eap_theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}
+$('themetoggle').addEventListener('click',()=>{const light=document.documentElement.dataset.theme==='light';if(light)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='light';applyTheme();});
+applyTheme();
+// --- programmation du lot ---
+let schedTimer=null;
+$('sched-go').addEventListener('click',()=>{if(schedTimer){clearTimeout(schedTimer);schedTimer=null;}const t=$('sched-time').value;if(!t)return;const p=t.split(':').map(Number);const at=new Date();at.setHours(p[0],p[1],0,0);if(at<=new Date())at.setDate(at.getDate()+1);$('sched-cancel').hidden=false;$('sched-status').textContent='Lancement programmé à '+at.toLocaleString('fr-FR')+'.';schedTimer=setTimeout(()=>{schedTimer=null;$('sched-cancel').hidden=true;$('sched-status').textContent='Lancement en cours…';runAll(false);},at-Date.now());});
+$('sched-cancel').addEventListener('click',()=>{if(schedTimer){clearTimeout(schedTimer);schedTimer=null;}$('sched-cancel').hidden=true;$('sched-status').textContent='Programmation annulée.';});
+// --- comparaison de rapports (historique) ---
+const eapCompareSel=[];
+function renderCompare(ta,tb){const A=String(ta||'').split('\n').slice(0,1200),B=String(tb||'').split('\n').slice(0,1200);const n=A.length,m=B.length,w=m+1;const dp=new Uint32Array((n+1)*w);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i*w+j]=(A[i]===B[j])?dp[(i+1)*w+j+1]+1:Math.max(dp[(i+1)*w+j],dp[i*w+j+1]);let i=0,j=0;const rows=[];while(i<n&&j<m){if(A[i]===B[j]){rows.push('<tr><td class="mk"></td><td>'+esc(A[i])+'</td></tr>');i++;j++;}else if(dp[(i+1)*w+j]>=dp[i*w+j+1]){rows.push('<tr class="cmp-del"><td class="mk">-</td><td>'+esc(A[i])+'</td></tr>');i++;}else{rows.push('<tr class="cmp-add"><td class="mk">+</td><td>'+esc(B[j])+'</td></tr>');j++;}}while(i<n){rows.push('<tr class="cmp-del"><td class="mk">-</td><td>'+esc(A[i])+'</td></tr>');i++;}while(j<m){rows.push('<tr class="cmp-add"><td class="mk">+</td><td>'+esc(B[j])+'</td></tr>');j++;}return '<table class="cmp">'+rows.join('')+'</table>';}
+window.eapCompareToggle=(item,btn)=>{const i=eapCompareSel.indexOf(item);if(i>=0)eapCompareSel.splice(i,1);else{eapCompareSel.push(item);if(eapCompareSel.length>2)eapCompareSel.shift();}document.querySelectorAll('#historylist button').forEach(b=>{if(b._item)b.classList.toggle('selected',eapCompareSel.includes(b._item));});const go=$('compare-go');if(go)go.hidden=eapCompareSel.length!==2;};
+window.eapCompareRun=()=>{if(eapCompareSel.length!==2)return;const a=eapCompareSel[0],b=eapCompareSel[1];const el=addMsg('assistant','');el.innerHTML='<b>Comparaison</b> : '+esc(a.label)+' ('+new Date(a.date).toLocaleString('fr-FR')+') ⇄ '+esc(b.label)+' ('+new Date(b.date).toLocaleString('fr-FR')+')<br>'+renderCompare(a.text,b.text);};
+// --- dossiers nommés ---
+function profileLoadAll(){try{return JSON.parse(localStorage.getItem('eap_profiles')||'{}');}catch(e){return{};}}
+function profileSaveAll(p){try{localStorage.setItem('eap_profiles',JSON.stringify(p));}catch(e){}}
+function profileRender(){const sel=$('profile-select');if(!sel)return;const p=profileLoadAll();sel.replaceChildren();const o=document.createElement('option');o.value='';o.textContent='— choisir un dossier —';sel.appendChild(o);for(const name of Object.keys(p).sort()){const x=document.createElement('option');x.value=name;x.textContent=name;sel.appendChild(x);}}
+$('profile-save').addEventListener('click',()=>{const name=window.prompt('Nom du dossier (ex. « EAP 2026 perso ») ?');if(!name||!name.trim())return;const p=profileLoadAll();p[name.trim()]={saved:Date.now(),yrs:$('yrs').value,facts:$('facts').value,'cerne-nr432':$('cerne-nr432').value,'cerne-month432':$('cerne-month432').value,'cerne-points432':$('cerne-points432').value,rpcEnabled:$('rpc-enabled432').checked,rpcYear:$('rpc-year432').value,docs:docs.map(d=>({name:d.name,type:d.type,year:d.year}))};profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name.trim()+' » enregistré ('+docs.length+' fichier(s) attendus).';});
+$('profile-load').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll()[name];if(!p)return;$('yrs').value=p.yrs||'';$('facts').value=p.facts||'';$('cerne-nr432').value=p['cerne-nr432']||'';$('cerne-month432').value=p['cerne-month432']||'';$('cerne-points432').value=p['cerne-points432']||'';$('rpc-enabled432').checked=!!p.rpcEnabled;$('rpc-year432').value=p.rpcYear||'';syncDossier();refresh();$('profile-status').textContent='Dossier « '+name+' » chargé. Fichiers attendus : '+(p.docs||[]).map(d=>d.name).join(', ');});
+$('profile-del').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll();delete p[name];profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name+' » supprimé.';});
+profileRender();
+</script>
 </body>
 </html>
