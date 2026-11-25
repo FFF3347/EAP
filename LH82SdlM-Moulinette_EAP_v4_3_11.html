@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.10</title>
+<title>Moulinette EAP V4.3.11</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -277,7 +277,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.10</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.11</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   <section id="perspectivepanel"><h2>Perspective EAP</h2>
@@ -1766,7 +1766,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.10';
+const APP_VERSION='4.3.11';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2600,9 +2600,27 @@ const geminiAvailability=new Map(),geminiWorkingModel=new Map();
 let quotaKeyFingerprint='',lastGeminiCall=0,manualGemini430='';
 const geminiFailures430=new Map();
 const geminiObservations439=new Map();
+function persistGeminiState439(){
+ try{
+  const avail={};for(const [m,v] of geminiAvailability)if(Number.isFinite(v.until)&&v.until>Date.now())avail[m]={until:v.until,kind:v.kind,status:v.status};
+  localStorage.setItem('eap_gemini_state439',JSON.stringify({at:Date.now(),avail,failures:Object.fromEntries(geminiFailures430),working:Object.fromEntries(geminiWorkingModel)}));
+ }catch(e){}
+}
+function restoreGeminiState439(){
+ try{
+  const s=JSON.parse(localStorage.getItem('eap_gemini_state439')||'null');
+  if(!s||Date.now()-(s.at||0)>3600000)return;
+  for(const m in s.avail||{}){const v=s.avail[m];if(v.until>Date.now())geminiAvailability.set(m,v);}
+  for(const m in s.failures||{})geminiFailures430.set(m,s.failures[m]);
+  for(const j in s.working||{})geminiWorkingModel.set(j,s.working[j]);
+ }catch(e){}
+}
+let geminiPaceBoost439=0;
+restoreGeminiState439();
 function geminiRecord439(model,kind,status,until=0,description=''){
   geminiObservations439.set(model,{kind,status,until,description,at:Date.now()});
   renderGeminiHealth439();
+  persistGeminiState439();
 }
 function renderGeminiHealth439(){
   const root=$('gem-health-list439');if(!root)return;
@@ -2623,7 +2641,7 @@ function quotaContext(){
  const key=$('key').value.trim();
  if(key===quotaKeyFingerprint)return;
  quotaKeyFingerprint=key;
- geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';renderGeminiHealth439();
+ geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';geminiPaceBoost439=0;try{localStorage.removeItem('eap_gemini_state439')}catch(e){}renderGeminiHealth439();
 }
 function geminiNotice(message,job){
  $('gmstat').textContent=message;
@@ -2703,8 +2721,9 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  let lastError;
  const pause=(message,status)=>{const err=new Error(message+' Les lots déjà enregistrés seront réutilisés à la reprise.');err.status=status;err.fatal=true;return err;};
  // Ne jamais boucler jusqu'à épuisement des quotas lorsque tous les modèles sont en pause.
- // Deux passes maximum : la seconde n'a lieu que si un modèle est bloqué pour une courte fenêtre (rate/transient/network).
- for(let pass=0;pass<2;pass++){
+ // Trois passes maximum, 10 min au total : une nouvelle passe n'a lieu que si un modèle est bloqué pour une courte fenêtre (rate/transient/network).
+ const routeStart=Date.now();
+ for(let pass=0;pass<3;pass++){
   for(const model of candidates){
    if(signal?.aborted)throw new DOMException('Arrêt demandé','AbortError');
    const blocked=geminiAvailability.get(model);
@@ -2715,7 +2734,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
    const attempts=priorFailures===0?2:1;
    for(let attempt=0;attempt<attempts;attempt++){
     const interval=Number($('indexpace').value);
-    const pace=Math.max(job==='index'?0:2,Number.isFinite(interval)?interval:5)*1000;
+    const pace=Math.max(job==='index'?0:2,Number.isFinite(interval)?interval:5)*1000*Math.min(4,1+geminiPaceBoost439);
     const wait=lastGeminiCall+pace-Date.now();
     if(wait>0)await geminiWait(wait,signal);
     lastGeminiCall=Date.now();
@@ -2723,7 +2742,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
      notify('Gemini · '+model+' en cours',job);
      geminiRecord439(model,'running',null);
      const result=await request(model,signal);
-     geminiWorkingModel.set(job,model);geminiFailures430.delete(model);geminiAvailability.delete(model);
+     geminiWorkingModel.set(job,model);geminiFailures430.delete(model);geminiAvailability.delete(model);geminiPaceBoost439=0;
      geminiRecord439(model,'ok',200);
      notify('Gemini · réponse reçue de '+model+(job==='evidence'?' · validation du relevé en cours':''),job);
      return {result,model};
@@ -2734,7 +2753,8 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
      if(kind==='fatal'){geminiRecord439(model,kind,err.status,0,err.message);throw err;}
      if(kind==='global'){geminiRecord439(model,kind,err.status,0,err.message);throw pause('Gemini en pause · limite commune au projet.',429);}
      const delay=geminiRetryDelay(err)*1000;
-     if((kind==='transient'||kind==='network')&&attempt<attempts-1){
+     const relayLeft=candidates.some(m=>m!==model&&!(geminiAvailability.get(m)?.until===Infinity||(geminiAvailability.get(m)?.until||0)>Date.now()));
+     if((kind==='network'||(kind==='transient'&&!relayLeft))&&attempt<attempts-1){
       const backoff=Math.min(30000,(kind==='network'?2000:4000)*Math.pow(2,attempt));
       const waitMs=Math.max(delay,backoff);
       if(waitMs<=30000){
@@ -2745,6 +2765,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
      }
      const failures=(geminiFailures430.get(model)||0)+1;
      geminiFailures430.set(model,failures);
+     if(kind==='rate')geminiPaceBoost439=Math.min(3,geminiPaceBoost439+1);
      const duration=geminiCooldown439(kind,failures,delay);
      const until=duration===Infinity?Infinity:Date.now()+duration;
      geminiAvailability.set(model,{until,kind,status:err.status});
@@ -2755,14 +2776,14 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
     }
    }
   }
-  if(pass>0)break;
+  if(pass>=2||Date.now()-routeStart>600000)break;
   const retryable=candidates.map(m=>({model:m,info:geminiAvailability.get(m)})).filter(x=>x.info&&Number.isFinite(x.info.until)&&(x.info.kind==='rate'||x.info.kind==='transient'||x.info.kind==='network'));
   if(!retryable.length)break;
   const earliest=Math.min(...retryable.map(x=>x.info.until));
   const wait=earliest-Date.now();
   if(wait>300000)break;
   if(wait>0){
-   notify('Gemini · seconde passe dans '+Math.ceil(wait/1000)+' s · attente de la fenêtre disponible',job);
+   notify('Gemini · nouvelle passe dans '+Math.ceil(wait/1000)+' s · attente de la fenêtre disponible',job);
    await geminiWait(wait,signal);
   }
  }
@@ -2818,7 +2839,7 @@ async function readEvidence430(progress){
  const batches=[];
  let pack=[],size=0;
  for(const segment of pending){
-  if(pack.length&&(size+segment.content.length>42500||pack.length>=8)){batches.push(pack);pack=[];size=0;}
+  if(pack.length&&(size+segment.content.length>55000||pack.length>=8)){batches.push(pack);pack=[];size=0;}
   pack.push(segment);size+=segment.content.length;
  }
  if(pack.length)batches.push(pack);
@@ -2903,7 +2924,7 @@ function evidenceSelection430(rows,question){
  const topic=ACTIONS.findIndex(([,prompt])=>question.includes(prompt));
  const patterns=[/./,/objectif|indicateur|cible|résultat|attein|%/i,/demande|souhait|projet|mobilité|formation|cadre|avis|accord|suite/i,/compétence|formation|professionn|progress|difficult|projet/i,/manager|encadr|n\s*\+\s*1|hiérarch|équipe|avis|charge/i,/mobilité|mutation|poste|GF|NR|échelon|carrière|diplôm/i,/poste|mutation|formation|certif|diplôm|emploi|tutor|compétence/i,/./,/CERNE|engagement|accompagnement|objectif|NR|projet|date|échéance/i,/RPC|rémunér|versé|prime|montant|mise en paiement/i];
  const match=patterns[topic]||/./;
- const ranked=rows.map((text,index)=>({text,index,priority:match.test(text)})).sort((a,b)=>Number(b.priority)-Number(a.priority)||a.index-b.index);
+ const ranked=rows.map((text,index)=>({text,index,score:(match.test(text)?2:0)+scoreText(text,question)})).sort((a,b)=>b.score-a.score||a.index-b.index);
  let used=0;
  return ranked.filter(row=>{if(used+row.text.length>75000)return false;used+=row.text.length+1;return true;}).map(row=>row.text);
 }
