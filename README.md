@@ -33,6 +33,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 ## Dépôt
 
 - `LH82SdlM-Moulinette_EAP_vX_Y_Z.html` : l'application (version dans `APP_VERSION`).
+- `lib/` : librairies locales optionnelles (voir `lib/README.md`, remplir via `tools/fetch-libs.sh`) ; sinon secours automatique sur le CDN.
 - `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
   logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
 - `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
@@ -47,3 +48,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   du haut réduite (menu ⋯), bloc « Avancé » replié, résumé des analyses + choix détaillé.
 - v4.3.14 : suppression de tout le code Ollama (tests non concluants) — panneau, options,
   branche d'appel, messages et aides associés retirés.
+- v4.3.15 : mode guidé 3 étapes, reprise automatique temporisée après pause Gemini,
+  thème clair/sombre (menu ⋯), programmation du lot à heure fixe, comparaison (diff)
+  de deux analyses de l'historique, dossiers nommés (localStorage), libs `lib/` locales
+  avec secours CDN (`tools/fetch-libs.sh`).

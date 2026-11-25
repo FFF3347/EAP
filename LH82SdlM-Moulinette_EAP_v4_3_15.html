@@ -3,10 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.14</title>
+<title>Moulinette EAP V4.3.15</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
+<script src="lib/xlsx.full.min.js"></script>
+<script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
 <style>
 .nexus-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 #nexus-detail[hidden]{display:none}
@@ -277,7 +279,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.14</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.15</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -304,6 +306,11 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
     <p class="note" id="dstat"></p><div id="docdashboard" aria-live="polite">Aucun document chargé.</div>
     <ul class="docs" id="docs"></ul>
+    <details id="dossier-profiles" style="margin-top:8px"><summary>💾 Dossiers nommés (ce navigateur)</summary>
+      <div class="row"><select id="profile-select"></select><button id="profile-save" type="button" title="Enregistre années, précisions, CERNE/RPC et la liste des fichiers attendus">Enregistrer…</button></div>
+      <div class="row" style="margin-top:6px"><button id="profile-load" type="button">Charger</button><button id="profile-del" type="button">Supprimer</button></div>
+      <p class="note" id="profile-status" role="status"></p>
+    </details>
     <p class="note" id="cov" style="white-space:pre-line"></p>
     <div id="gf"></div>
     <p class="note" id="ctx"></p>
@@ -331,6 +338,11 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     </div>
 
   <div class="tabpane" data-tabpane="analyser" hidden>
+  <section id="guide-panel" hidden><h2>Bienvenue — 3 étapes</h2><ol class="guide">
+    <li id="guide-key">Renseigner la clé API Gemini <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
+    <li id="guide-docs">Déposer les documents du dossier <button type="button" data-goto="dossier">Ouvrir le dossier</button></li>
+    <li id="guide-run">Indexer, puis lancer « Tout analyser »</li>
+  </ol></section>
 <section id="perspectivepanel"><h2>Perspective EAP</h2>
     <div class="perspective-switch" role="group" aria-label="Perspective d'analyse">
       <button id="role-employee" type="button" class="primary" aria-pressed="true">👤 Salarié</button>
@@ -343,6 +355,12 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <h2>Analyses</h2>
     <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
     <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
+    <details id="schedule-details" style="margin-top:6px"><summary>⏰ Programmer le lancement à une heure</summary>
+      <label for="sched-time">Heure de lancement</label>
+      <input id="sched-time" type="time" value="22:00">
+      <div class="row" style="margin-top:6px"><button id="sched-go" type="button">Programmer « Tout analyser »</button><button id="sched-cancel" type="button" hidden>Annuler</button></div>
+      <p class="note" id="sched-status" role="status"></p>
+    </details>
     <p class="note" id="evidence-status431" aria-live="polite"></p>
     <p class="note" id="batchstatus" aria-live="polite"></p>
     <button class="act" id="qa" style="width:100%;margin-top:6px">🙋 Me poser des questions</button>
@@ -456,7 +474,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 
 <div id="resizer" role="separator" aria-label="Ajuster la largeur des documents" aria-orientation="vertical" tabindex="0" title="Glisser pour redimensionner, double-cliquer pour réinitialiser"></div>
 <main>
-  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button></div></div></div></div>
+  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button></div></div></div></div>
   <div id="key-banner" class="warn" hidden>Clé API Gemini absente : les analyses et l’indexation en ont besoin. <button id="key-banner-go" type="button">Ouvrir les réglages</button></div>
   <section id="visualdashboard" class="visual-dashboard" hidden aria-label="Visualisations documentaires">
     <div class="visual-head"><div><span class="eyebrow">EXPLORATION DOCUMENTAIRE</span><h2 id="role-visual-title">Vue d'ensemble de carrière</h2><p>Visualisations calculées sur les fichiers chargés, sans évaluation inventée.</p></div><button id="visualclose" aria-label="Fermer les visualisations">✕</button></div>
@@ -1146,7 +1164,7 @@ function disposeC01Pdf437(pdf){
 }
 async function openC01Pdf436(doc,signal){
  if(!window.pdfjsLib)throw new Error('Le lecteur PDF est indisponible.');
- pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+ pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
  const data=await c01Await437(doc.pdfFile.arrayBuffer(),signal);
  signal?.throwIfAborted();
  const task=pdfjsLib.getDocument({data});
@@ -1765,7 +1783,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.14';
+const APP_VERSION='4.3.15';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2048,7 +2066,7 @@ async function readPdf(file,onCacheHit=()=>{}) {
    }
   }
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
   const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
   let out = "";
   for (let i = 1; i <= pdf.numPages; i++) {
@@ -2119,6 +2137,7 @@ $("addtext").addEventListener("click", () => {
   $("dtext").value = "";
 });
 function renderDocs() {
+  window.updateGuide?.();
   const ul = $("docs");
   ul.innerHTML = "";
   [...docs].sort((a, b) => (+a.year || 0) - (+b.year || 0)).forEach(d => {
@@ -2712,7 +2731,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  if(!candidates.length)throw new Error('Aucun modèle Gemini compatible découvert. Actualise la liste ou sélectionne un modèle manuellement.');
  let lastError;
  const pause=(message,status)=>{const err=new Error(message+' Les lots déjà enregistrés seront réutilisés à la reprise.');err.status=status;err.fatal=true;return err;};
- if(Date.now()<geminiGlobalPauseUntil439)throw pause('Gemini en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);
+ if(Date.now()<geminiGlobalPauseUntil439){const pe=pause('Gemini en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);pe.nextRetry=geminiGlobalPauseUntil439;throw pe;}
  // Ne jamais boucler jusqu'à épuisement des quotas lorsque tous les modèles sont en pause.
  // Trois passes maximum, 10 min au total : une nouvelle passe n'a lieu que si un modèle est bloqué pour une courte fenêtre (rate/transient/network).
  const routeStart=Date.now();
@@ -2785,7 +2804,9 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  const when=next?' Premier nouvel essai possible : '+next.model+' après '+new Date(next.info.until).toLocaleString('fr-FR')+'.':'';
  const reasons=blocks.map(({model,info})=>model+' (HTTP '+info.status+', '+({daily:'quota quotidien',rate:'quota temporaire',transient:'surcharge / délai',network:'problème réseau',unavailable:'modèle indisponible'})[info.kind]+')').join(', ');
  if(next)geminiGlobalPauseUntil439=Math.min(next.info.until,Date.now()+600000);
- throw pause('Gemini en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
+ const perr=pause('Gemini en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
+ if(next)perr.nextRetry=next.info.until;
+ throw perr;
 }
 async function geminiWithRetries(body,onText,job='analysis',signal=ctrl?.signal,progress){
  const {result,model}=await routeGemini(job,(model,requestSignal)=>geminiStream(model,body,onText,requestSignal),signal,progress);
@@ -3379,7 +3400,13 @@ async function runAll(resume=false) {
    if(b.completed.length<total&&!aborted)await countdown(pause,`Analyse ${i+1}/${total} terminée, pause anti-quota`,(i+1)/total);
   }
  }catch(error){
-  addMsg('err','Échec du traitement : '+friendly(error)).dataset.dossier=dossierSignature();
+  const emsg=addMsg('err','Échec du traitement : '+friendly(error));emsg.dataset.dossier=dossierSignature();
+  if(error.nextRetry&&error.nextRetry>Date.now()&&!aborted){
+   const btn=document.createElement('button');btn.type='button';btn.style.marginLeft='8px';let timer=null;
+   btn.textContent='⏰ Reprendre automatiquement à '+new Date(error.nextRetry).toLocaleTimeString('fr-FR');
+   btn.onclick=()=>{if(timer){clearTimeout(timer);timer=null;btn.textContent='Reprise annulée';return;}btn.textContent='Reprise programmée à '+new Date(error.nextRetry).toLocaleTimeString('fr-FR')+' — cliquer pour annuler';timer=setTimeout(()=>{btn.textContent='Reprise en cours…';runAll(true);},Math.max(0,error.nextRetry-Date.now()));};
+   emsg.appendChild(btn);
+  }
  }finally{
   hideProg();batchRunning=false;refresh();renderBatch();
  }
@@ -3650,7 +3677,7 @@ function docSearch(){const q=$('docsearch').value.trim().toLowerCase(),out=$('se
 $('docsearch').addEventListener('input',docSearch);
 function historyGet(){try{return JSON.parse(localStorage.getItem(V31_HISTORY)||'[]');}catch(e){return [];}}
 function historySave(items){try{localStorage.setItem(V31_HISTORY,JSON.stringify(items.slice(0,40)));}catch(e){console.warn('Historique non enregistré (stockage navigateur saturé)',e);}}
-function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);root.appendChild(b);}}
+function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
 function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION});historySave(items);historyRender();}
 function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Moulinette EAP — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Moulinette_EAP_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // V3.7 : export Word/PDF configurables installés ci-dessous.
@@ -5229,6 +5256,18 @@ body.eap-classic420 .thread{padding-bottom:60px}
 #advanced-panel{margin-top:14px}
 #key-banner{margin:10px 18px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 @media print{.tabs,.menu-wrap{display:none!important}}
+.guide{margin:0;padding-left:20px}
+.guide li{margin:6px 0}
+.guide li.done{opacity:.5;text-decoration:line-through}
+#guide-panel button{margin-left:6px;padding:2px 8px;font-size:11px}
+.hist-row{display:flex;gap:6px;align-items:center;margin:4px 0}
+.hist-row button:last-child{padding:2px 8px}
+.hist-row button.selected{outline:2px solid var(--primary)}
+.cmp{border-collapse:collapse;width:100%}
+.cmp-del{background:#f8d7da33}
+.cmp-add{background:#d4edda33}
+.cmp td{padding:2px 8px;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border:0}
+.cmp .mk{width:2ch;color:var(--mute)}
 </style>
 <script>
 const EAP_TAB_KEY='eap_tab_v1';
@@ -5250,6 +5289,33 @@ $('key-banner-go').addEventListener('click',()=>{switchTab('reglages');setTimeou
  document.addEventListener('click',e=>{if(!tl.hidden&&!tl.contains(e.target)&&e.target!==tm){tl.hidden=true;tm.setAttribute('aria-expanded','false');}});
  tl.addEventListener('click',()=>{tl.hidden=true;tm.setAttribute('aria-expanded','false');});
 })();
+// --- guide 3 étapes ---
+window.updateGuide=()=>{const g=$('guide-panel');if(!g)return;const hasKey=!!String($('key').value||'').trim(),hasDocs=docs.length>0;g.hidden=hasKey&&hasDocs;$('guide-key').classList.toggle('done',hasKey);$('guide-docs').classList.toggle('done',hasDocs);};
+document.querySelectorAll('#guide-panel [data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
+$('key').addEventListener('input',()=>window.updateGuide());
+window.updateGuide();
+// --- thème clair/sombre ---
+function applyTheme(){const light=document.documentElement.dataset.theme==='light';try{localStorage.setItem('eap_theme',light?'light':'');}catch(e){}const b=$('themetoggle');if(b)b.textContent=light?'🌙 Thème sombre':'☀️ Thème clair';}
+try{if(localStorage.getItem('eap_theme')==='light')document.documentElement.dataset.theme='light';}catch(e){}
+$('themetoggle').addEventListener('click',()=>{const light=document.documentElement.dataset.theme==='light';if(light)delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='light';applyTheme();});
+applyTheme();
+// --- programmation du lot ---
+let schedTimer=null;
+$('sched-go').addEventListener('click',()=>{if(schedTimer){clearTimeout(schedTimer);schedTimer=null;}const t=$('sched-time').value;if(!t)return;const p=t.split(':').map(Number);const at=new Date();at.setHours(p[0],p[1],0,0);if(at<=new Date())at.setDate(at.getDate()+1);$('sched-cancel').hidden=false;$('sched-status').textContent='Lancement programmé à '+at.toLocaleString('fr-FR')+'.';schedTimer=setTimeout(()=>{schedTimer=null;$('sched-cancel').hidden=true;$('sched-status').textContent='Lancement en cours…';runAll(false);},at-Date.now());});
+$('sched-cancel').addEventListener('click',()=>{if(schedTimer){clearTimeout(schedTimer);schedTimer=null;}$('sched-cancel').hidden=true;$('sched-status').textContent='Programmation annulée.';});
+// --- comparaison de rapports (historique) ---
+const eapCompareSel=[];
+function renderCompare(ta,tb){const A=String(ta||'').split('\n').slice(0,1200),B=String(tb||'').split('\n').slice(0,1200);const n=A.length,m=B.length,w=m+1;const dp=new Uint32Array((n+1)*w);for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)dp[i*w+j]=(A[i]===B[j])?dp[(i+1)*w+j+1]+1:Math.max(dp[(i+1)*w+j],dp[i*w+j+1]);let i=0,j=0;const rows=[];while(i<n&&j<m){if(A[i]===B[j]){rows.push('<tr><td class="mk"></td><td>'+esc(A[i])+'</td></tr>');i++;j++;}else if(dp[(i+1)*w+j]>=dp[i*w+j+1]){rows.push('<tr class="cmp-del"><td class="mk">-</td><td>'+esc(A[i])+'</td></tr>');i++;}else{rows.push('<tr class="cmp-add"><td class="mk">+</td><td>'+esc(B[j])+'</td></tr>');j++;}}while(i<n){rows.push('<tr class="cmp-del"><td class="mk">-</td><td>'+esc(A[i])+'</td></tr>');i++;}while(j<m){rows.push('<tr class="cmp-add"><td class="mk">+</td><td>'+esc(B[j])+'</td></tr>');j++;}return '<table class="cmp">'+rows.join('')+'</table>';}
+window.eapCompareToggle=(item,btn)=>{const i=eapCompareSel.indexOf(item);if(i>=0)eapCompareSel.splice(i,1);else{eapCompareSel.push(item);if(eapCompareSel.length>2)eapCompareSel.shift();}document.querySelectorAll('#historylist button').forEach(b=>{if(b._item)b.classList.toggle('selected',eapCompareSel.includes(b._item));});const go=$('compare-go');if(go)go.hidden=eapCompareSel.length!==2;};
+window.eapCompareRun=()=>{if(eapCompareSel.length!==2)return;const a=eapCompareSel[0],b=eapCompareSel[1];const el=addMsg('assistant','');el.innerHTML='<b>Comparaison</b> : '+esc(a.label)+' ('+new Date(a.date).toLocaleString('fr-FR')+') ⇄ '+esc(b.label)+' ('+new Date(b.date).toLocaleString('fr-FR')+')<br>'+renderCompare(a.text,b.text);};
+// --- dossiers nommés ---
+function profileLoadAll(){try{return JSON.parse(localStorage.getItem('eap_profiles')||'{}');}catch(e){return{};}}
+function profileSaveAll(p){try{localStorage.setItem('eap_profiles',JSON.stringify(p));}catch(e){}}
+function profileRender(){const sel=$('profile-select');if(!sel)return;const p=profileLoadAll();sel.replaceChildren();const o=document.createElement('option');o.value='';o.textContent='— choisir un dossier —';sel.appendChild(o);for(const name of Object.keys(p).sort()){const x=document.createElement('option');x.value=name;x.textContent=name;sel.appendChild(x);}}
+$('profile-save').addEventListener('click',()=>{const name=window.prompt('Nom du dossier (ex. « EAP 2026 perso ») ?');if(!name||!name.trim())return;const p=profileLoadAll();p[name.trim()]={saved:Date.now(),yrs:$('yrs').value,facts:$('facts').value,'cerne-nr432':$('cerne-nr432').value,'cerne-month432':$('cerne-month432').value,'cerne-points432':$('cerne-points432').value,rpcEnabled:$('rpc-enabled432').checked,rpcYear:$('rpc-year432').value,docs:docs.map(d=>({name:d.name,type:d.type,year:d.year}))};profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name.trim()+' » enregistré ('+docs.length+' fichier(s) attendus).';});
+$('profile-load').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll()[name];if(!p)return;$('yrs').value=p.yrs||'';$('facts').value=p.facts||'';$('cerne-nr432').value=p['cerne-nr432']||'';$('cerne-month432').value=p['cerne-month432']||'';$('cerne-points432').value=p['cerne-points432']||'';$('rpc-enabled432').checked=!!p.rpcEnabled;$('rpc-year432').value=p.rpcYear||'';syncDossier();refresh();$('profile-status').textContent='Dossier « '+name+' » chargé. Fichiers attendus : '+(p.docs||[]).map(d=>d.name).join(', ');});
+$('profile-del').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll();delete p[name];profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name+' » supprimé.';});
+profileRender();
 </script>
 </body>
 </html>

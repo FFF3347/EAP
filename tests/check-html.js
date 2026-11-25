@@ -32,7 +32,7 @@ blocks.forEach((b, i) => {
 
 // --- 2. ids JS -> HTML ---
 const idsDefined = new Set([...src.matchAll(/id="([^"]+)"/g)].map(m => m[1]));
-const dynamic = new Set(['print-options420', 'quality-panel', 'quality-toggle']); // créés en JS
+const dynamic = new Set(['print-options420', 'quality-panel', 'quality-toggle', 'compare-go']); // créés en JS
 const used = new Set();
 for (const m of src.matchAll(/\$\('([^']+)'\)/g)) used.add(m[1]);
 for (const m of src.matchAll(/getElementById\("([^"]+)"\)/g)) used.add(m[1]);
@@ -57,7 +57,7 @@ function extract(name, text) {
   }
   return text.slice(start, k + 1);
 }
-const block0 = blocks[0];
+const block0 = blocks.find(b => b.includes('const SYS')) || blocks[0]; // bloc principal de l'app
 const names = ['indexDailyQuota', 'quotaInfo', 'nextGeminiQuotaDay', 'geminiRetryDelay', 'geminiDisposition', 'geminiCooldown439', 'geminiWait', 'geminiCandidates', 'routeGemini', 'persistGeminiState439', 'restoreGeminiState439', 'geminiRecord439'];
 const funcs = names.map(n => extract(n, block0));
 const harness = `
@@ -101,6 +101,12 @@ const hr = spawnSync(process.execPath, [hf], { encoding: 'utf8', timeout: 120000
 process.stdout.write(hr.stdout || '');
 process.stderr.write(hr.stderr || '');
 ok(hr.status === 0, 'harnais logique routeur Gemini');
+
+// --- 4. libs locales (warning non bloquant : fallback CDN) ---
+for (const f of ['lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.full.min.js']) {
+  if (fs.existsSync(path.join(root, f))) console.log('ok: lib locale présente: ' + f);
+  else console.warn('warn: ' + f + ' absent — lancer tools/fetch-libs.sh (fallback CDN actif)');
+}
 
 console.log(failures === 0 ? 'ALL CHECKS PASSED' : `${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);
