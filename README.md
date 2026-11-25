@@ -52,3 +52,6 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   thème clair/sombre (menu ⋯), programmation du lot à heure fixe, comparaison (diff)
   de deux analyses de l'historique, dossiers nommés (localStorage), libs `lib/` locales
   avec secours CDN (`tools/fetch-libs.sh`).
+- v4.3.16 : simulation d'entretien « mode jury » (5 questions Gemini, évaluation sur grille
+  clarté/preuves/pertinence/honnêteté, progression persistée entre simulations) et lecture
+  à voix haute 100 % locale (Web Speech API, aucune donnée envoyée).
