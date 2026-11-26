@@ -55,3 +55,6 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.16 : simulation d'entretien « mode jury » (5 questions Gemini, évaluation sur grille
   clarté/preuves/pertinence/honnêteté, progression persistée entre simulations) et lecture
   à voix haute 100 % locale (Web Speech API, aucune donnée envoyée).
+- v4.3.17 : tableau de bord quota 100 % local (onglet Réglages) — appels du jour,
+  req/min, tokens estimés entrée/sortie, répartition par modèle, historique 7 jours,
+  alerte si rythme > 10 req/min, heure de réinit. du quota journalier.

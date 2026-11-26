@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.16</title>
+<title>Moulinette EAP V4.3.17</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
@@ -279,7 +279,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.16</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.17</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -431,7 +431,11 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       </ol>
       <p class="note">Le palier gratuit est limité en nombre de requêtes par minute et par jour. Si tu atteins la limite, attends un peu ou analyse un document à la fois.</p>
     </details>
-    </details><div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter.</div>
+    </details><details id="quota-panel" open><summary>📊 Quota estimé — aujourd’hui (palier gratuit)</summary>
+    <div id="quota-body" class="note" role="status" aria-live="polite">Aucun appel suivi pour aujourd’hui.</div>
+    <p class="note">Compteur 100 % local (appels + tokens estimés à ~3,5 caractères/token), aucune API consultée. Limites indicatives du palier gratuit : ~10–15 requêtes/min et quelques centaines de milliers de tokens/min selon le modèle ; le quota journalier est réinitialisé vers 8 h (heure de Paris).</p>
+  </details>
+    <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter.</div>
     </div>
   </section>
 
@@ -1784,7 +1788,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.16';
+const APP_VERSION='4.3.17';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2385,7 +2389,8 @@ async function geminiIndexOnce(messages, maxOut, model, signal){
 }
 function indexDailyQuota(e){const message=e?.message||'';const details=e?.data?.error?.details||[];return /requests per day|per.day|daily limit|perday/i.test(message)||details.some(x=>(x.violations||[]).some(v=>/perday|daily/i.test((v.quotaId||'')+' '+(v.quotaMetric||''))));}
 async function indexNote(messages){
- const call=await routeGemini('index',(model,signal)=>geminiIndexOnce(messages,850,model,signal));
+ const body=[{role:'system',content:messages[0].content},{role:'user',content:messages[1].content}];
+ const call=await routeGemini('index',(model,signal)=>trackReq439(model,'index',body,geminiIndexOnce(messages,850,model,signal)),signal);
  return {note:call.result,model:call.model,provider:'gemini'};
 }
 async function buildIndex(){
@@ -2810,7 +2815,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  throw perr;
 }
 async function geminiWithRetries(body,onText,job='analysis',signal=ctrl?.signal,progress){
- const {result,model}=await routeGemini(job,(model,requestSignal)=>geminiStream(model,body,onText,requestSignal),signal,progress);
+ const {result,model}=await routeGemini(job,(model,requestSignal)=>trackReq439(model,job,body,geminiStream(model,body,onText,requestSignal)),signal,progress);
  return {...result,model};
 }
 
@@ -5277,6 +5282,7 @@ function switchTab(name){
  document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'));
  document.querySelectorAll('.tabpane').forEach(p=>{p.hidden=p.dataset.tabpane!==name;});
  try{localStorage.setItem(EAP_TAB_KEY,name);}catch(e){}
+ window.renderQuota439?.();
 }
 document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 window.updateKeyBanner=()=>{const kb=$('key-banner');if(kb)kb.hidden=!!String($('key').value||'').trim();};
@@ -5387,6 +5393,44 @@ $('tts-toggle').addEventListener('click',()=>{
  b.textContent='⏹ Arrêter la lecture';
  speechSynthesis.cancel();speechSynthesis.speak(u);
 });
+// --- tableau de bord quota (100 % local) ---
+function geminiTrack439(model,job,ok,status,inChars,outChars){
+ try{
+  const day=new Date().toISOString().slice(0,10);
+  let q=null;try{q=JSON.parse(localStorage.getItem('eap_quota439')||'null');}catch(e){}
+  if(!q||q.day!==day||!Array.isArray(q.calls)){
+   const prev=(q&&q.day&&Array.isArray(q.calls))?q:null;
+   const history=(prev&&prev.history)||{};
+   if(prev)history[prev.day]={calls:prev.calls.length,in:prev.calls.reduce((n,c)=>n+c.inTok,0),out:prev.calls.reduce((n,c)=>n+c.outTok,0)};
+   const days=Object.keys(history).sort().slice(-14);
+   q={day,calls:[],history:Object.fromEntries(days.map(d=>[d,history[d]]))};
+  }
+  q.calls.push({t:Date.now(),m:model,j:job,ok:!!ok,st:status||0,inTok:Math.round(inChars/3.5),outTok:Math.round(outChars/3.5)});
+  if(q.calls.length>400)q.calls=q.calls.slice(-400);
+  localStorage.setItem('eap_quota439',JSON.stringify(q));
+  window.renderQuota439?.();
+ }catch(e){}
+}
+function trackReq439(model,job,body,promise){
+ const inC=JSON.stringify(body||{}).length;
+ return promise.then(r=>{geminiTrack439(model,job,true,200,inC,(r&&r.text?r.text.length:0));return r;},e=>{geminiTrack439(model,job,false,e.status||0,inC,0);throw e;});
+}
+window.renderQuota439=()=>{
+ const root=$('quota-body');if(!root)return;
+ let q=null;try{q=JSON.parse(localStorage.getItem('eap_quota439')||'null');}catch(e){}
+ if(!q||!Array.isArray(q.calls)||!q.calls.length){root.textContent='Aucun appel suivi pour aujourd’hui.';return;}
+ const now=Date.now();
+ const rpm=q.calls.filter(c=>now-c.t<60000).length;
+ const inT=q.calls.reduce((n,c)=>n+c.inTok,0),outT=q.calls.reduce((n,c)=>n+c.outTok,0);
+ const okC=q.calls.filter(c=>c.ok).length,errC=q.calls.length-okC;
+ const byModel={};for(const c of q.calls){(byModel[c.m]=byModel[c.m]||{ok:0,err:0});byModel[c.m][c.ok?'ok':'err']++;}
+ const rows=Object.entries(byModel).map(([m,v])=>m+' : '+v.ok+' ok'+(v.err?', '+v.err+' éch.':'')).join(' · ');
+ const hist=Object.entries(q.history||{}).sort().slice(-7).map(([d,h])=>d+' : '+h.calls+' appels, ~'+Math.round((h.in+h.out)/1000)+'k tok').join('\n');
+ let reset='';try{reset=nextGeminiQuotaDay(new Date()).toLocaleString('fr-FR');}catch(e){}
+ const alert=rpm>10?'<br>⚠️ Rythme > 10 req/min sur la dernière minute : risque de 429 — le routeur applique déjà cooldown et relais.':'';
+ root.innerHTML='Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
+};
+window.renderQuota439();
 </script>
 </body>
 </html>
