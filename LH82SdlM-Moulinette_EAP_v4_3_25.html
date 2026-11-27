@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.23</title>
+<title>Moulinette EAP V4.3.25</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
 <script src="lib/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
@@ -281,7 +281,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.23</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.25</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -1176,7 +1176,7 @@ function disposeC01Pdf437(pdf){
 }
 async function openC01Pdf436(doc,signal){
  if(!window.pdfjsLib)throw new Error('Le lecteur PDF est indisponible.');
- pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+ pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerSrc();
  const data=await c01Await437(doc.pdfFile.arrayBuffer(),signal);
  signal?.throwIfAborted();
  const task=pdfjsLib.getDocument({data});
@@ -1795,7 +1795,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.23';
+const APP_VERSION='4.3.25';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -1916,6 +1916,27 @@ $("keys-extra").addEventListener("input", () => { try { sessionStorage.setItem("
 $("keys-extra").addEventListener("change", () => { quotaContext(); modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); });
 try { $("pdf-pw").value = sessionStorage.getItem("eap_pdf_pw") || (keyMemOn?localStorage.getItem("eap_pdf_pw"):"") || ""; } catch (e) {}
 $("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_pdf_pw", $("pdf-pw").value); } catch (e) {} persistMemKeys(); });
+
+// --- rotation multi-clés API (session uniquement) ---
+let keyCursor439=0;
+const keyBlacklist439=new Map();
+function geminiKeys439(){
+ const a=[];
+ const main=String($('key')?($('key').value||''):'').trim();
+ if(main.length>=20)a.push(main);
+ const extraEl=$('keys-extra');
+ const extra=String(extraEl?(extraEl.value||''):'').trim();
+ for(const k of extra.split(/[;\n,]+/)){const t=k.trim();if(t.length>=20&&!a.includes(t))a.push(t);}
+ return a;
+}
+function geminiKey439(){
+ const keys=geminiKeys439();if(!keys.length)return '';
+ const now=Date.now();
+ const alive=keys.filter(k=>{const b=keyBlacklist439.get(k);return !(b&&b.until>now);});
+ const pool=alive.length?alive:keys;
+ return pool[keyCursor439++%pool.length];
+}
+
 
 /* ---------- IA locale (WebLLM) ---------- */
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
@@ -2058,6 +2079,9 @@ async function ocrPdf(pdf, name, signal=null, onProgress=null) {
     $("dstat").textContent = "";
   }
 }
+function pdfWorkerSrc(){
+  return window.__EAP_LIB_PDF ? "lib/pdf.worker.min.js" : "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 const OCR_DB='moulinette-eap-ocr';
 const OCR_CACHE_VERSION='tesseract-5.1.1-fra-scale2-v1';
 const OCR_PREF='moulinette-ocr-cache-enabled';
@@ -2104,7 +2128,7 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
    }
   }
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc();
   let pdf;
   let pwSaved=""; try{ pwSaved=$("pdf-pw").value||""; }catch(e){}
   try {
@@ -4579,6 +4603,7 @@ $v('export-confirm').onclick=async()=>{
  }catch(e){popup?.close();alert('Export impossible : '+e.message);console.error(e);}
  finally{button.disabled=false;}
 };
+window.restoreReferenceText=restoreReferenceText;
 
 })();
 </script>
@@ -5492,25 +5517,7 @@ $('tts-toggle').addEventListener('click',()=>{
  b.textContent='⏹ Arrêter la lecture';
  speechSynthesis.cancel();speechSynthesis.speak(u);
 });
-// --- rotation multi-clés API (session uniquement) ---
-let keyCursor439=0;
-const keyBlacklist439=new Map();
-function geminiKeys439(){
- const a=[];
- const main=String($('key')?($('key').value||''):'').trim();
- if(main.length>=20)a.push(main);
- const extraEl=$('keys-extra');
- const extra=String(extraEl?(extraEl.value||''):'').trim();
- for(const k of extra.split(/[;\n,]+/)){const t=k.trim();if(t.length>=20&&!a.includes(t))a.push(t);}
- return a;
-}
-function geminiKey439(){
- const keys=geminiKeys439();if(!keys.length)return '';
- const now=Date.now();
- const alive=keys.filter(k=>{const b=keyBlacklist439.get(k);return !(b&&b.until>now);});
- const pool=alive.length?alive:keys;
- return pool[keyCursor439++%pool.length];
-}
+// --- rotation multi-clés API déplacée dans le bloc principal (disponible dès le chargement) ---
 // --- tableau de bord quota (100 % local) ---
 function geminiTrack439(model,job,ok,status,inChars,outChars){
  try{

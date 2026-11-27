@@ -81,3 +81,9 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.23 : bannière « clé absente » corrigée (logique hidden inversée : elle apparaissait
   précisément quand une clé était renseignée) ; liste des fichiers non lus affichée en ligne
   sous la zone de dépôt (dépliable, avec la raison de chaque échec).
+- v4.3.24 : worker pdf.js avec secours CDN (en file:// sans lib/, tous les PDF échouaient :
+  « Setting up fake worker failed ») — lib/ locale si présente, sinon worker CDN.
+- v4.3.25 : fiche A4 réparée — restoreReferenceText était privée dans une IIFE (ReferenceError
+  « restoreReferenceText is not defined » au clic sur « Proposer la fiche ») : exposée via window ;
+  pool de clés (geminiKeys439/geminiKey439) remonté dans le bloc principal, sinon les blocs
+  suivants plantaient au chargement (refresh() top-level appelait geminiKeys439 avant sa définition).
