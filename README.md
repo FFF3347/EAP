@@ -108,3 +108,10 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   `docs/creer-pat-github-models.md` ; PAT blacklisté 10 min en cas de 401/403 (comme les clés
   Gemini), persistance « Mémoriser » étendue au token, compteur d'identifiants actifs dans le
   tableau de bord quota, bannière « clé absente » et garde-fous adaptés au fournisseur choisi.
+- v4.3.28 : autosave des saisies dans localStorage (précisions de l'agent, filtre d'années,
+  alias de citation par nom de fichier — restaurés au chargement) ; bouton ✉️ « Lettre
+  d'avancement + échéancier » (onglet Analyser) généré depuis les relevés + le dernier rapport,
+  enregistré dans l'historique et inclus dans les exports Word/PDF ; FAQ « Aide & dépannage »
+  intégrée et cherchable dans Réglages + infobulles ⓘ sur les options avancées ; tag de version
+  cliquable (changelog) + bouton 🔄 de vérification de la dernière version du dépôt via le token
+  GitHub (permission Contents → Read-only, résultat mis en cache 6 h).
