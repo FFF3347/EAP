@@ -61,3 +61,6 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.18 : rotation multi-clés API (clé principale + clés supplémentaires, une par ligne,
   session uniquement) — round-robin par requête, blacklist 10 min des clés invalides
   (401/403), compteur « clés actives » dans le panneau quota.
+- v4.3.19 : import de fichiers en file d'attente — un glisser-déposer pendant un import
+  en cours (ex. OCR d’un PDF scanné) n’est plus ignoré mais mis en attente puis traité ;
+  délai max de 180 s par fichier, statut explicite dans la zone de dépôt.

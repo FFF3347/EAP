@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.18</title>
+<title>Moulinette EAP V4.3.19</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
@@ -279,7 +279,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.18</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.19</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -1790,7 +1790,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.18';
+const APP_VERSION='4.3.19';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2102,20 +2102,26 @@ async function readExcel(file) {
     return '[FEUILLE EXCEL : '+name+']\n'+XLSX.utils.sheet_to_csv(ws,{FS:' | ',blankrows:false,raw:false});
   }).join('\n\n');
 }
+let importQueue439=[];
 async function handleFiles(list) {
-  if(bulkImport||busy||batchRunning||indexing||$("ocr-cache-clear").disabled)return;
   const files=Array.from(list||[]);
   if(!files.length)return;
+  if(busy||batchRunning||indexing){$("dstat").textContent="Import indisponible pendant un traitement en cours.";return;}
+  if(bulkImport){importQueue439.push(...files);$("dstat").textContent=importQueue439.length+" fichier(s) en attente d’import…";return;}
   bulkImport=true;
   const status=$("dstat"),cacheControl=$("ocr-cache-clear");
   let cachedOcr=0;
   cacheControl.disabled=true;
   try{
+    const readOne=f=>Promise.race([
+      (async()=>{ if(/\.pdf$/i.test(f.name))return await readPdf(f,()=>{cachedOcr++;}); if(/\.xlsx?$/i.test(f.name))return await readExcel(f); return await f.text(); })(),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("Délai de 180 s dépassé — fichier ignoré.")),180000))
+    ]);
     for(let i=0;i<files.length;i++){
       const f=files[i];
       status.textContent=`Import ${i+1}/${files.length} : ${f.name}`;
       try{
-        const t=/\.pdf$/i.test(f.name)?await readPdf(f,()=>{cachedOcr++;}):/\.xlsx?$/i.test(f.name)?await readExcel(f):await f.text();
+        const t=await readOne(f);
         if(t.trim().length<20)throw new Error("Aucun texte lisible (PDF scanné ?)");
         addDoc(f.name,t,/\.pdf$/i.test(f.name)?f:null);
       }catch(err){addMsg("err","Lecture de « "+f.name+" » impossible : "+err.message);}
@@ -2129,6 +2135,8 @@ async function handleFiles(list) {
     await Promise.allSettled(checks);
     refresh();
     status.textContent=`${docs.length} document(s) chargé(s) — ${docs.filter(d=>docIndex.has(d.id)).length} déjà indexé(s) en cache.`+(cachedOcr?` OCR réutilisé : ${cachedOcr} PDF.`:'');
+    const next=importQueue439.splice(0);
+    if(next.length){status.textContent=next.length+" fichier(s) en attente…";await handleFiles(next);}
   }
 }
 $("dfile").addEventListener("change", async e => { const l = [...e.target.files]; e.target.value = ""; await handleFiles(l); });
