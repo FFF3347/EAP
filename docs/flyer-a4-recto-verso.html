@@ -7,10 +7,10 @@
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
-  body { font-family: Arial, Helvetica, sans-serif; color: #162b3d; background: #ffffff; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #162b3d; background: #ffffff; font-size: 9pt; }
   .page {
     width: 210mm; height: 297mm;
-    padding: 11mm 14mm 10mm 14mm;
+    padding: 9mm 12mm 7mm 12mm;
     page-break-after: always;
     overflow: hidden;
     background: #ffffff;
@@ -18,31 +18,31 @@
   .page:last-child { page-break-after: auto; }
   .band {
     background: #12577b; color: #eaf6ff;
-    border-radius: 4mm; padding: 6mm 7mm; margin-bottom: 6mm;
+    border-radius: 4mm; padding: 4.5mm 6mm; margin-bottom: 4mm;
   }
-  .band h1 { margin: 0; font-size: 24pt; letter-spacing: .5pt; }
-  .band .tag { margin-top: 2mm; font-size: 10.5pt; color: #bfe6ff; }
+  .band h1 { margin: 0; font-size: 20pt; letter-spacing: .5pt; }
+  .band .tag { margin-top: 1.5mm; font-size: 9.3pt; color: #bfe6ff; line-height: 1.35; }
   .band .ver { float: right; font-size: 9pt; background: #0d3f5c; border-radius: 3mm; padding: 1.5mm 3mm; color: #9fd8f5; }
-  h2 { color: #12577b; font-size: 14pt; margin: 5mm 0 2.5mm 0; border-bottom: 1.5pt solid #a8c5d8; padding-bottom: 1.2mm; }
-  h2 .num { display: inline-block; background: #12577b; color: #fff; border-radius: 50%; width: 7mm; height: 7mm; line-height: 7mm; text-align: center; font-size: 10pt; margin-right: 2.5mm; }
+  h2 { color: #12577b; font-size: 12pt; margin: 3.2mm 0 1.8mm 0; border-bottom: 1.2pt solid #a8c5d8; padding-bottom: 1mm; }
+  h2 .num { display: inline-block; background: #12577b; color: #fff; border-radius: 50%; width: 6mm; height: 6mm; line-height: 6mm; text-align: center; font-size: 9pt; margin-right: 2mm; }
   .cols { display: flex; gap: 6mm; }
   .col { flex: 1; }
-  .card { border: 1pt solid #c9dcea; border-left: 3pt solid #38bdf8; border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 3.5mm; background: #f6fbfe; }
+  .card { border: 1pt solid #c9dcea; border-left: 3pt solid #38bdf8; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; background: #f6fbfe; }
   .card b.t { color: #0d4a6e; }
-  p, li { font-size: 9.8pt; line-height: 1.42; margin: 0 0 1.6mm 0; }
-  ul { margin: 0 0 1.6mm 0; padding-left: 5mm; }
-  code, .kbd { font-family: "Courier New", monospace; background: #eaf3f8; border: .5pt solid #b8d3e4; border-radius: 1.5mm; padding: 0 1.5mm; font-size: 9pt; }
-  .warn { background: #fff7e8; border: 1pt solid #f0d9a8; border-left: 3pt solid #e8a13c; border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 3.5mm; }
+  p, li { font-size: 9pt; line-height: 1.34; margin: 0 0 1.3mm 0; }
+  ul { margin: 0 0 1.3mm 0; padding-left: 4.5mm; }
+  code, .kbd { font-family: "Courier New", monospace; background: #eaf3f8; border: .5pt solid #b8d3e4; border-radius: 1.5mm; padding: 0 1.2mm; font-size: 8.2pt; }
+  .warn { background: #fff7e8; border: 1pt solid #f0d9a8; border-left: 3pt solid #e8a13c; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; }
   .warn b { color: #8a5a10; }
-  .ok { background: #effaf2; border: 1pt solid #bfe6c8; border-left: 3pt solid #3fae5f; border-radius: 2.5mm; padding: 3mm 4mm; margin-bottom: 3.5mm; }
+  .ok { background: #effaf2; border: 1pt solid #bfe6c8; border-left: 3pt solid #3fae5f; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; }
   .ok b { color: #1e7a3c; }
-  .foot { margin-top: 5mm; border-top: 1pt solid #c9dcea; padding-top: 2.5mm; font-size: 8.3pt; color: #526779; }
+  .foot { margin-top: 3.5mm; border-top: 1pt solid #c9dcea; padding-top: 2mm; font-size: 7.6pt; color: #526779; }
   table.steps { width: 100%; border-collapse: collapse; margin-top: 1mm; }
-  table.steps td { border: 1pt solid #c9dcea; padding: 2.6mm 3.5mm; font-size: 9.6pt; vertical-align: top; }
-  table.steps td.n { width: 9mm; background: #12577b; color: #fff; font-weight: bold; text-align: center; font-size: 12pt; }
+  table.steps td { border: 1pt solid #c9dcea; padding: 2mm 3mm; font-size: 8.8pt; vertical-align: top; line-height: 1.32; }
+  table.steps td.n { width: 8mm; background: #12577b; color: #fff; font-weight: bold; text-align: center; font-size: 11pt; }
   .qr-note { font-size: 8.5pt; color: #526779; }
-  .grid2 { display: flex; flex-wrap: wrap; gap: 3.5mm; }
-  .grid2 .card { flex: 1 1 44%; margin-bottom: 0; }
+  .grid2 { display: flex; flex-wrap: wrap; gap: 2.6mm; }
+  .grid2 .card { flex: 1 1 44%; margin-bottom: 0; font-size: 8.6pt; line-height: 1.3; }
   .pagebreak-note { display: none; }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -94,7 +94,7 @@
     <li>Le mode <b>Auto</b> (coché par défaut) relaie automatiquement sur un autre modèle en cas de surcharge — laisse-le activé.</li>
     <li>Plusieurs clés dans « Clés supplémentaires » = <b>rotation automatique</b> ; une clé invalide est écartée 10 min.</li>
     <li>Le <b>tableau de bord quota</b> (Réglages) compte tes appels du jour, les req/min, les tokens estimés et l'historique 7 jours — 100 % local.</li>
-    <li>Les erreurs 503 le soir (≈ 19 h–20 h) viennent de la <b>surcharge des serveurs Google</b>, pas de ton quota : attends quelques minutes, ou programme le lot à une heure fixe (option « programmer »), puis <b>« Reprendre les analyses interrompues »</b> — les lots déjà faits sont réutilisés.</li>
+    <li>Les 503 le soir (≈ 19–20 h) viennent de la <b>surcharge des serveurs Google</b>, pas de ton quota : attends un peu, ou programme le lot à heure fixe, puis <b>« Reprendre les analyses interrompues »</b> (les lots faits sont réutilisés).</li>
     <li>Pour aller plus vite : filtre les années, indexe une seule fois (cache), analyse chapitre par chapitre plutôt que « Lancer tout ».</li>
   </ul>
 
@@ -108,14 +108,14 @@
 
   <h2>Check-list « ça ne marche pas »</h2>
   <table class="steps">
-    <tr><td class="n">✓</td><td><b>« Clé API absente »</b> → colle la clé dans Réglages (la bannière doit disparaître aussitôt) ; coche « Mémoriser » pour la garder. Le tag en haut doit afficher <b>v4.3.26</b> (sinon tu ouvres une vieille copie).</td></tr>
-    <tr><td class="n">✓</td><td><b>Un fichier n'apparaît pas</b> → regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) et la liste <code>⚠ non lu(s)</code> dépliable : raison = mot de passe PDF (champ Réglages), OCR indisponible (connexion), ou délai 180 s dépassé.</td></tr>
-    <tr><td class="n">✓</td><td><b>PDF illisible / charabia</b> → .docx désormais lus proprement ; PDF scanné → laisser l'OCR finir (page par page) ; re-déposer le fichier si interrompu.</td></tr>
-    <tr><td class="n">✓</td><td><b>Rapport vide ou partiel</b> → onglet Analyser : « Rapport partiel » liste les chapitres à relancer ; « Reprendre les analyses interrompues » rejoue ce qui manque.</td></tr>
+    <tr><td class="n">✓</td><td><b>« Clé API absente »</b> → colle la clé dans Réglages (la bannière disparaît aussitôt) ; coche « Mémoriser » pour la garder. Le tag en haut doit afficher <b>v4.3.26</b> (sinon vieille copie).</td></tr>
+    <tr><td class="n">✓</td><td><b>Un fichier n'apparaît pas</b> → statut sous la zone de dépôt (<code>X/Y importé(s)</code>) + liste <code>⚠ non lu(s)</code> dépliable : mot de passe PDF (Réglages), OCR indisponible (connexion), ou délai 180 s dépassé.</td></tr>
+    <tr><td class="n">✓</td><td><b>PDF illisible</b> → .docx lus proprement ; PDF scanné → laisser l'OCR finir page par page ; re-déposer si interrompu.</td></tr>
+    <tr><td class="n">✓</td><td><b>Rapport partiel</b> → onglet Analyser : « Reprendre les analyses interrompues » rejoue ce qui manque.</td></tr>
     <tr><td class="n">✓</td><td><b>Fiche A4 en erreur</b> → Regénère (« Proposer la fiche avec Gemini ») ; vérifie qu'une clé valide est renseignée.</td></tr>
   </table>
 
-  <div class="warn"><b>Confidentialité.</b> Documents, clé, quotas, historique : tout reste dans le navigateur de cet appareil (session, ou localStorage si « Mémoriser » est coché). Les analyses partent vers Gemini uniquement au moment où tu les lances. Avant de partager l'ordinateur ou le fichier à quelqu'un : décoche « Mémoriser » et vide l'historique (bouton « Effacer »).</div>
+  <div class="warn"><b>Confidentialité.</b> Documents, clé, quotas, historique restent dans le navigateur de cet appareil (localStorage seulement si « Mémoriser » est coché). Les analyses partent vers Gemini uniquement quand tu les lances. Avant de partager le poste : décoche « Mémoriser » et vide l'historique (« Effacer »).</div>
 
   <div class="foot">Besoin d'aide ou d'une évolution ? → dépôt privé <code>github.com/FFF3347/EAP</code> (README : fonctionnement file:// vs localhost, changelog des versions, CI). Retours et captures d'écran appréciés. — Moulinette EAP v4.3.26 · recto-verso A4 · imprimer en « A4, marges par défaut, recto-verso ».</div>
 </div>
