@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.21</title>
+<title>Moulinette EAP V4.3.22</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
@@ -281,7 +281,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.21</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.22</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -407,6 +407,9 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
     <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale)</label>
     <textarea id="keys-extra" rows="2" placeholder="AIza…&#10;AIza…"></textarea>
+    <label class="chk"><input type="checkbox" id="key-remember"><span>Mémoriser la clé dans ce navigateur (stockage local de cet appareil uniquement)</span></label>
+    <label for="pdf-pw">Mot de passe des PDF protégés (optionnel, ex. portail RH)</label>
+    <input id="pdf-pw" type="password" autocomplete="off" placeholder="laisser vide si aucun">
     <details id="gemoptions"><summary>⚙ Options avancées (facultatif)</summary><label for="gmodel">Modèle</label>
     <div class="row"><select id="gmodel"></select><button id="grefresh" type="button" style="flex:none;width:44px" title="Actualiser la liste des modèles" aria-label="Actualiser la liste des modèles">↻</button></div>
     <input id="gmanual" placeholder="Nom du modèle, ex. gemini-3.8-flash" style="margin-top:6px" hidden>
@@ -424,7 +427,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <label for="gcap">Limite de contexte (milliers de tokens, 0 = aucune)</label>
     <input id="gcap" type="number" min="0" max="900" value="90">
     <p class="note">Les plus gros documents sont raccourcis pour tenir sous cette limite (quota « tokens par minute » du palier gratuit).</p>
-    <p class="note">La clé reste dans l’onglet (session) et n’est jamais écrite dans le fichier.</p>
+    <p class="note">Par défaut la clé ne dure que la session et n’est jamais écrite dans le fichier ; coche « Mémoriser » pour la conserver sur cet appareil (localStorage).</p>
     <details>
       <summary>Comment obtenir la clé (gratuit)</summary>
       <ol>
@@ -1792,7 +1795,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.21';
+const APP_VERSION='4.3.22';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -1887,11 +1890,32 @@ const $ = id => document.getElementById(id);
 let docs = [], msgs = [], busy = false, batchRunning = false, engine = null, loadedModel = "", loadedCtx = 8192, localCap = null;
 let docIndex = new Map(), indexing = false, indexAbort = false;
 
-try { $("key").value = sessionStorage.getItem("eap_key") || ""; } catch (e) {}
-$("key").addEventListener("input", () => { try { sessionStorage.setItem("eap_key", $("key").value); } catch (e) {} refresh(); });
-try { $("keys-extra").value = sessionStorage.getItem("eap_keys_extra") || ""; } catch (e) {}
-$("keys-extra").addEventListener("input", () => { try { sessionStorage.setItem("eap_keys_extra", $("keys-extra").value); } catch (e) {} quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); });
+let keyMemOn=false; try{ keyMemOn = localStorage.getItem("eap_key_mem")==="1"; }catch(e){}
+function persistMemKeys(){
+  try{
+    const kr=$("key-remember");
+    if(kr&&kr.checked){
+      localStorage.setItem("eap_key_mem","1");
+      localStorage.setItem("eap_key",$("key").value);
+      localStorage.setItem("eap_keys_extra",$("keys-extra").value);
+      localStorage.setItem("eap_pdf_pw",$("pdf-pw").value);
+    }else{
+      localStorage.removeItem("eap_key_mem");
+      localStorage.removeItem("eap_key");
+      localStorage.removeItem("eap_keys_extra");
+      localStorage.removeItem("eap_pdf_pw");
+    }
+  }catch(e){}
+}
+try{ const kr=$("key-remember"); if(kr) kr.checked=keyMemOn; }catch(e){}
+$("key-remember").addEventListener("change", persistMemKeys);
+try { $("key").value = sessionStorage.getItem("eap_key") || (keyMemOn?localStorage.getItem("eap_key"):"") || ""; } catch (e) {}
+$("key").addEventListener("input", () => { try { sessionStorage.setItem("eap_key", $("key").value); } catch (e) {} persistMemKeys(); refresh(); });
+try { $("keys-extra").value = sessionStorage.getItem("eap_keys_extra") || (keyMemOn?localStorage.getItem("eap_keys_extra"):"") || ""; } catch (e) {}
+$("keys-extra").addEventListener("input", () => { try { sessionStorage.setItem("eap_keys_extra", $("keys-extra").value); } catch (e) {} persistMemKeys(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); });
 $("keys-extra").addEventListener("change", () => { quotaContext(); modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); });
+try { $("pdf-pw").value = sessionStorage.getItem("eap_pdf_pw") || (keyMemOn?localStorage.getItem("eap_pdf_pw"):"") || ""; } catch (e) {}
+$("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_pdf_pw", $("pdf-pw").value); } catch (e) {} persistMemKeys(); });
 
 /* ---------- IA locale (WebLLM) ---------- */
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
@@ -2082,17 +2106,17 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
   pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
   let pdf;
+  let pwSaved=""; try{ pwSaved=$("pdf-pw").value||""; }catch(e){}
   try {
     pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
   } catch (e) {
     if (!e || e.name !== "PasswordException") throw e;
-    try { pdf = await pdfjsLib.getDocument({ data: bytes, password: "" }).promise; }
-    catch (e2) {
-      if (!e2 || e2.name !== "PasswordException") throw e2;
-      const pw = prompt("PDF protégé par mot de passe (« " + file.name + " »). Saisis le mot de passe :", "");
-      if (pw === null) throw new Error("PDF protégé : mot de passe requis.");
-      pdf = await pdfjsLib.getDocument({ data: bytes, password: pw }).promise;
+    const attempts = pwSaved ? ["", pwSaved] : [""];
+    for (const pw of attempts) {
+      try { pdf = await pdfjsLib.getDocument({ data: bytes, password: pw }).promise; break; }
+      catch (e2) { if (!e2 || e2.name !== "PasswordException") throw e2; }
     }
+    if (!pdf) throw new Error("PDF protégé par mot de passe — renseigne-le dans Réglages (champ « Mot de passe des PDF protégés »).");
   }
   let out = "";
   for (let i = 1; i <= pdf.numPages; i++) {
@@ -2141,7 +2165,7 @@ async function handleFiles(list) {
   if(bulkImport){importQueue439.push(...files);$("dstat").textContent=importQueue439.length+" fichier(s) en attente d’import…";return;}
   bulkImport=true;
   const status=$("dstat"),cacheControl=$("ocr-cache-clear");
-  let cachedOcr=0,added=0;
+  let cachedOcr=0,added=0,errs=0;
   cacheControl.disabled=true;
   try{
     const readOne=f=>{
@@ -2169,7 +2193,7 @@ async function handleFiles(list) {
         const t=await readOne(f);
         if(t.trim().length<20)throw new Error("Aucun texte lisible (PDF scanné ?)");
         addDoc(f.name,t,/\.pdf$/i.test(f.name)?f:null);added++;
-      }catch(err){addMsg("err","Lecture de « "+f.name+" » impossible : "+err.message);}
+      }catch(err){errs++;addMsg("err","Lecture de « "+f.name+" » impossible : "+err.message);}
     }
   }finally{
     bulkImport=false;
@@ -2179,7 +2203,7 @@ async function handleFiles(list) {
     const checks=pendingCacheChecks.splice(0);
     await Promise.allSettled(checks);
     refresh();
-    status.textContent=`${added}/${files.length} importé(s) dans ce lot — ${docs.length} document(s) au total — ${docs.filter(d=>docIndex.has(d.id)).length} déjà indexé(s) en cache.`+(cachedOcr?` OCR réutilisé : ${cachedOcr} PDF.`:'');
+    status.textContent=`${added}/${files.length} importé(s) dans ce lot — ${docs.length} document(s) au total — ${docs.filter(d=>docIndex.has(d.id)).length} déjà indexé(s) en cache.`+(errs?` ⚠ ${errs} fichier(s) non lu(s) — détails dans l’onglet Analyser`:'' )+(cachedOcr?` OCR réutilisé : ${cachedOcr} PDF.`:'');
     const next=importQueue439.splice(0);
     if(next.length){status.textContent=next.length+" fichier(s) en attente…";await handleFiles(next);}
   }

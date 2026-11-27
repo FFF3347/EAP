@@ -74,3 +74,8 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   (Y = fichiers réellement reçus par l’app) ; lecture des .docx (JSZip, local `lib/` + secours CDN,
   .docx ajouté au sélecteur) au lieu du ZIP brut ; PDF protégés par mot de passe : essai du mot de
   passe vide automatique puis invite de saisie (pdf.js PasswordException).
+- v4.3.22 : clé API mémorisable (case « Mémoriser » -> localStorage de l'appareil, opt-in ;
+  session prioritaire sinon) ; champ « Mot de passe des PDF protégés » dans Réglages, essayé
+  automatiquement (après le mot de passe vide) au lieu d'un prompt bloquant ; statut d'import
+  final avec « ⚠ N fichier(s) non lu(s) — détails dans l'onglet Analyser » pour ne plus manquer
+  les erreurs d'import invisibles depuis l'onglet Dossier.
