@@ -58,3 +58,6 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.17 : tableau de bord quota 100 % local (onglet Réglages) — appels du jour,
   req/min, tokens estimés entrée/sortie, répartition par modèle, historique 7 jours,
   alerte si rythme > 10 req/min, heure de réinit. du quota journalier.
+- v4.3.18 : rotation multi-clés API (clé principale + clés supplémentaires, une par ligne,
+  session uniquement) — round-robin par requête, blacklist 10 min des clés invalides
+  (401/403), compteur « clés actives » dans le panneau quota.
