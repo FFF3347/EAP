@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.20</title>
+<title>Moulinette EAP V4.3.21</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
 <script src="lib/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
+<script src="lib/jszip.min.js"></script>
+<script>if(!window.JSZip){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';document.head.appendChild(s);}</script>
 <style>
 .nexus-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 #nexus-detail[hidden]{display:none}
@@ -279,7 +281,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.20</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.21</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -300,7 +302,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <div class="drop" id="drop" role="button" tabindex="0" aria-label="Ajouter des fichiers PDF ou texte">
       <span class="ico" aria-hidden="true">📄</span><b>Glisser vos fichiers (PDF, texte, Excel)</b><small>ou cliquer pour parcourir</small>
     </div>
-    <input id="dfile" type="file" accept=".pdf,.txt,.md,.xlsx,.xls,.csv" multiple hidden>
+    <input id="dfile" type="file" accept=".pdf,.txt,.md,.xlsx,.xls,.csv,.docx" multiple hidden>
     <label for="dtext">Ou coller le texte</label>
     <textarea id="dtext" placeholder="Contenu du document…"></textarea>
     <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
@@ -1790,7 +1792,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.20';
+const APP_VERSION='4.3.21';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2079,7 +2081,19 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
   }
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
   pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
-  const pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+  let pdf;
+  try {
+    pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
+  } catch (e) {
+    if (!e || e.name !== "PasswordException") throw e;
+    try { pdf = await pdfjsLib.getDocument({ data: bytes, password: "" }).promise; }
+    catch (e2) {
+      if (!e2 || e2.name !== "PasswordException") throw e2;
+      const pw = prompt("PDF protégé par mot de passe (« " + file.name + " »). Saisis le mot de passe :", "");
+      if (pw === null) throw new Error("PDF protégé : mot de passe requis.");
+      pdf = await pdfjsLib.getDocument({ data: bytes, password: pw }).promise;
+    }
+  }
   let out = "";
   for (let i = 1; i <= pdf.numPages; i++) {
     if (signal && signal.aborted) throw new Error("Lecture interrompue (délai de 180 s sans progression).");
@@ -2099,6 +2113,18 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
   }
   return out;
 }
+async function readDocx(file) {
+  if (!window.JSZip) throw new Error('Lecteur Word indisponible : connexion nécessaire pour charger JSZip.');
+  const zip = await JSZip.loadAsync(await file.arrayBuffer());
+  const xml = await zip.file('word/document.xml').async('string');
+  return xml
+    .replace(/<\/w:p>/g, '\n')
+    .replace(/<w:tab[^>]*\/>/g, '\t')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+    .replace(/&amp;/g, '&');
+}
 async function readExcel(file) {
   if (!window.XLSX) throw new Error('Lecteur Excel indisponible : connexion nécessaire pour charger SheetJS.');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
@@ -2115,7 +2141,7 @@ async function handleFiles(list) {
   if(bulkImport){importQueue439.push(...files);$("dstat").textContent=importQueue439.length+" fichier(s) en attente d’import…";return;}
   bulkImport=true;
   const status=$("dstat"),cacheControl=$("ocr-cache-clear");
-  let cachedOcr=0;
+  let cachedOcr=0,added=0;
   cacheControl.disabled=true;
   try{
     const readOne=f=>{
@@ -2128,6 +2154,7 @@ async function handleFiles(list) {
           try{
             let t;
             if(/\.pdf$/i.test(f.name))t=await readPdf(f,()=>{cachedOcr++;},ctl.signal,arm);
+            else if(/\.docx$/i.test(f.name))t=await readDocx(f);
             else if(/\.xlsx?$/i.test(f.name))t=await readExcel(f);
             else t=await f.text();
             clearTimeout(timer);res(t);
@@ -2141,18 +2168,18 @@ async function handleFiles(list) {
       try{
         const t=await readOne(f);
         if(t.trim().length<20)throw new Error("Aucun texte lisible (PDF scanné ?)");
-        addDoc(f.name,t,/\.pdf$/i.test(f.name)?f:null);
+        addDoc(f.name,t,/\.pdf$/i.test(f.name)?f:null);added++;
       }catch(err){addMsg("err","Lecture de « "+f.name+" » impossible : "+err.message);}
     }
   }finally{
     bulkImport=false;
     cacheControl.disabled=false;
     refresh();
-    status.textContent=`Import terminé : ${docs.length} document(s) chargé(s). Vérification du cache d’index…`;
+    status.textContent=`Import terminé : ${added}/${files.length} document(s) importé(s) dans ce lot. Vérification du cache d’index…`;
     const checks=pendingCacheChecks.splice(0);
     await Promise.allSettled(checks);
     refresh();
-    status.textContent=`${docs.length} document(s) chargé(s) — ${docs.filter(d=>docIndex.has(d.id)).length} déjà indexé(s) en cache.`+(cachedOcr?` OCR réutilisé : ${cachedOcr} PDF.`:'');
+    status.textContent=`${added}/${files.length} importé(s) dans ce lot — ${docs.length} document(s) au total — ${docs.filter(d=>docIndex.has(d.id)).length} déjà indexé(s) en cache.`+(cachedOcr?` OCR réutilisé : ${cachedOcr} PDF.`:'');
     const next=importQueue439.splice(0);
     if(next.length){status.textContent=next.length+" fichier(s) en attente…";await handleFiles(next);}
   }

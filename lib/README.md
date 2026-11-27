@@ -1,7 +1,7 @@
 # lib/ — librairies locales (optionnel)
 
-L'application charge d'abord `lib/pdf.min.js`, `lib/pdf.worker.min.js` et
-`lib/xlsx.full.min.js` si présents ; sinon elle retombe automatiquement sur le CDN
+L'application charge d'abord `lib/pdf.min.js`, `lib/pdf.worker.min.js`,
+`lib/xlsx.full.min.js` et `lib/jszip.min.js` (lecture des .docx) si présents ; sinon elle retombe automatiquement sur le CDN
 (cdnjs.cloudflare.com), donc **ce dossier est optionnel**.
 
 Pour la remplir (une fois, depuis une machine en ligne) :

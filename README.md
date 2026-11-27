@@ -70,3 +70,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   qui rendait inopérants les boutons « Lancer tout » / « Stop ») ; import PDF : le délai de 180 s est
   réarmé à chaque progression OCR et annule réellement la lecture (AbortController), donc un PDF scanné
   lent n’est plus tu et ne bloque plus la file (plus de workers OCR fantômes).
+- v4.3.21 : import diagnostiqué et élargi — message final « X/Y importé(s) dans ce lot — N au total »
+  (Y = fichiers réellement reçus par l’app) ; lecture des .docx (JSZip, local `lib/` + secours CDN,
+  .docx ajouté au sélecteur) au lieu du ZIP brut ; PDF protégés par mot de passe : essai du mot de
+  passe vide automatique puis invite de saisie (pdf.js PasswordException).
