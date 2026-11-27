@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Flyer A4 recto-verso — Moulinette EAP</title>
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Arial, Helvetica, sans-serif; color: #162b3d; background: #ffffff; font-size: 9pt; }
+  .page {
+    width: 210mm; height: 297mm;
+    padding: 9mm 12mm 7mm 12mm;
+    page-break-after: always;
+    overflow: hidden;
+    background: #ffffff;
+  }
+  .page:last-child { page-break-after: auto; }
+  .band {
+    background: #12577b; color: #eaf6ff;
+    border-radius: 4mm; padding: 4.5mm 6mm; margin-bottom: 4mm;
+  }
+  .band h1 { margin: 0; font-size: 20pt; letter-spacing: .5pt; }
+  .band .tag { margin-top: 1.5mm; font-size: 9.3pt; color: #bfe6ff; line-height: 1.35; }
+  .band .ver { float: right; font-size: 9pt; background: #0d3f5c; border-radius: 3mm; padding: 1.5mm 3mm; color: #9fd8f5; }
+  h2 { color: #12577b; font-size: 12pt; margin: 3.2mm 0 1.8mm 0; border-bottom: 1.2pt solid #a8c5d8; padding-bottom: 1mm; }
+  h2 .num { display: inline-block; background: #12577b; color: #fff; border-radius: 50%; width: 6mm; height: 6mm; line-height: 6mm; text-align: center; font-size: 9pt; margin-right: 2mm; }
+  .cols { display: flex; gap: 6mm; }
+  .col { flex: 1; }
+  .card { border: 1pt solid #c9dcea; border-left: 3pt solid #38bdf8; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; background: #f6fbfe; }
+  .card b.t { color: #0d4a6e; }
+  p, li { font-size: 9pt; line-height: 1.34; margin: 0 0 1.3mm 0; }
+  ul { margin: 0 0 1.3mm 0; padding-left: 4.5mm; }
+  code, .kbd { font-family: "Courier New", monospace; background: #eaf3f8; border: .5pt solid #b8d3e4; border-radius: 1.5mm; padding: 0 1.2mm; font-size: 8.2pt; }
+  .warn { background: #fff7e8; border: 1pt solid #f0d9a8; border-left: 3pt solid #e8a13c; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; }
+  .warn b { color: #8a5a10; }
+  .ok { background: #effaf2; border: 1pt solid #bfe6c8; border-left: 3pt solid #3fae5f; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; }
+  .ok b { color: #1e7a3c; }
+  .foot { margin-top: 3.5mm; border-top: 1pt solid #c9dcea; padding-top: 2mm; font-size: 7.6pt; color: #526779; }
+  table.steps { width: 100%; border-collapse: collapse; margin-top: 1mm; }
+  table.steps td { border: 1pt solid #c9dcea; padding: 2mm 3mm; font-size: 8.8pt; vertical-align: top; line-height: 1.32; }
+  table.steps td.n { width: 8mm; background: #12577b; color: #fff; font-weight: bold; text-align: center; font-size: 11pt; }
+  .qr-note { font-size: 8.5pt; color: #526779; }
+  .grid2 { display: flex; flex-wrap: wrap; gap: 2.6mm; }
+  .grid2 .card { flex: 1 1 44%; margin-bottom: 0; font-size: 8.6pt; line-height: 1.3; }
+  .pagebreak-note { display: none; }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .page { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= RECTO ================= -->
+<div class="page">
+  <div class="band">
+    <span class="ver">v4.3.26</span>
+    <h1>Moulinette EAP</h1>
+    <div class="tag">Prépare ton entretien annuel (EA / EP / EAP) à partir de <b>tes propres documents</b> — CV, entretiens, fiche C01, PIF, CERNE, historique RPC… Analyse assistée par Google Gemini, rapports structurés, fiche A4 et exports.</div>
+  </div>
+
+  <h2><span class="num">1</span>Ouvrir l'application — 10 secondes</h2>
+  <p>Un seul fichier HTML : <b>double-clique sur <code>LH82SdlM-Moulinette_EAP_v4_3_26.html</code></b> (il s'ouvre dans ton navigateur). Aucun serveur, aucune installation, fonctionne hors ligne pour la lecture des documents. L'application s'ouvre sur l'onglet <b>Dossier</b> (puis <b>Analyser</b>, <b>Résultats</b>, <b>Réglages</b>).</p>
+
+  <h2><span class="num">2</span>Ta clé API Gemini (gratuite) — une fois</h2>
+  <p>Crée une clé gratuite sur <code>aistudio.google.com/apikey</code> (compte Google), puis colle-la dans <b>Réglages → « Clé API Gemini »</b>. La bannière « clé absente » disparaît immédiatement. Coche <b>« Mémoriser la clé dans ce navigateur »</b> pour la conserver d'une session à l'autre (elle reste sur cet appareil uniquement). Tu peux ajouter plusieurs clés (« Clés supplémentaires ») : elles tournent automatiquement en cas de quota atteint.</p>
+
+  <h2><span class="num">3</span>Déposer tes documents — tous d'un coup</h2>
+  <table class="steps">
+    <tr><td class="n">→</td><td><b>Glisse tous tes fichiers en une fois</b> dans la zone pointillée (ou clique pour choisir dans l'explorateur). Formats lus : <code>.pdf</code> <code>.docx</code> <code>.xlsx</code> <code>.txt</code> <code>.csv</code> <code>.md</code>.</td></tr>
+    <tr><td class="n">→</td><td>PDF scanné → <b>OCR automatique</b> (progression page par page, résultat mis en cache). PDF protégé par mot de passe → renseigne-le une fois dans <b>Réglages → « Mot de passe des PDF protégés »</b>.</td></tr>
+    <tr><td class="n">→</td><td>Vérifie le statut : <code>36/36 importé(s)</code>. Si des fichiers échouent : <code>⚠ N non lu(s)</code> → <b>liste dépliable sous la zone de dépôt</b> avec la raison de chaque échec.</td></tr>
+    <tr><td class="n">→</td><td>Chaque document a un <b>type et une année</b> détectés automatiquement — clique sur le type (ou le nom) pour corriger, ou définir un <b>alias de citation</b> (ex. « CERNE 2024 »). Filtre par années possible.</td></tr>
+  </table>
+
+  <h2><span class="num">4</span>Lancer l'analyse</h2>
+  <p>Onglet <b>Analyser</b> : choisis la perspective (<b>Salarié</b> ou <b>Manager</b>) puis lance chapitre par chapitre, ou <b>« Lancer tout »</b> (bouton ■ pour arrêter). Onglet <b>Résultats</b> : <b>fiche A4</b> (« Proposer la fiche avec Gemini »), rapports complets, <b>exports PDF / Word</b>, <b>simulation d'entretien</b> (mode jury + évaluation), <b>lecture vocale</b> du rapport (100 % locale). L'<b>historique</b> conserve tes analyses localement.</p>
+
+  <div class="ok"><b>100 % local par défaut.</b> Tes documents et ta clé restent dans le navigateur (stockage local). Seules les analyses sont envoyées à Gemini, avec ta clé, pour les produire. Avant de prêter ou partager l'appareil : décoche « Mémoriser » dans Réglages.</div>
+
+  <div class="foot">Moulinette EAP v4.3.26 · fichier unique, sans serveur · dépôt privé : github.com/FFF3347/EAP · page suivante : astuces, quotas et dépannage →</div>
+</div>
+
+<!-- ================= VERSO ================= -->
+<div class="page">
+  <div class="band">
+    <h1>Astuces, quotas &amp; dépannage</h1>
+    <div class="tag">La Moulinette EAP côté pratique — ce qui marche, ce qui coince, et comment reprendre.</div>
+  </div>
+
+  <h2>Quota Gemini atteint ou erreurs 503 / 429 ?</h2>
+  <ul>
+    <li>Le mode <b>Auto</b> (coché par défaut) relaie automatiquement sur un autre modèle en cas de surcharge — laisse-le activé.</li>
+    <li>Plusieurs clés dans « Clés supplémentaires » = <b>rotation automatique</b> ; une clé invalide est écartée 10 min.</li>
+    <li>Le <b>tableau de bord quota</b> (Réglages) compte tes appels du jour, les req/min, les tokens estimés et l'historique 7 jours — 100 % local.</li>
+    <li>Les 503 le soir (≈ 19–20 h) viennent de la <b>surcharge des serveurs Google</b>, pas de ton quota : attends un peu, ou programme le lot à heure fixe, puis <b>« Reprendre les analyses interrompues »</b> (les lots faits sont réutilisés).</li>
+    <li>Pour aller plus vite : filtre les années, indexe une seule fois (cache), analyse chapitre par chapitre plutôt que « Lancer tout ».</li>
+  </ul>
+
+  <h2>Avant l'entretien</h2>
+  <div class="grid2">
+    <div class="card"><b class="t">Fiche A4</b><br>Générée par Gemini à partir du dossier, relis et ajuste chaque ligne avant usage. Citations traçables : chaque fait est relié à un repère <code>[type année · l. n]</code> → « Passages cités » en fin de rapport.</div>
+    <div class="card"><b class="t">Synthèse exécutive</b><br>1ʳᵉ page du rapport : GF/NR (fiche C01), années sans EA/EP, et la ligne « à compléter » (poste, projet, 3 actions avec responsable + échéance).</div>
+    <div class="card"><b class="t">Simulation d'entretien</b><br>Mode jury : 5 questions posées par Gemini, réponses évaluées sur une grille (clarté / preuves / pertinence / honnêteté), progression enregistrée entre simulations.</div>
+    <div class="card"><b class="t">Lecture vocale</b><br>Bouton 🔊 « Lire le dernier rapport » — synthèse vocale du navigateur, aucune donnée envoyée.</div>
+  </div>
+
+  <h2>Check-list « ça ne marche pas »</h2>
+  <table class="steps">
+    <tr><td class="n">✓</td><td><b>« Clé API absente »</b> → colle la clé dans Réglages (la bannière disparaît aussitôt) ; coche « Mémoriser » pour la garder. Le tag en haut doit afficher <b>v4.3.26</b> (sinon vieille copie).</td></tr>
+    <tr><td class="n">✓</td><td><b>Un fichier n'apparaît pas</b> → statut sous la zone de dépôt (<code>X/Y importé(s)</code>) + liste <code>⚠ non lu(s)</code> dépliable : mot de passe PDF (Réglages), OCR indisponible (connexion), ou délai 180 s dépassé.</td></tr>
+    <tr><td class="n">✓</td><td><b>PDF illisible</b> → .docx lus proprement ; PDF scanné → laisser l'OCR finir page par page ; re-déposer si interrompu.</td></tr>
+    <tr><td class="n">✓</td><td><b>Rapport partiel</b> → onglet Analyser : « Reprendre les analyses interrompues » rejoue ce qui manque.</td></tr>
+    <tr><td class="n">✓</td><td><b>Fiche A4 en erreur</b> → Regénère (« Proposer la fiche avec Gemini ») ; vérifie qu'une clé valide est renseignée.</td></tr>
+  </table>
+
+  <div class="warn"><b>Confidentialité.</b> Documents, clé, quotas, historique restent dans le navigateur de cet appareil (localStorage seulement si « Mémoriser » est coché). Les analyses partent vers Gemini uniquement quand tu les lances. Avant de partager le poste : décoche « Mémoriser » et vide l'historique (« Effacer »).</div>
+
+  <div class="foot">Besoin d'aide ou d'une évolution ? → dépôt privé <code>github.com/FFF3347/EAP</code> (README : fonctionnement file:// vs localhost, changelog des versions, CI). Retours et captures d'écran appréciés. — Moulinette EAP v4.3.26 · recto-verso A4 · imprimer en « A4, marges par défaut, recto-verso ».</div>
+</div>
+
+</body>
+</html>
