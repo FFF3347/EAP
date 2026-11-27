@@ -81,3 +81,13 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.23 : bannière « clé absente » corrigée (logique hidden inversée : elle apparaissait
   précisément quand une clé était renseignée) ; liste des fichiers non lus affichée en ligne
   sous la zone de dépôt (dépliable, avec la raison de chaque échec).
+- v4.3.24 : worker pdf.js avec secours CDN — en file:// sans lib/, tous les PDF échouaient
+  (« Setting up fake worker failed ») ; lib/ locale si présente, sinon worker CDN cdnjs.
+- v4.3.25 : fiche A4 réparée (restoreReferenceText exposée via window — elle était privée dans une
+  IIFE) ; pool de clés remonté dans le bloc principal (les blocs suivants plantaient au chargement).
+- v4.3.26 : qualité des rapports — citations traçables (type + année + mot-clé du fichier, ex.
+  « Document 2024 · CERNE », alias éditable en cliquant le nom du document) ; détection Contrat CERNE /
+  Historique RPC ; registre strict par perspective (1re/3e personne) ; une seule section « Questions de
+  clarification » par rapport ; « [Source à confirmer] » plus jamais dans les en-têtes de tableaux ;
+  cellules « Non documenté » dédoublonnées en « — » ; synthèse exécutive en tête de rapport
+  (GF/NR C01, années sans EA/EP, fiche A4 si générée).

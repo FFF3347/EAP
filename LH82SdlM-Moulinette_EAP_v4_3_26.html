@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.23</title>
+<title>Moulinette EAP V4.3.26</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
 <script src="lib/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
@@ -281,7 +281,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.23</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <span class="version-tag">v4.3.26</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
   </div>
 
   
@@ -554,7 +554,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 </div>
 
 <script>
-const SYS = `Tu aides à préparer un entretien et à analyser un parcours professionnel dans la perspective choisie. Déduis le métier, le statut, le contexte de l’employeur et les souhaits professionnels à partir des seules pièces sélectionnées et des précisions explicitement saisies pour ce dossier. Si un élément manque, signale-le. Aucun statut, lieu, niveau, souhait de mobilité ou objectif professionnel n’est présumé. Les pièces peuvent inclure CV, entretiens, plans de formation, relevés de carrière, conventions et éléments de rémunération, selon le dossier. Interprète les sigles et grilles selon les pièces applicables. Ne généralise pas une règle d’un employeur. Cite le nom exact du fichier et le repère de chaque constat. Les dates de document, d’événement et de prise d’effet peuvent différer. Une absence de trace ne prouve pas qu’une action n’a pas eu lieu. Distingue faits, déclarations, appréciations et propositions. Réponds en français, sans LaTeX, avec jusqu’à trois questions si une clarification est utile.`;
+const SYS = `Tu aides à préparer un entretien et à analyser un parcours professionnel dans la perspective choisie. Déduis le métier, le statut, le contexte de l’employeur et les souhaits professionnels à partir des seules pièces sélectionnées et des précisions explicitement saisies pour ce dossier. Si un élément manque, signale-le. Aucun statut, lieu, niveau, souhait de mobilité ou objectif professionnel n’est présumé. Les pièces peuvent inclure CV, entretiens, plans de formation, relevés de carrière, conventions et éléments de rémunération, selon le dossier. Interprète les sigles et grilles selon les pièces applicables. Ne généralise pas une règle d’un employeur. Cite le nom exact du fichier et le repère de chaque constat. Les dates de document, d’événement et de prise d’effet peuvent différer. Une absence de trace ne prouve pas qu’une action n’a pas eu lieu. Distingue faits, déclarations, appréciations et propositions. Réponds en français, sans LaTeX, avec jusqu’à trois questions si une clarification est utile. Ne termine pas chaque chapitre par une section de questions générique : une seule section « Questions de clarification » par rapport, placée dans le dernier chapitre analysé.`;
 function isCv(doc){return doc.type==='CV'||/\bcv\b|curriculum/i.test(doc.name.replaceAll('_',' '));}
 let cachedSourceSignature='',cachedSourceDirectory;
 function sourceDirectory(){
@@ -569,11 +569,19 @@ function lineBlock(id,entry,start=0,end=entry.lines.length){
  return '[PIÈCE '+id+' · '+entry.doc.name+' · '+(entry.doc.year||'année inconnue')+']\n'+entry.lines.slice(start,end).map((line,i)=>(start+i+1)+'. '+anon(line)).join('\n');
 }
 const sourceInstruction='Après chaque fait vérifiable, cite [D2:L14] ou [D2:L14-L18], avec le vrai identifiant de pièce et les lignes exactes du texte extrait fournies. Cite séparément chaque pièce. N’utilise jamais une référence LOT, un numéro de segment seul ni une référence inventée. En l’absence de preuve précise, écris [Source à confirmer].';
+function docLabel(doc){
+ if(doc.alias&&String(doc.alias).trim())return String(doc.alias).trim();
+ const base=doc.type+(doc.year?' '+doc.year:'');
+ const n=doc.name.replace(/\.[a-z0-9]{2,5}$/i,'');
+ const kw=(n.match(/\b(CERNE|RPCM?|PIF|C01|CV|INSEE|contrat|brouillon|r[eé]cap|fiche pratique)\b/i)||[])[1];
+ const token=kw||(n.replace(/[_-]+/g,' ').split(/\s+/).find(w=>w.length>=5&&!/^\d+$/.test(w)&&!/^20\d\d$/.test(w))||'').slice(0,20);
+ return token?base+' · '+token:base;
+}
 function referenceDetails(id,start,end){
  const entry=sourceDirectory().get(id);
  const first=Number(start),last=Number(end||start);
  if(!entry||!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last<first||last>entry.lines.length||last-first>30||!entry.lines.slice(first-1,last).some(line=>line.trim()))return null;
- return {doc:entry.doc,first,last,id,label:entry.doc.type+(entry.doc.year?' '+entry.doc.year:'')+' · l. '+first+(last===first?'':'–'+last)};
+ return {doc:entry.doc,first,last,id,label:docLabel(entry.doc)+' · l. '+first+(last===first?'':'–'+last)};
 }
 function normalizeReport(text){
  return text.replace(/\[(?:PIÈCE\s+)?D\d+(?:\s+à\s+D\d+|[^\]\n]*)\]/gi,group=>{
@@ -590,7 +598,8 @@ function normalizeReport(text){
   }).join(' ');
  }).replace(/\[(?:LOT\s+\d+\s*\/\s*\d+\s*(?:[,;/]\s*(?:LOT\s+)?\d+\s*\/\s*\d+\s*)*)\]/gi,'[Source à confirmer]')
  .replace(/\b(\d+)\s+years?\b/gi,(_,n)=>n+' '+(n==='1'?'an':'ans'))
- .replace(/\[(D\d+):L(\d+)(?:\s*[-–]\s*L?(\d+))?\]/gi,(ref,id,a,b)=>referenceDetails(id.toUpperCase(),a,b)?ref:'[Source à confirmer]');
+ .replace(/\[(D\d+):L(\d+)(?:\s*[-–]\s*L?(\d+))?\]/gi,(ref,id,a,b)=>referenceDetails(id.toUpperCase(),a,b)?ref:'[Source à confirmer]')
+ .replace(/^(\|.*)$(?=\n\|[\s\-:|]+\|)/gm,(m,g)=>g.replace(/\s*\[Source à confirmer\]/gi,''));
 }
 function visibleReferences(root,registry){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
@@ -1176,7 +1185,7 @@ function disposeC01Pdf437(pdf){
 }
 async function openC01Pdf436(doc,signal){
  if(!window.pdfjsLib)throw new Error('Le lecteur PDF est indisponible.');
- pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';
+ pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerSrc();
  const data=await c01Await437(doc.pdfFile.arrayBuffer(),signal);
  signal?.throwIfAborted();
  const task=pdfjsLib.getDocument({data});
@@ -1795,12 +1804,12 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.23';
+const APP_VERSION='4.3.26';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
- employee:'PERSPECTIVE SALARIÉ : aide le salarié à comprendre son parcours, présenter ses réalisations, préparer ses demandes et questions. Parle à la première personne lorsque la demande le justifie. Ne présume pas de ses souhaits.',
- manager:'PERSPECTIVE MANAGER : prépare un entretien équilibré, factuel et respectueux, à partir des mêmes documents. Distingue résultats établis, sujets à discuter, accompagnement et engagements à suivre. Ne produis aucune notation automatique, décision de rémunération ou jugement personnel. Ne transforme pas une absence de trace en faute du salarié. La décision finale appartient aux personnes habilitées.'
+ employee:'PERSPECTIVE SALARIÉ : aide le salarié à comprendre son parcours, présenter ses réalisations, préparer ses demandes et questions. Registre strict : toujours première personne (je, mon, ma), jamais de tutoiement. Ne présume pas de ses souhaits.',
+ manager:'PERSPECTIVE MANAGER : prépare un entretien équilibré, factuel et respectueux, à partir des mêmes documents. Registre strict : toujours troisième personne (le salarié), jamais de tutoiement. Distingue résultats établis, sujets à discuter, accompagnement et engagements à suivre. Ne produis aucune notation automatique, décision de rémunération ou jugement personnel. Ne transforme pas une absence de trace en faute du salarié. La décision finale appartient aux personnes habilitées.'
 };
 const payKey432='moulinette-eap-v432-pay';
 function payOptions432(){
@@ -1917,6 +1926,27 @@ $("keys-extra").addEventListener("change", () => { quotaContext(); modelLoadProm
 try { $("pdf-pw").value = sessionStorage.getItem("eap_pdf_pw") || (keyMemOn?localStorage.getItem("eap_pdf_pw"):"") || ""; } catch (e) {}
 $("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_pdf_pw", $("pdf-pw").value); } catch (e) {} persistMemKeys(); });
 
+// --- rotation multi-clés API (session uniquement) ---
+let keyCursor439=0;
+const keyBlacklist439=new Map();
+function geminiKeys439(){
+ const a=[];
+ const main=String($('key')?($('key').value||''):'').trim();
+ if(main.length>=20)a.push(main);
+ const extraEl=$('keys-extra');
+ const extra=String(extraEl?(extraEl.value||''):'').trim();
+ for(const k of extra.split(/[;\n,]+/)){const t=k.trim();if(t.length>=20&&!a.includes(t))a.push(t);}
+ return a;
+}
+function geminiKey439(){
+ const keys=geminiKeys439();if(!keys.length)return '';
+ const now=Date.now();
+ const alive=keys.filter(k=>{const b=keyBlacklist439.get(k);return !(b&&b.until>now);});
+ const pool=alive.length?alive:keys;
+ return pool[keyCursor439++%pool.length];
+}
+
+
 /* ---------- IA locale (WebLLM) ---------- */
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 function setProv() {
@@ -1965,6 +1995,8 @@ function detect(name, text) {
   else if (/\bC01\b|carri[eè]re/i.test(n)) type = "Fiche C01";
   else if (/\bPIF\b|plan individuel/i.test(n)) type = "PIF";
   else if (/\bCV\b/i.test(n)) type = "CV";
+  else if (/\bCERNE\b|contrat d.engagements/i.test(n)) type = "Contrat CERNE";
+  else if (/RPCM|\br[eé]cap\b/i.test(n)) type = "Historique RPC";
   else if (/Entretien professionnel/i.test(head)) type = "EP";
   else if (/appréciation/i.test(head)) type = "EA";
   if (type === "EA" && /Professionnalisation/i.test(text) && /Appréciation/i.test(text)) type = "EA+EP";
@@ -2058,6 +2090,9 @@ async function ocrPdf(pdf, name, signal=null, onProgress=null) {
     $("dstat").textContent = "";
   }
 }
+function pdfWorkerSrc(){
+  return window.__EAP_LIB_PDF ? "lib/pdf.worker.min.js" : "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+}
 const OCR_DB='moulinette-eap-ocr';
 const OCR_CACHE_VERSION='tesseract-5.1.1-fra-scale2-v1';
 const OCR_PREF='moulinette-ocr-cache-enabled';
@@ -2104,7 +2139,7 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
    }
   }
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
-  pdfjsLib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+  pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc();
   let pdf;
   let pwSaved=""; try{ pwSaved=$("pdf-pw").value||""; }catch(e){}
   try {
@@ -2251,7 +2286,9 @@ function renderDocs() {
     };
     t.onkeydown = e => { if (e.key === "Enter") t.click(); };
     const n = document.createElement("span"); n.className = "n";
-    n.textContent = d.name + " (" + d.text.length.toLocaleString("fr-FR") + " car.)" + (d.short ? " : peu de texte lu, PDF scanné ?" : d.unsure ? " : à vérifier" : "");
+    n.textContent = d.name + " (" + d.text.length.toLocaleString("fr-FR") + " car.)" + (d.short ? " : peu de texte lu, PDF scanné ?" : d.unsure ? " : à vérifier" : "") + (d.alias ? " · alias « " + d.alias + " »" : "");
+    n.style.cursor = "pointer"; n.title = "Cliquer pour définir un alias de citation";
+    n.onclick = () => { if (busy||batchRunning||indexing) return; const v = prompt("Alias de citation pour « " + d.name + " » (vide = automatique) :", d.alias || ""); if (v === null) return; d.alias = v.trim(); docIndex.delete(d.id); refresh(); };
     const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Retirer " + d.name);
     b.disabled=busy||batchRunning||indexing;
     b.onclick = () => { if(busy||batchRunning||indexing)return;docs = docs.filter(x => x.id !== d.id); docIndex.delete(d.id); refresh(); };
@@ -2323,11 +2360,12 @@ function normalizeTables431(src){
   for(let k=j+1;k<lines.length;k++){
    if(!lines[k].trim())continue;
    if(separator.test(lines[k])||!lines[k].includes('|')||canon(lines[k]).split('|').length!==width)break;
-   output.push(canon(lines[k]));i=k;
+   output.push(dedupeNonDoc431(canon(lines[k])));i=k;
   }
  }
  return output.join('\n');
 }
+function dedupeNonDoc431(row){const cells=row.split('|');let seen=false;return cells.map(c=>{if(/^\s*non document/i.test(c)){if(seen)return ' — ';seen=true;}return c;}).join('|');}
 function hasRpcTable431(text){
  const lines=normalizeTables431(text).split('\n');
  return lines.some((line,i)=>/^\|/.test(line)&&/vers|perç|reçu/i.test(line)&&/exercice|performance|année/i.test(line)&&/^\|\s*:?-/.test(lines[i+1]||'')&&/^\|/.test(lines[i+2]||'')&&(lines[i+2].match(/\|/g)||[]).length===(line.match(/\|/g)||[]).length);
@@ -4478,6 +4516,12 @@ function reportHtml(filename,only=false,draft={}){
  const cover=hasSummary?summarySection(draft,role,citationMode):'';
  try{
  if(!only){
+  {const gf=gfInfo(),ys=[],by={EA:new Set(),EP:new Set()};for(const d of pick()){const y=+d.year;if(!y)continue;ys.push(y);d.type.split('+').forEach(k=>{if(by[k])by[k].add(y);});}
+   const rows=['<p class="caption">Édit le '+new Date().toLocaleString('fr-FR')+' · '+pick().length+' document(s) sélectionné(s) · Perspective '+role+' · '+(hasSummary?'fiche A4 incluse (section ci-après)':'fiche A4 non générée')+'.</p>'];
+   if(gf)rows.push('<p><strong>GF / NR (fiche C01) :</strong> GF '+gf.gf+', NR '+gf.nr+(gf.year?' · '+gf.year:'')+' — à vérifier sur la pièce.</p>');
+   if(ys.length){const mn=Math.min(...ys),mx=Math.max(...ys);for(const k of ['EA','EP']){const miss=[];for(let y=mn;y<=mx;y++)if(!by[k].has(y))miss.push(y);rows.push('<p><strong>Années sans '+k+' ('+mn+'–'+mx+') :</strong> '+(miss.join(', ')||'aucune')+'.</p>');}}
+   rows.push('<p class="caption">À compléter avant l’entretien : poste actuel, projet professionnel, 3 actions prioritaires (responsable + échéance).</p>');
+   sections.push('<section class="report-section exec-summary"><h2>Synthèse exécutive</h2>'+rows.join('')+'</section>');}
  if(opts.some(k=>!['analyses','sources'].includes(k)&&selected(k))){$v('career-filter').value='all';renderVisuals();}
  if(selected('analyses')){
   const items=reportOutline(currentRole);
@@ -4579,6 +4623,7 @@ $v('export-confirm').onclick=async()=>{
  }catch(e){popup?.close();alert('Export impossible : '+e.message);console.error(e);}
  finally{button.disabled=false;}
 };
+window.restoreReferenceText=restoreReferenceText;
 
 })();
 </script>
@@ -5492,25 +5537,7 @@ $('tts-toggle').addEventListener('click',()=>{
  b.textContent='⏹ Arrêter la lecture';
  speechSynthesis.cancel();speechSynthesis.speak(u);
 });
-// --- rotation multi-clés API (session uniquement) ---
-let keyCursor439=0;
-const keyBlacklist439=new Map();
-function geminiKeys439(){
- const a=[];
- const main=String($('key')?($('key').value||''):'').trim();
- if(main.length>=20)a.push(main);
- const extraEl=$('keys-extra');
- const extra=String(extraEl?(extraEl.value||''):'').trim();
- for(const k of extra.split(/[;\n,]+/)){const t=k.trim();if(t.length>=20&&!a.includes(t))a.push(t);}
- return a;
-}
-function geminiKey439(){
- const keys=geminiKeys439();if(!keys.length)return '';
- const now=Date.now();
- const alive=keys.filter(k=>{const b=keyBlacklist439.get(k);return !(b&&b.until>now);});
- const pool=alive.length?alive:keys;
- return pool[keyCursor439++%pool.length];
-}
+// --- rotation multi-clés API déplacée dans le bloc principal (disponible dès le chargement) ---
 // --- tableau de bord quota (100 % local) ---
 function geminiTrack439(model,job,ok,status,inChars,outChars){
  try{
