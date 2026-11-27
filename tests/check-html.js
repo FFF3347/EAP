@@ -58,7 +58,7 @@ function extract(name, text) {
   return text.slice(start, k + 1);
 }
 const block0 = blocks.find(b => b.includes('const SYS')) || blocks[0]; // bloc principal de l'app
-const names = ['indexDailyQuota', 'quotaInfo', 'nextGeminiQuotaDay', 'geminiRetryDelay', 'geminiDisposition', 'geminiCooldown439', 'geminiWait', 'geminiCandidates', 'routeGemini', 'persistGeminiState439', 'restoreGeminiState439', 'geminiRecord439'];
+const names = ['indexDailyQuota', 'quotaInfo', 'nextGeminiQuotaDay', 'geminiRetryDelay', 'geminiDisposition', 'geminiCooldown439', 'geminiWait', 'geminiCandidates', 'providerMode427', 'providerLabel427', 'ghPat427', 'ghModels427', 'modelProvider427', 'provLabel427', 'anyKeyConfigured427', 'routeGemini', 'persistGeminiState439', 'restoreGeminiState439', 'geminiRecord439'];
 const funcs = names.map(n => extract(n, block0));
 const harness = `
 var ctrl=null, lastGeminiCall=0, manualGemini430='';
@@ -68,6 +68,7 @@ const geminiAvailability=new Map(), geminiWorkingModel=new Map(), geminiFailures
 let autoFlag=true;
 const localStorage={store:{},getItem(k){return k in this.store?this.store[k]:null},setItem(k,v){this.store[k]=String(v)},removeItem(k){delete this.store[k]}};
 const $=id=>({value:id==='indexpace'?'0':'',checked:id==='gfb'?autoFlag:false,textContent:'',hidden:false});
+const geminiKeys439=()=>['AIzaTESTKEY1234567890'], keyBlacklist439=new Map();
 const quotaContext=()=>{}, geminiNotice=()=>{}, renderGeminiHealth439=()=>{};
 const ensureGeminiModel=async()=>'gemini-3.8-flash', c01Await437=async x=>x;
 const window={};
