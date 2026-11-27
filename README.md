@@ -34,6 +34,9 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 
 - `LH82SdlM-Moulinette_EAP_vX_Y_Z.html` : l'application (version dans `APP_VERSION`).
 - `lib/` : librairies locales optionnelles (voir `lib/README.md`, remplir via `tools/fetch-libs.sh`) ; sinon secours automatique sur le CDN.
+- `docs/flyer-a4-recto-verso.html` : flyer A4 recto-verso imprimable (2 pages A4 exactes, sans ressource
+  externe) pour accompagner un premier utilisateur : prise en main en 4 étapes (recto) + astuces,
+  quotas, confidentialité et check-list dépannage (verso).
 - `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
   logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
 - `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
