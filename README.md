@@ -74,3 +74,10 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   (Y = fichiers réellement reçus par l’app) ; lecture des .docx (JSZip, local `lib/` + secours CDN,
   .docx ajouté au sélecteur) au lieu du ZIP brut ; PDF protégés par mot de passe : essai du mot de
   passe vide automatique puis invite de saisie (pdf.js PasswordException).
+- v4.3.22 : clé API mémorisable (case « Mémoriser » -> localStorage de l'appareil, opt-in ;
+  session prioritaire sinon) ; champ « Mot de passe des PDF protégés » dans Réglages, essayé
+  automatiquement (après le mot de passe vide) au lieu d'un prompt bloquant ; statut d'import
+  final avec « ⚠ N fichier(s) non lu(s) » pour ne plus manquer les rejets.
+- v4.3.23 : bannière « clé absente » corrigée (logique hidden inversée : elle apparaissait
+  précisément quand une clé était renseignée) ; liste des fichiers non lus affichée en ligne
+  sous la zone de dépôt (dépliable, avec la raison de chaque échec).
