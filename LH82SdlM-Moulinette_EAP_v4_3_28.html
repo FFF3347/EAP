@@ -151,6 +151,10 @@ aside{background:linear-gradient(180deg,#10243c,#0d192b);box-shadow:4px 0 30px r
 .top{background:#101e34ed;backdrop-filter:blur(14px);border-bottom:1px solid #2b4668}
 .logo.exec-logo{background:linear-gradient(140deg,#143f68,#0b2543);color:#d8f7ff;border:1px solid #287ca7;box-shadow:0 0 20px #1ac9ff26}
 .version-tag{font-size:11px;color:#8cdef6;border:1px solid #397392;border-radius:20px;padding:2px 7px;vertical-align:middle}
+.vercheck{cursor:pointer;background:none;font-size:11px}
+.vercheck:hover{border-color:#8cdef6}
+.verstat{font-size:10px;color:#8cdef6;font-weight:400}
+.hint{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;margin-left:5px;border-radius:50%;border:1px solid currentColor;font-size:10px;line-height:1;opacity:.7;cursor:help;vertical-align:middle}
 .exec-sub{font-size:11px;color:#88a9c7;font-weight:500}
 button,.viz-card,.msg{transition:background-color .18s ease,border-color .18s ease,transform .18s ease}
 button:hover{border-color:#3aa5d1}
@@ -281,7 +285,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <span class="version-tag">v4.3.26</span></h1><p class="sub">Gemini · analyse documentaire approfondie</p></div>
+    <div><h1>Moulinette EAP <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (utilise le token GitHub des réglages)">🔄</button></h1><p class="sub">Gemini · GitHub Models · analyse documentaire approfondie · <span id="verstat" class="verstat" role="status"></span></p></div>
   </div>
 
   
@@ -357,6 +361,8 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <h2>Analyses</h2>
     <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
     <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
+    <button id="advletter" type="button" style="width:100%;margin-top:6px">✉️ Lettre d’avancement + échéancier</button>
+    <p class="note" id="advletter-status" role="status" aria-live="polite"></p>
     <details id="schedule-details" style="margin-top:6px"><summary>⏰ Programmer le lancement à une heure</summary>
       <label for="sched-time">Heure de lancement</label>
       <input id="sched-time" type="time" value="22:00">
@@ -412,7 +418,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <div id="ghblock427" hidden>
         <label for="gh-pat">Token GitHub (PAT « fine-grained », permission « Models » en lecture)</label>
         <input id="gh-pat" type="password" autocomplete="off" placeholder="github_pat_…">
-        <label for="gh-models427">Modèles GitHub Models (un par ligne, ordre de relais)</label>
+        <label for="gh-models427">Modèles GitHub Models (un par ligne, ordre de relais) <span class="hint" title="Identifiants du catalogue GitHub Models (ex. openai/gpt-4o). En cas de 429 ou 404, le modèle suivant de la liste est essayé automatiquement.">ⓘ</span></label>
         <textarea id="gh-models427" rows="2" placeholder="openai/gpt-4o&#10;openai/gpt-4o-mini&#10;openai/gpt-4.1-mini"></textarea>
         <div class="row"><button type="button" id="gh-test427">Tester le token</button><span class="note" id="gh-stat427" role="status" aria-live="polite"></span></div>
         <details>
@@ -420,7 +426,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
           <ol>
             <li>Connecte-toi sur <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>, puis <b>Fine-grained tokens → Generate new token</b>.</li>
             <li>Nom : <code>Moulinette EAP</code> ; expiration : <b>90 jours</b> (recommandé).</li>
-            <li>Repository access : <b>All repositories</b> (ce token ne servira qu’aux modèles).</li>
+            <li>Repository access : <b>All repositories</b> + permission <b>Contents → Read-only</b> (« Contents » sert uniquement au bouton 🔄 de vérification de version ; <b>Models → Read-only</b> ci-dessous reste requis pour l’IA).</li>
             <li>Dans <b>Account permissions</b>, mets <b>Models → Read-only</b>.</li>
             <li>Clique <b>Generate token</b>, copie la valeur affichée <b>une seule fois</b> (préfixe <code>github_pat_</code>) et colle-la dans le champ ci-dessus.</li>
           </ol>
@@ -429,10 +435,10 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       </div>
       <label for="key">Clé API Gemini</label>
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
-    <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale)</label>
+    <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale) <span class="hint" title="Plusieurs clés = rotation par requête ; une clé invalide (401/403) est ignorée 10 min. Persistées uniquement si « Mémoriser » est coché.">ⓘ</span></label>
     <textarea id="keys-extra" rows="2" placeholder="AIza…&#10;AIza…"></textarea>
     <label class="chk"><input type="checkbox" id="key-remember"><span>Mémoriser la clé dans ce navigateur (stockage local de cet appareil uniquement)</span></label>
-    <label for="pdf-pw">Mot de passe des PDF protégés (optionnel, ex. portail RH)</label>
+    <label for="pdf-pw">Mot de passe des PDF protégés (optionnel, ex. portail RH) <span class="hint" title="Essayé automatiquement (après le mot de passe vide) sur les PDF protégés. Session uniquement, sauf « Mémoriser ».">ⓘ</span></label>
     <input id="pdf-pw" type="password" autocomplete="off" placeholder="laisser vide si aucun">
     <details id="gemoptions"><summary>⚙ Options avancées (facultatif)</summary><label for="gmodel">Modèle</label>
     <div class="row"><select id="gmodel"></select><button id="grefresh" type="button" style="flex:none;width:44px" title="Actualiser la liste des modèles" aria-label="Actualiser la liste des modèles">↻</button></div>
@@ -447,8 +453,8 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       </div>
       <p id="gem-probe-result439" class="note">Le test envoie uniquement « Réponds OK » à Gemini (aucune pièce RH). Il consomme une requête API et n'est jamais lancé automatiquement.</p>
     </details>
-    <label class="chk"><input type="checkbox" id="gfb" checked><span>Mode Auto · choisir et relayer les modèles Gemini</span></label><p class="note">Décoche pour imposer le modèle choisi. En Auto, Flash-Lite est privilégié pour l’indexation et Flash pour les analyses.</p>
-    <label for="gcap">Limite de contexte (milliers de tokens, 0 = aucune)</label>
+    <label class="chk"><input type="checkbox" id="gfb" checked><span>Mode Auto · choisir et relayer les modèles Gemini</span> <span class="hint" title="En Auto, le routeur choisit et relaie les modèles disponibles (Gemini, puis GitHub Models si un PAT est renseigné). Décoche pour imposer le modèle choisi.">ⓘ</span></label><p class="note">Décoche pour imposer le modèle choisi. En Auto, Flash-Lite est privilégié pour l’indexation et Flash pour les analyses.</p>
+    <label for="gcap">Limite de contexte (milliers de tokens, 0 = aucune) <span class="hint" title="Les documents trop volumineux sont raccourcis pour tenir sous cette limite (quota « tokens par minute » du palier gratuit). 0 = aucune limite.">ⓘ</span></label>
     <input id="gcap" type="number" min="0" max="900" value="90">
     <p class="note">Les plus gros documents sont raccourcis pour tenir sous cette limite (quota « tokens par minute » du palier gratuit).</p>
     <p class="note">Par défaut la clé ne dure que la session et n’est jamais écrite dans le fichier ; coche « Mémoriser » pour la conserver sur cet appareil (localStorage).</p>
@@ -468,6 +474,29 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
   </details>
     <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter. Avec GitHub Models, mêmes précautions : les contenus envoyés transitent par le fournisseur choisi (GitHub/Azure), uniquement quand tu lances une analyse.</div>
     </div>
+  </section>
+
+  <section id="faq-section">
+    <details id="faq-panel" open>
+      <summary>❓ Aide &amp; dépannage (FAQ cherchable)</summary>
+      <input id="faq-search" placeholder="Rechercher dans la FAQ… (ex. 503, mot de passe, CORS, quota)" aria-label="Rechercher dans la FAQ">
+      <div id="faq-list">
+        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini <b>ou</b> ton token GitHub (PAT) dans Réglages → fournisseur d’IA. La bannière disparaît dès qu’un identifiant valide est saisi. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
+        <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : mot de passe PDF manquant (champ Réglages), OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
+        <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
+        <details class="faq-item"><summary>PDF protégé par mot de passe</summary><p>Renseigne-le une seule fois dans Réglages → « Mot de passe des PDF protégés ». L’appli essaie d’abord le mot de passe vide automatiquement.</p></details>
+        <details class="faq-item"><summary>Erreurs 503 / 429, surtout le soir (≈ 19–20 h)</summary><p>Côté Gemini, c’est la surcharge des serveurs Google, pas ton quota. Passe le fournisseur en <b>Auto</b> (relais automatique sur GitHub Models si un PAT est renseigné), programme le lot à heure fixe, puis « Reprendre les analyses interrompues » — les lots faits sont réutilisés.</p></details>
+        <details class="faq-item"><summary>Quota GitHub Models atteint (429)</summary><p>Les gros modèles sont bridés (~10 req/min, ~50 req/jour). Mets des petits modèles en tête de liste (ex. <code>openai/gpt-4o-mini</code>) : le routeur relaie automatiquement sur le modèle suivant.</p></details>
+        <details class="faq-item"><summary>Rapport partiel / analyse interrompue</summary><p>Onglet Analyser → « ↻ Reprendre les analyses interrompues » : seuls les chapitres manquants sont rejoués.</p></details>
+        <details class="faq-item"><summary>La fiche A4 est en erreur</summary><p>Regénère-la (« Proposer la fiche avec Gemini ») et vérifie qu’un identifiant valide est renseigné. Tu peux aussi la remplir à la main (dépliable « Modifier la fiche A4 »).</p></details>
+        <details class="faq-item"><summary>Rien ne répond / erreur réseau depuis le fichier ouvert en double-clic (file://)</summary><p>Certains navigateurs bloquent les appels cross-origin en <code>file://</code>. Solution : lance un petit serveur local dans le dossier de l’app (<code>python -m http.server 8000</code>) puis ouvre <code>http://localhost:8000/…</code>. Sinon, vérifie la connexion.</p></details>
+        <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Fournisseur « Auto » = relais croisé Gemini ↔ GitHub Models. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
+        <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
+        <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (nécessite le token GitHub avec « Contents → Read-only »).</p></details>
+        <details class="faq-item"><summary>Alias de citation d’un document</summary><p>Clique sur le nom d’un document dans la liste : l’alias est réutilisé dans les citations (ex. « CERNE 2024 ») et mémorisé d’une session à l’autre.</p></details>
+      </div>
+      <p class="note">Docs aussi dans le dépôt privé : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (créer le token GitHub).</p>
+    </details>
   </section>
 
   <section>
@@ -1828,7 +1857,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.27';
+const APP_VERSION='4.3.28';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2082,6 +2111,55 @@ async function ghTestPat427(){
 }
 
 
+/* ---------- autosave des saisies (v4.3.28) : précisions, filtre d'années, alias ---------- */
+function aliasAuto428(){try{return JSON.parse(localStorage.getItem('eap_alias_auto')||'{}')||{}}catch(e){return{}}}
+function aliasAutoSave428(name,alias){try{const m=aliasAuto428();if(alias)m[name]=alias;else delete m[name];localStorage.setItem('eap_alias_auto',JSON.stringify(m));}catch(e){}}
+let factsSaveTimer428=null;
+function autosaveInit428(){
+ try{ const f=localStorage.getItem('eap_facts_auto'); if(f!==null) $('facts').value=f; }catch(e){}
+ $('facts').addEventListener('input',()=>{clearTimeout(factsSaveTimer428);factsSaveTimer428=setTimeout(()=>{try{localStorage.setItem('eap_facts_auto',$('facts').value)}catch(e){}},600);});
+ try{ const y=localStorage.getItem('eap_yrs_auto'); if(y!==null) $('yrs').value=y; }catch(e){}
+ $('yrs').addEventListener('input',()=>{try{localStorage.setItem('eap_yrs_auto',$('yrs').value)}catch(e){}});
+ $('faq-search').addEventListener('input',()=>{const q=$('faq-search').value.trim().toLowerCase();document.querySelectorAll('#faq-list .faq-item').forEach(it=>{it.hidden=!!q&&!it.textContent.toLowerCase().includes(q);});});
+}
+autosaveInit428();
+
+/* ---------- version : tag cliquable + vérification du dépôt (v4.3.28) ---------- */
+function versionParse428(v){const m=String(v||'').match(/(\d+)\.(\d+)\.(\d+)/);return m?[+m[1],+m[2],+m[3]]:null;}
+function versionCmp428(a,b){const A=versionParse428(a),B=versionParse428(b);if(!A||!B)return 0;for(let i=0;i<3;i++){if(A[i]!==B[i])return A[i]<B[i]?-1:1;}return 0;}
+async function checkVersion428(manual){
+ const out=$('verstat');if(!out)return;
+ const pat=ghPat427();
+ if(!pat){ if(manual) out.textContent='Vérification en ligne : renseigne un token GitHub (Réglages → GitHub Models) ou ouvre le changelog : github.com/FFF3347/EAP#versions'; return; }
+ let cached=null;try{cached=JSON.parse(localStorage.getItem('eap_vercheck')||'null')}catch(e){}
+ if(!manual&&cached&&Date.now()-(cached.at||0)<6*3600000){out.textContent=cached.msg||'';return;}
+ out.textContent='Vérification de la version…';
+ try{
+  const r=await fetch('https://api.github.com/repos/FFF3347/EAP/contents/README.md?ref=main',{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer '+pat},signal:AbortSignal.timeout(15000)});
+  if(!r.ok){
+   let m='HTTP '+r.status;
+   if(r.status===401||r.status===403)m='token insuffisant ('+r.status+') : ajoute « Contents → Read-only » dans les permissions du dépôt';
+   out.textContent='Vérification impossible : '+m+' — changelog manuel : github.com/FFF3347/EAP#versions';
+   try{localStorage.setItem('eap_vercheck',JSON.stringify({at:Date.now(),msg:out.textContent}))}catch(e){}
+   return;
+  }
+  const j=await r.json();
+  const bytes=Uint8Array.from(atob(String(j.content||'').replace(/\n/g,'')),c=>c.charCodeAt(0));
+  const txt=new TextDecoder().decode(bytes);
+  const vers=[...txt.matchAll(/^- v(\d+\.\d+\.\d+)/gm)].map(m=>m[1]);
+  const latest=vers[vers.length-1];
+  const msg=(latest&&versionCmp428(latest,APP_VERSION)>0)?('⬆️ v'+latest+' disponible (tu es en v'+APP_VERSION+') — changelog : github.com/FFF3347/EAP#versions'):('✅ à jour (v'+APP_VERSION+')');
+  out.textContent=msg;
+  try{localStorage.setItem('eap_vercheck',JSON.stringify({at:Date.now(),msg}))}catch(e){}
+ }catch(e){ out.textContent='Vérification impossible ('+(e.status===408?'délai dépassé':(e.message||e))+') — changelog manuel : github.com/FFF3347/EAP#versions'; }
+}
+(function(){
+ const t=$('vertag');
+ if(t){ t.textContent='v'+APP_VERSION; t.addEventListener('click',()=>window.open('https://github.com/FFF3347/EAP#versions','_blank','noopener')); }
+ const b=$('vercheck'); if(b) b.addEventListener('click',()=>checkVersion428(true));
+ checkVersion428(false);
+})();
+
 /* ---------- IA locale (WebLLM) ---------- */
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 function setProv() {
@@ -2145,7 +2223,7 @@ function addDoc(name, text, pdfFile=null) {
   const sel = $("dtype").value, det = detect(name, text), yr = $("dyear").value.trim();
   const type = sel === "auto" ? (det.type || "Document") : sel, year = yr || det.year;
   const c = clean(text);
-  docs.push({ id: Date.now() + Math.random(), type, year, name, pdfFile, text: c, short: c.length < 400, unsure: type === "Document" || !year });
+  docs.push({ id: Date.now() + Math.random(), type, year, name, pdfFile, text: c, short: c.length < 400, unsure: type === "Document" || !year, alias: aliasAuto428()[name] || "" });
   const added=docs[docs.length-1];
   const check=docKey(added).then(k=>dbGet(k)).then(rec=>{if(rec&&Array.isArray(rec.notes)&&rec.notes.length===splitChunks(added.text).length)docIndex.set(added.id,rec);}).catch(()=>{});
   if(bulkImport)pendingCacheChecks.push(check);else check.finally(()=>refresh());
@@ -2423,7 +2501,7 @@ function renderDocs() {
     const n = document.createElement("span"); n.className = "n";
     n.textContent = d.name + " (" + d.text.length.toLocaleString("fr-FR") + " car.)" + (d.short ? " : peu de texte lu, PDF scanné ?" : d.unsure ? " : à vérifier" : "") + (d.alias ? " · alias « " + d.alias + " »" : "");
     n.style.cursor = "pointer"; n.title = "Cliquer pour définir un alias de citation";
-    n.onclick = () => { if (busy||batchRunning||indexing) return; const v = prompt("Alias de citation pour « " + d.name + " » (vide = automatique) :", d.alias || ""); if (v === null) return; d.alias = v.trim(); docIndex.delete(d.id); refresh(); };
+    n.onclick = () => { if (busy||batchRunning||indexing) return; const v = prompt("Alias de citation pour « " + d.name + " » (vide = automatique) :", d.alias || ""); if (v === null) return; d.alias = v.trim(); aliasAutoSave428(d.name, d.alias); docIndex.delete(d.id); refresh(); };
     const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Retirer " + d.name);
     b.disabled=busy||batchRunning||indexing;
     b.onclick = () => { if(busy||batchRunning||indexing)return;docs = docs.filter(x => x.id !== d.id); docIndex.delete(d.id); refresh(); };
@@ -4498,6 +4576,34 @@ function captureSummary(save=true){
  window.simpleEapPreview?.(draft);
  return draft;
 }
+async function generateAdvanceLetter428(){
+ const status=$('advletter-status');
+ if(busy||batchRunning||indexing){status.textContent='Un traitement est déjà en cours.';return;}
+ if(!anyKeyConfigured427()){status.textContent='Renseigne une clé API (Gemini) ou un token GitHub (PAT) — onglet Réglages.';return;}
+ if(!pick().length){status.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ busy=true;aborted=false;ctrl=new AbortController();refresh();
+ status.textContent='Relevés du dossier en cours…';
+ const el=addMsg('assistant','✉️ Rédaction de la lettre et de l’échéancier…');
+ try{
+  const evidence=await deepEvidence('Lettre de demande d’avancement : poste visé, réalisations chiffrées, compétences, projet professionnel, mobilité, rémunérations, souhaits exprimés dans les entretiens.',p=>{status.textContent='Relevés… '+p;el.textContent='✉️ Relevés en cours… '+p;});
+  const latest=historyGet().filter(i=>i.signature===batchSignature()).sort((a,b)=>b.date-a.date)[0];
+  const reportText=latest?String(latest.text||'').slice(0,12000):'';
+  const facts=anon($('facts').value||'');
+  const prompt='Rédige en français, sobrement :\n1) une LETTRE de demande d’avancement : objet précis, 3 à 4 paragraphes courts, ton professionnel, arguments chiffrés issus des pièces (cite les repères [type année · l. n]), demande explicite avec l’échéance de réponse souhaitée ;\n2) un ÉCHÉANCIER en tableau Markdown (Jalon | Action concrète | Responsable | Échéance) avec 4 à 6 jalons réalistes et datés.\nAppuie-toi UNIQUEMENT sur les relevés et le rapport ci-dessous. Si un élément manque (poste visé, montant, lieu…), écris « à compléter ».\n\nRELEVÉS :\n'+evidence+'\n\nRAPPORT RÉCENT :\n'+reportText+'\n\nPRÉCISIONS DU DOSSIER :\n'+facts;
+  const body={systemInstruction:{parts:[{text:SYS+' Tu rédiges une lettre de demande d’avancement et un échéancier factuels, sans invention.'}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{maxOutputTokens:6000,temperature:0.3}};
+  status.textContent='Rédaction par l’IA en cours…';
+  const {result}=await routeGemini('analysis',(m,s)=>geminiStream(m,body,()=>{},s),ctrl.signal,p=>{status.textContent=p||'Rédaction…';});
+  const text=String(result.text||'').trim();
+  if(!text)throw new Error('Réponse vide.');
+  const mdText='## ✉️ Lettre d’avancement + échéancier\n\n'+text;
+  el.innerHTML=md(mdText);
+  el.dataset.reportReady='1';
+  historyRecord('Lettre d’avancement + échéancier',mdText,currentRole,batchSignature());
+  status.textContent='Lettre + échéancier prêts (rapport ci-dessous), enregistrés dans l’historique et inclus dans les exports Word/PDF.';
+ }catch(e){ if(e.name!=='AbortError'&&!(aborted&&/arr/i.test(e.message||''))){status.textContent='Lettre interrompue : '+friendly(e);addMsg('err','Lettre interrompue : '+friendly(e));} }
+ finally{ busy=false; refresh(); }
+}
+$('advletter').addEventListener('click',generateAdvanceLetter428);
 async function generateSummary(){
  if(busy||batchRunning||indexing||!pick().length)return;
  if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne une clé API (Gemini) ou un token GitHub (PAT) pour générer la fiche, ou complète-la à la main.';return;}

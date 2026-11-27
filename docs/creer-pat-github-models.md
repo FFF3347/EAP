@@ -16,13 +16,16 @@ compte GitHub, avec la permission **Models → Read-only**. C'est **gratuit** ma
    [github.com/settings/tokens](https://github.com/settings/tokens) → bouton **« Generate new token »**.
 2. **Token name** : `Moulinette EAP`.
 3. **Expiration** : **90 jours** (recommandé — à renouveler ensuite, voir « Révoquer » ci-dessous).
-4. **Repository access** : « **All repositories** » (ce token ne sert ici qu'à interroger les
-   modèles, il ne touche pas au contenu de tes dépôts).
+4. **Repository access** : « **All repositories** » + permission **Contents → Read-only**
+   (la lecture « Contents » ne sert qu'au bouton 🔄 de vérification de version dans l'app ;
+   elle ne touche pas au contenu de tes dépôts. La permission « Models » du point 5 reste
+   requise pour l'IA).
 5. Dans **Account permissions**, ajoute la permission **Models** avec le niveau **Read-only**.
 6. Clique **« Generate token »** en bas de page.
 7. **Copie immédiatement** la valeur affichée : elle commence par `github_pat_` et **n'est
    affichée qu'une seule fois**. Ne la partage pas, ne la colle pas dans un ticket.
-8. Dans la Moulinette, onglet **Réglages**, choisis le **Fournisseur d'IA** :
+8. Dans la Moulinette, onglet **Réglages**, choisis le **Fournisseur d'IA** (le bouton 🔄 à côté
+   du tag de version utilise aussi ce token pour vérifier les mises à jour du dépôt) :
    - « **GitHub Models** — token PAT » pour l'utiliser seul ;
    - « **Auto** — Gemini d'abord, relais sur GitHub Models » pour garder ta clé Gemini et
      basculer automatiquement en cas de quota/503 (et inversement).
