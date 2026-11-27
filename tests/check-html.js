@@ -103,7 +103,7 @@ process.stderr.write(hr.stderr || '');
 ok(hr.status === 0, 'harnais logique routeur Gemini');
 
 // --- 4. libs locales (warning non bloquant : fallback CDN) ---
-for (const f of ['lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.full.min.js']) {
+for (const f of ['lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.full.min.js', 'lib/jszip.min.js']) {
   if (fs.existsSync(path.join(root, f))) console.log('ok: lib locale présente: ' + f);
   else console.warn('warn: ' + f + ' absent — lancer tools/fetch-libs.sh (fallback CDN actif)');
 }
