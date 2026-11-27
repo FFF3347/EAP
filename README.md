@@ -81,3 +81,6 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.23 : bannière « clé absente » corrigée (logique hidden inversée : elle apparaissait
   précisément quand une clé était renseignée) ; liste des fichiers non lus affichée en ligne
   sous la zone de dépôt (dépliable, avec la raison de chaque échec).
+- v4.3.24 : worker pdf.js avec secours CDN — en file:// sans lib/, workerSrc pointait sur
+  lib/pdf.worker.min.js inexistant et TOUS les PDF échouaient (« Setting up fake worker failed »).
+  Désormais : lib/ locale si présente (marqueur onload), sinon worker CDN cdnjs (fonctionne en file://).
