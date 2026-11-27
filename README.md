@@ -40,6 +40,9 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   quotas, confidentialité et check-list dépannage (verso).
 - `docs/flyer-a4-recto-verso.pdf` : le même flyer en PDF prêt à imprimer/partager
   (2 pages A4, polices standard, aucun contenu externe).
+- `docs/creer-pat-github-models.md` : guide pas-à-pas pour créer le token PAT « Models »
+  utilisé par le fournisseur GitHub Models (v4.3.27) : étapes, sécurité, limites gratuites,
+  dépannage.
 - `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
   logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
 - `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
@@ -97,3 +100,11 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   clarification » par rapport ; « [Source à confirmer] » plus jamais dans les en-têtes de tableaux ;
   cellules « Non documenté » dédoublonnées en « — » ; synthèse exécutive en tête de rapport
   (GF/NR C01, années sans EA/EP, fiche A4 si générée).
+- v4.3.27 : second fournisseur d'IA « GitHub Models » (PAT fine-grained GitHub, permission
+  Models en lecture, endpoint `models.github.ai/inference` compatible OpenAI) — sélecteur de
+  fournisseur (Gemini / GitHub Models / Auto avec relais croisé en cas de 503 ou quota),
+  liste de modèles éditable (un par ligne), bouton « Tester le token » (lecture du catalogue,
+  aucun document envoyé), aide pas-à-pas intégrée dans Réglages + guide
+  `docs/creer-pat-github-models.md` ; PAT blacklisté 10 min en cas de 401/403 (comme les clés
+  Gemini), persistance « Mémoriser » étendue au token, compteur d'identifiants actifs dans le
+  tableau de bord quota, bannière « clé absente » et garde-fous adaptés au fournisseur choisi.

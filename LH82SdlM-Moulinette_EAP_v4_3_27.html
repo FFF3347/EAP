@@ -403,6 +403,30 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     </div>
 
     <div id="gem">
+      <label for="prov427">Fournisseur d’IA</label>
+      <select id="prov427">
+        <option value="gemini" selected>Google Gemini — clé API (AIza…)</option>
+        <option value="github">GitHub Models — token PAT (github_pat_…), gratuit et bridé</option>
+        <option value="auto">Auto — Gemini d’abord, relais sur GitHub Models si indisponible (et inversement)</option>
+      </select>
+      <div id="ghblock427" hidden>
+        <label for="gh-pat">Token GitHub (PAT « fine-grained », permission « Models » en lecture)</label>
+        <input id="gh-pat" type="password" autocomplete="off" placeholder="github_pat_…">
+        <label for="gh-models427">Modèles GitHub Models (un par ligne, ordre de relais)</label>
+        <textarea id="gh-models427" rows="2" placeholder="openai/gpt-4o&#10;openai/gpt-4o-mini&#10;openai/gpt-4.1-mini"></textarea>
+        <div class="row"><button type="button" id="gh-test427">Tester le token</button><span class="note" id="gh-stat427" role="status" aria-live="polite"></span></div>
+        <details>
+          <summary>Comment créer ce token (gratuit, 5 min)</summary>
+          <ol>
+            <li>Connecte-toi sur <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>, puis <b>Fine-grained tokens → Generate new token</b>.</li>
+            <li>Nom : <code>Moulinette EAP</code> ; expiration : <b>90 jours</b> (recommandé).</li>
+            <li>Repository access : <b>All repositories</b> (ce token ne servira qu’aux modèles).</li>
+            <li>Dans <b>Account permissions</b>, mets <b>Models → Read-only</b>.</li>
+            <li>Clique <b>Generate token</b>, copie la valeur affichée <b>une seule fois</b> (préfixe <code>github_pat_</code>) et colle-la dans le champ ci-dessus.</li>
+          </ol>
+          <p class="note">Gratuit mais bridé : gros modèles ≈ 10 req/min et ~50 req/jour, petits modèles plus généreux. Le test ci-dessus n’envoie aucun document (il ne fait que lire le catalogue). Le token reste dans ce navigateur (session uniquement ; coche « Mémoriser » ci-dessous pour le garder sur cet appareil). Guide détaillé : <code>docs/creer-pat-github-models.md</code> dans le dépôt privé.</p>
+        </details>
+      </div>
       <label for="key">Clé API Gemini</label>
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
     <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale)</label>
@@ -442,7 +466,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <div id="quota-body" class="note" role="status" aria-live="polite">Aucun appel suivi pour aujourd’hui.</div>
     <p class="note">Compteur 100 % local (appels + tokens estimés à ~3,5 caractères/token), aucune API consultée. Limites indicatives du palier gratuit : ~10–15 requêtes/min et quelques centaines de milliers de tokens/min selon le modèle ; le quota journalier est réinitialisé vers 8 h (heure de Paris).</p>
   </details>
-    <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter.</div>
+    <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter. Avec GitHub Models, mêmes précautions : les contenus envoyés transitent par le fournisseur choisi (GitHub/Azure), uniquement quand tu lances une analyse.</div>
     </div>
   </section>
 
@@ -1394,7 +1418,7 @@ function openC01Review435(onAnalysis=null){
  }
  send.onclick=async()=>{
   if(busy||batchRunning||indexing||bulkImport)return;
-  if(!geminiKeys439().length||$('prov').value!=='gemini'){status.textContent='Sélectionne Gemini et renseigne la clé dans les paramètres.';return;}
+  if(!anyKeyConfigured427()||$('prov').value!=='gemini'){status.textContent='Renseigne une clé API Gemini ou un token GitHub (PAT) dans les réglages.';return;}
   const selected=[...source.querySelectorAll('input:checked')].map(input=>docs[+input.value]);
   if(!selected.length){status.textContent='Sélectionne au moins une fiche.';return;}
   if(scope.value==='pages'&&!pages.value.trim()){status.textContent='Indique les pages du tableau, par exemple 2–4.';return;}
@@ -1804,7 +1828,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.26';
+const APP_VERSION='4.3.27';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -1908,11 +1932,13 @@ function persistMemKeys(){
       localStorage.setItem("eap_key",$("key").value);
       localStorage.setItem("eap_keys_extra",$("keys-extra").value);
       localStorage.setItem("eap_pdf_pw",$("pdf-pw").value);
+      localStorage.setItem("eap_gh_pat",$("gh-pat")?$("gh-pat").value:"");
     }else{
       localStorage.removeItem("eap_key_mem");
       localStorage.removeItem("eap_key");
       localStorage.removeItem("eap_keys_extra");
       localStorage.removeItem("eap_pdf_pw");
+      localStorage.removeItem("eap_gh_pat");
     }
   }catch(e){}
 }
@@ -1925,6 +1951,16 @@ $("keys-extra").addEventListener("input", () => { try { sessionStorage.setItem("
 $("keys-extra").addEventListener("change", () => { quotaContext(); modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); });
 try { $("pdf-pw").value = sessionStorage.getItem("eap_pdf_pw") || (keyMemOn?localStorage.getItem("eap_pdf_pw"):"") || ""; } catch (e) {}
 $("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_pdf_pw", $("pdf-pw").value); } catch (e) {} persistMemKeys(); });
+try { $("gh-pat").value = sessionStorage.getItem("eap_gh_pat") || (keyMemOn?localStorage.getItem("eap_gh_pat"):"") || ""; } catch (e) {}
+$("gh-pat").addEventListener("input", () => { try { sessionStorage.setItem("eap_gh_pat", $("gh-pat").value); } catch (e) {} persistMemKeys(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
+$("gh-pat").addEventListener("change", () => { if (ghPat427().length >= 20) ghTestPat427(); });
+try { $("gh-models427").value = sessionStorage.getItem("eap_gh_models427") || ""; } catch (e) {}
+$("gh-models427").addEventListener("input", () => { try { sessionStorage.setItem("eap_gh_models427", $("gh-models427").value); } catch (e) {} });
+function syncGhBlock427(){ const el=$("ghblock427"); if (el) el.hidden = providerMode427() === "gemini"; }
+try { $("prov427").value = sessionStorage.getItem("eap_prov427") || "gemini"; } catch (e) {}
+$("prov427").addEventListener("change", () => { try { sessionStorage.setItem("eap_prov427", $("prov427").value); } catch (e) {} syncGhBlock427(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
+syncGhBlock427();
+$("gh-test427").addEventListener("click", ghTestPat427);
 
 // --- rotation multi-clés API (session uniquement) ---
 let keyCursor439=0;
@@ -1944,6 +1980,105 @@ function geminiKey439(){
  const alive=keys.filter(k=>{const b=keyBlacklist439.get(k);return !(b&&b.until>now);});
  const pool=alive.length?alive:keys;
  return pool[keyCursor439++%pool.length];
+}
+
+/* ---------- Fournisseur GitHub Models (v4.3.27) ---------- */
+const GH_BASE427='https://models.github.ai/inference';
+const GH_MODELS_DEFAULT427=['openai/gpt-4o','openai/gpt-4o-mini','openai/gpt-4.1-mini'];
+function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';return ['gemini','github','auto'].includes(v)?v:'gemini';}
+function providerLabel427(){const m=providerMode427();return m==='github'?'GitHub Models':m==='auto'?'Gemini + GitHub Models':'Gemini';}
+function ghPat427(){const pat=String($('gh-pat')?($('gh-pat').value||''):'').trim();if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
+function ghModels427(){const raw=String($('gh-models427')?($('gh-models427').value||''):'').trim();const list=raw?raw.split(/[;\n,]+/).map(s=>s.trim()).filter(Boolean):GH_MODELS_DEFAULT427.slice();return [...new Set(list)];}
+function modelProvider427(model){const m=providerMode427();if(m==='github')return 'github';if(m==='auto'&&ghModels427().includes(model))return 'github';return 'gemini';}
+function provLabel427(model){return modelProvider427(model)==='github'?'GitHub Models':'Gemini';}
+function anyKeyConfigured427(){return geminiKeys439().length>0||ghPat427().length>=20;}
+function ghMessagesFromGemini427(body){
+ const msgs=[];const sys=((body&&body.systemInstruction&&body.systemInstruction.parts)||[]).map(p=>p.text||'').join('');
+ if(sys)msgs.push({role:'system',content:sys});
+ for(const c of (body&&body.contents)||[]){msgs.push({role:c.role==='model'?'assistant':'user',content:(c.parts||[]).map(p=>p.text||'').join('')});}
+ return msgs;
+}
+function ghRequestBody427(body,model,stream){
+ const gc=(body&&body.generationConfig)||{};
+ const out={model,stream:!!stream,messages:ghMessagesFromGemini427(body),temperature:gc.temperature==null?0.2:gc.temperature};
+ if(gc.maxOutputTokens)out.max_tokens=gc.maxOutputTokens;
+ if(gc.responseMimeType==='application/json')out.response_format={type:'json_object'};
+ return out;
+}
+async function ghFetch427(path,init){
+ const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
+ const r=await fetch(GH_BASE427+path,Object.assign({},init,{headers:{'content-type':'application/json','Authorization':'Bearer '+pat}})).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
+ return r;
+}
+function ghError427(r,data,pat){
+ const e=new Error((data&&data.error&&data.error.message)||(data&&data.message)||('GitHub Models HTTP '+r.status));
+ e.status=r.status;e.data={error:(data&&data.error)||data};const ra=r.headers&&r.headers.get?r.headers.get('retry-after'):null;
+ if(ra)e.retryAfter=ra;e.key=pat;return e;
+}
+async function ghGenerate427(messages,maxOut,model,signal){
+ const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
+ const r=await ghFetch427('/chat/completions',{method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),body:JSON.stringify({model,messages,temperature:0.1,max_tokens:maxOut})});
+ if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw ghError427(r,j,pat);}
+ const j=await r.json();const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
+ if(!String(t).trim()){const e=new Error('GitHub Models n’a retourné aucune fiche exploitable.');e.status=500;throw e;}
+ return t;
+}
+async function ghStream427(model,body,onText,signal){
+ const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
+ const timeoutCtrl=new AbortController();let timer;
+ const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>timeoutCtrl.abort(),60000);};
+ arm();
+ const fwd=()=>timeoutCtrl.abort();
+ if(signal?.aborted)timeoutCtrl.abort();else signal?.addEventListener('abort',fwd,{once:true});
+ try{
+  const r=await ghFetch427('/chat/completions',{method:'POST',signal:timeoutCtrl.signal,body:JSON.stringify(ghRequestBody427(body,model,true))});
+  if(!r.ok){let raw='';try{raw=await r.text()}catch(e){}let d={};try{d=JSON.parse(raw)}catch(e){}throw ghError427(r,d,pat);}
+  const reader=r.body.getReader(),dec=new TextDecoder();
+  let buf='',text='';
+  for(;;){
+   arm();
+   const {done,value}=await reader.read();
+   if(done)break;
+   buf+=dec.decode(value,{stream:true});
+   let i;
+   while((i=buf.indexOf('\n'))>=0){
+    const line=buf.slice(0,i);buf=buf.slice(i+1);
+    if(!line.startsWith('data:'))continue;
+    const payload=line.slice(5).trim();
+    if(!payload||payload==='[DONE]')continue;
+    let j;try{j=JSON.parse(payload)}catch(e){continue;}
+    if(j.error)throw ghError427({status:j.error.code||500,headers:{get:()=>null}},{error:j.error},pat);
+    const delta=j.choices&&j.choices[0]&&j.choices[0].delta;
+    if(delta&&delta.content){text+=delta.content;if(onText)onText(text);}
+   }
+  }
+  return {text,fin:'',block:''};
+ }catch(e){
+  if(timeoutCtrl.signal.aborted&&!signal?.aborted){const err=new Error('GitHub Models ne répond pas après 60 secondes.');err.status=408;throw err;}
+  throw e;
+ }finally{clearTimeout(timer);signal?.removeEventListener('abort',fwd);}
+}
+async function ghTestPat427(){
+ const out=$('gh-stat427');if(!out)return;
+ const pat=String($('gh-pat')?($('gh-pat').value||''):'').trim();
+ if(pat.length<20){out.textContent='Colle d’abord un token (github_pat_…) — voir l’aide pas-à-pas ci-dessus.';return;}
+ out.textContent='Test du token en cours (aucun document envoyé)…';
+ try{
+  const r=await ghFetch427('/catalog/models',{method:'GET',signal:AbortSignal.timeout(15000)});
+  if(r.ok){
+   let n=0;try{const j=await r.json();n=Array.isArray(j)?j.length:(j.data?j.data.length:0);}catch(e){}
+   out.textContent='✅ Token valide · catalogue GitHub Models : '+(n||'plusieurs')+' modèle(s) accessibles. Tu peux lancer une analyse.';
+   geminiRecord439('github-pat','ok',200,0,'Token valide, catalogue lu');
+  }else{
+   let msg='HTTP '+r.status;try{const j=await r.json();msg=(j.error&&j.error.message)||j.message||msg;}catch(e){}
+   if(r.status===401||r.status===403)msg='Token refusé ('+r.status+') : vérifie la permission « Models → Read-only » et recopie le token en entier.';
+   out.textContent='❌ '+msg;
+   geminiRecord439('github-pat','fatal',r.status,0,msg);
+  }
+ }catch(e){
+  out.textContent='❌ Test impossible : '+(e.status===408?'délai dépassé (15 s)':(e.message||e))+' — vérifie la connexion.';
+  geminiRecord439('github-pat','network',e.status||0,Date.now()+30000,e.message||'');
+ }
 }
 
 
@@ -2317,11 +2452,11 @@ function refresh() {
   renderGf();
   renderCtx();
   renderIndexStatus();
-  const pv = $("prov").value, ok = pv === "local" ? !!engine : geminiKeys439().length>0;
+  const pv = $("prov").value, ok = pv === "local" ? !!engine : anyKeyConfigured427();
   const selected=pick().length;
   const ready=selected>0&&ok&&!busy&&!batchRunning&&!indexing;
   const steps=applicableActions();
-  const reason=indexing?'Indexation en cours. Les analyses seront disponibles ensuite.':busy||batchRunning?'Traitement en cours. Suis son avancement dans le rapport.':!selected?(docs.length?'Aucun document ne correspond au filtre des années.':'Ajoute un document pour lancer une analyse.'):!ok?(pv==='gemini'?'Renseigne ta clé Gemini pour lancer une analyse.':'Configure le moteur sélectionné pour lancer une analyse.'):'';
+  const reason=indexing?'Indexation en cours. Les analyses seront disponibles ensuite.':busy||batchRunning?'Traitement en cours. Suis son avancement dans le rapport.':!selected?(docs.length?'Aucun document ne correspond au filtre des années.':'Ajoute un document pour lancer une analyse.'):!ok?'Renseigne une clé API (Gemini) ou un token GitHub (PAT) dans les réglages pour lancer une analyse.':'';
   const status=$("analysis-state");
   if(status.textContent!==reason)status.textContent=reason;
   document.querySelectorAll(".act").forEach(button=>{
@@ -2337,7 +2472,7 @@ function refresh() {
   $("facts").disabled=busy||batchRunning||indexing||!pick().length;
   $("factsreset").disabled=$("facts").disabled;
   for(const id of ["yrs","dfile","addtext"])$(id).disabled=busy||batchRunning||indexing;
-  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || !geminiKeys439().length;
+  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || !anyKeyConfigured427();
 }
 
 /* ---------- Affichage ---------- */
@@ -2507,6 +2642,7 @@ async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.nam
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
 async function geminiIndexOnce(messages, maxOut, model, signal){
+ if(modelProvider427(model)==='github')return ghGenerate427(messages,maxOut,model,signal);
  const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
   method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),headers:{'content-type':'application/json','x-goog-api-key':key},
@@ -2520,11 +2656,11 @@ function indexDailyQuota(e){const message=e?.message||'';const details=e?.data?.
 async function indexNote(messages){
  const body=[{role:'system',content:messages[0].content},{role:'user',content:messages[1].content}];
  const call=await routeGemini('index',(model,signal)=>trackReq439(model,'index',body,geminiIndexOnce(messages,850,model,signal)),signal);
- return {note:call.result,model:call.model,provider:'gemini'};
+ return {note:call.result,model:call.model,provider:modelProvider427(call.model)};
 }
 async function buildIndex(){
  if(indexing||busy||batchRunning)return;
- if(!geminiKeys439().length){addMsg('err','Renseigne la clé API Gemini.');return;}
+ if(!anyKeyConfigured427()){addMsg('err','Renseigne une clé API Gemini ou un token GitHub (PAT) dans Réglages.');return;}
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0;
  try{
   for(const d of docs){
@@ -2535,7 +2671,7 @@ async function buildIndex(){
     const notes=Array.isArray(rec?.notes)&&rec.notes.length<chunks.length?rec.notes.slice():[];
     for(let i=notes.length;i<chunks.length;i++){
      if(indexAbort)break;
-     $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length} (Gemini)…`;
+     $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length}…`;
      const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\nanonIndex(chunks[i])`;
      const messages=[{role:'system',content:'Extraction factuelle fidèle, en français. Ne rien inventer.'},{role:'user',content:prompt}];
      const result=await indexNote(messages);
@@ -2547,7 +2683,7 @@ async function buildIndex(){
    }
    docIndex.set(d.id,rec);completed++;renderIndexStatus();
   }
-  if(!indexAbort)addMsg('assistant',`Indexation terminée : ${completed} document(s) indexés ou retrouvés dans le cache. Tu peux maintenant analyser avec Gemini.`);
+  if(!indexAbort)addMsg('assistant',`Indexation terminée : ${completed} document(s) indexés ou retrouvés dans le cache. Tu peux maintenant lancer les analyses.`);
   else addMsg('assistant','Indexation arrêtée. Les extraits déjà traités sont conservés dans le cache.');
  }catch(e){addMsg('err','Indexation interrompue : '+(e.message||e)+' Les fiches déjà sauvegardées seront réutilisées à la reprise.');}
  finally{indexing=false;ctrl=null;refresh();}
@@ -2678,6 +2814,7 @@ async function ensureGeminiModel(){
  return id;
 }
 async function geminiStream(model, body, onText, signal) {
+  if(modelProvider427(model)==='github')return ghStream427(model,body,onText,signal);
   // V3.9.0 : une requête ne doit jamais attendre indéfiniment.
   const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
   const timeoutCtrl = new AbortController();
@@ -2785,7 +2922,7 @@ function renderGeminiHealth439(){
 }
 
 function quotaContext(){
- const key=geminiKeys439().join('|');
+ const key=geminiKeys439().join('|')+'|'+ghPat427();
  if(key===quotaKeyFingerprint)return;
  quotaKeyFingerprint=key;
  geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';geminiPaceBoost439=0;geminiGlobalPauseUntil439=0;try{localStorage.removeItem('eap_gemini_state439')}catch(e){}renderGeminiHealth439();
@@ -2859,15 +2996,28 @@ function geminiCooldown439(kind,failures,delay){
 async function routeGemini(job,request,signal=ctrl?.signal,progress){
  const notify=(message,kind)=>{geminiNotice(message,kind);progress?.(message);};
  signal?.throwIfAborted();
- const selected=await (job==='c01'?c01Await437(ensureGeminiModel(),signal):ensureGeminiModel());
- signal?.throwIfAborted();
  quotaContext();
+ const mode=providerMode427();
+ const geminiOk=geminiKeys439().length>0;
+ const ghOk=mode!=='gemini'&&ghPat427().length>=20;
+ if(mode==='gemini'&&!geminiOk)throw new Error('Renseigne ta clé API Gemini (fournisseur sélectionné : Google Gemini).');
+ if(!geminiOk&&!ghOk)throw new Error('Renseigne une clé API Gemini ou un token GitHub (PAT) dans Réglages (aide pas-à-pas fournie).');
  const auto=$('gfb')?.checked===true;
- const candidates=geminiCandidates(selected,job,auto);
- if(!candidates.length)throw new Error('Aucun modèle Gemini compatible découvert. Actualise la liste ou sélectionne un modèle manuellement.');
+ let candidates;
+ if(mode==='github'||!geminiOk){
+  candidates=ghModels427();
+ }else{
+  try{
+   const selected=await (job==='c01'?c01Await437(ensureGeminiModel(),signal):ensureGeminiModel());
+   signal?.throwIfAborted();
+   candidates=geminiCandidates(selected,job,auto);
+  }catch(e){ if(!(mode==='auto'&&ghOk)) throw e; candidates=[]; }
+  if(mode==='auto'&&ghOk)candidates.push(...ghModels427().filter(m=>!candidates.includes(m)));
+ }
+ if(!candidates.length)throw new Error('Aucun modèle compatible découvert ('+providerLabel427()+'). Actualise la liste ou saisis un modèle manuellement.');
  let lastError;
  const pause=(message,status)=>{const err=new Error(message+' Les lots déjà enregistrés seront réutilisés à la reprise.');err.status=status;err.fatal=true;return err;};
- if(Date.now()<geminiGlobalPauseUntil439){const pe=pause('Gemini en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);pe.nextRetry=geminiGlobalPauseUntil439;throw pe;}
+ if(Date.now()<geminiGlobalPauseUntil439){const pe=pause(providerLabel427()+' en pause jusqu’à '+new Date(geminiGlobalPauseUntil439).toLocaleString('fr-FR'),429);pe.nextRetry=geminiGlobalPauseUntil439;throw pe;}
  // Ne jamais boucler jusqu'à épuisement des quotas lorsque tous les modèles sont en pause.
  // Trois passes maximum, 10 min au total : une nouvelle passe n'a lieu que si un modèle est bloqué pour une courte fenêtre (rate/transient/network).
  const routeStart=Date.now();
@@ -2887,12 +3037,12 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
     if(wait>0)await geminiWait(wait,signal);
     lastGeminiCall=Date.now();
     try{
-     notify('Gemini · '+model+' en cours',job);
+     notify(provLabel427(model)+' · '+model+' en cours',job);
      geminiRecord439(model,'running',null);
      const result=await request(model,signal);
      geminiWorkingModel.set(job,model);geminiFailures430.delete(model);geminiAvailability.delete(model);geminiPaceBoost439=0;geminiGlobalPauseUntil439=0;
      geminiRecord439(model,'ok',200);
-     notify('Gemini · réponse reçue de '+model+(job==='evidence'?' · validation du relevé en cours':''),job);
+     notify(provLabel427(model)+' · réponse reçue de '+model+(job==='evidence'?' · validation du relevé en cours':''),job);
      return {result,model};
     }catch(err){
      lastError=err;
@@ -2901,12 +3051,12 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
      if(kind==='fatal'){
       if((err.status===401||err.status===403)&&err.key){
        keyBlacklist439.set(err.key,{until:Date.now()+600000});
-       geminiRecord439(model,'fatal',err.status,0,'Clé API invalide, ignorée 10 min ('+String(err.key).slice(0,6)+'…)');
+       geminiRecord439(model,'fatal',err.status,0,'Identifiant invalide, ignoré 10 min ('+String(err.key).slice(0,6)+'…)');
        lastError=err;continue;
       }
       geminiRecord439(model,kind,err.status,0,err.message);throw err;
      }
-     if(kind==='global'){geminiRecord439(model,kind,err.status,0,err.message);throw pause('Gemini en pause · limite commune au projet.',429);}
+     if(kind==='global'){geminiRecord439(model,kind,err.status,0,err.message);throw pause(providerLabel427()+' en pause · limite commune au projet.',429);}
      const delay=geminiRetryDelay(err)*1000;
      const relayLeft=candidates.some(m=>m!==model&&!(geminiAvailability.get(m)?.until===Infinity||(geminiAvailability.get(m)?.until||0)>Date.now()));
      if((kind==='network'||(kind==='transient'&&!relayLeft))&&attempt<attempts-1){
@@ -2938,7 +3088,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
   const wait=earliest-Date.now();
   if(wait>300000)break;
   if(wait>0){
-   notify('Gemini · nouvelle passe dans '+Math.ceil(wait/1000)+' s · attente de la fenêtre disponible',job);
+   notify(providerLabel427()+' · nouvelle passe dans '+Math.ceil(wait/1000)+' s · attente de la fenêtre disponible',job);
    await geminiWait(wait,signal);
   }
  }
@@ -2947,7 +3097,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  const when=next?' Premier nouvel essai possible : '+next.model+' après '+new Date(next.info.until).toLocaleString('fr-FR')+'.':'';
  const reasons=blocks.map(({model,info})=>model+' (HTTP '+info.status+', '+({daily:'quota quotidien',rate:'quota temporaire',transient:'surcharge / délai',network:'problème réseau',unavailable:'modèle indisponible'})[info.kind]+')').join(', ');
  if(next)geminiGlobalPauseUntil439=Math.min(next.info.until,Date.now()+600000);
- const perr=pause('Gemini en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
+ const perr=pause(providerLabel427()+' en pause · '+(auto?'aucun modèle compatible disponible.':'modèle imposé indisponible.')+when+(reasons?' '+reasons+'.':''),next?.info?.status||lastError?.status);
  if(next)perr.nextRetry=next.info.until;
  throw perr;
 }
@@ -3828,12 +3978,12 @@ function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x
 const observer=new MutationObserver(()=>{updateToc();for(const n of $('thread').querySelectorAll('[data-report-ready="1"]:not([data-sources-done])')){visibleReferences(n);decorateSources(n);}});
 observer.observe($('thread'),{childList:true,subtree:true});
 const indexObserver=new MutationObserver(()=>{updateDashboard();syncDossier();});indexObserver.observe($('indexstat'),{childList:true,characterData:true,subtree:true});
-function scheduleAutoIndex(){if(!$('autoindex').checked||!docs.length)return;autoIndexPending=true;clearTimeout(autoIndexTimer);autoIndexTimer=setTimeout(async()=>{if(!autoIndexPending)return;if(indexing||busy||batchRunning){$('indexstat').textContent='Indexation automatique en attente de la fin des analyses en cours.';scheduleAutoIndex();return;}if(!geminiKeys439().length){ $('indexstat').textContent='Indexation automatique en attente de la clé Gemini.';return;}autoIndexPending=false;try{await buildIndex();}catch(e){console.warn('Indexation automatique',e);}},1100);}
+function scheduleAutoIndex(){if(!$('autoindex').checked||!docs.length)return;autoIndexPending=true;clearTimeout(autoIndexTimer);autoIndexTimer=setTimeout(async()=>{if(!autoIndexPending)return;if(indexing||busy||batchRunning){$('indexstat').textContent='Indexation automatique en attente de la fin des analyses en cours.';scheduleAutoIndex();return;}if(!anyKeyConfigured427()){ $('indexstat').textContent='Indexation automatique en attente d’une clé API (Gemini) ou d’un token GitHub.';return;}autoIndexPending=false;try{await buildIndex();}catch(e){console.warn('Indexation automatique',e);}},1100);}
 // Enveloppe la fonction d'import existante : déclenche l'indexation après la fin de l'import.
 const originalHandleFiles=handleFiles;
 handleFiles=async function(list){await originalHandleFiles(list);updateDashboard();scheduleAutoIndex();};
 $('key').addEventListener('change',()=>{if(autoIndexPending)scheduleAutoIndex();});
-$('key').addEventListener('input',()=>{if(autoIndexPending&&geminiKeys439().length)scheduleAutoIndex();});
+$('key').addEventListener('input',()=>{if(autoIndexPending&&anyKeyConfigured427())scheduleAutoIndex();});$('gh-pat').addEventListener('input',()=>{if(autoIndexPending&&anyKeyConfigured427())scheduleAutoIndex();});
 $('autoindex').addEventListener('change',()=>{if($('autoindex').checked)scheduleAutoIndex();else{autoIndexPending=false;clearTimeout(autoIndexTimer);}});
 // Sauvegarde chaque réponse terminée (pas les erreurs ni les réponses interrompues).
 const originalAsk=ask;
@@ -3941,7 +4091,7 @@ function readNexusResponse(text,evidence){
  return output;
 }
 async function suggestNexus(automatic=false){
- if(busy||batchRunning||indexing||!pick().length||!geminiKeys439().length||$('prov').value!=='gemini')return;
+ if(busy||batchRunning||indexing||!pick().length||!anyKeyConfigured427()||$('prov').value!=='gemini')return;
  const signature=dossierSignature();
  if(automatic&&dossierOptions(signature).suggestions)return;
  const previous=dossierOptions(signature);
@@ -4084,7 +4234,7 @@ function nexusGraphic(facts,paths,interactive=false){
  if(!panel.hidden){
   const paths=nexusScenarios(),explanation=$v('nexus-detail');
   $v('nexus-heading').textContent='Scénarios de carrière';
-  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(geminiKeys439().length?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne ta clé Gemini pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
+  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne une clé API (Gemini) ou un token GitHub (PAT) pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
   const showBranch=button=>{
    const branch=paths[Number(button.dataset.branch)];
    explanation.hidden=false;
@@ -4350,7 +4500,7 @@ function captureSummary(save=true){
 }
 async function generateSummary(){
  if(busy||batchRunning||indexing||!pick().length)return;
- if(!geminiKeys439().length||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne la clé Gemini pour générer la fiche, ou complète-la à la main.';return;}
+ if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne une clé API (Gemini) ou un token GitHub (PAT) pour générer la fiche, ou complète-la à la main.';return;}
  const key=summaryKey();
  busy=true;aborted=false;ctrl=new AbortController();
  const generate=$('summary-generate');generate.disabled=true;
@@ -5221,7 +5371,7 @@ body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182
   const old=known.find(item=>item.names===names);
   const changed=old&&old.signature!==signature&&historyGet().some(item=>item.signature===JSON.stringify([currentRole,old.signature]));
   docState.textContent=!selected.length?(docs.length?'Aucune pièce dans la sélection actuelle.':'Dépose les pièces qui serviront à préparer l’entretien.'):selected.length+' document(s) sélectionné(s)'+(changed?' · Des pièces ont changé. Relance l’analyse.':'.');
-  config.hidden=geminiKeys439().length===0;
+  config.hidden=!anyKeyConfigured427();
   if(!document.body.classList.contains('eap410'))return;
   if(active===2)renderResults();else dockMessages();
  };
@@ -5428,9 +5578,10 @@ function switchTab(name){
  window.renderQuota439?.();
 }
 document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-window.updateKeyBanner=()=>{const kb=$('key-banner');if(kb)kb.hidden=geminiKeys439().length>0;};
+window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;const ok=anyKeyConfigured427();kb.hidden=ok;if(!ok){const t=kb.firstChild;if(t&&t.nodeType===3)t.textContent=providerMode427()==='github'?"Token GitHub (PAT) absent : les analyses et l’indexation en ont besoin. ":"Clé API absente : les analyses et l’indexation en ont besoin (clé Gemini ou token GitHub). ";}};
 $('key').addEventListener('input',()=>window.updateKeyBanner());
-$('key-banner-go').addEventListener('click',()=>{switchTab('reglages');setTimeout(()=>$('key').focus(),60);});
+$('gh-pat').addEventListener('input',()=>window.updateKeyBanner());
+$('key-banner-go').addEventListener('click',()=>{switchTab('reglages');setTimeout(()=>{(providerMode427()==='github'?$('gh-pat'):$('key')).focus();},60);});
 (function(){
  let t='dossier';try{t=localStorage.getItem(EAP_TAB_KEY)||'dossier';}catch(e){}
  switchTab(['dossier','analyser','reglages'].includes(t)?t:'dossier');
@@ -5442,7 +5593,7 @@ $('key-banner-go').addEventListener('click',()=>{switchTab('reglages');setTimeou
  tl.addEventListener('click',()=>{tl.hidden=true;tm.setAttribute('aria-expanded','false');});
 })();
 // --- guide 3 étapes ---
-window.updateGuide=()=>{const g=$('guide-panel');if(!g)return;const hasKey=geminiKeys439().length>0,hasDocs=docs.length>0;g.hidden=hasKey&&hasDocs;$('guide-key').classList.toggle('done',hasKey);$('guide-docs').classList.toggle('done',hasDocs);};
+window.updateGuide=()=>{const g=$('guide-panel');if(!g)return;const hasKey=anyKeyConfigured427(),hasDocs=docs.length>0;g.hidden=hasKey&&hasDocs;$('guide-key').classList.toggle('done',hasKey);$('guide-docs').classList.toggle('done',hasDocs);};
 document.querySelectorAll('#guide-panel [data-goto]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.goto)));
 $('key').addEventListener('input',()=>window.updateGuide());
 window.updateGuide();
@@ -5480,7 +5631,7 @@ async function simCall(body,label){
 async function runSimulation(){
  if(typeof sim!=='undefined'&&sim&&sim.running)return;
  if(busy||batchRunning||indexing)return;
- if(!geminiKeys439().length){addMsg('err','Renseigne la clé API Gemini (onglet Réglages).');return;}
+ if(!anyKeyConfigured427()){addMsg('err','Renseigne une clé API (Gemini) ou un token GitHub (PAT) — onglet Réglages.');return;}
  if(!pick().length){addMsg('err','Sélectionne d’abord des documents (onglet Dossier).');return;}
  sim={running:true,round:0,total:5,transcript:[],waiting:null};
  for(const id of ['all','qa','resumeall','simstart'])try{$(id).disabled=true;}catch(e){}
@@ -5573,7 +5724,7 @@ window.renderQuota439=()=>{
  const hist=Object.entries(q.history||{}).sort().slice(-7).map(([d,h])=>d+' : '+h.calls+' appels, ~'+Math.round((h.in+h.out)/1000)+'k tok').join('\n');
  let reset='';try{reset=nextGeminiQuotaDay(new Date()).toLocaleString('fr-FR');}catch(e){}
  const alert=rpm>10?'<br>⚠️ Rythme > 10 req/min sur la dernière minute : risque de 429 — le routeur applique déjà cooldown et relais.':'';
- root.innerHTML='Clés API actives : <b>'+geminiKeys439().length+'</b><br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
+ root.innerHTML='Identifiants actifs : <b>'+(geminiKeys439().length+(ghPat427()?1:0))+'</b> ('+geminiKeys439().length+' clé(s) Gemini'+(ghPat427()?' + 1 token GitHub':'')+')<br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
 };
 window.renderQuota439();
 </script>
