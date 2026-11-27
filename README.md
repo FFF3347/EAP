@@ -64,3 +64,9 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 - v4.3.19 : import de fichiers en file d'attente — un glisser-déposer pendant un import
   en cours (ex. OCR d’un PDF scanné) n’est plus ignoré mais mis en attente puis traité ;
   délai max de 180 s par fichier, statut explicite dans la zone de dépôt.
+- v4.3.20 : saisie des clés API supplémentaires corrigée — la bannière « clé absente », les boutons
+  d’analyse et la liste des modèles se mettent à jour dès la saisie (refresh + loadModels) ;
+  ligne d’initialisation loadModels déplacée hors du bloc principal (ReferenceError au chargement
+  qui rendait inopérants les boutons « Lancer tout » / « Stop ») ; import PDF : le délai de 180 s est
+  réarmé à chaque progression OCR et annule réellement la lecture (AbortController), donc un PDF scanné
+  lent n’est plus tu et ne bloque plus la file (plus de workers OCR fantômes).
