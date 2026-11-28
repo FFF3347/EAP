@@ -124,3 +124,11 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   Models) ; fiches **C01 lues en intégralité** (PDF intégral) automatiquement dans
   « Tout analyser » (plus besoin du bouton « Analyser avec les C01 complètes »), et
   périmètre « PDF intégral » présélectionné dans la boîte « Vérifier la C01 ».
+- v4.3.31 : audit de cohérence — titre de l'onglet navigateur dynamique (V+APP_VERSION,
+  il affichait encore V4.3.26 en dur) ; la fonction `render` du panneau « Fiabilité »
+  (bloc tardif) renommée `renderQuality435` (elle écrasait le `render` global des
+  visualisations) ; id dupliqué `empty` injecté dans le fil renommé `empty-history` ;
+  listener `input` redondant sur `gh-pat` supprimé (déjà couvert par le handler
+  principal) ; flyer A4 (HTML + PDF) et exemple localhost du guide PAT remis à la
+  version courante / nom générique. Vérification globale des liens : 20 URL distinctes,
+  toutes résolues (endpoints avec auth ou dépôt privé OK côté propriétaire).

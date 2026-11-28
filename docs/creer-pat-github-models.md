@@ -60,7 +60,7 @@ compte GitHub, avec la permission **Models → Read-only**. C'est **gratuit** ma
 - **« Test impossible : problème réseau / CORS »** → vérifie la connexion. Depuis `file://`,
   certains navigateurs restreignent les appels cross-origin : dans ce cas, lance un petit
   serveur local dans le dossier de l'app (ex. `python -m http.server 8000`) et ouvre
-  `http://localhost:8000/LH82SdlM-Moulinette_EAP_v4_3_27.html`.
+  `http://localhost:8000/LH82SdlM-Moulinette_EAP_vX_Y_Z.html`.
 - **Modèle inconnu (HTTP 404)** → corrige l'identifiant dans « Modèles GitHub Models ».
   Identifiants usuels : `openai/gpt-4o`, `openai/gpt-4o-mini`, `openai/gpt-4.1-mini`.
 - **429 fréquent** → réduis la liste à des petits modèles, ou laisse le mode **Auto** relayer
