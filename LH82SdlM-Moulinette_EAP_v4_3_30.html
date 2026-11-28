@@ -345,7 +345,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 
   <div class="tabpane" data-tabpane="analyser" hidden>
   <section id="guide-panel" hidden><h2>Bienvenue — 3 étapes</h2><ol class="guide">
-    <li id="guide-key">Renseigner la clé API Gemini <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
+    <li id="guide-key">Renseigner une clé API (Gemini) ou un token GitHub (PAT) <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
     <li id="guide-docs">Déposer les documents du dossier <button type="button" data-goto="dossier">Ouvrir le dossier</button></li>
     <li id="guide-run">Indexer, puis lancer « Tout analyser »</li>
   </ol></section>
@@ -411,9 +411,9 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <div id="gem">
       <label for="prov427">Fournisseur d’IA</label>
       <select id="prov427">
-        <option value="gemini" selected>Google Gemini — clé API (AIza…)</option>
+        <option value="gemini">Google Gemini — clé API (AIza…)</option>
         <option value="github">GitHub Models — token PAT (github_pat_…), gratuit et bridé</option>
-        <option value="auto">Auto — Gemini d’abord, relais sur GitHub Models si indisponible (et inversement)</option>
+        <option value="auto" selected>Auto (défaut) — Gemini d’abord, relais sur GitHub Models si indisponible (et inversement)</option>
       </select>
       <div id="ghblock427" hidden>
         <label for="gh-pat">Token GitHub (PAT « fine-grained », permission « Models » en lecture)</label>
@@ -1311,7 +1311,7 @@ function openC01Review435(onAnalysis=null){
  const dialog=document.createElement('dialog');
  dialog.className='c01-review435';
  dialog.setAttribute('aria-labelledby','c01-title436');
- dialog.innerHTML='<h2 id="c01-title436"></h2><fieldset data-files><legend>Fiches C01 à lire</legend></fieldset><label data-scope>Périmètre <select name="scope"><option value="pages">Pages du tableau de carrière</option><option value="full">PDF intégral</option></select></label><label data-pages>Pages à envoyer <input name="pages" placeholder="Ex. 2–4, 6"></label><p>Gemini reçoit les documents sélectionnés avec leur mise en page. Le masquage du texte extrait ne s’applique pas à cet envoi.</p><p role="status" aria-live="polite"></p><div class="c01-actions436"><button type="button" data-send></button> <button type="button" data-close>Fermer</button> <button type="button" data-analyze hidden class="primary">Lancer l’analyse EAP</button></div><ul data-summary></ul><div data-differences></div>';
+ dialog.innerHTML='<h2 id="c01-title436"></h2><fieldset data-files><legend>Fiches C01 à lire</legend></fieldset><label data-scope>Périmètre <select name="scope"><option value="pages">Pages du tableau de carrière</option><option value="full" selected>PDF intégral (par défaut)</option></select></label><label data-pages>Pages à envoyer <input name="pages" placeholder="Ex. 2–4, 6"></label><p>Gemini reçoit les documents sélectionnés avec leur mise en page. Le masquage du texte extrait ne s’applique pas à cet envoi.</p><p role="status" aria-live="polite"></p><div class="c01-actions436"><button type="button" data-send></button> <button type="button" data-close>Fermer</button> <button type="button" data-analyze hidden class="primary">Lancer l’analyse EAP</button></div><ul data-summary></ul><div data-differences></div>';
  document.body.append(dialog);
  const field=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
  const action=(label,fn)=>{const el=field('button',label);el.type='button';el.onclick=fn;return el;};
@@ -1321,8 +1321,8 @@ function openC01Review435(onAnalysis=null){
  dialog.querySelector('h2').textContent=grouped?'Analyser avec les C01 complètes':'Vérifier la C01 avec Gemini';
  send.textContent=grouped?'Lire les C01 sélectionnées':'Lancer la vérification';
  dialog.querySelector('[data-scope]').hidden=grouped;
- pageField.hidden=grouped;
  if(grouped)scope.value='full';
+ pageField.hidden=grouped||scope.value==='full';
  for(const [i,doc] of docs.entries()){
   const label=field('label',''),input=field('input','');
   input.type=grouped?'checkbox':'radio';input.name='c01-file';input.value=String(i);input.checked=grouped||i===0;
@@ -1857,7 +1857,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.29';
+const APP_VERSION='4.3.30';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -1986,7 +1986,7 @@ $("gh-pat").addEventListener("change", () => { if (ghPat427().length >= 20) ghTe
 try { $("gh-models427").value = sessionStorage.getItem("eap_gh_models427") || ""; } catch (e) {}
 $("gh-models427").addEventListener("input", () => { try { sessionStorage.setItem("eap_gh_models427", $("gh-models427").value); } catch (e) {} });
 function syncGhBlock427(){ const el=$("ghblock427"); if (el) el.hidden = providerMode427() === "gemini"; }
-try { $("prov427").value = sessionStorage.getItem("eap_prov427") || "gemini"; } catch (e) {}
+try { $("prov427").value = sessionStorage.getItem("eap_prov427") || "auto"; } catch (e) {}
 $("prov427").addEventListener("change", () => { try { sessionStorage.setItem("eap_prov427", $("prov427").value); } catch (e) {} syncGhBlock427(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
 syncGhBlock427();
 $("gh-test427").addEventListener("click", ghTestPat427);
@@ -3757,6 +3757,24 @@ async function runAll(resume=false) {
  aborted=false;batchRunning=true;
  try{
   refresh();
+  // v4.3.30 : lecture intégrale par défaut des fiches C01 PDF sélectionnées
+  // (plus besoin du bouton « Analyser avec les C01 complètes »).
+  const c01Docs=pick().filter(isC01Pdf435);
+  if(c01Docs.length&&!aborted){
+   const prevCtrl=ctrl;ctrl=new AbortController();
+   try{
+    for(const [ci,doc] of c01Docs.entries()){
+     if(aborted||ctrl.signal.aborted)break;
+     const head='Lecture C01 '+(ci+1)+'/'+c01Docs.length+' · '+doc.name+' (PDF intégral)';
+     try{
+      showProg(head,ci/c01Docs.length);
+      await readC01Gemini436(doc,'',msg=>{if(!ctrl.signal.aborted)showProg(head+' · '+msg,ci/c01Docs.length);},ctrl.signal);
+     }catch(e){
+      if(e.name!=='AbortError'&&!aborted)addMsg('err','Lecture C01 de '+doc.name+' interrompue : '+(e.message||e)+' — l’analyse continue avec le texte extrait du PDF.');
+     }
+    }
+   }finally{hideProg();ctrl=prevCtrl;}
+  }
   for(let i=0;i<total&&!aborted;i++){
    const action=steps[i];
    if(b.completed.includes(action))continue;
@@ -5465,7 +5483,7 @@ body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182
  }
  window.simpleEapRefresh=()=>{
   const selected=pick();
-  groupedC01.hidden=!selected.some(isC01Pdf435);
+  groupedC01.hidden=true; // v4.3.30 : les C01 PDF sont lues en intégralité automatiquement dans « Tout analyser »
   docChecks.hidden=!selected.length;
   if(selected.length){
    const count=careerChecks438(careerLevels433()).length+auditExport433().length;

@@ -120,3 +120,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   visible sur fenêtre étroite ; désormais : flash du panneau cible, retour en haut de
   page pour voir l'onglet actif, focus + scrollIntoView sur le champ clé/token, et
   try/catch avec repli direct sur les panneaux (le clic ne peut plus sembler « sans effet »).
+- v4.3.30 : valeurs par défaut — fournisseur d'IA en **Auto** (bascule Gemini ↔ GitHub
+  Models) ; fiches **C01 lues en intégralité** (PDF intégral) automatiquement dans
+  « Tout analyser » (plus besoin du bouton « Analyser avec les C01 complètes »), et
+  périmètre « PDF intégral » présélectionné dans la boîte « Vérifier la C01 ».
