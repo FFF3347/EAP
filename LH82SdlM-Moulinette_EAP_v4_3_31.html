@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP V4.3.26</title>
+<title>Moulinette EAP</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
@@ -1857,7 +1857,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.30';
+const APP_VERSION='4.3.31';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2157,6 +2157,7 @@ async function checkVersion428(manual){
  const t=$('vertag');
  if(t){ t.textContent='v'+APP_VERSION; t.addEventListener('click',()=>window.open('https://github.com/FFF3347/EAP#versions','_blank','noopener')); }
  const b=$('vercheck'); if(b) b.addEventListener('click',()=>checkVersion428(true));
+ try{document.title='Moulinette EAP V'+APP_VERSION;}catch(e){}
  checkVersion428(false);
 })();
 
@@ -2521,7 +2522,7 @@ ACTIONS.forEach(([label, prompt], i) => {
 });
 $("clear").addEventListener("click", () => {
   msgs = [];
-  $("thread").innerHTML = '<div class="welcome" id="empty"><h3>Historique effacé</h3><p>Les documents restent chargés : relance une analyse.</p></div>';
+  $("thread").innerHTML = '<div class="welcome" id="empty-history"><h3>Historique effacé</h3><p>Les documents restent chargés : relance une analyse.</p></div>';
 });
 // V3.7 : export PDF configuré dans le module dédié.
 function refresh() {
@@ -4942,7 +4943,7 @@ const quoted=[...whole.matchAll(/(?:\[Source[s]?\s*:\s*|\[Sources?\s*:\s*)([^\]]
 return out;}
 window.moulinetteAlerts=alerts;
 function openSource(name){if(typeof showSource==='function')showSource(name);}
-function render(){const panel=$q('quality-panel');if(!panel||panel.hidden)return;const facts=sourceFacts(),warnings=alerts(),count=pick().length;const group={};for(const f of facts)(group[f.category]??=[]).push(f);
+function renderQuality435(){const panel=$q('quality-panel');if(!panel||panel.hidden)return;const facts=sourceFacts(),warnings=alerts(),count=pick().length;const group={};for(const f of facts)(group[f.category]??=[]).push(f);
 let html='<h2>Contrôle qualité V'+APP_VERSION+'</h2><p>Référentiel indicatif construit localement à partir des textes chargés. <strong>Une mention n’est pas un fait confirmé</strong> : les statuts et dates doivent être vérifiés dans les originaux. Aucun envoi supplémentaire à Gemini.</p>';
 html+='<p><span class="q-tag">'+count+' documents</span><span class="q-tag">'+facts.length+' mentions distinctes</span><span class="q-tag">'+warnings.length+' alertes de cohérence</span></p>';
 html+='<h3>Alertes sur les analyses</h3>'+(warnings.length?'<table><tr><th>Priorité</th><th>Contrôle</th><th>Justification</th></tr>'+warnings.map(a=>'<tr><td class="q-warning">'+esc(a.severity)+'</td><td>'+esc(a.title)+'</td><td>'+esc(a.reason)+'</td></tr>').join('')+'</table>':'<p>Aucune alerte déclenchée par les règles locales. Cela ne prouve pas l’absence d’erreur.</p>');
@@ -4952,9 +4953,9 @@ if(!facts.length)html+='<p>Aucune mention indexable : importer des documents tex
 panel.innerHTML=html;panel.querySelectorAll('[data-q-source]').forEach(b=>b.addEventListener('click',()=>openSource(b.dataset.qSource)));}
 const panel=document.createElement('section');panel.id='quality-panel';panel.hidden=true;panel.setAttribute('aria-label','Contrôle qualité');
 const anchor=$q('thread');if(anchor)anchor.parentNode.insertBefore(panel,anchor);
-const bar=$q('quickanalyse')?.parentNode;const btn=document.createElement('button');btn.id='quality-toggle';btn.type='button';btn.textContent='✓ Fiabilité';btn.title='Contrôle des contradictions et référentiel de mentions';btn.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){render();panel.scrollIntoView({block:'nearest'});}};
+const bar=$q('quickanalyse')?.parentNode;const btn=document.createElement('button');btn.id='quality-toggle';btn.type='button';btn.textContent='✓ Fiabilité';btn.title='Contrôle des contradictions et référentiel de mentions';btn.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){renderQuality435();panel.scrollIntoView({block:'nearest'});}};
 if(bar)bar.insertBefore(btn,$q('quickanalyse'));
-const oldAsk=ask;ask=async function(...args){const ok=await oldAsk(...args);if(!panel.hidden)render();return ok;};
+const oldAsk=ask;ask=async function(...args){const ok=await oldAsk(...args);if(!panel.hidden)renderQuality435();return ok;};
 window.moulinetteAuditExport=()=>{const a=alerts(),facts=sourceFacts();return '<section class="report-section"><h2>Contrôle de cohérence V'+APP_VERSION+'</h2><p class="caption">Alertes heuristiques : elles ne constituent ni une preuve ni une validation RH. Vérifier les documents originaux.</p><p>'+facts.length+' mentions distinctes détectées dans les textes sources ; '+a.length+' alerte(s) sur les analyses.</p>'+(a.length?'<table><tr><th>Priorité</th><th>Point à vérifier</th><th>Motif</th></tr>'+a.map(x=>'<tr><td>'+esc(x.severity)+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.reason)+'</td></tr>').join('')+'</table>':'<p>Aucune alerte détectée par les règles locales ; une relecture reste indispensable.</p>')+'</section>';};
 })();
 </script>
@@ -5715,7 +5716,6 @@ function switchTab(name){
 document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;const ok=anyKeyConfigured427();kb.hidden=ok;if(!ok){const t=kb.firstChild;if(t&&t.nodeType===3)t.textContent=providerMode427()==='github'?"Token GitHub (PAT) absent : les analyses et l’indexation en ont besoin. ":"Clé API absente : les analyses et l’indexation en ont besoin (clé Gemini ou token GitHub). ";}};
 $('key').addEventListener('input',()=>window.updateKeyBanner());
-$('gh-pat').addEventListener('input',()=>window.updateKeyBanner());
 $('key-banner-go').addEventListener('click',()=>{
  try{switchTab('reglages');}catch(e){}
  setTimeout(()=>{
