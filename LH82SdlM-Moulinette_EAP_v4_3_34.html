@@ -310,7 +310,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (utilise le token GitHub des réglages)">🔄</button></h1><p class="sub">Gemini · GitHub Models · analyse documentaire approfondie · <span id="verstat" class="verstat" role="status"></span></p></div>
+    <div><h1>Moulinette EAP <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (utilise le token GitHub des réglages)">🔄</button></h1><p class="sub">Gemini · analyse documentaire approfondie · <span id="verstat" class="verstat" role="status"></span></p></div>
   </div>
 
   
@@ -370,7 +370,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 
   <div class="tabpane" data-tabpane="analyser" hidden>
   <section id="guide-panel" hidden><h2>Bienvenue — 3 étapes</h2><ol class="guide">
-    <li id="guide-key">Renseigner une clé API (Gemini) ou un token GitHub (PAT) <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
+    <li id="guide-key">Renseigner une clé API Gemini <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
     <li id="guide-docs">Déposer les documents du dossier <button type="button" data-goto="dossier">Ouvrir le dossier</button></li>
     <li id="guide-run">Indexer, puis lancer « Tout analyser »</li>
   </ol></section>
@@ -437,25 +437,22 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <label for="prov427">Fournisseur d’IA</label>
       <select id="prov427">
         <option value="gemini">Google Gemini — clé API (AIza…)</option>
-        <option value="github">GitHub Models — token PAT (github_pat_…), gratuit et bridé</option>
-        <option value="auto" selected>Auto (défaut) — Gemini d’abord, relais sur GitHub Models si indisponible (et inversement)</option>
+        <option value="github" disabled>GitHub Models — retiré par GitHub le 30/07/2026 (indisponible)</option>
+        <option value="auto" selected>Auto (défaut) — Gemini (GitHub Models retiré le 30/07/2026)</option>
       </select>
       <div id="ghblock427" hidden>
-        <label for="gh-pat">Token GitHub (PAT « fine-grained », permission « Models » en lecture)</label>
+        <label for="gh-pat">Token GitHub (PAT <code>github_pat_…</code>) — facultatif : sert uniquement à la vérification de version en ligne 🔍 (GitHub Models a été retiré le 30/07/2026)</label>
         <input id="gh-pat" type="password" autocomplete="off" placeholder="github_pat_…">
-        <label for="gh-models427">Modèles GitHub Models (un par ligne, ordre de relais) <span class="hint" title="Identifiants du catalogue GitHub Models (ex. openai/gpt-4o). En cas de 429 ou 404, le modèle suivant de la liste est essayé automatiquement.">ⓘ</span></label>
+        <label for="gh-models427">Modèles GitHub Models (plus utilisés depuis le 30/07/2026 — conservés pour mémoire)</label>
         <textarea id="gh-models427" rows="2" placeholder="openai/gpt-4o&#10;openai/gpt-4o-mini&#10;openai/gpt-4.1-mini"></textarea>
-        <div class="row"><button type="button" id="gh-test427">Tester le token</button><span class="note" id="gh-stat427" role="status" aria-live="polite"></span></div>
+        <div class="row"><button type="button" id="gh-test427">Tester le token (API GitHub)</button><span class="note" id="gh-stat427" role="status" aria-live="polite"></span></div>
         <details>
-          <summary>Comment créer ce token (gratuit, 5 min)</summary>
+          <summary>À quoi sert ce token aujourd’hui ?</summary>
           <ol>
-            <li>Connecte-toi sur <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>, puis <b>Fine-grained tokens → Generate new token</b>.</li>
-            <li>Nom : <code>Moulinette EAP</code> ; expiration : <b>90 jours</b> (recommandé).</li>
-            <li>Repository access : <b>All repositories</b> + permission <b>Contents → Read-only</b> (« Contents » sert uniquement au bouton 🔄 de vérification de version ; <b>Models → Read-only</b> ci-dessous reste requis pour l’IA).</li>
-            <li>Dans <b>Account permissions</b>, mets <b>Models → Read-only</b>.</li>
-            <li>Clique <b>Generate token</b>, copie la valeur affichée <b>une seule fois</b> (préfixe <code>github_pat_</code>) et colle-la dans le champ ci-dessus.</li>
+            <li><b>GitHub Models (IA) a été retiré par GitHub le 30/07/2026</b> : l’API d’inférence <code>models.github.ai</code> n’existe plus, donc le token ne sert <b>plus aux analyses</b> — seule une <b>clé API Gemini</b> (champ ci-dessous) les lance.</li>
+            <li>Le PAT (<code>github_pat_…</code>) ne sert plus qu’au bouton <b>🔍 de vérification de version</b> en ligne (lecture du README du dépôt via l’API REST GitHub). Crée-le sur <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a> (fine-grained ; <b>Contents → Read-only</b> suffit, la permission « Models » n’est plus nécessaire).</li>
+            <li>Le token reste dans ce navigateur (session uniquement ; coche « Mémoriser » ci-dessous pour le garder sur cet appareil). Guide détaillé : <code>docs/creer-pat-github-models.md</code> dans le dépôt privé.</li>
           </ol>
-          <p class="note">Gratuit mais bridé : gros modèles ≈ 10 req/min et ~50 req/jour, petits modèles plus généreux. Le test ci-dessus n’envoie aucun document (il ne fait que lire le catalogue). Le token reste dans ce navigateur (session uniquement ; coche « Mémoriser » ci-dessous pour le garder sur cet appareil). Guide détaillé : <code>docs/creer-pat-github-models.md</code> dans le dépôt privé.</p>
         </details>
       </div>
       <label for="key">Clé API Gemini</label>
@@ -478,7 +475,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       </div>
       <p id="gem-probe-result439" class="note">Le test envoie uniquement « Réponds OK » à Gemini (aucune pièce RH). Il consomme une requête API et n'est jamais lancé automatiquement.</p>
     </details>
-    <label class="chk"><input type="checkbox" id="gfb" checked><span>Mode Auto · choisir et relayer les modèles Gemini</span> <span class="hint" title="En Auto, le routeur choisit et relaie les modèles disponibles (Gemini, puis GitHub Models si un PAT est renseigné). Décoche pour imposer le modèle choisi.">ⓘ</span></label><p class="note">Décoche pour imposer le modèle choisi. En Auto, Flash-Lite est privilégié pour l’indexation et Flash pour les analyses.</p>
+    <label class="chk"><input type="checkbox" id="gfb" checked><span>Mode Auto · choisir et relayer les modèles Gemini</span> <span class="hint" title="En Auto, le routeur choisit et relaye les modèles Gemini disponibles (plusieurs clés = rotation). Décoche pour imposer le modèle choisi.">ⓘ</span></label><p class="note">Décoche pour imposer le modèle choisi. En Auto, Flash-Lite est privilégié pour l’indexation et Flash pour les analyses.</p>
     <label for="gcap">Limite de contexte (milliers de tokens, 0 = aucune) <span class="hint" title="Les documents trop volumineux sont raccourcis pour tenir sous cette limite (quota « tokens par minute » du palier gratuit). 0 = aucune limite.">ⓘ</span></label>
     <input id="gcap" type="number" min="0" max="900" value="90">
     <p class="note">Les plus gros documents sont raccourcis pour tenir sous cette limite (quota « tokens par minute » du palier gratuit).</p>
@@ -497,7 +494,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <div id="quota-body" class="note" role="status" aria-live="polite">Aucun appel suivi pour aujourd’hui.</div>
     <p class="note">Compteur 100 % local (appels + tokens estimés à ~3,5 caractères/token), aucune API consultée. Limites indicatives du palier gratuit : ~10–15 requêtes/min et quelques centaines de milliers de tokens/min selon le modèle ; le quota journalier est réinitialisé vers 8 h (heure de Paris).</p>
   </details>
-    <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter. Avec GitHub Models, mêmes précautions : les contenus envoyés transitent par le fournisseur choisi (GitHub/Azure), uniquement quand tu lances une analyse.</div>
+    <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter. Les analyses passent uniquement par Google Gemini (GitHub Models a été retiré par GitHub le 30/07/2026), uniquement quand tu lances une analyse.</div>
     </div>
   </section>
 
@@ -506,21 +503,21 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <summary>❓ Aide &amp; dépannage (FAQ cherchable)</summary>
       <input id="faq-search" placeholder="Rechercher dans la FAQ… (ex. 503, mot de passe, CORS, quota)" aria-label="Rechercher dans la FAQ">
       <div id="faq-list">
-        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini <b>ou</b> ton token GitHub (PAT) dans Réglages → fournisseur d’IA. La bannière disparaît dès qu’un identifiant valide est saisi. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
+        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
         <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : mot de passe PDF manquant (champ Réglages), OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
         <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
         <details class="faq-item"><summary>PDF protégé par mot de passe</summary><p>Renseigne-le une seule fois dans Réglages → « Mot de passe des PDF protégés ». L’appli essaie d’abord le mot de passe vide automatiquement.</p></details>
-        <details class="faq-item"><summary>Erreurs 503 / 429, surtout le soir (≈ 19–20 h)</summary><p>Côté Gemini, c’est la surcharge des serveurs Google, pas ton quota. Passe le fournisseur en <b>Auto</b> (relais automatique sur GitHub Models si un PAT est renseigné), programme le lot à heure fixe, puis « Reprendre les analyses interrompues » — les lots faits sont réutilisés.</p></details>
-        <details class="faq-item"><summary>Quota GitHub Models atteint (429)</summary><p>Les gros modèles sont bridés (~10 req/min, ~50 req/jour). Mets des petits modèles en tête de liste (ex. <code>openai/gpt-4o-mini</code>) : le routeur relaie automatiquement sur le modèle suivant.</p></details>
+        <details class="faq-item"><summary>Erreurs 503 / 429, surtout le soir (≈ 19–20 h)</summary><p>Côté Gemini, c’est la surcharge des serveurs Google, pas ton quota. Ajoute une deuxième clé API Gemini (rotation automatique en <b>Auto</b>), programme le lot à heure fixe, puis « Reprendre les analyses interrompues » — les lots faits sont réutilisés.</p></details>
+        <details class="faq-item"><summary>Quota Gemini atteint (429)</summary><p>Ajoute une clé API Gemini supplémentaire (« Clés supplémentaires ») : le routeur répartit les appels entre tes clés. En Auto, il relaie aussi d’un modèle à l’autre (Flash-Lite pour l’indexation, Flash pour les analyses).</p></details>
         <details class="faq-item"><summary>Rapport partiel / analyse interrompue</summary><p>Onglet Analyser → « ↻ Reprendre les analyses interrompues » : seuls les chapitres manquants sont rejoués.</p></details>
         <details class="faq-item"><summary>La fiche A4 est en erreur</summary><p>Regénère-la (« Proposer la fiche avec Gemini ») et vérifie qu’un identifiant valide est renseigné. Tu peux aussi la remplir à la main (dépliable « Modifier la fiche A4 »).</p></details>
         <details class="faq-item"><summary>Rien ne répond / erreur réseau depuis le fichier ouvert en double-clic (file://)</summary><p>Certains navigateurs bloquent les appels cross-origin en <code>file://</code>. Solution : lance un petit serveur local dans le dossier de l’app (<code>python -m http.server 8000</code>) puis ouvre <code>http://localhost:8000/…</code>. Sinon, vérifie la connexion.</p></details>
-        <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Fournisseur « Auto » = relais croisé Gemini ↔ GitHub Models. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
+        <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
         <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
         <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (nécessite le token GitHub avec « Contents → Read-only »).</p></details>
         <details class="faq-item"><summary>Alias de citation d’un document</summary><p>Clique sur le nom d’un document dans la liste : l’alias est réutilisé dans les citations (ex. « CERNE 2024 ») et mémorisé d’une session à l’autre.</p></details>
       </div>
-      <p class="note">Docs aussi dans le dépôt privé : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (créer le token GitHub).</p>
+      <p class="note">Docs aussi dans le dépôt privé : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (token GitHub : vérification de version uniquement).</p>
     </details>
   </section>
 
@@ -633,6 +630,13 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 </div>
 
 <script>
+// v4.3.34 : GitHub Models a été RETIRÉ par GitHub le 30/07/2026 (playground, catalogue, API
+// d'inférence models.github.ai et BYOK supprimés pour tous les clients — changelog GitHub
+// 2026-07-01 puis 2026-07-30). Le PAT GitHub ne sert plus qu'à la vérification de version
+// en ligne (API REST api.github.com, toujours active).
+// Déclarés en tête de bloc : des appels top-level (syncGhBlock427...) les lisent avant leur ancienne position.
+const GH_MODELS_RETIRED_434=true;
+const GH_RETIRED_MSG434='GitHub Models a été retiré par GitHub le 30/07/2026 : l’API d’inférence n’existe plus. Utilise une clé API Gemini pour les analyses.';
 const SYS = `Tu aides à préparer un entretien et à analyser un parcours professionnel dans la perspective choisie. Déduis le métier, le statut, le contexte de l’employeur et les souhaits professionnels à partir des seules pièces sélectionnées et des précisions explicitement saisies pour ce dossier. Si un élément manque, signale-le. Aucun statut, lieu, niveau, souhait de mobilité ou objectif professionnel n’est présumé. Les pièces peuvent inclure CV, entretiens, plans de formation, relevés de carrière, conventions et éléments de rémunération, selon le dossier. Interprète les sigles et grilles selon les pièces applicables. Ne généralise pas une règle d’un employeur. Cite le nom exact du fichier et le repère de chaque constat. Les dates de document, d’événement et de prise d’effet peuvent différer. Une absence de trace ne prouve pas qu’une action n’a pas eu lieu. Distingue faits, déclarations, appréciations et propositions. Réponds en français, sans LaTeX, avec jusqu’à trois questions si une clarification est utile. Ne termine pas chaque chapitre par une section de questions générique : une seule section « Questions de clarification » par rapport, placée dans le dernier chapitre analysé.`;
 function isCv(doc){return doc.type==='CV'||/\bcv\b|curriculum/i.test(doc.name.replaceAll('_',' '));}
 let cachedSourceSignature='',cachedSourceDirectory;
@@ -1473,7 +1477,7 @@ function openC01Review435(onAnalysis=null){
  }
  send.onclick=async()=>{
   if(busy||batchRunning||indexing||bulkImport)return;
-  if(!anyKeyConfigured427()||$('prov').value!=='gemini'){status.textContent='Renseigne une clé API Gemini ou un token GitHub (PAT) dans les réglages.';return;}
+  if(!anyKeyConfigured427()||$('prov').value!=='gemini'){status.textContent='Renseigne ta clé API Gemini dans les réglages.';return;}
   const selected=[...source.querySelectorAll('input:checked')].map(input=>docs[+input.value]);
   if(!selected.length){status.textContent='Sélectionne au moins une fiche.';return;}
   if(scope.value==='pages'&&!pages.value.trim()){status.textContent='Indique les pages du tableau, par exemple 2–4.';return;}
@@ -1883,7 +1887,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.33';
+const APP_VERSION='4.3.34';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2040,13 +2044,13 @@ function geminiKey439(){
 /* ---------- Fournisseur GitHub Models (v4.3.27) ---------- */
 const GH_BASE427='https://models.github.ai/inference';
 const GH_MODELS_DEFAULT427=['openai/gpt-4o','openai/gpt-4o-mini','openai/gpt-4.1-mini'];
-function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';return ['gemini','github','auto'].includes(v)?v:'gemini';}
-function providerLabel427(){const m=providerMode427();return m==='github'?'GitHub Models':m==='auto'?'Gemini + GitHub Models':'Gemini';}
+function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';if(GH_MODELS_RETIRED_434&&v==='github')return 'gemini';return ['gemini','github','auto'].includes(v)?v:'gemini';}
+function providerLabel427(){const m=providerMode427();if(GH_MODELS_RETIRED_434)return 'Gemini';return m==='github'?'GitHub Models':m==='auto'?'Gemini + GitHub Models':'Gemini';}
 function ghPat427(){const pat=String($('gh-pat')?($('gh-pat').value||''):'').trim();if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
 function ghModels427(){const raw=String($('gh-models427')?($('gh-models427').value||''):'').trim();const list=raw?raw.split(/[;\n,]+/).map(s=>s.trim()).filter(Boolean):GH_MODELS_DEFAULT427.slice();return [...new Set(list)];}
-function modelProvider427(model){const m=providerMode427();if(m==='github')return 'github';if(m==='auto'&&ghModels427().includes(model))return 'github';return 'gemini';}
+function modelProvider427(model){if(GH_MODELS_RETIRED_434)return 'gemini';const m=providerMode427();if(m==='github')return 'github';if(m==='auto'&&ghModels427().includes(model))return 'github';return 'gemini';}
 function provLabel427(model){return modelProvider427(model)==='github'?'GitHub Models':'Gemini';}
-function anyKeyConfigured427(){return geminiKeys439().length>0||ghPat427().length>=20;}
+function anyKeyConfigured427(){if(GH_MODELS_RETIRED_434)return geminiKeys439().length>0;return geminiKeys439().length>0||ghPat427().length>=20;}
 function ghMessagesFromGemini427(body){
  const msgs=[];const sys=((body&&body.systemInstruction&&body.systemInstruction.parts)||[]).map(p=>p.text||'').join('');
  if(sys)msgs.push({role:'system',content:sys});
@@ -2061,6 +2065,7 @@ function ghRequestBody427(body,model,stream){
  return out;
 }
 async function ghFetch427(path,init){
+ if(GH_MODELS_RETIRED_434){const e=new Error(GH_RETIRED_MSG434);e.status=410;e.ghRetired=true;throw e;}
  const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
  const r=await fetch(GH_BASE427+path,Object.assign({},init,{headers:{'content-type':'application/json','Authorization':'Bearer '+pat}})).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
  return r;
@@ -2114,24 +2119,26 @@ async function ghStream427(model,body,onText,signal){
  }finally{clearTimeout(timer);signal?.removeEventListener('abort',fwd);}
 }
 async function ghTestPat427(){
+ // v4.3.34 : GitHub Models (inférence) retiré le 30/07/2026 -> on teste le PAT sur l'API REST
+ // GitHub (api.github.com/user), qui reste utile pour la vérification de version en ligne (🔍).
  const out=$('gh-stat427');if(!out)return;
- const pat=String($('gh-pat')?($('gh-pat').value||''):'').trim();
- if(pat.length<20){out.textContent='Colle d’abord un token (github_pat_…) — voir l’aide pas-à-pas ci-dessus.';return;}
- out.textContent='Test du token en cours (aucun document envoyé)…';
+ const pat=String($('gh-pat')?($('gh-pat').value||'').trim():'');
+ if(pat.length<20){out.textContent='Colle d’abord un token (github_pat_…) — voir la note ci-dessous.';return;}
+ out.textContent='Test du token en cours (API REST GitHub, aucun document envoyé)…';
  try{
-  const r=await ghFetch427('/catalog/models',{method:'GET',signal:AbortSignal.timeout(15000)});
+  const r=await fetch('https://api.github.com/user',{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer '+pat},signal:AbortSignal.timeout(15000)}).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
   if(r.ok){
-   let n=0;try{const j=await r.json();n=Array.isArray(j)?j.length:(j.data?j.data.length:0);}catch(e){}
-   out.textContent='✅ Token valide · catalogue GitHub Models : '+(n||'plusieurs')+' modèle(s) accessibles. Tu peux lancer une analyse.';
-   geminiRecord439('github-pat','ok',200,0,'Token valide, catalogue lu');
+   let login='';try{login=(await r.json()).login||'';}catch(e){}
+   out.textContent='✅ Token valide (compte '+(login||'?')+') — il sert à la 🔍 vérification de version en ligne. Pour les analyses, utilise une clé API Gemini (GitHub Models IA retiré le 30/07/2026).';
+   geminiRecord439('github-pat','ok',200,0,'Token valide (API REST GitHub)');
   }else{
-   let msg='HTTP '+r.status;try{const j=await r.json();msg=(j.error&&j.error.message)||j.message||msg;}catch(e){}
-   if(r.status===401||r.status===403)msg='Token refusé ('+r.status+') : vérifie la permission « Models → Read-only » et recopie le token en entier.';
+   let msg='HTTP '+r.status;
+   if(r.status===401||r.status===403)msg='Token refusé ('+r.status+') : vérifie qu’il n’est pas expiré/révoqué, et recopie-le en entier (github_pat_…).';
    out.textContent='❌ '+msg;
    geminiRecord439('github-pat','fatal',r.status,0,msg);
   }
  }catch(e){
-  out.textContent='❌ Test impossible : '+(e.status===408?'délai dépassé (15 s)':(e.message||e))+' — vérifie la connexion.';
+  out.textContent='⚠️ Test impossible : '+(e.status===408?'délai dépassé (15 s)':(e.message||e))+' — vérifie la connexion.';
   geminiRecord439('github-pat','network',e.status||0,Date.now()+30000,e.message||'');
  }
 }
@@ -2156,7 +2163,7 @@ function versionCmp428(a,b){const A=versionParse428(a),B=versionParse428(b);if(!
 async function checkVersion428(manual){
  const out=$('verstat');if(!out)return;
  const pat=ghPat427();
- if(!pat){ if(manual) out.textContent='Vérification en ligne : renseigne un token GitHub (Réglages → GitHub Models) ou ouvre le changelog : github.com/FFF3347/EAP#versions'; return; }
+ if(!pat){ if(manual) out.textContent='Vérification en ligne : renseigne un token GitHub (Réglages → vérification de version) ou ouvre le changelog : github.com/FFF3347/EAP#versions'; return; }
  let cached=null;try{cached=JSON.parse(localStorage.getItem('eap_vercheck')||'null')}catch(e){}
  if(!manual&&cached&&Date.now()-(cached.at||0)<6*3600000){out.textContent=cached.msg||'';return;}
  out.textContent='Vérification de la version…';
@@ -2562,7 +2569,7 @@ function refresh() {
   const selected=pick().length;
   const ready=selected>0&&ok&&!busy&&!batchRunning&&!indexing;
   const steps=applicableActions();
-  const reason=indexing?'Indexation en cours. Les analyses seront disponibles ensuite.':busy||batchRunning?'Traitement en cours. Suis son avancement dans le rapport.':!selected?(docs.length?'Aucun document ne correspond au filtre des années.':'Ajoute un document pour lancer une analyse.'):!ok?'Renseigne une clé API (Gemini) ou un token GitHub (PAT) dans les réglages pour lancer une analyse.':'';
+  const reason=indexing?'Indexation en cours. Les analyses seront disponibles ensuite.':busy||batchRunning?'Traitement en cours. Suis son avancement dans le rapport.':!selected?(docs.length?'Aucun document ne correspond au filtre des années.':'Ajoute un document pour lancer une analyse.'):!ok?'Renseigne ta clé API Gemini dans les réglages pour lancer une analyse.':'';
   const status=$("analysis-state");
   if(status.textContent!==reason)status.textContent=reason;
   document.querySelectorAll(".act").forEach(button=>{
@@ -2766,7 +2773,7 @@ async function indexNote(messages){
 }
 async function buildIndex(){
  if(indexing||busy||batchRunning)return;
- if(!anyKeyConfigured427()){addMsg('err','Renseigne une clé API Gemini ou un token GitHub (PAT) dans Réglages.');return;}
+ if(!anyKeyConfigured427()){addMsg('err','Renseigne ta clé API Gemini dans Réglages.');return;}
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0;
  try{
   for(const d of docs){
@@ -3105,9 +3112,9 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  quotaContext();
  const mode=providerMode427();
  const geminiOk=geminiKeys439().length>0;
- const ghOk=mode!=='gemini'&&ghPat427().length>=20;
+ const ghOk=!GH_MODELS_RETIRED_434&&mode!=='gemini'&&ghPat427().length>=20;
  if(mode==='gemini'&&!geminiOk)throw new Error('Renseigne ta clé API Gemini (fournisseur sélectionné : Google Gemini).');
- if(!geminiOk&&!ghOk)throw new Error('Renseigne une clé API Gemini ou un token GitHub (PAT) dans Réglages (aide pas-à-pas fournie).');
+ if(!geminiOk&&!ghOk)throw new Error(GH_MODELS_RETIRED_434?'Renseigne ta clé API Gemini dans Réglages — GitHub Models a été retiré par GitHub le 30/07/2026, seul Gemini peut lancer les analyses.':'Renseigne ta clé API Gemini dans Réglages.');
  const auto=$('gfb')?.checked===true;
  let candidates;
  if(mode==='github'||!geminiOk){
@@ -4358,7 +4365,7 @@ function nexusGraphic(facts,paths,interactive=false){
  if(!panel.hidden){
   const paths=nexusScenarios(),explanation=$v('nexus-detail');
   $v('nexus-heading').textContent='Scénarios de carrière';
-  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne une clé API (Gemini) ou un token GitHub (PAT) pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
+  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne ta clé API Gemini pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
   const showBranch=button=>{
    const branch=paths[Number(button.dataset.branch)];
    explanation.hidden=false;
@@ -4625,7 +4632,7 @@ function captureSummary(save=true){
 async function generateAdvanceLetter428(){
  const status=$('advletter-status');
  if(busy||batchRunning||indexing){status.textContent='Un traitement est déjà en cours.';return;}
- if(!anyKeyConfigured427()){status.textContent='Renseigne une clé API (Gemini) ou un token GitHub (PAT) — onglet Réglages.';return;}
+ if(!anyKeyConfigured427()){status.textContent='Renseigne ta clé API Gemini — onglet Réglages.';return;}
  if(!pick().length){status.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();
  status.textContent='Relevés du dossier en cours…';
@@ -4652,7 +4659,7 @@ async function generateAdvanceLetter428(){
 $('advletter').addEventListener('click',generateAdvanceLetter428);
 async function generateSummary(){
  if(busy||batchRunning||indexing||!pick().length)return;
- if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne une clé API (Gemini) ou un token GitHub (PAT) pour générer la fiche, ou complète-la à la main.';return;}
+ if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return;}
  const key=summaryKey();
  busy=true;aborted=false;ctrl=new AbortController();
  const generate=$('summary-generate');generate.disabled=true;
@@ -5754,13 +5761,13 @@ function gotoReglages433(){
 }
 window.gotoReglages433=gotoReglages433;
 document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;const ok=anyKeyConfigured427();kb.hidden=ok;if(!ok){const t=kb.firstChild;if(t&&t.nodeType===3)t.textContent=providerMode427()==='github'?"Token GitHub (PAT) absent : les analyses et l’indexation en ont besoin. ":"Clé API absente : les analyses et l’indexation en ont besoin (clé Gemini ou token GitHub). ";}};
+window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;const ok=anyKeyConfigured427();kb.hidden=ok;if(!ok){const t=kb.firstChild;if(t&&t.nodeType===3)t.textContent="Clé API Gemini absente : les analyses et l’indexation en ont besoin. ";}};
 $('key').addEventListener('input',()=>window.updateKeyBanner());
 $('key-banner-go').addEventListener('click',()=>{
  try{gotoReglages433();}catch(e){try{switchTab('reglages');}catch(e2){}}
  setTimeout(()=>{
   let el=null;
-  try{el=providerMode427()==='github'?$('gh-pat'):$('key');}catch(e){}
+  try{el=$('key')||$('gh-pat');}catch(e){}
   if(!el)el=$('key');
   try{if(el){el.focus();el.scrollIntoView({block:'center'});}}catch(e){}
  },80);
@@ -5814,7 +5821,7 @@ async function simCall(body,label){
 async function runSimulation(){
  if(typeof sim!=='undefined'&&sim&&sim.running)return;
  if(busy||batchRunning||indexing)return;
- if(!anyKeyConfigured427()){addMsg('err','Renseigne une clé API (Gemini) ou un token GitHub (PAT) — onglet Réglages.');return;}
+ if(!anyKeyConfigured427()){addMsg('err','Renseigne ta clé API Gemini — onglet Réglages.');return;}
  if(!pick().length){addMsg('err','Sélectionne d’abord des documents (onglet Dossier).');return;}
  sim={running:true,round:0,total:5,transcript:[],waiting:null};
  for(const id of ['all','qa','resumeall','simstart'])try{$(id).disabled=true;}catch(e){}
@@ -5988,6 +5995,9 @@ function renderHero432(){
  const fq=$('hero-faq432');if(fq)fq.onclick=()=>{gotoReglages433();const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);};
 }
 (function(){
+ window.toast432=toast432;
+ // v4.3.34 : GitHub Models retiré le 30/07/2026 -> si l'ancien réglage 'github' est conservé, on repasse sur Auto
+ try{const p=$('prov427');if(p&&typeof GH_MODELS_RETIRED_434!=='undefined'&&GH_MODELS_RETIRED_434&&p.value==='github'){p.value='auto';try{sessionStorage.setItem('eap_prov427','auto');}catch(e){}try{if(typeof syncGhBlock427==='function')syncGhBlock427();}catch(e2){}toast432('GitHub Models a été retiré par GitHub le 30/07/2026 — fournisseur ramené sur « Auto » (Gemini).');}}catch(e){}
  const bar=$('baranalyse');if(bar)bar.onclick=()=>$('all').click();
  const qa=$('quickanalyse'),qs=$('quickstop');if(qa)qa.hidden=true;if(qs)qs.hidden=true; // doublons : ▶ Analyser vit dans la barre du bas, ■ Arrêter dans la barre de progression
  const extra=document.querySelector('.toolbar-extra'),menu=$('topmenu');

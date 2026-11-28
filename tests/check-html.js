@@ -69,6 +69,7 @@ let autoFlag=true;
 const localStorage={store:{},getItem(k){return k in this.store?this.store[k]:null},setItem(k,v){this.store[k]=String(v)},removeItem(k){delete this.store[k]}};
 const $=id=>({value:id==='indexpace'?'0':'',checked:id==='gfb'?autoFlag:false,textContent:'',hidden:false});
 const geminiKeys439=()=>['AIzaTESTKEY1234567890'], keyBlacklist439=new Map();
+const GH_MODELS_RETIRED_434=true, GH_RETIRED_MSG434='GitHub Models retiré le 30/07/2026', GH_MODELS_DEFAULT427=['openai/gpt-4o'];
 const quotaContext=()=>{}, geminiNotice=()=>{}, renderGeminiHealth439=()=>{};
 const ensureGeminiModel=async()=>'gemini-3.8-flash', c01Await437=async x=>x;
 const window={};

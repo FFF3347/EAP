@@ -1,67 +1,45 @@
-# Créer un token GitHub Models (PAT) pour la Moulinette EAP
+# Token GitHub (PAT) — à quoi il sert depuis le 30/07/2026
 
-Depuis la v4.3.27, la Moulinette peut utiliser **GitHub Models** (endpoint
-`https://models.github.ai/inference`, compatible API OpenAI « chat/completions ») comme
-fournisseur d'IA — seul, ou en **relais automatique** de Google Gemini (utile le soir quand
-Gemini renvoie des 503).
+> **Mise à jour importante (v4.3.34)** : GitHub a **retiré complètement GitHub Models le
+> 30 juillet 2026** (playground, catalogue de modèles, **API d'inférence
+> `models.github.ai/inference`** et BYOK supprimés pour tous les clients — changelog GitHub
+> du 2026-07-01 puis du 2026-07-30). Conséquence pour la Moulinette EAP : **le token GitHub ne
+> sert plus aux analyses IA** ; seule une **clé API Google Gemini** (`AIza…`, gratuite sur
+> [aistudio.google.com/apikey](https://aistudio.google.com/apikey)) lance les analyses et
+> l'indexation.
 
-L'authentification se fait avec un **Personal Access Token (PAT) « fine-grained »** de ton
-compte GitHub, avec la permission **Models → Read-only**. C'est **gratuit** mais bridé
-(gros modèles ≈ 10 req/min et ~50 req/jour ; petits modèles plus généreux).
+## Ce qui reste utile : la vérification de version en ligne 🔍
 
-## Étapes (5 min)
+Le bouton **🔍** à côté du tag de version (vX.Y.Z) compare ta version locale à la dernière
+version publiée sur le dépôt privé `FFF3347/EAP` en lisant le `README.md` via l'**API REST
+GitHub** (`api.github.com`, toujours active, distincte de GitHub Models). Pour cela, un PAT
+« fine-grained » suffit.
 
-1. Connecte-toi sur GitHub, puis ouvre **Settings → Developer settings → Personal access tokens →
+## Créer le PAT (3 min)
+
+1. Connecte-toi sur GitHub, ouvre **Settings → Developer settings → Personal access tokens →
    Fine-grained tokens**, ou directement :
-   [github.com/settings/tokens](https://github.com/settings/tokens) → bouton **« Generate new token »**.
-2. **Token name** : `Moulinette EAP`.
-3. **Expiration** : **90 jours** (recommandé — à renouveler ensuite, voir « Révoquer » ci-dessous).
-4. **Repository access** : « **All repositories** » + permission **Contents → Read-only**
-   (la lecture « Contents » ne sert qu'au bouton 🔄 de vérification de version dans l'app ;
-   elle ne touche pas au contenu de tes dépôts. La permission « Models » du point 5 reste
-   requise pour l'IA).
-5. Dans **Account permissions**, ajoute la permission **Models** avec le niveau **Read-only**.
-6. Clique **« Generate token »** en bas de page.
-7. **Copie immédiatement** la valeur affichée : elle commence par `github_pat_` et **n'est
-   affichée qu'une seule fois**. Ne la partage pas, ne la colle pas dans un ticket.
-8. Dans la Moulinette, onglet **Réglages**, choisis le **Fournisseur d'IA** (le bouton 🔄 à côté
-   du tag de version utilise aussi ce token pour vérifier les mises à jour du dépôt) :
-   - « **GitHub Models** — token PAT » pour l'utiliser seul ;
-   - « **Auto** — Gemini d'abord, relais sur GitHub Models » pour garder ta clé Gemini et
-     basculer automatiquement en cas de quota/503 (et inversement).
-   Colle le token dans le champ **« Token GitHub »**, éventuellement ajuste la liste
-   **« Modèles GitHub Models »** (un par ligne, ordre de relais), puis clique
-   **« Tester le token »** : ce test ne fait que lire le catalogue des modèles — **aucun
-   document n'est envoyé**.
+   [github.com/settings/tokens](https://github.com/settings/tokens) → **« Generate new token »**.
+2. **Token name** : `Moulinette EAP` ; **Expiration** : 90 jours (recommandé).
+3. **Repository access** : « All repositories » + permission **Contents → Read-only**
+   (lecture seule du contenu des dépôts — utilisée uniquement par le bouton 🔍).
+   ⚠️ La permission **« Models → Read-only » n'est plus nécessaire** depuis le 30/07/2026.
+4. Clique **« Generate token »**, copie la valeur affichée **une seule fois** (préfixe
+   `github_pat_`) et colle-la dans la Moulinette : **Réglages → « Token GitHub (PAT) »**
+   (le champ n'apparaît qu'en fournisseur « Auto »).
+5. Clique sur **« Tester le token (API GitHub) »** : le test interroge `api.github.com/user`
+   (aucun document n'est envoyé) et confirme que le token sert bien à la vérification de version.
 
-## Sécurité et confidentialité
+## Sécurité
 
-- Le token reste dans le navigateur : `sessionStorage` par défaut ; la case
-  **« Mémoriser »** (même bloc que la clé Gemini) le conserve sur cet appareil uniquement
-  (`localStorage`, opt-in). Décoche-la avant de prêter l'appareil.
-- Un token refusé (HTTP 401/403) est automatiquement ignoré 10 min (blacklist locale), comme
-  les clés API invalides.
-- Tes documents ne partent vers GitHub Models **que quand tu lances une analyse ou
-  l'indexation**, via le fournisseur choisi. Rien n'est envoyé au test du token.
-- Pour révoquer le token : [github.com/settings/tokens](https://github.com/settings/tokens)
-  → « Delete » à côté du token.
+- Le token reste **dans ton navigateur uniquement** (session par défaut ; coche
+  « Mémoriser » pour le conserver sur cet appareil).
+- Ne le partage pas, ne le colle pas dans un ticket ou un e-mail.
+- Pour révoquer : [github.com/settings/tokens](https://github.com/settings/tokens) →
+  « Revoke » à côté du token.
 
-## Limites indicatives du palier gratuit (GitHub Models)
+## Historique
 
-- Gros modèles (ex. `openai/gpt-4o`) : ≈ 10 requêtes/min, ~50 requêtes/jour.
-- Petits modèles (ex. `openai/gpt-4o-mini`, `openai/gpt-4.1-mini`) : ≈ 15 req/min, ~150 req/jour.
-- En cas de 429 ou d'indisponibilité d'un modèle, la Moulinette relaie automatiquement sur le
-  modèle suivant de ta liste (puis, en mode Auto, sur l'autre fournisseur).
-
-## Dépannage
-
-- **« Token refusé (401/403) »** → permission **Models → Read-only** manquante, ou token
-  recopié incomplet : recrée le token et copie-le en entier.
-- **« Test impossible : problème réseau / CORS »** → vérifie la connexion. Depuis `file://`,
-  certains navigateurs restreignent les appels cross-origin : dans ce cas, lance un petit
-  serveur local dans le dossier de l'app (ex. `python -m http.server 8000`) et ouvre
-  `http://localhost:8000/LH82SdlM-Moulinette_EAP_vX_Y_Z.html`.
-- **Modèle inconnu (HTTP 404)** → corrige l'identifiant dans « Modèles GitHub Models ».
-  Identifiants usuels : `openai/gpt-4o`, `openai/gpt-4o-mini`, `openai/gpt-4.1-mini`.
-- **429 fréquent** → réduis la liste à des petits modèles, ou laisse le mode **Auto** relayer
-  sur Gemini.
+Ce guide s'appelait « Créer un token GitHub Models (PAT) » à l'époque de la v4.3.27, où
+GitHub Models servait de second fournisseur d'IA (relais automatique de Gemini en cas de 503).
+Depuis le 30/07/2026, ce fournisseur n'existe plus : voir le changelog du dépôt, entrée v4.3.34.
