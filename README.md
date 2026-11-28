@@ -115,3 +115,8 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   intégrée et cherchable dans Réglages + infobulles ⓘ sur les options avancées ; tag de version
   cliquable (changelog) + bouton 🔄 de vérification de la dernière version du dépôt via le token
   GitHub (permission Contents → Read-only, résultat mis en cache 6 h).
+- v4.3.29 : correction navigation « Ouvrir les réglages » (bannière clé absente + guide
+  3 étapes) — le clic bascule bien l'onglet Réglages, mais dans la barre latérale, peu
+  visible sur fenêtre étroite ; désormais : flash du panneau cible, retour en haut de
+  page pour voir l'onglet actif, focus + scrollIntoView sur le champ clé/token, et
+  try/catch avec repli direct sur les panneaux (le clic ne peut plus sembler « sans effet »).
