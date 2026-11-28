@@ -160,4 +160,6 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   désormais `api.github.com/user` ; réglage 'github' ancien ramené sur Auto avec toast) ;
   bannière, guide, FAQ et messages d'erreur réécrits « clé API Gemini » ; guide
   `docs/creer-pat-github-models.md` réécrit (PAT = bouton 🔍 uniquement, Contents → Read-only
-  suffit, plus besoin de la permission Models). Le flyer A4 ne mentionnait déjà que Gemini.
+  suffit, plus besoin de la permission Models). **Piste supprimée** : tout le code et l'UI du
+  fournisseur GitHub Models IA sont retirés (le PAT ne reste que pour le bouton 🔍).
+  Le flyer A4 ne mentionnait déjà que Gemini.

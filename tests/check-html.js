@@ -58,7 +58,7 @@ function extract(name, text) {
   return text.slice(start, k + 1);
 }
 const block0 = blocks.find(b => b.includes('const SYS')) || blocks[0]; // bloc principal de l'app
-const names = ['indexDailyQuota', 'quotaInfo', 'nextGeminiQuotaDay', 'geminiRetryDelay', 'geminiDisposition', 'geminiCooldown439', 'geminiWait', 'geminiCandidates', 'providerMode427', 'providerLabel427', 'ghPat427', 'ghModels427', 'modelProvider427', 'provLabel427', 'anyKeyConfigured427', 'routeGemini', 'persistGeminiState439', 'restoreGeminiState439', 'geminiRecord439'];
+const names = ['indexDailyQuota', 'quotaInfo', 'nextGeminiQuotaDay', 'geminiRetryDelay', 'geminiDisposition', 'geminiCooldown439', 'geminiWait', 'geminiCandidates', 'providerMode427', 'providerLabel427', 'ghPat427', 'modelProvider427', 'provLabel427', 'anyKeyConfigured427', 'routeGemini', 'persistGeminiState439', 'restoreGeminiState439', 'geminiRecord439'];
 const funcs = names.map(n => extract(n, block0));
 const harness = `
 var ctrl=null, lastGeminiCall=0, manualGemini430='';

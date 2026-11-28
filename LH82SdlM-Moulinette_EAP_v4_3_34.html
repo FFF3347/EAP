@@ -437,14 +437,11 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <label for="prov427">Fournisseur d’IA</label>
       <select id="prov427">
         <option value="gemini">Google Gemini — clé API (AIza…)</option>
-        <option value="github" disabled>GitHub Models — retiré par GitHub le 30/07/2026 (indisponible)</option>
-        <option value="auto" selected>Auto (défaut) — Gemini (GitHub Models retiré le 30/07/2026)</option>
+        <option value="auto" selected>Auto (défaut) — Gemini (plusieurs clés = rotation automatique)</option>
       </select>
       <div id="ghblock427" hidden>
         <label for="gh-pat">Token GitHub (PAT <code>github_pat_…</code>) — facultatif : sert uniquement à la vérification de version en ligne 🔍 (GitHub Models a été retiré le 30/07/2026)</label>
         <input id="gh-pat" type="password" autocomplete="off" placeholder="github_pat_…">
-        <label for="gh-models427">Modèles GitHub Models (plus utilisés depuis le 30/07/2026 — conservés pour mémoire)</label>
-        <textarea id="gh-models427" rows="2" placeholder="openai/gpt-4o&#10;openai/gpt-4o-mini&#10;openai/gpt-4.1-mini"></textarea>
         <div class="row"><button type="button" id="gh-test427">Tester le token (API GitHub)</button><span class="note" id="gh-stat427" role="status" aria-live="polite"></span></div>
         <details>
           <summary>À quoi sert ce token aujourd’hui ?</summary>
@@ -2013,9 +2010,7 @@ $("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_
 try { $("gh-pat").value = sessionStorage.getItem("eap_gh_pat") || (keyMemOn?localStorage.getItem("eap_gh_pat"):"") || ""; } catch (e) {}
 $("gh-pat").addEventListener("input", () => { try { sessionStorage.setItem("eap_gh_pat", $("gh-pat").value); } catch (e) {} persistMemKeys(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
 $("gh-pat").addEventListener("change", () => { if (ghPat427().length >= 20) ghTestPat427(); });
-try { $("gh-models427").value = sessionStorage.getItem("eap_gh_models427") || ""; } catch (e) {}
-$("gh-models427").addEventListener("input", () => { try { sessionStorage.setItem("eap_gh_models427", $("gh-models427").value); } catch (e) {} });
-function syncGhBlock427(){ const el=$("ghblock427"); if (el) el.hidden = providerMode427() === "gemini"; }
+function syncGhBlock427(){ const el=$("ghblock427"); if (el) el.hidden = false; } // PAT = vérification de version : visible dans tous les modes
 try { $("prov427").value = sessionStorage.getItem("eap_prov427") || "auto"; } catch (e) {}
 $("prov427").addEventListener("change", () => { try { sessionStorage.setItem("eap_prov427", $("prov427").value); } catch (e) {} syncGhBlock427(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
 syncGhBlock427();
@@ -2041,83 +2036,14 @@ function geminiKey439(){
  return pool[keyCursor439++%pool.length];
 }
 
-/* ---------- Fournisseur GitHub Models (v4.3.27) ---------- */
-const GH_BASE427='https://models.github.ai/inference';
-const GH_MODELS_DEFAULT427=['openai/gpt-4o','openai/gpt-4o-mini','openai/gpt-4.1-mini'];
-function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';if(GH_MODELS_RETIRED_434&&v==='github')return 'gemini';return ['gemini','github','auto'].includes(v)?v:'gemini';}
-function providerLabel427(){const m=providerMode427();if(GH_MODELS_RETIRED_434)return 'Gemini';return m==='github'?'GitHub Models':m==='auto'?'Gemini + GitHub Models':'Gemini';}
-function ghPat427(){const pat=String($('gh-pat')?($('gh-pat').value||''):'').trim();if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
-function ghModels427(){const raw=String($('gh-models427')?($('gh-models427').value||''):'').trim();const list=raw?raw.split(/[;\n,]+/).map(s=>s.trim()).filter(Boolean):GH_MODELS_DEFAULT427.slice();return [...new Set(list)];}
-function modelProvider427(model){if(GH_MODELS_RETIRED_434)return 'gemini';const m=providerMode427();if(m==='github')return 'github';if(m==='auto'&&ghModels427().includes(model))return 'github';return 'gemini';}
-function provLabel427(model){return modelProvider427(model)==='github'?'GitHub Models':'Gemini';}
-function anyKeyConfigured427(){if(GH_MODELS_RETIRED_434)return geminiKeys439().length>0;return geminiKeys439().length>0||ghPat427().length>=20;}
-function ghMessagesFromGemini427(body){
- const msgs=[];const sys=((body&&body.systemInstruction&&body.systemInstruction.parts)||[]).map(p=>p.text||'').join('');
- if(sys)msgs.push({role:'system',content:sys});
- for(const c of (body&&body.contents)||[]){msgs.push({role:c.role==='model'?'assistant':'user',content:(c.parts||[]).map(p=>p.text||'').join('')});}
- return msgs;
-}
-function ghRequestBody427(body,model,stream){
- const gc=(body&&body.generationConfig)||{};
- const out={model,stream:!!stream,messages:ghMessagesFromGemini427(body),temperature:gc.temperature==null?0.2:gc.temperature};
- if(gc.maxOutputTokens)out.max_tokens=gc.maxOutputTokens;
- if(gc.responseMimeType==='application/json')out.response_format={type:'json_object'};
- return out;
-}
-async function ghFetch427(path,init){
- if(GH_MODELS_RETIRED_434){const e=new Error(GH_RETIRED_MSG434);e.status=410;e.ghRetired=true;throw e;}
- const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
- const r=await fetch(GH_BASE427+path,Object.assign({},init,{headers:{'content-type':'application/json','Authorization':'Bearer '+pat}})).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
- return r;
-}
-function ghError427(r,data,pat){
- const e=new Error((data&&data.error&&data.error.message)||(data&&data.message)||('GitHub Models HTTP '+r.status));
- e.status=r.status;e.data={error:(data&&data.error)||data};const ra=r.headers&&r.headers.get?r.headers.get('retry-after'):null;
- if(ra)e.retryAfter=ra;e.key=pat;return e;
-}
-async function ghGenerate427(messages,maxOut,model,signal){
- const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
- const r=await ghFetch427('/chat/completions',{method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),body:JSON.stringify({model,messages,temperature:0.1,max_tokens:maxOut})});
- if(!r.ok){let j={};try{j=await r.json()}catch(e){}throw ghError427(r,j,pat);}
- const j=await r.json();const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
- if(!String(t).trim()){const e=new Error('GitHub Models n’a retourné aucune fiche exploitable.');e.status=500;throw e;}
- return t;
-}
-async function ghStream427(model,body,onText,signal){
- const pat=ghPat427();if(!pat)throw new Error('Token GitHub (PAT) manquant.');
- const timeoutCtrl=new AbortController();let timer;
- const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>timeoutCtrl.abort(),60000);};
- arm();
- const fwd=()=>timeoutCtrl.abort();
- if(signal?.aborted)timeoutCtrl.abort();else signal?.addEventListener('abort',fwd,{once:true});
- try{
-  const r=await ghFetch427('/chat/completions',{method:'POST',signal:timeoutCtrl.signal,body:JSON.stringify(ghRequestBody427(body,model,true))});
-  if(!r.ok){let raw='';try{raw=await r.text()}catch(e){}let d={};try{d=JSON.parse(raw)}catch(e){}throw ghError427(r,d,pat);}
-  const reader=r.body.getReader(),dec=new TextDecoder();
-  let buf='',text='';
-  for(;;){
-   arm();
-   const {done,value}=await reader.read();
-   if(done)break;
-   buf+=dec.decode(value,{stream:true});
-   let i;
-   while((i=buf.indexOf('\n'))>=0){
-    const line=buf.slice(0,i);buf=buf.slice(i+1);
-    if(!line.startsWith('data:'))continue;
-    const payload=line.slice(5).trim();
-    if(!payload||payload==='[DONE]')continue;
-    let j;try{j=JSON.parse(payload)}catch(e){continue;}
-    if(j.error)throw ghError427({status:j.error.code||500,headers:{get:()=>null}},{error:j.error},pat);
-    const delta=j.choices&&j.choices[0]&&j.choices[0].delta;
-    if(delta&&delta.content){text+=delta.content;if(onText)onText(text);}
-   }
-  }
-  return {text,fin:'',block:''};
- }catch(e){
-  if(timeoutCtrl.signal.aborted&&!signal?.aborted){const err=new Error('GitHub Models ne répond pas après 60 secondes.');err.status=408;throw err;}
-  throw e;
- }finally{clearTimeout(timer);signal?.removeEventListener('abort',fwd);}
-}
+/* ---------- PAT GitHub (v4.3.27+, IA retirée le 30/07/2026) : ne sert plus qu'à la vérification de version en ligne (bouton 🔍, API REST api.github.com) ---------- */
+function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';return ['gemini','auto'].includes(v)?v:'gemini';}
+function providerLabel427(){return 'Gemini';}
+function ghPat427(){const pat=String($('gh-pat')?($('gh-pat').value||'').trim():'');if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
+function modelProvider427(){return 'gemini';}
+function provLabel427(){return 'Gemini';}
+function anyKeyConfigured427(){return geminiKeys439().length>0;}
+
 async function ghTestPat427(){
  // v4.3.34 : GitHub Models (inférence) retiré le 30/07/2026 -> on teste le PAT sur l'API REST
  // GitHub (api.github.com/user), qui reste utile pour la vérification de version en ligne (🔍).
@@ -2755,7 +2681,6 @@ async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.nam
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
 async function geminiIndexOnce(messages, maxOut, model, signal){
- if(modelProvider427(model)==='github')return ghGenerate427(messages,maxOut,model,signal);
  const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
   method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),headers:{'content-type':'application/json','x-goog-api-key':key},
@@ -2927,7 +2852,6 @@ async function ensureGeminiModel(){
  return id;
 }
 async function geminiStream(model, body, onText, signal) {
-  if(modelProvider427(model)==='github')return ghStream427(model,body,onText,signal);
   // V3.9.0 : une requête ne doit jamais attendre indéfiniment.
   const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
   const timeoutCtrl = new AbortController();
@@ -3112,21 +3036,15 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
  quotaContext();
  const mode=providerMode427();
  const geminiOk=geminiKeys439().length>0;
- const ghOk=!GH_MODELS_RETIRED_434&&mode!=='gemini'&&ghPat427().length>=20;
  if(mode==='gemini'&&!geminiOk)throw new Error('Renseigne ta clé API Gemini (fournisseur sélectionné : Google Gemini).');
- if(!geminiOk&&!ghOk)throw new Error(GH_MODELS_RETIRED_434?'Renseigne ta clé API Gemini dans Réglages — GitHub Models a été retiré par GitHub le 30/07/2026, seul Gemini peut lancer les analyses.':'Renseigne ta clé API Gemini dans Réglages.');
+ if(!geminiOk)throw new Error('Renseigne ta clé API Gemini dans Réglages — GitHub Models a été retiré par GitHub le 30/07/2026, seul Gemini peut lancer les analyses.');
  const auto=$('gfb')?.checked===true;
  let candidates;
- if(mode==='github'||!geminiOk){
-  candidates=ghModels427();
- }else{
-  try{
-   const selected=await (job==='c01'?c01Await437(ensureGeminiModel(),signal):ensureGeminiModel());
-   signal?.throwIfAborted();
-   candidates=geminiCandidates(selected,job,auto);
-  }catch(e){ if(!(mode==='auto'&&ghOk)) throw e; candidates=[]; }
-  if(mode==='auto'&&ghOk)candidates.push(...ghModels427().filter(m=>!candidates.includes(m)));
- }
+ try{
+  const selected=await (job==='c01'?c01Await437(ensureGeminiModel(),signal):ensureGeminiModel());
+  signal?.throwIfAborted();
+  candidates=geminiCandidates(selected,job,auto);
+ }catch(e){ throw e; }
  if(!candidates.length)throw new Error('Aucun modèle compatible découvert ('+providerLabel427()+'). Actualise la liste ou saisis un modèle manuellement.');
  let lastError;
  const pause=(message,status)=>{const err=new Error(message+' Les lots déjà enregistrés seront réutilisés à la reprise.');err.status=status;err.fatal=true;return err;};
@@ -5997,7 +5915,7 @@ function renderHero432(){
 (function(){
  window.toast432=toast432;
  // v4.3.34 : GitHub Models retiré le 30/07/2026 -> si l'ancien réglage 'github' est conservé, on repasse sur Auto
- try{const p=$('prov427');if(p&&typeof GH_MODELS_RETIRED_434!=='undefined'&&GH_MODELS_RETIRED_434&&p.value==='github'){p.value='auto';try{sessionStorage.setItem('eap_prov427','auto');}catch(e){}try{if(typeof syncGhBlock427==='function')syncGhBlock427();}catch(e2){}toast432('GitHub Models a été retiré par GitHub le 30/07/2026 — fournisseur ramené sur « Auto » (Gemini).');}}catch(e){}
+ try{let saved=null;try{saved=sessionStorage.getItem('eap_prov427');}catch(e){}const p=$('prov427');if(p&&typeof GH_MODELS_RETIRED_434!=='undefined'&&GH_MODELS_RETIRED_434&&(saved==='github'||p.value==='github')){p.value='auto';try{sessionStorage.setItem('eap_prov427','auto');}catch(e){}try{if(typeof syncGhBlock427==='function')syncGhBlock427();}catch(e2){}toast432('GitHub Models a été retiré par GitHub le 30/07/2026 — fournisseur ramené sur « Auto » (Gemini).');}}catch(e){}
  const bar=$('baranalyse');if(bar)bar.onclick=()=>$('all').click();
  const qa=$('quickanalyse'),qs=$('quickstop');if(qa)qa.hidden=true;if(qs)qs.hidden=true; // doublons : ▶ Analyser vit dans la barre du bas, ■ Arrêter dans la barre de progression
  const extra=document.querySelector('.toolbar-extra'),menu=$('topmenu');
