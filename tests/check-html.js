@@ -32,7 +32,7 @@ blocks.forEach((b, i) => {
 
 // --- 2. ids JS -> HTML ---
 const idsDefined = new Set([...src.matchAll(/id="([^"]+)"/g)].map(m => m[1]));
-const dynamic = new Set(['print-options420', 'quality-panel', 'quality-toggle', 'compare-go']); // créés en JS
+const dynamic = new Set(['print-options420', 'quality-panel', 'quality-toggle', 'compare-go', 'toasts432', 'cmdk432', 'cmdk-input432', 'cmdk-list432', 'hero-go432', 'hero-faq432']); // créés en JS
 const used = new Set();
 for (const m of src.matchAll(/\$\('([^']+)'\)/g)) used.add(m[1]);
 for (const m of src.matchAll(/getElementById\("([^"]+)"\)/g)) used.add(m[1]);

@@ -38,6 +38,31 @@
 
 :root{--primary:#047857;--on:#fff;--secondary:#78be20;--bg:#f4f7fb;--panel:#fff;--ink:#0f172a;--mute:#5b6a7d;--line:#e2e8f0;--user:#d1fae5;--flag:#b45309;--r:16px;--shadow:0 8px 24px rgba(15,23,42,.06)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--primary:#34d399;--on:#052e22;--bg:#0b0f19;--panel:#151d2a;--ink:#f1f5f9;--mute:#9aa9ba;--line:#222e3e;--user:#064e3b;--flag:#f5a524}}
+/* ---------- v4.3.32 : design tokens + composants ---------- */
+:root{--r-s:8px;--r-m:12px;--shadow-1:0 2px 8px rgba(15,23,42,.08);--shadow-2:0 14px 36px rgba(15,23,42,.16)}
+body[data-perspective="manager"]{--primary:#7c3aed;--on:#fff}
+@media (prefers-color-scheme:dark){body[data-perspective="manager"]{--primary:#a78bfa}}
+button{border-radius:var(--r-m)}
+#baranalyse{white-space:nowrap}
+#toasts432{position:fixed;top:64px;right:16px;z-index:200;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
+.toast432{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--primary);border-radius:var(--r-m);box-shadow:var(--shadow-2);padding:10px 14px;font-size:13px;animation:toastin432 .18s ease}
+.toast432.err{border-left-color:#dc2626}
+@keyframes toastin432{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#cmdk432{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
+#cmdk432 .cmdk-box{width:min(560px,92vw);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-2);overflow:hidden}
+#cmdk432 input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);padding:14px 16px;font-size:15px;outline:none}
+#cmdk432 .cmdk-list{max-height:50vh;overflow:auto;padding:6px}
+#cmdk432 .cmdk-item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:9px 12px;border:0;background:transparent;color:var(--ink);border-radius:var(--r-s);cursor:pointer;font-size:14px;font-weight:600}
+#cmdk432 .cmdk-item:hover{background:var(--bg)}
+#cmdk432 .cmdk-item kbd{color:var(--mute);font-size:11px;font-weight:400}
+.hero432{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.hero432 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow-1);padding:12px 14px}
+.hero432 .kpi b{display:block;font-size:22px;color:var(--primary)}
+.hero432 .kpi span{color:var(--mute);font-size:12px}
+#docs li{display:flex;align-items:center;gap:8px}
+#docs li .t{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;color:var(--mute);white-space:nowrap}
+#docs li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toolbar-extra .tbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:13px}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
@@ -601,6 +626,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
    </div>
   <div class="bar">
     <textarea id="q" placeholder="Poser une question sur tes EAP…" rows="1"></textarea>
+    <button class="primary" id="baranalyse" type="button" title="Tout analyser (Ctrl+Entrée)">▶ Analyser</button>
     <button class="primary" id="send">Envoyer</button>
   </div>
 </main>
@@ -1304,9 +1330,9 @@ async function readC01Gemini436(doc,pageInput='',progress=()=>{},parent=ctrl?.si
 }
 
 function openC01Review435(onAnalysis=null){
- if(busy||batchRunning||indexing||bulkImport){alert('Attends la fin du traitement en cours.');return;}
+ if(busy||batchRunning||indexing||bulkImport){toast432('Attends la fin du traitement en cours.','err');return;}
  const docs=pick().filter(isC01Pdf435);
- if(!docs.length){alert('Importe une fiche C01 au format PDF.');return;}
+ if(!docs.length){toast432('Importe une fiche C01 au format PDF.','err');return;}
  const grouped=typeof onAnalysis==='function';
  const dialog=document.createElement('dialog');
  dialog.className='c01-review435';
@@ -1857,7 +1883,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.31';
+const APP_VERSION='4.3.32';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2506,6 +2532,7 @@ function renderDocs() {
     const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Retirer " + d.name);
     b.disabled=busy||batchRunning||indexing;
     b.onclick = () => { if(busy||batchRunning||indexing)return;docs = docs.filter(x => x.id !== d.id); docIndex.delete(d.id); refresh(); };
+    if(d.short||d.unsure){const dot=document.createElement('span');dot.className='dot432';dot.style.cssText='width:8px;height:8px;border-radius:50%;background:'+(d.short?'#f59e0b':'#38bdf8')+';flex:none';dot.title=d.short?'Peu de texte lu — PDF scanné ?':'À vérifier';li.appendChild(dot);}
     li.append(t, n, b); ul.appendChild(li);
   });
 }
@@ -4311,7 +4338,7 @@ function nexusGraphic(facts,paths,interactive=false){
  }
  // Interface stable entre le moteur de chronologie et le module des exports.
  window.moulinetteCareerFacts = careerFacts;
- function renderCareer(){const stream=$v('temporal-stream'),detail=$v('temporal-detail'),branches=$v('temporal-futures');if(!stream)return;const all=careerFacts(),mode=$v('career-view').value,filter=$v('career-filter').value;const facts=all.filter(e=>filter==='all'||e.category===filter);$v('career-count').textContent=`${facts.length} événement(s) regroupé(s) · ${new Set(facts.flatMap(x=>x.sources.map(s=>s.source))).size} fichier(s) source(s)`;stream.replaceChildren();stream.className='temporal-stream career-'+mode;const choose=(e,btn)=>{stream.querySelectorAll('.career-event').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');detail.replaceChildren();const strong=document.createElement('strong');strong.textContent=e.year+' · '+e.category.toUpperCase();const p=document.createElement('p');p.textContent=e.text;const meta=document.createElement('p');meta.className='viz-note';meta.textContent='Sources ('+e.sources.length+' occurrence(s)) : '+e.sources.map(s=>s.source+' · ligne '+s.line).join(' ; ')+' (dates et faits à confirmer dans les originaux)';detail.append(strong,p,meta);const open=document.createElement('button');open.type='button';open.textContent='Consulter le document source';open.onclick=()=>{if(typeof showSource==='function')showSource(e.source);else alert('Document : '+e.source)};detail.append(open);};
+ function renderCareer(){const stream=$v('temporal-stream'),detail=$v('temporal-detail'),branches=$v('temporal-futures');if(!stream)return;const all=careerFacts(),mode=$v('career-view').value,filter=$v('career-filter').value;const facts=all.filter(e=>filter==='all'||e.category===filter);$v('career-count').textContent=`${facts.length} événement(s) regroupé(s) · ${new Set(facts.flatMap(x=>x.sources.map(s=>s.source))).size} fichier(s) source(s)`;stream.replaceChildren();stream.className='temporal-stream career-'+mode;const choose=(e,btn)=>{stream.querySelectorAll('.career-event').forEach(x=>x.classList.remove('selected'));btn.classList.add('selected');detail.replaceChildren();const strong=document.createElement('strong');strong.textContent=e.year+' · '+e.category.toUpperCase();const p=document.createElement('p');p.textContent=e.text;const meta=document.createElement('p');meta.className='viz-note';meta.textContent='Sources ('+e.sources.length+' occurrence(s)) : '+e.sources.map(s=>s.source+' · ligne '+s.line).join(' ; ')+' (dates et faits à confirmer dans les originaux)';detail.append(strong,p,meta);const open=document.createElement('button');open.type='button';open.textContent='Consulter le document source';open.onclick=()=>{if(typeof showSource==='function')showSource(e.source);else toast432('Document : '+e.source)};detail.append(open);};
  if(!facts.length){const empty=document.createElement('p');empty.className='viz-note';empty.textContent=all.length?'Aucun événement de cette catégorie.':docList().length?'Aucun événement daté repéré dans les documents sélectionnés.':'Ajoute des documents pour afficher la frise de carrière.';stream.append(empty);}
  const panel=$v('nexus-panel');panel.hidden=mode!=='nexus'||!pick().length;
  $v('nexus-detail').hidden=true;
@@ -4411,7 +4438,7 @@ const roleCards={
  manager:[['📊 Bilan factuel','Synthèse année par année'],['🎯 Suivi des objectifs','Critique des objectifs'],['🎓 Développement','Axes d’amélioration et professionnalisation'],['📋 Engagements','Suivi des demandes'],['💬 Préparer l’entretien','Préparer le prochain EAP'],['🧭 Parcours','Trajectoire de carrière']]
 };
 function setRole(role,reset){
- if(busy||batchRunning||indexing){alert('Termine ou arrête le traitement en cours avant de changer de perspective.');return;}
+ if(busy||batchRunning||indexing){toast432('Termine ou arrête le traitement en cours avant de changer de perspective.','err');return;}
  const next=role==='manager'?'manager':'employee';
  if(next!==currentRole&&pick().length){
   const dossier=dossierSignature();
@@ -4435,7 +4462,7 @@ function setRole(role,reset){
    if(readLocal410(batchKey,null)?.signature===key)writeLocal410(batchKey,null);
   }
  }
- currentRole=next;syncPerspectiveMessages();
+ currentRole=next;syncPerspectiveMessages();try{document.body.dataset.perspective=currentRole;}catch(e){}
  $v('role-employee').classList.toggle('primary',currentRole==='employee');$v('role-manager').classList.toggle('primary',currentRole==='manager');
  $v('role-employee').setAttribute('aria-pressed',String(currentRole==='employee'));$v('role-manager').setAttribute('aria-pressed',String(currentRole==='manager'));
  const manager=currentRole==='manager';
@@ -4864,7 +4891,7 @@ $v('export-summary-only').addEventListener('change',()=>{
  if(only)$v('summary-editor').open=true;
 });
 $v('export-confirm').onclick=async()=>{
- if(!pick().length){alert('Ajoute ou sélectionne les documents du dossier à exporter.');return;}
+ if(!pick().length){toast432('Ajoute ou sélectionne les documents du dossier à exporter.','err');return;}
  if($v('summary-generate').disabled){$v('summary-status').textContent='La fiche est en cours de génération.';return;}
  const only=$v('export-summary-only').checked,draft=captureSummary(false);
  if((only||selected('summary'))&&Object.values(draft).some(Boolean)&&!fitSummary410(draft)){
@@ -4875,10 +4902,10 @@ $v('export-confirm').onclick=async()=>{
   $v('summary-editor').open=true;
   $v('summary-status').textContent='Génère ou renseigne la fiche avant de l’exporter seule.';return;
  }
- if(!only&&!opts.some(selected)&&!(selected('summary')&&Object.values(draft).some(Boolean))){alert('Sélectionne au moins un élément à exporter.');return;}
+ if(!only&&!opts.some(selected)&&!(selected('summary')&&Object.values(draft).some(Boolean))){toast432('Sélectionne au moins un élément à exporter.','err');return;}
  const kind=exportFormat,filename=reportFilename()+(only?'_Fiche_A4':''),button=$v('export-confirm');
  const popup=kind!=='word'?window.open('','_blank'):null;
- if(kind!=='word'&&!popup){alert('Autorise les fenêtres contextuelles pour ouvrir le rapport PDF.');return;}
+ if(kind!=='word'&&!popup){toast432('Autorise les fenêtres contextuelles pour ouvrir le rapport PDF.','err');return;}
  button.disabled=true;
  try{
   const html=reportHtml(filename,only,draft);
@@ -4895,7 +4922,7 @@ $v('export-confirm').onclick=async()=>{
    setTimeout(()=>{if(!popup.closed)popup.print();},250);
   }
   closeExport();
- }catch(e){popup?.close();alert('Export impossible : '+e.message);console.error(e);}
+ }catch(e){popup?.close();toast432('Export impossible : '+e.message,'err');console.error(e);}
  finally{button.disabled=false;}
 };
 window.restoreReferenceText=restoreReferenceText;
@@ -5869,6 +5896,99 @@ window.renderQuota439=()=>{
  const alert=rpm>10?'<br>⚠️ Rythme > 10 req/min sur la dernière minute : risque de 429 — le routeur applique déjà cooldown et relais.':'';
  root.innerHTML='Identifiants actifs : <b>'+(geminiKeys439().length+(ghPat427()?1:0))+'</b> ('+geminiKeys439().length+' clé(s) Gemini'+(ghPat427()?' + 1 token GitHub':'')+')<br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
 };
+/* ---------- v4.3.32 : toasts, palette Ctrl+K, hero KPI, actions visibles ---------- */
+function toast432(msg,kind=''){
+ let root=$('toasts432');
+ if(!root){root=document.createElement('div');root.id='toasts432';root.setAttribute('aria-live','polite');document.body.appendChild(root);}
+ const t=document.createElement('div');t.className='toast432'+(kind?' '+kind:'');t.textContent=msg;
+ root.appendChild(t);
+ setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},4200);
+ while(root.children.length>4)root.firstChild.remove();
+}
+const CMDS432=[
+ {label:'Aller à Dossier',hint:'onglet',run:()=>switchTab('dossier')},
+ {label:'Aller à Analyser',hint:'onglet',run:()=>switchTab('analyser')},
+ {label:'Aller à Réglages',hint:'onglet',run:()=>switchTab('reglages')},
+ {label:'▶ Tout analyser',hint:'Ctrl+Entrée',run:()=>$('all').click()},
+ {label:'■ Arrêter le traitement en cours',hint:'Échap',run:()=>$('stop').click()},
+ {label:'✉️ Lettre d’avancement + échéancier',hint:'analyse',run:()=>{switchTab('analyser');$('advletter').click();}},
+ {label:'＋ Importer des documents',hint:'dossier',run:()=>$('quickimport').click()},
+ {label:'👁 Visualisations',hint:'graphiques',run:()=>$('visualtoggle').click()},
+ {label:'⇩ Exporter le rapport (PDF)',hint:'',run:()=>$('exp').click()},
+ {label:'📝 Exporter en Word',hint:'',run:()=>$('wordexp').click()},
+ {label:'🖨 Imprimer',hint:'',run:()=>{const b=$('print-options420');if(b)b.click();}},
+ {label:'☀️/🌙 Changer de thème',hint:'',run:()=>$('themetoggle').click()},
+ {label:'🔊 Lire le dernier rapport',hint:'100 % local',run:()=>$('tts-toggle').click()},
+ {label:'❓ Aide & dépannage (FAQ)',hint:'cherchable',run:()=>{switchTab('reglages');const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);}},
+ {label:'🔄 Vérifier la version sur le dépôt',hint:'',run:()=>checkVersion428(true)},
+ {label:'🗑 Effacer l’historique',hint:'',run:()=>$('clear').click()},
+];
+let cmdkOpen432=false;
+function openCmdk432(){
+ let ov=$('cmdk432');
+ if(!ov){
+  ov=document.createElement('div');ov.id='cmdk432';ov.hidden=true;
+  ov.innerHTML='<div class="cmdk-box"><input id="cmdk-input432" placeholder="Commande ou recherche… (Échap pour fermer)" aria-label="Palette de commandes"><div class="cmdk-list" id="cmdk-list432" role="listbox"></div></div>';
+  document.body.appendChild(ov);
+  ov.addEventListener('click',e=>{if(e.target===ov)closeCmdk432();});
+  const inp=$('cmdk-input432');
+  inp.addEventListener('input',()=>renderCmdk432(inp.value));
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter'){const first=ov.querySelector('.cmdk-item');if(first)first.click();}if(e.key==='Escape')closeCmdk432();});
+ }
+ ov.hidden=false;cmdkOpen432=true;const inp=$('cmdk-input432');inp.value='';renderCmdk432('');setTimeout(()=>inp.focus(),30);
+}
+function closeCmdk432(){const ov=$('cmdk432');if(ov)ov.hidden=true;cmdkOpen432=false;}
+function renderCmdk432(q){
+ const list=$('cmdk-list432');if(!list)return;
+ const needle=q.trim().toLowerCase();
+ list.replaceChildren();
+ CMDS432.filter(c=>!needle||c.label.toLowerCase().includes(needle)).forEach(c=>{
+  const b=document.createElement('button');b.type='button';b.className='cmdk-item';b.setAttribute('role','option');
+  const l=document.createElement('span');l.textContent=c.label;const k=document.createElement('kbd');k.textContent=c.hint||'';
+  b.append(l,k);b.onclick=()=>{closeCmdk432();try{c.run();}catch(e){toast432('Commande impossible : '+(e.message||e),'err');}};
+  list.appendChild(b);
+ });
+ if(!list.children.length){const p=document.createElement('p');p.className='note';p.style.cssText='padding:10px 12px';p.textContent='Aucune commande.';list.appendChild(p);}
+}
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdkOpen432?closeCmdk432():openCmdk432();return;}
+ if(e.key==='Escape'&&cmdkOpen432){closeCmdk432();return;}
+ if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();$('all').click();}
+});
+function renderHero432(){
+ const el=$('empty');if(!el)return;
+ const total=docs.length,indexed=docs.filter(d=>docIndex.has(d.id)).length;
+ let q=null;try{q=JSON.parse(localStorage.getItem('eap_quota439')||'null');}catch(e){}
+ const calls=Array.isArray(q&&q.calls)?q.calls.length:0;
+ const hist=historyGet().filter(i=>i.signature===batchSignature()).sort((a,b)=>b.date-a.date)[0];
+ el.innerHTML='<div class="hero432">'+
+  '<div class="kpi"><b>'+total+'</b><span>document(s) chargé(s)</span></div>'+
+  '<div class="kpi"><b>'+indexed+'/'+total+'</b><span>indexé(s) (cache local)</span></div>'+
+  '<div class="kpi"><b>'+calls+'</b><span>appel(s) IA aujourd’hui · '+esc(providerLabel427())+'</span></div>'+
+  '<div class="kpi"><b>'+(hist?new Date(hist.date).toLocaleDateString('fr-FR'):'—')+'</b><span>dernière analyse enregistrée</span></div>'+
+  '</div>'+
+  '<h3>Prêt à analyser tes entretiens</h3>'+
+  '<p>Ajoute tes documents (type et année détectés automatiquement), puis lance « Tout analyser » ou pose une question. Chaque constat est rattaché à un document et une année.</p>'+
+  '<p><button class="primary hero-cta" id="hero-go432" type="button">▶ Tout analyser</button> <button type="button" id="hero-faq432">❓ Aide &amp; dépannage</button></p>'+
+  '<p class="note">Astuce : <kbd>Ctrl+K</kbd> ouvre la palette de commandes.</p>';
+ const go=$('hero-go432');if(go)go.onclick=()=>$('all').click();
+ const fq=$('hero-faq432');if(fq)fq.onclick=()=>{switchTab('reglages');const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);};
+}
+(function(){
+ const bar=$('baranalyse');if(bar)bar.onclick=()=>$('all').click();
+ const qa=$('quickanalyse'),qs=$('quickstop');if(qa)qa.hidden=true;if(qs)qs.hidden=true; // doublons : ▶ Analyser vit dans la barre du bas, ■ Arrêter dans la barre de progression
+ const extra=document.querySelector('.toolbar-extra'),menu=$('topmenu');
+ if(extra&&menu){
+  for(const id of ['quickimport','toggleaside','presenttoggle','wordexp','exp','print-options420','themetoggle','tts-toggle','clear']){
+   const b=$(id);if(b&&b.parentNode!==extra){b.classList.add('tbtn');extra.insertBefore(b,menu.parentNode);}
+  }
+  menu.style.display='none';
+ }
+ try{document.body.dataset.perspective=currentRole;}catch(e){}
+ const oldRefresh=refresh;
+ refresh=function(...a){const r=oldRefresh.apply(this,a);try{renderHero432();}catch(e){}return r;};
+ renderHero432();
+})();
 window.renderQuota439();
 </script>
 </body>

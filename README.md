@@ -132,3 +132,14 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   principal) ; flyer A4 (HTML + PDF) et exemple localhost du guide PAT remis à la
   version courante / nom générique. Vérification globale des liens : 20 URL distinctes,
   toutes résolues (endpoints avec auth ou dépôt privé OK côté propriétaire).
+- v4.3.32 : pack design moderne — palette de commandes **Ctrl/Cmd+K** (16 actions :
+  onglets, lancer/arrêter l'analyse, lettre d'avancement, import, exports PDF/Word/
+  impression, thème, TTS, FAQ, version, effacer) et **Ctrl+Entrée** pour lancer
+  « Tout analyser » ; **toasts** en remplacement de toutes les `alert()` bloquantes ;
+  **hero KPI** dans le fil vide (docs, indexés, appels du jour + fournisseur actif,
+  dernier rapport) avec raccourcis ; actions du haut rendues **visibles** dans la barre
+  d'outils (import, exports, thème, TTS, effacer — le menu ⋯ est masqué) ; bouton
+  **▶ Analyser** dans la barre de saisie (les anciens boutons rapides sont masqués) ;
+  **chips** de type + pastille de statut (ambre = court, bleu = incertain) sur les
+  cartes de documents ; **accent violet** en perspective Manager ; jetons de design
+  (rayons, ombres) appliqués aux boutons.
