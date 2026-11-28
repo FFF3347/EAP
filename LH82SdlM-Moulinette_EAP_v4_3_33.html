@@ -1883,7 +1883,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.32';
+const APP_VERSION='4.3.33';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -5740,11 +5740,24 @@ function switchTab(name){
  }catch(e){}
  window.renderQuota439?.();
 }
+// v4.3.33 : en mode Assistant (body.eap410, activé par défaut et mémorisé), la barre latérale
+// (onglets + panneaux Réglages) est masquée en CSS : switchTab('reglages') n'a alors AUCUN effet visible.
+// Les réglages vivent dans la boîte de dialogue #eap-settings410 -> il faut l'ouvrir aussi.
+function gotoReglages433(){
+ try{switchTab('reglages');}catch(e){}
+ try{
+  if(document.body.classList.contains('eap410')){
+   const m=$('eap-settings410');
+   if(m){try{if(!m.open&&typeof m.showModal==='function')m.showModal();else if(!m.open)m.setAttribute('open','');}catch(e2){try{if(!m.open)m.setAttribute('open','');}catch(e3){}}}
+  }
+ }catch(e){}
+}
+window.gotoReglages433=gotoReglages433;
 document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;const ok=anyKeyConfigured427();kb.hidden=ok;if(!ok){const t=kb.firstChild;if(t&&t.nodeType===3)t.textContent=providerMode427()==='github'?"Token GitHub (PAT) absent : les analyses et l’indexation en ont besoin. ":"Clé API absente : les analyses et l’indexation en ont besoin (clé Gemini ou token GitHub). ";}};
 $('key').addEventListener('input',()=>window.updateKeyBanner());
 $('key-banner-go').addEventListener('click',()=>{
- try{switchTab('reglages');}catch(e){}
+ try{gotoReglages433();}catch(e){try{switchTab('reglages');}catch(e2){}}
  setTimeout(()=>{
   let el=null;
   try{el=providerMode427()==='github'?$('gh-pat'):$('key');}catch(e){}
@@ -5764,7 +5777,7 @@ $('key-banner-go').addEventListener('click',()=>{
 })();
 // --- guide 3 étapes ---
 window.updateGuide=()=>{const g=$('guide-panel');if(!g)return;const hasKey=anyKeyConfigured427(),hasDocs=docs.length>0;g.hidden=hasKey&&hasDocs;$('guide-key').classList.toggle('done',hasKey);$('guide-docs').classList.toggle('done',hasDocs);};
-document.querySelectorAll('#guide-panel [data-goto]').forEach(b=>b.addEventListener('click',()=>{try{switchTab(b.dataset.goto);}catch(e){}}));
+document.querySelectorAll('#guide-panel [data-goto]').forEach(b=>b.addEventListener('click',()=>{try{if(b.dataset.goto==='reglages')gotoReglages433();else switchTab(b.dataset.goto);}catch(e){}}));
 $('key').addEventListener('input',()=>window.updateGuide());
 window.updateGuide();
 // --- thème clair/sombre ---
@@ -5908,7 +5921,7 @@ function toast432(msg,kind=''){
 const CMDS432=[
  {label:'Aller à Dossier',hint:'onglet',run:()=>switchTab('dossier')},
  {label:'Aller à Analyser',hint:'onglet',run:()=>switchTab('analyser')},
- {label:'Aller à Réglages',hint:'onglet',run:()=>switchTab('reglages')},
+ {label:'Aller à Réglages',hint:'onglet',run:()=>gotoReglages433()},
  {label:'▶ Tout analyser',hint:'Ctrl+Entrée',run:()=>$('all').click()},
  {label:'■ Arrêter le traitement en cours',hint:'Échap',run:()=>$('stop').click()},
  {label:'✉️ Lettre d’avancement + échéancier',hint:'analyse',run:()=>{switchTab('analyser');$('advletter').click();}},
@@ -5919,7 +5932,7 @@ const CMDS432=[
  {label:'🖨 Imprimer',hint:'',run:()=>{const b=$('print-options420');if(b)b.click();}},
  {label:'☀️/🌙 Changer de thème',hint:'',run:()=>$('themetoggle').click()},
  {label:'🔊 Lire le dernier rapport',hint:'100 % local',run:()=>$('tts-toggle').click()},
- {label:'❓ Aide & dépannage (FAQ)',hint:'cherchable',run:()=>{switchTab('reglages');const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);}},
+ {label:'❓ Aide & dépannage (FAQ)',hint:'cherchable',run:()=>{gotoReglages433();const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);}},
  {label:'🔄 Vérifier la version sur le dépôt',hint:'',run:()=>checkVersion428(true)},
  {label:'🗑 Effacer l’historique',hint:'',run:()=>$('clear').click()},
 ];
@@ -5972,7 +5985,7 @@ function renderHero432(){
   '<p><button class="primary hero-cta" id="hero-go432" type="button">▶ Tout analyser</button> <button type="button" id="hero-faq432">❓ Aide &amp; dépannage</button></p>'+
   '<p class="note">Astuce : <kbd>Ctrl+K</kbd> ouvre la palette de commandes.</p>';
  const go=$('hero-go432');if(go)go.onclick=()=>$('all').click();
- const fq=$('hero-faq432');if(fq)fq.onclick=()=>{switchTab('reglages');const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);};
+ const fq=$('hero-faq432');if(fq)fq.onclick=()=>{gotoReglages433();const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);};
 }
 (function(){
  const bar=$('baranalyse');if(bar)bar.onclick=()=>$('all').click();

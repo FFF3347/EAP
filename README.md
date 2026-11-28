@@ -143,3 +143,10 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   **chips** de type + pastille de statut (ambre = court, bleu = incertain) sur les
   cartes de documents ; **accent violet** en perspective Manager ; jetons de design
   (rayons, ombres) appliqués aux boutons.
+- v4.3.33 : correctif « Ouvrir les réglages » à l'ouverture — cause racine : le **mode Assistant
+  (`body.eap410`, activé par défaut et mémorisé) masque la barre latérale et la barre du haut en CSS**,
+  donc `switchTab('reglages')` ne changeait que des panneaux invisibles (aucun effet visible, aucun
+  focus possible sur un champ caché). Désormais `gotoReglages433()` ouvre aussi la boîte de dialogue
+  **#eap-settings410** (où vivent les réglages en mode Assistant) et met le focus sur la clé/PAT ;
+  appliqué au bouton de la bannière, au guide 3 étapes, à la palette Ctrl+K (« Aller à Réglages »,
+  « Aide & dépannage ») et au raccourci FAQ du hero.
