@@ -305,6 +305,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 </style>
 </head>
 <body>
+<a class="skip" href="#main-content">Aller au contenu principal</a>
 <div id="ocrNotice" role="status" aria-live="polite" aria-atomic="true" hidden><div class="ocr-heading">🔴 Reconnaissance OCR en cours</div><div class="ocr-progress" id="ocrNoticeProgress">Préparation…</div><div class="ocr-explain">PDF numérisé : extraction du texte en cours. Merci de patienter.</div></div>
 <div class="app">
 <aside id="sidebar">
@@ -337,6 +338,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
     <p class="note" id="dstat"></p><details id="dstat-errors" hidden style="margin-top:4px"><summary id="dstat-errors-summary"></summary><ul id="dstat-errors-list" style="margin:6px 0 0;padding-left:18px;font-size:12px"></ul></details><div id="docdashboard" aria-live="polite">Aucun document chargé.</div>
     <ul class="docs" id="docs"></ul>
+    <div class="row" style="margin-top:6px;align-items:center"><button id="docs-clear435" type="button" title="Efface le dossier en mémoire ET la copie automatique IndexedDB">🗑️ Vider le dossier</button><span class="note">Les documents importés sont conservés automatiquement (IndexedDB) et restaurés à l’ouverture.</span></div>
     <details id="dossier-profiles" style="margin-top:8px"><summary>💾 Dossiers nommés (ce navigateur)</summary>
       <div class="row"><select id="profile-select"></select><button id="profile-save" type="button" title="Enregistre années, précisions, CERNE/RPC et la liste des fichiers attendus">Enregistrer…</button></div>
       <div class="row" style="margin-top:6px"><button id="profile-load" type="button">Charger</button><button id="profile-del" type="button">Supprimer</button></div>
@@ -500,6 +502,8 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <summary>❓ Aide &amp; dépannage (FAQ cherchable)</summary>
       <input id="faq-search" placeholder="Rechercher dans la FAQ… (ex. 503, mot de passe, CORS, quota)" aria-label="Rechercher dans la FAQ">
       <div id="faq-list">
+        <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour repartir à zéro : bouton <b>« 🗑️ Vider le dossier »</b> (onglet Dossier). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
+        <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
         <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
         <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : mot de passe PDF manquant (champ Réglages), OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
         <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
@@ -553,12 +557,22 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <p class="note">Évite les erreurs de quota : chaque analyse est envoyée seule, avec une pause entre deux.</p></details>
   <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
   </details>
+  <section id="sec-outils435">
+    <h2>Outils & confidentialité</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="diagnose435" type="button" title="Rapport de diagnostic copiable : réseau, CORS, worker PDF, stockage, WebGPU, version…">🔎 Diagnostiquer</button>
+      <button id="vault-export435" type="button" title="Documents + réglages + historique dans un JSON chiffré AES-GCM. Les clés API restent sur cet appareil.">🔐 Exporter le coffre chiffré</button>
+      <button id="vault-import435" type="button" title="Restaurer un coffre chiffré (ex. depuis un autre poste)">🔓 Importer un coffre</button>
+      <input id="vault-file435" type="file" accept=".json,application/json" hidden>
+    </div>
+    <p class="note">Coffre chiffré 100 % local : AES-GCM 256 bits (WebCrypto), mot de passe dérivé en PBKDF2 (120 000 itérations). <b>Les clés API ne sont jamais exportées.</b> Raccourcis : <kbd>Ctrl+Entrée</kbd> analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> arrêter · <kbd>Ctrl+K</kbd> palette.</p>
+  </section>
   </div>
 </aside>
 
 <div id="resizer" role="separator" aria-label="Ajuster la largeur des documents" aria-orientation="vertical" tabindex="0" title="Glisser pour redimensionner, double-cliquer pour réinitialiser"></div>
-<main>
-  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button><button id="tts-toggle" title="Lecture vocale 100 % locale (Web Speech API) — aucune donnée envoyée">🔊 Lire le dernier rapport</button></div></div></div></div>
+<main id="main-content">
+  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><button id="quickfolder" type="button" title="Importer un dossier entier (récap avant import) — raccourci : palette Ctrl+K">📁 Dossier…</button><input id="dfolder" type="file" webkitdirectory multiple hidden><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button><button id="tts-toggle" title="Lecture vocale 100 % locale (Web Speech API) — aucune donnée envoyée">🔊 Lire le dernier rapport</button></div></div></div></div>
   <div id="key-banner" class="warn" hidden>Clé API Gemini absente : les analyses et l’indexation en ont besoin. <button id="key-banner-go" type="button">Ouvrir les réglages</button></div>
   <section id="visualdashboard" class="visual-dashboard" hidden aria-label="Visualisations documentaires">
     <div class="visual-head"><div><span class="eyebrow">EXPLORATION DOCUMENTAIRE</span><h2 id="role-visual-title">Vue d'ensemble de carrière</h2><p>Visualisations calculées sur les fichiers chargés, sans évaluation inventée.</p></div><button id="visualclose" aria-label="Fermer les visualisations">✕</button></div>
@@ -1884,7 +1898,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.34';
+const APP_VERSION='4.3.35';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2185,6 +2199,7 @@ function addDoc(name, text, pdfFile=null) {
   const c = clean(text);
   docs.push({ id: Date.now() + Math.random(), type, year, name, pdfFile, text: c, short: c.length < 400, unsure: type === "Document" || !year, alias: aliasAuto428()[name] || "" });
   const added=docs[docs.length-1];
+  saveDocToIdb435(added); // v4.3.35 : persistance auto du dossier (IndexedDB)
   const check=docKey(added).then(k=>dbGet(k)).then(rec=>{if(rec&&Array.isArray(rec.notes)&&rec.notes.length===splitChunks(added.text).length)docIndex.set(added.id,rec);}).catch(()=>{});
   if(bulkImport)pendingCacheChecks.push(check);else check.finally(()=>refresh());
   if(!bulkImport)refresh();
@@ -2464,7 +2479,7 @@ function renderDocs() {
     n.onclick = () => { if (busy||batchRunning||indexing) return; const v = prompt("Alias de citation pour « " + d.name + " » (vide = automatique) :", d.alias || ""); if (v === null) return; d.alias = v.trim(); aliasAutoSave428(d.name, d.alias); docIndex.delete(d.id); refresh(); };
     const b = document.createElement("button"); b.textContent = "×"; b.setAttribute("aria-label", "Retirer " + d.name);
     b.disabled=busy||batchRunning||indexing;
-    b.onclick = () => { if(busy||batchRunning||indexing)return;docs = docs.filter(x => x.id !== d.id); docIndex.delete(d.id); refresh(); };
+    b.onclick = () => { if(busy||batchRunning||indexing)return;docs = docs.filter(x => x.id !== d.id); docIndex.delete(d.id); idbDelDoc435(d.id).catch(()=>{}); refresh(); };
     if(d.short||d.unsure){const dot=document.createElement('span');dot.className='dot432';dot.style.cssText='width:8px;height:8px;border-radius:50%;background:'+(d.short?'#f59e0b':'#38bdf8')+';flex:none';dot.title=d.short?'Peu de texte lu — PDF scanné ?':'À vérifier';li.appendChild(dot);}
     li.append(t, n, b); ul.appendChild(li);
   });
@@ -2674,7 +2689,7 @@ function addMsg(kind, text) {
 
 /* ---------- Index documentaire v2 : local, persistant, traçable ---------- */
 const INDEX_DB = 'moulinette-eap-index-v2';
-function openIndexDB(name=INDEX_DB) { return new Promise((resolve,reject)=>{ const r=indexedDB.open(name,1); r.onupgradeneeded=()=>r.result.createObjectStore('records'); r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); }); }
+function openIndexDB(name=INDEX_DB) { return new Promise((resolve,reject)=>{ const r=indexedDB.open(name,2); r.onupgradeneeded=()=>{const db=r.result; if(!db.objectStoreNames.contains('records'))db.createObjectStore('records'); if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs');}; r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); }); }
 async function dbGet(key,name=INDEX_DB) { const db=await openIndexDB(name); return new Promise((res,rej)=>{ const tx=db.transaction('records','readonly'); const r=tx.objectStore('records').get(key); r.onsuccess=()=>{db.close();res(r.result)};r.onerror=()=>{db.close();rej(r.error)}; }); }
 async function dbPut(key,value,name=INDEX_DB) { const db=await openIndexDB(name); return new Promise((res,rej)=>{ const tx=db.transaction('records','readwrite');tx.objectStore('records').put(value,key);tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)}; }); }
 async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.name,d.text].join('\n')); const hash=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
@@ -3743,6 +3758,7 @@ async function runAll(resume=false) {
   }
  }catch(error){
   const emsg=addMsg('err','Échec du traitement : '+friendly(error));emsg.dataset.dossier=dossierSignature();
+  try{offlineOffer435(emsg,error);}catch(e){}
   if(error.nextRetry&&error.nextRetry>Date.now()&&!aborted){
    const btn=document.createElement('button');btn.type='button';btn.style.marginLeft='8px';let timer=null;
    btn.textContent='⏰ Reprendre automatiquement à '+new Date(error.nextRetry).toLocaleTimeString('fr-FR');
@@ -5860,6 +5876,12 @@ const CMDS432=[
  {label:'❓ Aide & dépannage (FAQ)',hint:'cherchable',run:()=>{gotoReglages433();const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);}},
  {label:'🔄 Vérifier la version sur le dépôt',hint:'',run:()=>checkVersion428(true)},
  {label:'🗑 Effacer l’historique',hint:'',run:()=>$('clear').click()},
+ {label:'🔎 Diagnostiquer (rapport copiable)',hint:'réseau/stockage',run:()=>runDiagnose435()},
+ {label:'📁 Importer un dossier entier (récap avant import)',hint:'',run:()=>$('quickfolder').click()},
+ {label:'🗑️ Vider le dossier restauré (IndexedDB)',hint:'',run:()=>clearDocs435()},
+ {label:'🔐 Exporter le coffre chiffré (AES-GCM, sans les clés)',hint:'',run:()=>vaultExport435()},
+ {label:'🔓 Importer un coffre chiffré',hint:'',run:()=>$('vault-file435').click()},
+ {label:'📄 Brouillon hors-ligne (cache local, sans IA)',hint:'',run:()=>{const m=addMsg('assistant',offlineReport435());m.dataset.dossier=dossierSignature();m.dataset.perspective=currentRole;}},
 ];
 let cmdkOpen432=false;
 function openCmdk432(){
@@ -5891,6 +5913,11 @@ function renderCmdk432(q){
 document.addEventListener('keydown',e=>{
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();cmdkOpen432?closeCmdk432():openCmdk432();return;}
  if(e.key==='Escape'&&cmdkOpen432){closeCmdk432();return;}
+ const typing435=/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||'')||!!(e.target&&e.target.isContentEditable);
+ if(e.ctrlKey&&e.key.toLowerCase()==='i'){e.preventDefault();const b=$('buildindex');if(b)b.click();return;}
+ if(e.ctrlKey&&e.key.toLowerCase()==='e'){e.preventDefault();const b=$('exp');if(b)b.click();return;}
+ if(e.key==='?'&&!typing435&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();gotoReglages433();const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);return;}
+ if(e.key==='Escape'&&!cmdkOpen432&&(busy||batchRunning||indexing)){const st=$('stop');if(st)st.click();return;}
  if(e.ctrlKey&&e.key==='Enter'){e.preventDefault();$('all').click();}
 });
 function renderHero432(){
@@ -5932,5 +5959,179 @@ function renderHero432(){
 })();
 window.renderQuota439();
 </script>
+<style>
+/* v4.3.35 : accessibilit\u00e9 rapide + dialogues natifs */
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;z-index:1000}
+.skip:focus{left:8px;top:8px;background:var(--panel);color:var(--ink);padding:8px 12px;border-radius:8px;border:1px solid var(--line)}
+dialog.dlg435{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel);color:var(--ink);width:min(680px,92vw);max-height:85vh;overflow:auto}
+dialog.dlg435::backdrop{background:rgba(0,0,0,.45)}
+dialog.dlg435 pre{white-space:pre-wrap;max-height:52vh;overflow:auto;background:var(--bg);border:1px solid var(--line);padding:10px;border-radius:8px;font-size:12px}
+dialog.dlg435 h3{margin-top:0}
+</style>
+<script>
+/* ================= v4.3.35 : robustesse & UX (tickets #18 #19 #20 #21 #22 #23-a11y) ================= */
+/* ---------- #18 : persistance du dossier import\u00e9 dans IndexedDB (store 'docs') ---------- */
+function idbGetAll435(){return openIndexDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('docs','readonly');const r=tx.objectStore('docs').getAll();r.onsuccess=()=>{db.close();res(r.result||[])};r.onerror=()=>{db.close();rej(r.error)};}));}
+function idbPutDoc435(rec){return openIndexDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').put(rec,String(rec.id));tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)};}));}
+function idbDelDoc435(id){return openIndexDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').delete(String(id));tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)};}));}
+function idbClearDocs435(){return openIndexDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').clear();tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)};}));}
+function docRecord435(d){const r={id:d.id,name:d.name,type:d.type,year:d.year,alias:d.alias||'',text:d.text||'',short:!!d.short,unsure:!!d.unsure};try{if(d.pdfFile)r.pdfFile=d.pdfFile;}catch(e){}return r;}
+async function saveDocToIdb435(d){try{await idbPutDoc435(docRecord435(d));}catch(e){try{const r=docRecord435(d);delete r.pdfFile;await idbPutDoc435(r);}catch(e2){}}}
+async function restoreDocs435(){
+ try{
+  const all=await idbGetAll435();
+  if(!all||!all.length)return;
+  let n=0;
+  for(const r of all){if(!docs.some(d=>String(d.id)===String(r.id))){docs.push(r);n++;}}
+  if(n){refresh();toast432(n+' document(s) restaur\u00e9(s) depuis cet appareil (IndexedDB) \u2014 \u00ab Vider le dossier \u00bb pour repartir \u00e0 z\u00e9ro.');}
+ }catch(e){}
+}
+function clearDocs435(){
+ if(!window.confirm('Vider le dossier charg\u00e9 (m\u00e9moire + copie automatique IndexedDB) ?'))return;
+ docs=[];docIndex.clear();idbClearDocs435().catch(()=>{});refresh();
+ toast432('Dossier vid\u00e9 (m\u00e9moire + IndexedDB).');
+}
+/* ---------- #19 : panneau Diagnostiquer ---------- */
+function fmtSize435(n){n=+n||0;if(n>1e9)return (n/1e9).toFixed(1)+' Go';if(n>1e6)return (n/1e6).toFixed(1)+' Mo';if(n>1e3)return Math.round(n/1e3)+' Ko';return n+' o';}
+async function runDiagnose435(){
+ const lines=[];
+ const add=(k,v)=>lines.push(k+' : '+v);
+ add('Version du fichier','v'+APP_VERSION);
+ add('Titre onglet',document.title);
+ add('Navigateur',navigator.userAgent);
+ add('En ligne',navigator.onLine?'oui':'NON');
+ add('Protocole',location.protocol+'//'+(location.host||'(fichier local)'));
+ add('Fen\u00eatre',innerWidth+'x'+innerHeight+' (DPR '+devicePixelRatio+')');
+ add('Th\u00e8me',document.documentElement.dataset.theme||'auto (suivi syst\u00e8me)');
+ add('Fournisseur IA',providerMode427());
+ add('Documents',docs.length+' charg\u00e9(s), '+docIndex.size+' index\u00e9(s) en cache');
+ add('Mode assistant',document.body.classList.contains('eap410')?'ON':'OFF');
+ try{const e=await navigator.storage.estimate();add('Stockage',(e.usage/1048576).toFixed(1)+' Mo utilis\u00e9s / '+(e.quota/1048576).toFixed(0)+' Mo ('+Math.round(100*e.usage/e.quota)+' %) \u00b7 persistant : '+(await navigator.storage.persisted()));}catch(e){add('Stockage','indisponible ('+e.message+')');}
+ try{localStorage.setItem('__t435','1');localStorage.removeItem('__t435');add('localStorage','ok');}catch(e){add('localStorage','BLOQU\u00c9 ('+e.message+')');}
+ try{await idbGetAll435();add('IndexedDB','ok (store docs pr\u00e9sent)');}catch(e){add('IndexedDB','BLOQU\u00c9 ('+e.message+')');}
+ add('WebCrypto AES-GCM',(crypto&&crypto.subtle)?'oui':'NON (contexte non s\u00e9curis\u00e9 ?)');
+ add('WebGPU',navigator.gpu?'oui':'non');
+ add('Worker pdf.js',(window.pdfjsLib&&pdfjsLib.PDFWorker&&pdfjsLib.PDFWorker.src)?pdfjsLib.PDFWorker.src:'pdf.js non charg\u00e9 / worker non configur\u00e9');
+ for(const [label,url] of [['API Gemini (generativelanguage.googleapis.com)','https://generativelanguage.googleapis.com/'],['API REST GitHub (api.github.com)','https://api.github.com/'],['CDN jsdelivr (web-llm/tesseract)','https://cdn.jsdelivr.net/npm/'],['CDN cdnjs (pdf.js, xlsx, jszip)','https://cdnjs.cloudflare.com/ajax/libs/']]){
+  try{const r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(8000)});add('R\u00e9seau '+label,'atteignable (HTTP '+r.status+')');}
+  catch(e){add('R\u00e9seau '+label,'\u00c9CHEC \u2014 '+(e.message||e)+' (hors-ligne, CORS ou DNS)');}
+ }
+ const dlg=document.createElement('dialog');dlg.className='dlg435';
+ dlg.innerHTML='<h3>\ud83d\udd0e Rapport de diagnostic</h3><p class="note">G\u00e9n\u00e9r\u00e9 le '+new Date().toLocaleString('fr-FR')+' \u2014 copiable tel quel dans un ticket.</p><pre>'+esc(lines.join('\n'))+'</pre><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" id="diag-copy">\ud83d\udccb Copier le rapport</button><button type="button" class="primary" id="diag-close">Fermer</button></div>';
+ document.body.appendChild(dlg);
+ dlg.querySelector('#diag-copy').onclick=async()=>{const txt=lines.join('\n');try{await navigator.clipboard.writeText(txt);toast432('Rapport copi\u00e9 dans le presse-papiers.');}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast432('Rapport copi\u00e9.');}catch(e2){toast432('Copie impossible : s\u00e9lectionne le texte et copie \u00e0 la main.','err');}ta.remove();}};
+ dlg.querySelector('#diag-close').onclick=()=>{dlg.close();dlg.remove();};
+ dlg.addEventListener('close',()=>dlg.remove());
+ dlg.showModal();
+}
+/* ---------- #20 : brouillon hors-ligne depuis les documents (aucun appel IA) ---------- */
+function offlineReport435(){
+ const parts=['# BROUILLON HORS-LIGNE \u2014 \u00e0 relire','_G\u00e9n\u00e9r\u00e9 localement le '+new Date().toLocaleString('fr-FR')+' (v'+APP_VERSION+'), sans aucun appel IA. Chaque \u00e9l\u00e9ment est un extrait brut de tes documents : \u00e0 v\u00e9rifier avant usage._',''];
+ parts.push('Documents : '+docs.length+' \u00b7 perspective : '+(currentRole==='manager'?'Manager':'Salari\u00e9'));
+ try{const ys=localStorage.getItem('eap_yrs_auto')||'';const f=JSON.parse(localStorage.getItem('eap_facts_auto')||'{}');if(ys)parts.push('\n## Pr\u00e9cisions saisies\n- Ann\u00e9es : '+ys);for(const k of Object.keys(f))if(f[k])parts.push('- '+k+' : '+f[k]);}catch(e){}
+ try{const facts=careerFacts();if(facts&&facts.length){parts.push('\n## Rep\u00e8res extraits des documents (bruts)');for(const f of facts.slice(0,150))parts.push('- '+f.year+' \u00b7 '+f.category+' \u2014 '+f.text+' _(source : '+f.sources.map(x=>x.source).join(', ')+')_');}}catch(e){}
+ for(const d of docs){parts.push('\n## '+(d.type||'Document')+(d.year?' '+d.year:'')+' \u2014 '+d.name);parts.push(String(d.text||'').slice(0,1500));}
+ parts.push('\n---\nFin du brouillon hors-ligne.');
+ return parts.join('\n');
+}
+function offlineOffer435(emsg,error){
+ if(!docs.length)return;
+ const txt=String((error&&error.message)||'');
+ if(!/quota|429|503|pause|indisponible|\u00e9puis|unavailable|network|Available/i.test(txt)&&!(typeof geminiGlobalPauseUntil439==='number'&&geminiGlobalPauseUntil439>Date.now()))return;
+ const btn=document.createElement('button');btn.type='button';btn.style.marginLeft='8px';btn.textContent='\ud83d\udcc4 Brouillon hors-ligne (local, sans IA)';
+ btn.onclick=()=>{const m=addMsg('assistant',offlineReport435());m.dataset.dossier=dossierSignature();m.dataset.perspective=currentRole;btn.disabled=true;btn.textContent='Brouillon ins\u00e9r\u00e9 dans le fil';};
+ emsg.appendChild(btn);
+}
+/* ---------- #21 : coffre chiffr\u00e9 WebCrypto (AES-GCM) — les cl\u00e9s API ne sont JAMAIS export\u00e9es ---------- */
+function askPassword435(label){
+ return new Promise(res=>{
+  const dlg=document.createElement('dialog');dlg.className='dlg435';let done=false;
+  const fin=v=>{if(done)return;done=true;try{dlg.close();}catch(e){}dlg.remove();res(v);};
+  dlg.innerHTML='<h3>\ud83d\udd10 Coffre chiffr\u00e9</h3><p class="note">'+esc(label)+'</p><input type="password" autocomplete="off" style="width:100%"><div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="pw-cancel">Annuler</button><button type="button" class="primary pw-ok">OK</button></div>';
+  document.body.appendChild(dlg);
+  const inp=dlg.querySelector('input');
+  dlg.querySelector('.pw-cancel').onclick=()=>fin(null);
+  dlg.querySelector('.pw-ok').onclick=()=>fin(inp.value);
+  dlg.addEventListener('close',()=>fin(null));
+  dlg.showModal();setTimeout(()=>inp.focus(),30);
+ });
+}
+const b64enc435=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const b64dec435=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+async function vaultExport435(){
+ if(!(crypto&&crypto.subtle)){toast432('WebCrypto indisponible dans ce contexte (ouvrir en http://localhost ou https).','err');return;}
+ const pw=await askPassword435('Mot de passe du coffre (min. 8 caract\u00e8res). Il ne quitte pas cet appareil : note-le ailleurs.');
+ if(pw===null)return;
+ if(pw.length<8){toast432('Export annul\u00e9 : mot de passe < 8 caract\u00e8res.','err');return;}
+ const payload={app:'Moulinette EAP',kind:'coffre',version:APP_VERSION,at:new Date().toISOString(),
+  docs:docs.map(d=>({name:d.name,type:d.type,year:d.year,alias:d.alias||'',text:d.text||''})),
+  settings:{yrs:localStorage.getItem('eap_yrs_auto')||'',facts:localStorage.getItem('eap_facts_auto')||'',alias:localStorage.getItem('eap_alias_auto')||'',profiles:localStorage.getItem('eap_profiles')||'',theme:document.documentElement.dataset.theme||'',prov:sessionStorage.getItem('eap_prov427')||''},
+  history:historyGet()};
+ // NOTE : key / gh-pat / keys-extra ne sont JAMAIS dans le coffre.
+ try{
+  const enc=new TextEncoder();
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt']);
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,enc.encode(JSON.stringify(payload)));
+  const file={salt:b64enc435(salt),iv:b64enc435(iv),data:b64enc435(data)};
+  const blob=new Blob([JSON.stringify(file,null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moulinette-coffre-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast432('Coffre chiffr\u00e9 export\u00e9 : '+docs.length+' document(s), r\u00e9glages + historique \u2014 cl\u00e9s API exclues.');
+ }catch(e){toast432('Chiffrement impossible : '+e.message,'err');}
+}
+async function vaultImport435(file){
+ if(!file)return;
+ if(!(crypto&&crypto.subtle)){toast432('WebCrypto indisponible dans ce contexte.','err');return;}
+ let outer;try{outer=JSON.parse(await file.text());}catch(e){toast432('Fichier coffre illisible.','err');return;}
+ if(!outer||!outer.salt||!outer.iv||!outer.data){toast432('Ce JSON n\u2019est pas un coffre Moulinette.','err');return;}
+ const pw=await askPassword435('Mot de passe du coffre \u00ab '+esc(file.name)+' \u00bb :');
+ if(pw===null)return;
+ try{
+  const enc=new TextEncoder(),dec=new TextDecoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']);
+  const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64dec435(outer.salt),iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec435(outer.iv)},aes,b64dec435(outer.data));
+  const payload=JSON.parse(dec.decode(plain));
+  if(!payload||payload.app!=='Moulinette EAP')throw new Error('format inattendu');
+  let nd=0;
+  for(const r of (payload.docs||[])){const d={id:Date.now()+Math.random()+nd,name:r.name,type:r.type||'Document',year:r.year||'',alias:r.alias||'',text:r.text||'',pdfFile:null,short:(r.text||'').length<400,unsure:!r.year};docs.push(d);saveDocToIdb435(d);nd++;}
+  const st=payload.settings||{};
+  try{if(st.yrs)localStorage.setItem('eap_yrs_auto',st.yrs);if(st.facts)localStorage.setItem('eap_facts_auto',st.facts);if(st.alias)localStorage.setItem('eap_alias_auto',st.alias);if(st.profiles)localStorage.setItem('eap_profiles',st.profiles);if(st.theme){document.documentElement.dataset.theme=st.theme;}if(st.prov){sessionStorage.setItem('eap_prov427',st.prov);const p=$('prov427');if(p)p.value=st.prov;}}catch(e){}
+  try{const cur=historyGet();const map=new Map(cur.map(h=>[h.signature,h]));for(const h of (payload.history||[]))if(h&&h.signature)map.set(h.signature,h);historySave([...map.values()]);}catch(e){}
+  refresh();
+  toast432('Coffre restaur\u00e9 : '+nd+' document(s) + r\u00e9glages + historique. Renseigne ta cl\u00e9 API Gemini sur ce poste (jamais dans le coffre).');
+ }catch(e){toast432('D\u00e9chiffrement impossible (mauvais mot de passe ou fichier alt\u00e9r\u00e9) : '+e.message,'err');}
+}
+/* ---------- #22 : import d'un dossier entier avec r\u00e9cap ---------- */
+function recapFolder435(files){
+ const known=/\.(pdf|txt|md|csv|xlsx?|docx)$/i;
+ const ok=files.filter(f=>known.test(f.name)),unknown=files.filter(f=>!known.test(f.name));
+ const total=files.reduce((s,f)=>s+(f.size||0),0);
+ const dlg=document.createElement('dialog');dlg.className='dlg435';
+ dlg.innerHTML='<h3>\ud83d\udcc1 Importer un dossier</h3><p><b>'+files.length+'</b> fichier(s) \u00b7 '+fmtSize435(total)+' \u00b7 <b>'+ok.length+'</b> reconnu(s)</p>'
+  +(unknown.length?'<p class="warn">\u26a0\ufe0f '+unknown.length+' format(s) non reconnus (ignor\u00e9s) : '+esc(unknown.slice(0,10).map(f=>f.name).join(', '))+(unknown.length>10?'\u2026':'')+'</p>':'')
+  +((files.length>50||total>200*1048576)?'<p class="warn">\u26a0\ufe0f Gros import : l\u2019extraction (OCR des PDF scann\u00e9s) peut prendre plusieurs minutes.</p>':'')
+  +'<details><summary>Voir la liste</summary><pre>'+esc(files.map(f=>f.name+' ('+fmtSize435(f.size)+')').join('\n'))+'</pre></details>'
+  +'<div class="row" style="justify-content:flex-end;margin-top:10px"><button type="button" class="rf-cancel">Annuler</button><button type="button" class="primary rf-ok">Importer '+ok.length+' fichier(s)</button></div>';
+ document.body.appendChild(dlg);
+ dlg.querySelector('.rf-cancel').onclick=()=>{dlg.close();dlg.remove();};
+ dlg.querySelector('.rf-ok').onclick=()=>{dlg.close();dlg.remove();handleFiles(ok);};
+ dlg.addEventListener('close',()=>dlg.remove());
+ dlg.showModal();
+}
+/* ---------- init ---------- */
+try{$('diagnose435').addEventListener('click',()=>{runDiagnose435().catch(e=>toast432('Diagnostic impossible : '+e.message,'err'));});}catch(e){}
+try{$('vault-export435').addEventListener('click',()=>{vaultExport435().catch(e=>toast432('Export impossible : '+e.message,'err'));});}catch(e){}
+try{$('vault-import435').addEventListener('click',()=>$('vault-file435').click());}catch(e){}
+try{$('vault-file435').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)vaultImport435(f).catch(err=>toast432('Import impossible : '+err.message,'err'));});}catch(e){}
+try{$('docs-clear435').addEventListener('click',clearDocs435);}catch(e){}
+try{$('quickfolder').addEventListener('click',()=>$('dfolder').click());}catch(e){}
+try{$('dfolder').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';if(files.length)recapFolder435(files);});}catch(e){}
+restoreDocs435();
+</script>
+
 </body>
 </html>

@@ -163,3 +163,25 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   suffit, plus besoin de la permission Models). **Piste supprimée** : tout le code et l'UI du
   fournisseur GitHub Models IA sont retirés (le PAT ne reste que pour le bouton 🔍).
   Le flyer A4 ne mentionnait déjà que Gemini.
+- v4.3.35 : backlog robustesse/UX (tickets #18–#23, #25 ; **anonymisation exclue**) :
+  - **#18** persistance auto du dossier importé dans IndexedDB (store `docs`, v2) + restauration
+    à l'ouverture (toast) + bouton « Vider le dossier » (mémoire + IDB) ;
+  - **#19** bouton « Diagnostiquer » (Réglages + palette) : rapport copiable en 1 clic — version,
+    réseau/CORS (Gemini, api.github.com, CDN), worker pdf.js, stockage (estimate/persisté), IndexedDB,
+    WebCrypto, WebGPU, localStorage, fournisseur, documents ;
+  - **#20** si le traitement échoue (quota/pause/indisponible), bouton « brouillon hors-ligne » dans
+    le message d'erreur + commande palette : rapport 100 % local construit depuis les documents
+    (extraits bruts + repères + précisions), clairement étiqueté ;
+  - **#21** coffre chiffré WebCrypto AES-GCM 256 (PBKDF2 120 000 it.) : export/import JSON de
+    documents + réglages + historique entre postes — **les clés API ne sont jamais exportées**
+    (export démo anonymisé volontairement non fait) ;
+  - **#22** raccourcis globaux documentés : Ctrl+I indexer, Ctrl+E exporter, ? = FAQ, Échap = arrêter
+    (Ctrl+Entrée et Ctrl+K existaient déjà) + import de **dossier entier** (`webkitdirectory`) avec
+    récap avant import (nb, taille, formats ignorés, avertissement gros lot) ;
+  - **#23 (a11y seule)** : focus `:focus-visible` global, lien d'évitement « Aller au contenu »,
+    dialogues natifs stylés, aria sur les nouveaux contrôles, 2 entrées FAQ (persistance, raccourcis) ;
+  - **#25** tests **E2E Playwright en CI** (`.github/workflows/e2e.yml` + `tests/e2e.spec.js` :
+    chargement, version, bannière, palette, import txt + persistance IDB au rechargement, FAQ,
+    diagnostic, brouillon hors-ligne). L'éclatement src/ + build reste à plus long terme (ticket #25).
+  - **#24** branche `main` protégée (PR requise, check `CI / check-html` obligatoire, force-push
+    interdit) via règle de protection GitHub.

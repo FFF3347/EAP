@@ -1,0 +1,92 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const root = path.join(__dirname, '..');
+const appFile = fs.readdirSync(root).find(f => /^LH82SdlM-.*\.html$/.test(f));
+const appUrl = '/' + appFile;
+
+test.beforeEach(async ({ page }) => {
+  // mode classique (assistant OFF) + pas de dialogue de bienvenue
+  await page.addInitScript(() => {
+    try {
+      localStorage.setItem('eap-assistant420', 'false');
+      localStorage.setItem('eap-welcome420', 'true');
+    } catch (e) {}
+  });
+  await page.goto(appUrl);
+});
+
+test('chargement : titre, tag de version, bannière clé absente', async ({ page }) => {
+  await expect(page).toHaveTitle(/Moulinette EAP V\d+\.\d+\.\d+/);
+  await expect(page.locator('#vertag')).toHaveText(/^v\d+\.\d+\.\d+$/);
+  await expect(page.locator('#key-banner')).toBeVisible();
+  await expect(page.locator('#key-banner')).toContainText('Gemini');
+});
+
+test('bouton « Ouvrir les réglages » de la bannière (mode classique)', async ({ page }) => {
+  await page.locator('#key-banner-go').click();
+  await expect(page.locator('.tabpane[data-tabpane="reglages"]')).toBeVisible();
+  await expect(page.locator('#sec-outils435')).toBeVisible();
+});
+
+test('palette Ctrl+K (>= 20 commandes) puis Échap ferme', async ({ page }) => {
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#cmdk432')).toBeVisible();
+  const n = await page.locator('#cmdk-list432 .cmdk-item').count();
+  expect(n).toBeGreaterThanOrEqual(20);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#cmdk432')).toBeHidden();
+});
+
+test('import d\'un document texte synthétique + persistance IndexedDB au rechargement (#18)', async ({ page }) => {
+  const tmp = path.join(os.tmpdir(), 'e2e-ep-2024.txt');
+  fs.writeFileSync(tmp, 'EP 2024 — Entretien professionnel\nDate de l\'entretien : 12/03/2024.\nPoste : fixture E2E Playwright. Réalisations : test automatisé.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await expect(page.locator('#docs li .n')).toContainText('e2e-ep-2024.txt');
+  await expect(page.locator('#docs li .t')).toContainText('EP');
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(1); // restauré depuis IndexedDB
+});
+
+test('onglet Dossier : bouton « Vider le dossier » + import dossier (#22)', async ({ page }) => {
+  await expect(page.locator('#docs-clear435')).toBeVisible();
+  await expect(page.locator('#quickfolder')).toBeVisible();
+  await expect(page.locator('#dfolder')).toBeAttached();
+});
+
+test('FAQ + raccourci « ? » + outils coffre/diagnostic (#19 #21 #23)', async ({ page }) => {
+  await page.keyboard.press('?');
+  await expect(page.locator('.tabpane[data-tabpane="reglages"]')).toBeVisible();
+  await expect(page.locator('#faq-panel')).toBeVisible();
+  const n = await page.locator('#faq-list .faq-item').count();
+  expect(n).toBeGreaterThanOrEqual(10);
+  await expect(page.locator('#diagnose435')).toBeVisible();
+  await expect(page.locator('#vault-export435')).toBeVisible();
+  await expect(page.locator('#vault-import435')).toBeVisible();
+});
+
+test('diagnostic : le dialogue s\'ouvre avec un rapport copiable (#19)', async ({ page }) => {
+  await page.locator('.tabs [data-tab="reglages"]').click();
+  await page.locator('#diagnose435').click();
+  const dlg = page.locator('dialog.dlg435[open]');
+  await expect(dlg).toBeVisible({ timeout: 45000 });
+  await expect(dlg.locator('pre')).toContainText('Version du fichier');
+  await expect(dlg.locator('pre')).toContainText('API Gemini');
+  await dlg.locator('#diag-close').click();
+  await expect(page.locator('dialog.dlg435[open]')).toHaveCount(0);
+});
+
+test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {
+  const tmp = path.join(os.tmpdir(), 'e2e-horsligne.txt');
+  fs.writeFileSync(tmp, 'CV 2023 — CV fixture\nPoste visé : test. Compétences : E2E.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await page.keyboard.press('Control+k');
+  await page.locator('#cmdk-input432').fill('hors-ligne');
+  await page.locator('#cmdk-list432 .cmdk-item').first().click();
+  await expect(page.locator('#cmdk432')).toBeHidden();
+  await expect(page.locator('#thread .msg').last()).toContainText('BROUILLON HORS-LIGNE');
+});
