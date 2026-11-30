@@ -7,7 +7,7 @@ const appFile = fs.readdirSync(root).find(f => /^LH82SdlM-.*\.html$/.test(f));
 if (!appFile) throw new Error('Fichier app LH82SdlM-*.html introuvable à la racine');
 
 module.exports = defineConfig({
-  testDir: __dirname,
+  testDir: path.join(__dirname, 'tests'),
   timeout: 90000,
   retries: 0,
   workers: 1,
