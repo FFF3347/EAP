@@ -40,9 +40,10 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   quotas, confidentialité et check-list dépannage (verso).
 - `docs/flyer-a4-recto-verso.pdf` : le même flyer en PDF prêt à imprimer/partager
   (2 pages A4, polices standard, aucun contenu externe).
-- `docs/creer-pat-github-models.md` : guide pas-à-pas pour créer le token PAT « Models »
-  utilisé par le fournisseur GitHub Models (v4.3.27) : étapes, sécurité, limites gratuites,
-  dépannage.
+- `docs/creer-pat-github-models.md` : guide du token GitHub (PAT). Depuis le **30/07/2026**,
+  GitHub Models (API d'inférence) est retiré : le PAT ne sert plus qu'à la **vérification
+  de version en ligne** (bouton 🔍, API REST `api.github.com`, permission
+  Contents → Read-only). Les analyses passent uniquement par **Gemini** (clé API).
 - `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
   logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
 - `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
@@ -150,3 +151,15 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   **#eap-settings410** (où vivent les réglages en mode Assistant) et met le focus sur la clé/PAT ;
   appliqué au bouton de la bannière, au guide 3 étapes, à la palette Ctrl+K (« Aller à Réglages »,
   « Aide & dépannage ») et au raccourci FAQ du hero.
+- v4.3.34 : **GitHub Models retiré par GitHub le 30/07/2026** (changelog GitHub 2026-07-01 puis
+  2026-07-30 : playground, catalogue, API d'inférence `models.github.ai` et BYOK supprimés pour
+  tous les clients). Conséquences dans l'app : option « GitHub Models » désactivée avec la mention
+  de la date ; en Auto, plus aucun relais vers GitHub (`ghOk` figé à false, `modelProvider427` ne
+  renvoie plus « github », garde-fou 410 dans `ghFetch427`) ; **PAT = vérification de version
+  uniquement** (`anyKeyConfigured427` ne compte plus le PAT ; bouton « Tester le token » interroge
+  désormais `api.github.com/user` ; réglage 'github' ancien ramené sur Auto avec toast) ;
+  bannière, guide, FAQ et messages d'erreur réécrits « clé API Gemini » ; guide
+  `docs/creer-pat-github-models.md` réécrit (PAT = bouton 🔍 uniquement, Contents → Read-only
+  suffit, plus besoin de la permission Models). **Piste supprimée** : tout le code et l'UI du
+  fournisseur GitHub Models IA sont retirés (le PAT ne reste que pour le bouton 🔍).
+  Le flyer A4 ne mentionnait déjà que Gemini.
