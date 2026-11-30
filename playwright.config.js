@@ -2,7 +2,7 @@ const { defineConfig } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-const root = path.join(__dirname, '..');
+const root = __dirname; // config à la racine du dépôt
 const appFile = fs.readdirSync(root).find(f => /^LH82SdlM-.*\.html$/.test(f));
 if (!appFile) throw new Error('Fichier app LH82SdlM-*.html introuvable à la racine');
 
