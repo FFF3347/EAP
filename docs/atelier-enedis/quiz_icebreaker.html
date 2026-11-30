@@ -124,7 +124,10 @@
     font-size: clamp(15px, 1.3vw, 18px); font-weight: 600;
     padding: 20px 26px; border-radius: 16px; cursor: pointer;
     transition: border-color .15s ease, transform .1s ease, background .15s ease;
-    display: flex; align-items: center; gap: 14px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .opt-fact {
+    flex-basis: 100%; font-weight: 400; font-size: clamp(12px, 1vw, 14px); color: var(--grey);
   }
   .opt:hover:not(.locked) { border-color: var(--blue); transform: translateY(-2px); }
   .opt .letter {
@@ -232,14 +235,38 @@
 
 <script>
 const questions = [
-  {"cat":"Histoire","q":"En quelle ann\u00e9e ERDF est devenu Enedis ?","options":["1946 \u2014 nationalisation de l'\u00e9lectricit\u00e9, cr\u00e9ation d'EDF","2008 \u2014 cr\u00e9ation d'ERDF, filiale r\u00e9seau d'EDF","2016 \u2014 ERDF devient Enedis (31 mai 2016)","2007 \u2014 ouverture totale du march\u00e9 aux particuliers (1er juillet 2007)"],"correct":2,"fact":"Le 31 mai 2016, ERDF devient Enedis \u00e0 la demande de la CRE, pour bien distinguer le gestionnaire de r\u00e9seau du fournisseur EDF."},
-  {"cat":"Groupe","q":"Enedis est une filiale \u00e0 100 % de quelle entreprise ?","options":["RTE \u2014 ~100 000 km de lignes haute tension, aussi filiale d'EDF","GRDF \u2014 ~200 000 km de r\u00e9seau gaz, filiale d'Engie, ~11 M de clients","EDF","Engie \u2014 ex-GDF Suez (2015), fournisseur historique de gaz"],"correct":2,"fact":"Enedis est filiale \u00e0 100 % d'EDF, mais juridiquement ind\u00e9pendante pour la gestion du r\u00e9seau (directives europ\u00e9ennes de 2009)."},
-  {"cat":"Compteurs","q":"De quelle couleur est le bo\u00eetier du compteur Linky ?","options":["Bleu \u2014 l'ancien compteur \u00e9lectrom\u00e9canique \u00e0 disque, dit \u00ab compteur bleu \u00bb","Vert anis \u2014 le bo\u00eetier du compteur Linky","Blanc \u2014 l'ancien compteur \u00e9lectronique des ann\u00e9es 1990","Gris \u2014 les compteurs num\u00e9riques d'EDF SEI en Corse/DROM et ceux de certaines ELD","Rose \u2014 le compteur Pinky d'Enedis, r\u00e9serv\u00e9 aux immeubles et collectivit\u00e9s"],"correct":1,"fact":"En m\u00e9tropole, le Linky est vert anis. Gris = compteurs EDF SEI en Corse/DROM et certaines ELD ; rose = Pinky (immeubles/collectivit\u00e9s) ; bleu = \u00e9lectrom\u00e9canique ; blanc = \u00e9lectronique. 37,6 M de Linky pos\u00e9s fin 2024."},
-  {"cat":"Chiffres cl\u00e9s","q":"Enedis exploite environ combien de kilom\u00e8tres de r\u00e9seau \u00e9lectrique ?","options":["~100 000 km \u2014 c'est le r\u00e9seau de transport HTB g\u00e9r\u00e9 par RTE","~200 000 km \u2014 c'est le r\u00e9seau de distribution de gaz g\u00e9r\u00e9 par GRDF","1,4 million de km \u2014 le plus grand r\u00e9seau de distribution d'Europe (\u2248 35 tours de la Terre)","~760 000 \u2014 c'est le nombre de postes de transformation HTA/BT d'Enedis"],"correct":2,"fact":"Enedis g\u00e8re 1,4 M de km en basse et moyenne tension ; RTE g\u00e8re ~100 000 km de lignes haute et tr\u00e8s haute tension (63\u2013400 kV)."},
-  {"cat":"Implantation","q":"O\u00f9 se situe le si\u00e8ge social d'Enedis ?","options":["Paris 8e, 22-30 av. de Wagram \u2014 si\u00e8ge d'EDF","Courbevoie, 34 pl. des Corolles \u2014 ancien si\u00e8ge d'Enedis (avant juillet 2024)","Puteaux, 4 pl. de la Pyramide (immeuble Altiplano), La D\u00e9fense","La D\u00e9fense, immeuble Window (pl. du D\u00f4me) \u2014 si\u00e8ge de RTE"],"correct":2,"fact":"Le si\u00e8ge a \u00e9t\u00e9 transf\u00e9r\u00e9 de la Tour Enedis (34 pl. des Corolles) \u00e0 l'Altiplano, 4 place de la Pyramide \u00e0 Puteaux, le 25 juillet 2024."},
-  {"cat":"M\u00e9tier","q":"Quelle est la mission principale d'Enedis ?","options":["Transporter l'\u00e9lectricit\u00e9 en haute tension sur longue distance \u2014 r\u00f4le de RTE","Distribuer l'\u00e9lectricit\u00e9 jusqu'aux compteurs, sur 95 % du territoire m\u00e9tropolitain","Vendre l'\u00e9lectricit\u00e9 et g\u00e9rer le contrat \u2014 r\u00f4le des fournisseurs (EDF, Engie, TotalEnergies\u2026)","Produire l'\u00e9lectricit\u00e9 \u2014 r\u00f4le des producteurs (nucl\u00e9aire, EnR\u2026)"],"correct":1,"fact":"Enedis ne produit ni ne vend l'\u00e9lectricit\u00e9 : elle achemine, raccorde, rel\u00e8ve et d\u00e9panne, quel que soit le fournisseur choisi par le client."},
-  {"cat":"Chiffres cl\u00e9s","q":"Enedis dessert environ combien de points de livraison ?","options":["11 millions \u2014 c'est le nombre de points de livraison gaz de GRDF","37,6 millions \u2014 c'est le nombre de compteurs Linky pos\u00e9s fin 2024","~38\u201340 millions de points de livraison (39,6 M de clients en 2025)","68 millions \u2014 c'est la population fran\u00e7aise totale"],"correct":2,"fact":"Enedis dessert ~39,6 M de clients sur 95 % du territoire ; GRDF dessert ~11 M de clients gaz sur ~200 000 km."},
-  {"cat":"R\u00e9gulation","q":"Quel organisme r\u00e9gule l'activit\u00e9 d'Enedis en tant que gestionnaire du r\u00e9seau ?","options":["La CRE \u2014 Commission de r\u00e9gulation de l'\u00e9nergie, cr\u00e9\u00e9e en 2000, fixe notamment le TURPE","L'ARCEP \u2014 r\u00e9gulateur des t\u00e9l\u00e9communications","L'ADEME \u2014 agence de la transition \u00e9cologique","L'AMF \u2014 r\u00e9gulateur des march\u00e9s financiers"],"correct":0,"fact":"La CRE (loi du 10 f\u00e9vrier 2000) r\u00e9gule Enedis, RTE et GRDF : elle fixe le TURPE et veille \u00e0 la non-discrimination entre fournisseurs."}
+  {"cat":"Histoire","q":"En quelle année ERDF est devenu Enedis ?",
+   "options":["1946","2008","2016","2007"],"correct":2,
+   "optFacts":["Nationalisation de l'électricité et création d'EDF (loi du 8 avril 1946)","Création d'ERDF, filiale d'EDF pour le réseau de distribution (1er janvier 2008)","ERDF devient officiellement Enedis le 31 mai 2016, à la demande de la CRE","Ouverture totale du marché de l'électricité aux particuliers (1er juillet 2007)"],
+   "fact":"ERDF → Enedis le 31 mai 2016, pour distinguer le gestionnaire de réseau du fournisseur EDF (demande de la CRE)."},
+  {"cat":"Groupe","q":"Enedis est une filiale à 100 % de quelle entreprise ?",
+   "options":["RTE","GRDF","EDF","Engie"],"correct":2,
+   "optFacts":["Gestionnaire du transport HT : ~100 000 km de lignes 63–400 kV — aussi filiale d'EDF","Gestionnaire du réseau gaz : ~200 000 km, ~11 M de clients — filiale d'Engie","Enedis est filiale à 100 % d'EDF, gestionnaire du réseau de distribution","Ex-GDF Suez (renommé en 2015) : fournisseur historique de gaz, concurrent d'EDF"],
+   "fact":"Enedis = filiale à 100 % d'EDF, gestionnaire du réseau de distribution sur 95 % du territoire."},
+  {"cat":"Compteurs","q":"De quelle couleur est le boîtier du compteur Linky ?",
+   "options":["Bleu","Vert anis","Blanc","Gris","Rose"],"correct":1,
+   "optFacts":["Ancien compteur électromécanique à disque — le « compteur bleu »","Le boîtier du Linky métropolitain est vert anis (37,6 M posés fin 2024)","Ancien compteur électronique des années 1990","Compteurs numériques déployés par EDF SEI en Corse/DROM et par certaines ELD","Compteur Pinky d'Enedis (rose fuchsia), réservé aux immeubles et collectivités"],
+   "fact":"Linky = vert en métropole ; gris en Corse/DROM (EDF SEI) et chez certaines ELD ; rose = Pinky (collectivités)."},
+  {"cat":"Chiffres clés","q":"Enedis exploite environ combien de kilomètres de réseau électrique ?",
+   "options":["~100 000 km","~200 000 km","1,4 million de km","~760 000"],"correct":2,
+   "optFacts":["C'est le réseau de transport HTB géré par RTE (63–400 kV)","C'est le réseau de distribution de gaz géré par GRDF","Enedis exploite 1,4 M de km en BT+HTA — le plus grand réseau de distribution d'Europe (≈ 35 tours de la Terre)","C'est le nombre de postes de transformation HTA/BT du réseau Enedis"],
+   "fact":"1,4 M de km pour Enedis (distribution) contre ~100 000 km pour RTE (transport HT)."},
+  {"cat":"Implantation","q":"Où se situe le siège social d'Enedis ?",
+   "options":["Paris 8e — av. de Wagram","Courbevoie — pl. des Corolles","Puteaux — pl. de la Pyramide","La Défense — immeuble Window"],"correct":2,
+   "optFacts":["Siège d'EDF (maison mère d'Enedis), 22-30 avenue de Wagram","Ancien siège d'Enedis : Tour Enedis, 34 place des Corolles (jusqu'au 25 juillet 2024)","Siège actuel : immeuble Altiplano, 4 place de la Pyramide, Puteaux (depuis le 25 juillet 2024)","Siège de RTE, immeuble Window, 7C place du Dôme"],
+   "fact":"Siège transféré de Courbevoie (Tour Enedis) à Puteaux (Altiplano) le 25 juillet 2024."},
+  {"cat":"Métier","q":"Quelle est la mission principale d'Enedis ?",
+   "options":["Transporter en HT","Distribuer jusqu'aux compteurs","Vendre aux clients","Produire"],"correct":1,
+   "optFacts":["Rôle de RTE : transporter l'électricité en haute tension sur ~100 000 km","Rôle d'Enedis : acheminer l'électricité jusqu'au compteur, sur 95 % du territoire","Rôle des fournisseurs (EDF, Engie, TotalEnergies…)","Rôle des producteurs (centrales nucléaires, EnR…)"],
+   "fact":"Enedis ne produit ni ne vend l'électricité : elle distribue, raccorde, relève et dépanne."},
+  {"cat":"Chiffres clés","q":"Enedis dessert environ combien de points de livraison ?",
+   "options":["11 millions","37,6 millions","~38–40 millions","68 millions"],"correct":2,
+   "optFacts":["C'est le nombre de points de livraison gaz de GRDF","C'est le nombre de compteurs Linky posés fin 2024 sur le réseau Enedis","~39,6 M de clients / points de livraison électricité en 2025","C'est la population française totale (~68 M)"],
+   "fact":"Enedis : ~39,6 M de clients sur 95 % du territoire ; GRDF : ~11 M de clients gaz."},
+  {"cat":"Régulation","q":"Quel organisme régule l'activité d'Enedis en tant que gestionnaire du réseau ?",
+   "options":["La CRE","L'ARCEP","L'ADEME","L'AMF"],"correct":0,
+   "optFacts":["Régulateur de l'énergie créé en 2000 (loi du 10 fév. 2000) : fixe le TURPE, contrôle Enedis, RTE, GRDF","Régulateur des télécommunications","Agence de la transition écologique","Régulateur des marchés financiers"],
+   "fact":"La CRE fixe le TURPE (part acheminement de la facture) et veille à la non-discrimination entre fournisseurs."}
 ];
 let current = 0;
 let answered = false;
@@ -313,6 +340,16 @@ function selectOption(i, btn) {
     else if (idx === i) el.classList.add('wrong');
     else el.classList.add('fade');
   });
+  if (q.optFacts) {
+    allOpts.forEach((el, idx) => {
+      if (q.optFacts[idx]) {
+        const d = document.createElement('div');
+        d.className = 'opt-fact';
+        d.textContent = q.optFacts[idx];
+        el.appendChild(d);
+      }
+    });
+  }
   const fb = document.getElementById('feedback');
   if (i === q.correct) {
     fb.className = 'feedback show win';
