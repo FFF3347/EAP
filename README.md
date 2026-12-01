@@ -185,3 +185,8 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
     diagnostic, brouillon hors-ligne). L'éclatement src/ + build reste à plus long terme (ticket #25).
   - **#24** branche `main` protégée (PR requise, check `CI / check-html` obligatoire, force-push
     interdit) via règle de protection GitHub.
+- v4.3.36 : petit nettoyage d'interface après le retrait de GitHub Models — le tableau de bord
+  quota (Réglages) n'affiche plus le PAT comme un « identifiant actif » IA : il indique
+  « Clés API actives : N Gemini · + 1 token GitHub (uniquement pour la 🔍 vérification de
+  version — aucun appel IA) », et une ligne « test token 🔍 (version) » au lieu de « github-pat »
+  dans « Par modèle ». Le bloc PAT des réglages reste volontairement (bouton 🔍 uniquement).
