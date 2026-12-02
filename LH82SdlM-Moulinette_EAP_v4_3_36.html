@@ -1898,7 +1898,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.35';
+const APP_VERSION='4.3.36';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -5844,11 +5844,11 @@ window.renderQuota439=()=>{
  const inT=q.calls.reduce((n,c)=>n+c.inTok,0),outT=q.calls.reduce((n,c)=>n+c.outTok,0);
  const okC=q.calls.filter(c=>c.ok).length,errC=q.calls.length-okC;
  const byModel={};for(const c of q.calls){(byModel[c.m]=byModel[c.m]||{ok:0,err:0});byModel[c.m][c.ok?'ok':'err']++;}
- const rows=Object.entries(byModel).map(([m,v])=>m+' : '+v.ok+' ok'+(v.err?', '+v.err+' éch.':'')).join(' · ');
+ const rows=Object.entries(byModel).map(([m,v])=>(m==='github-pat'?'test token 🔍 (version)':m)+' : '+v.ok+' ok'+(v.err?', '+v.err+' éch.':'')).join(' · ');
  const hist=Object.entries(q.history||{}).sort().slice(-7).map(([d,h])=>d+' : '+h.calls+' appels, ~'+Math.round((h.in+h.out)/1000)+'k tok').join('\n');
  let reset='';try{reset=nextGeminiQuotaDay(new Date()).toLocaleString('fr-FR');}catch(e){}
  const alert=rpm>10?'<br>⚠️ Rythme > 10 req/min sur la dernière minute : risque de 429 — le routeur applique déjà cooldown et relais.':'';
- root.innerHTML='Identifiants actifs : <b>'+(geminiKeys439().length+(ghPat427()?1:0))+'</b> ('+geminiKeys439().length+' clé(s) Gemini'+(ghPat427()?' + 1 token GitHub':'')+')<br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
+ root.innerHTML='Clés API actives : <b>'+geminiKeys439().length+'</b> Gemini'+(ghPat427()?' · + 1 token GitHub (uniquement pour la 🔍 vérification de version — aucun appel IA)':'')+'<br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
 };
 /* ---------- v4.3.32 : toasts, palette Ctrl+K, hero KPI, actions visibles ---------- */
 function toast432(msg,kind=''){
