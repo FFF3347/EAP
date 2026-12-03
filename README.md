@@ -190,3 +190,9 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   « Clés API actives : N Gemini · + 1 token GitHub (uniquement pour la 🔍 vérification de
   version — aucun appel IA) », et une ligne « test token 🔍 (version) » au lieu de « github-pat »
   dans « Par modèle ». Le bloc PAT des réglages reste volontairement (bouton 🔍 uniquement).
+- v4.3.37 : **suppression du bloc PAT de l'interface** (retours utilisateur) — plus de champ
+  « Token GitHub », de bouton « Tester le token » ni de panneau associé dans les réglages
+  (classique et Assistant). Le bouton 🔄 de vérification de version continue de fonctionner
+  **sans UI** s'il existe déjà un token enregistré localement (`eap_gh_pat`, lu directement,
+  jamais réécrit) ; sinon il renvoie vers le changelog. Tableau de bord quota : « Clés API actives :
+  N Gemini » uniquement. Aucun appel IA vers GitHub (retiré le 30/07/2026).
