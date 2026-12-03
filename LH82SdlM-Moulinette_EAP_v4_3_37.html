@@ -311,7 +311,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (utilise le token GitHub des réglages)">🔄</button></h1><p class="sub">Gemini · analyse documentaire approfondie · <span id="verstat" class="verstat" role="status"></span></p></div>
+    <div><h1>Moulinette EAP <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (changelog GitHub)">🔄</button></h1><p class="sub">Gemini · analyse documentaire approfondie · <span id="verstat" class="verstat" role="status"></span></p></div>
   </div>
 
   
@@ -441,19 +441,6 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
         <option value="gemini">Google Gemini — clé API (AIza…)</option>
         <option value="auto" selected>Auto (défaut) — Gemini (plusieurs clés = rotation automatique)</option>
       </select>
-      <div id="ghblock427" hidden>
-        <label for="gh-pat">Token GitHub (PAT <code>github_pat_…</code>) — facultatif : sert uniquement à la vérification de version en ligne 🔍 (GitHub Models a été retiré le 30/07/2026)</label>
-        <input id="gh-pat" type="password" autocomplete="off" placeholder="github_pat_…">
-        <div class="row"><button type="button" id="gh-test427">Tester le token (API GitHub)</button><span class="note" id="gh-stat427" role="status" aria-live="polite"></span></div>
-        <details>
-          <summary>À quoi sert ce token aujourd’hui ?</summary>
-          <ol>
-            <li><b>GitHub Models (IA) a été retiré par GitHub le 30/07/2026</b> : l’API d’inférence <code>models.github.ai</code> n’existe plus, donc le token ne sert <b>plus aux analyses</b> — seule une <b>clé API Gemini</b> (champ ci-dessous) les lance.</li>
-            <li>Le PAT (<code>github_pat_…</code>) ne sert plus qu’au bouton <b>🔍 de vérification de version</b> en ligne (lecture du README du dépôt via l’API REST GitHub). Crée-le sur <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a> (fine-grained ; <b>Contents → Read-only</b> suffit, la permission « Models » n’est plus nécessaire).</li>
-            <li>Le token reste dans ce navigateur (session uniquement ; coche « Mémoriser » ci-dessous pour le garder sur cet appareil). Guide détaillé : <code>docs/creer-pat-github-models.md</code> dans le dépôt privé.</li>
-          </ol>
-        </details>
-      </div>
       <label for="key">Clé API Gemini</label>
     <input id="key" type="password" autocomplete="off" placeholder="AIza…">
     <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale) <span class="hint" title="Plusieurs clés = rotation par requête ; une clé invalide (401/403) est ignorée 10 min. Persistées uniquement si « Mémoriser » est coché.">ⓘ</span></label>
@@ -515,10 +502,10 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
         <details class="faq-item"><summary>Rien ne répond / erreur réseau depuis le fichier ouvert en double-clic (file://)</summary><p>Certains navigateurs bloquent les appels cross-origin en <code>file://</code>. Solution : lance un petit serveur local dans le dossier de l’app (<code>python -m http.server 8000</code>) puis ouvre <code>http://localhost:8000/…</code>. Sinon, vérifie la connexion.</p></details>
         <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
         <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
-        <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (nécessite le token GitHub avec « Contents → Read-only »).</p></details>
+        <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (utilise automatiquement un éventuel token GitHub déjà enregistré sur cet appareil ; plus de champ dédié dans les réglages).</p></details>
         <details class="faq-item"><summary>Alias de citation d’un document</summary><p>Clique sur le nom d’un document dans la liste : l’alias est réutilisé dans les citations (ex. « CERNE 2024 ») et mémorisé d’une session à l’autre.</p></details>
       </div>
-      <p class="note">Docs aussi dans le dépôt privé : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (token GitHub : vérification de version uniquement).</p>
+      <p class="note">Docs aussi dans le dépôt privé : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (facultatif, uniquement pour la vérification de version).</p>
     </details>
   </section>
 
@@ -645,7 +632,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 // d'inférence models.github.ai et BYOK supprimés pour tous les clients — changelog GitHub
 // 2026-07-01 puis 2026-07-30). Le PAT GitHub ne sert plus qu'à la vérification de version
 // en ligne (API REST api.github.com, toujours active).
-// Déclarés en tête de bloc : des appels top-level (syncGhBlock427...) les lisent avant leur ancienne position.
+// Déclarés en tête de bloc : des appels top-level les lisent avant leur ancienne position.
 const GH_MODELS_RETIRED_434=true;
 const GH_RETIRED_MSG434='GitHub Models a été retiré par GitHub le 30/07/2026 : l’API d’inférence n’existe plus. Utilise une clé API Gemini pour les analyses.';
 const SYS = `Tu aides à préparer un entretien et à analyser un parcours professionnel dans la perspective choisie. Déduis le métier, le statut, le contexte de l’employeur et les souhaits professionnels à partir des seules pièces sélectionnées et des précisions explicitement saisies pour ce dossier. Si un élément manque, signale-le. Aucun statut, lieu, niveau, souhait de mobilité ou objectif professionnel n’est présumé. Les pièces peuvent inclure CV, entretiens, plans de formation, relevés de carrière, conventions et éléments de rémunération, selon le dossier. Interprète les sigles et grilles selon les pièces applicables. Ne généralise pas une règle d’un employeur. Cite le nom exact du fichier et le repère de chaque constat. Les dates de document, d’événement et de prise d’effet peuvent différer. Une absence de trace ne prouve pas qu’une action n’a pas eu lieu. Distingue faits, déclarations, appréciations et propositions. Réponds en français, sans LaTeX, avec jusqu’à trois questions si une clarification est utile. Ne termine pas chaque chapitre par une section de questions générique : une seule section « Questions de clarification » par rapport, placée dans le dernier chapitre analysé.`;
@@ -1898,7 +1885,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.36';
+const APP_VERSION='4.3.37';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2002,7 +1989,6 @@ function persistMemKeys(){
       localStorage.setItem("eap_key",$("key").value);
       localStorage.setItem("eap_keys_extra",$("keys-extra").value);
       localStorage.setItem("eap_pdf_pw",$("pdf-pw").value);
-      localStorage.setItem("eap_gh_pat",$("gh-pat")?$("gh-pat").value:"");
     }else{
       localStorage.removeItem("eap_key_mem");
       localStorage.removeItem("eap_key");
@@ -2021,14 +2007,8 @@ $("keys-extra").addEventListener("input", () => { try { sessionStorage.setItem("
 $("keys-extra").addEventListener("change", () => { quotaContext(); modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); });
 try { $("pdf-pw").value = sessionStorage.getItem("eap_pdf_pw") || (keyMemOn?localStorage.getItem("eap_pdf_pw"):"") || ""; } catch (e) {}
 $("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_pdf_pw", $("pdf-pw").value); } catch (e) {} persistMemKeys(); });
-try { $("gh-pat").value = sessionStorage.getItem("eap_gh_pat") || (keyMemOn?localStorage.getItem("eap_gh_pat"):"") || ""; } catch (e) {}
-$("gh-pat").addEventListener("input", () => { try { sessionStorage.setItem("eap_gh_pat", $("gh-pat").value); } catch (e) {} persistMemKeys(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
-$("gh-pat").addEventListener("change", () => { if (ghPat427().length >= 20) ghTestPat427(); });
-function syncGhBlock427(){ const el=$("ghblock427"); if (el) el.hidden = false; } // PAT = vérification de version : visible dans tous les modes
 try { $("prov427").value = sessionStorage.getItem("eap_prov427") || "auto"; } catch (e) {}
-$("prov427").addEventListener("change", () => { try { sessionStorage.setItem("eap_prov427", $("prov427").value); } catch (e) {} syncGhBlock427(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
-syncGhBlock427();
-$("gh-test427").addEventListener("click", ghTestPat427);
+$("prov427").addEventListener("change", () => { try { sessionStorage.setItem("eap_prov427", $("prov427").value); } catch (e) {} quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
 
 // --- rotation multi-clés API (session uniquement) ---
 let keyCursor439=0;
@@ -2053,36 +2033,10 @@ function geminiKey439(){
 /* ---------- PAT GitHub (v4.3.27+, IA retirée le 30/07/2026) : ne sert plus qu'à la vérification de version en ligne (bouton 🔍, API REST api.github.com) ---------- */
 function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';return ['gemini','auto'].includes(v)?v:'gemini';}
 function providerLabel427(){return 'Gemini';}
-function ghPat427(){const pat=String($('gh-pat')?($('gh-pat').value||'').trim():'');if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
+function ghPat427(){let pat='';try{pat=String(sessionStorage.getItem('eap_gh_pat')||'');if(!pat&&keyMemOn)pat=String(localStorage.getItem('eap_gh_pat')||'');}catch(e){}pat=pat.trim();if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
 function modelProvider427(){return 'gemini';}
 function provLabel427(){return 'Gemini';}
 function anyKeyConfigured427(){return geminiKeys439().length>0;}
-
-async function ghTestPat427(){
- // v4.3.34 : GitHub Models (inférence) retiré le 30/07/2026 -> on teste le PAT sur l'API REST
- // GitHub (api.github.com/user), qui reste utile pour la vérification de version en ligne (🔍).
- const out=$('gh-stat427');if(!out)return;
- const pat=String($('gh-pat')?($('gh-pat').value||'').trim():'');
- if(pat.length<20){out.textContent='Colle d’abord un token (github_pat_…) — voir la note ci-dessous.';return;}
- out.textContent='Test du token en cours (API REST GitHub, aucun document envoyé)…';
- try{
-  const r=await fetch('https://api.github.com/user',{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer '+pat},signal:AbortSignal.timeout(15000)}).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
-  if(r.ok){
-   let login='';try{login=(await r.json()).login||'';}catch(e){}
-   out.textContent='✅ Token valide (compte '+(login||'?')+') — il sert à la 🔍 vérification de version en ligne. Pour les analyses, utilise une clé API Gemini (GitHub Models IA retiré le 30/07/2026).';
-   geminiRecord439('github-pat','ok',200,0,'Token valide (API REST GitHub)');
-  }else{
-   let msg='HTTP '+r.status;
-   if(r.status===401||r.status===403)msg='Token refusé ('+r.status+') : vérifie qu’il n’est pas expiré/révoqué, et recopie-le en entier (github_pat_…).';
-   out.textContent='❌ '+msg;
-   geminiRecord439('github-pat','fatal',r.status,0,msg);
-  }
- }catch(e){
-  out.textContent='⚠️ Test impossible : '+(e.status===408?'délai dépassé (15 s)':(e.message||e))+' — vérifie la connexion.';
-  geminiRecord439('github-pat','network',e.status||0,Date.now()+30000,e.message||'');
- }
-}
-
 
 /* ---------- autosave des saisies (v4.3.28) : précisions, filtre d'années, alias ---------- */
 function aliasAuto428(){try{return JSON.parse(localStorage.getItem('eap_alias_auto')||'{}')||{}}catch(e){return{}}}
@@ -2103,7 +2057,7 @@ function versionCmp428(a,b){const A=versionParse428(a),B=versionParse428(b);if(!
 async function checkVersion428(manual){
  const out=$('verstat');if(!out)return;
  const pat=ghPat427();
- if(!pat){ if(manual) out.textContent='Vérification en ligne : renseigne un token GitHub (Réglages → vérification de version) ou ouvre le changelog : github.com/FFF3347/EAP#versions'; return; }
+ if(!pat){ if(manual) out.textContent='Vérification en ligne : ouvre le changelog : github.com/FFF3347/EAP#versions (un éventuel token GitHub déjà enregistré sur cet appareil est utilisé automatiquement)'; return; }
  let cached=null;try{cached=JSON.parse(localStorage.getItem('eap_vercheck')||'null')}catch(e){}
  if(!manual&&cached&&Date.now()-(cached.at||0)<6*3600000){out.textContent=cached.msg||'';return;}
  out.textContent='Vérification de la version…';
@@ -4048,7 +4002,7 @@ function scheduleAutoIndex(){if(!$('autoindex').checked||!docs.length)return;aut
 const originalHandleFiles=handleFiles;
 handleFiles=async function(list){await originalHandleFiles(list);updateDashboard();scheduleAutoIndex();};
 $('key').addEventListener('change',()=>{if(autoIndexPending)scheduleAutoIndex();});
-$('key').addEventListener('input',()=>{if(autoIndexPending&&anyKeyConfigured427())scheduleAutoIndex();});$('gh-pat').addEventListener('input',()=>{if(autoIndexPending&&anyKeyConfigured427())scheduleAutoIndex();});
+$('key').addEventListener('input',()=>{if(autoIndexPending&&anyKeyConfigured427())scheduleAutoIndex();});
 $('autoindex').addEventListener('change',()=>{if($('autoindex').checked)scheduleAutoIndex();else{autoIndexPending=false;clearTimeout(autoIndexTimer);}});
 // Sauvegarde chaque réponse terminée (pas les erreurs ni les réponses interrompues).
 const originalAsk=ask;
@@ -5701,7 +5655,7 @@ $('key-banner-go').addEventListener('click',()=>{
  try{gotoReglages433();}catch(e){try{switchTab('reglages');}catch(e2){}}
  setTimeout(()=>{
   let el=null;
-  try{el=$('key')||$('gh-pat');}catch(e){}
+  try{el=$('key');}catch(e){}
   if(!el)el=$('key');
   try{if(el){el.focus();el.scrollIntoView({block:'center'});}}catch(e){}
  },80);
@@ -5848,7 +5802,7 @@ window.renderQuota439=()=>{
  const hist=Object.entries(q.history||{}).sort().slice(-7).map(([d,h])=>d+' : '+h.calls+' appels, ~'+Math.round((h.in+h.out)/1000)+'k tok').join('\n');
  let reset='';try{reset=nextGeminiQuotaDay(new Date()).toLocaleString('fr-FR');}catch(e){}
  const alert=rpm>10?'<br>⚠️ Rythme > 10 req/min sur la dernière minute : risque de 429 — le routeur applique déjà cooldown et relais.':'';
- root.innerHTML='Clés API actives : <b>'+geminiKeys439().length+'</b> Gemini'+(ghPat427()?' · + 1 token GitHub (uniquement pour la 🔍 vérification de version — aucun appel IA)':'')+'<br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
+ root.innerHTML='Clés API actives : <b>'+geminiKeys439().length+'</b> Gemini<br>Appels aujourd’hui ('+q.day+') : <b>'+q.calls.length+'</b> ('+okC+' réussis, '+errC+' en échec) · req/min : <b>'+rpm+'</b><br>Tokens estimés : ~'+inT.toLocaleString('fr-FR')+' en entrée, ~'+outT.toLocaleString('fr-FR')+' en sortie<br>Par modèle : '+esc(rows)+alert+(reset?'<br>Réinit. quota journalier vers '+reset+'.':'')+(hist?'<br><br>7 derniers jours :<br>'+esc(hist).replace(/\n/g,'<br>'):'');
 };
 /* ---------- v4.3.32 : toasts, palette Ctrl+K, hero KPI, actions visibles ---------- */
 function toast432(msg,kind=''){
@@ -5942,7 +5896,7 @@ function renderHero432(){
 (function(){
  window.toast432=toast432;
  // v4.3.34 : GitHub Models retiré le 30/07/2026 -> si l'ancien réglage 'github' est conservé, on repasse sur Auto
- try{let saved=null;try{saved=sessionStorage.getItem('eap_prov427');}catch(e){}const p=$('prov427');if(p&&typeof GH_MODELS_RETIRED_434!=='undefined'&&GH_MODELS_RETIRED_434&&(saved==='github'||p.value==='github')){p.value='auto';try{sessionStorage.setItem('eap_prov427','auto');}catch(e){}try{if(typeof syncGhBlock427==='function')syncGhBlock427();}catch(e2){}toast432('GitHub Models a été retiré par GitHub le 30/07/2026 — fournisseur ramené sur « Auto » (Gemini).');}}catch(e){}
+ try{let saved=null;try{saved=sessionStorage.getItem('eap_prov427');}catch(e){}const p=$('prov427');if(p&&typeof GH_MODELS_RETIRED_434!=='undefined'&&GH_MODELS_RETIRED_434&&(saved==='github'||p.value==='github')){p.value='auto';try{sessionStorage.setItem('eap_prov427','auto');}catch(e){}toast432('GitHub Models a été retiré par GitHub le 30/07/2026 — fournisseur ramené sur « Auto » (Gemini).');}}catch(e){}
  const bar=$('baranalyse');if(bar)bar.onclick=()=>$('all').click();
  const qa=$('quickanalyse'),qs=$('quickstop');if(qa)qa.hidden=true;if(qs)qs.hidden=true; // doublons : ▶ Analyser vit dans la barre du bas, ■ Arrêter dans la barre de progression
  const extra=document.querySelector('.toolbar-extra'),menu=$('topmenu');
@@ -6068,7 +6022,7 @@ async function vaultExport435(){
   docs:docs.map(d=>({name:d.name,type:d.type,year:d.year,alias:d.alias||'',text:d.text||''})),
   settings:{yrs:localStorage.getItem('eap_yrs_auto')||'',facts:localStorage.getItem('eap_facts_auto')||'',alias:localStorage.getItem('eap_alias_auto')||'',profiles:localStorage.getItem('eap_profiles')||'',theme:document.documentElement.dataset.theme||'',prov:sessionStorage.getItem('eap_prov427')||''},
   history:historyGet()};
- // NOTE : key / gh-pat / keys-extra ne sont JAMAIS dans le coffre.
+ // NOTE : key / keys-extra / tout token stocké ne sont JAMAIS dans le coffre.
  try{
   const enc=new TextEncoder();
   const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
