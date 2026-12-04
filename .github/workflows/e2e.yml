@@ -9,6 +9,7 @@ on:
 jobs:
   playwright:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,6 +19,6 @@ jobs:
         run: |
           npm init -y >/dev/null 2>&1 || true
           npm i -D @playwright/test
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
       - name: Tests E2E (chargement, import, persistance IDB, palette, FAQ, diagnostic, brouillon hors-ligne)
         run: npx playwright test

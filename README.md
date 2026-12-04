@@ -205,3 +205,13 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **Assistant d'import « 📋 Pièces attendues pour l'EAP »** (onglet Dossier) : les 8 types
     usuels, cochés auto quand un document du type est chargé (compteur X/8), cochables à la main
     pour le papier (persisté), manquants en couleur d'alerte + commande palette.
+- v4.3.39 : le reste des simplifications d'utilisation :
+  - **Réglages en 2 niveaux** : clé Gemini + FAQ visibles par défaut ; case « ⚙️ Afficher tous les
+    réglages » (persistée) pour déplier modèles, quota, outils, historique ; les panneaux internes
+    (options modèle, santé Gemini, quota) restent repliés par défaut ;
+  - **📤 « Tout exporter » en 1 clic** (barre du haut + palette) : télécharge Word (.doc) + HTML
+    dossier complet (rapport + fiche A4 + visualisations) ; le PDF reste via 📄 PDF ;
+  - **Barre de raccourcis permanente** en pied de page (Ctrl+K, Ctrl+Entrée, Ctrl+I, Ctrl+E, ?, Échap),
+    masquée en écran ≤ 820 px ;
+  - **🎬 Démo en 1 clic** (accueil + palette) : 3 documents FICTIFS chargés localement (CV, EP 2024,
+    C01 2024) pour essayer structure/visualisations sans toucher à ses vrais fichiers.

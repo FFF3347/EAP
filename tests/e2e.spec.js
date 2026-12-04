@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
     try {
       localStorage.setItem('eap-assistant420', 'false');
       localStorage.setItem('eap-welcome420', 'true');
+      localStorage.setItem('eap_adv439', '1'); // réglages avancés dépliés pour les tests d'outils
     } catch (e) {}
   });
   await page.goto(appUrl);
@@ -66,6 +67,36 @@ test('FAQ + raccourci « ? » + outils coffre/diagnostic (#19 #21 #23)', async (
   await expect(page.locator('#diagnose435')).toBeVisible();
   await expect(page.locator('#vault-export435')).toBeVisible();
   await expect(page.locator('#vault-import435')).toBeVisible();
+});
+
+test('réglages avancés repliés par défaut, dépliables via la case (v4.3.39)', async ({ page }) => {
+  // le beforeEach remet eap_adv439='1' à chaque rechargement (addInitScript) :
+  // on enregistre un second init script, exécuté après, qui retire la clé avant le chargement
+  await page.addInitScript(() => { try { localStorage.removeItem('eap_adv439'); } catch (e) {} });
+  await page.reload();
+  // mode classique : l'onglet actif par défaut est Dossier, il faut ouvrir l'onglet Réglages
+  await page.locator('.tabs [data-tab="reglages"]').click();
+  await expect(page.locator('.tabpane[data-tabpane="reglages"]')).toBeVisible();
+  await expect(page.locator('#adv-toggle439')).toBeVisible();
+  await expect(page.locator('#sec-outils435')).toBeHidden(); // replié par défaut
+  await page.locator('#adv-toggle439').check();
+  await expect(page.locator('#sec-outils435')).toBeVisible(); // déplié via la case
+  await expect(page.locator('#diagnose435')).toBeVisible();
+});
+
+test('barre de raccourcis + boutons v4.3.39', async ({ page }) => {
+  await expect(page.locator('.kbar439')).toBeVisible();
+  await expect(page.locator('.kbar439')).toContainText('Ctrl+K');
+  await expect(page.locator('#export-all439')).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#cmdk432')).toBeVisible();
+  await page.locator('#cmdk-input432').fill('exporter');
+  // la 1ʳᵉ commande correspondante est « ⇩ Exporter le rapport (PDF) » (E majuscule) :
+  // on filtre en insensible à la casse et on vérifie qu'il y a plusieurs résultats
+  const matches = page.locator('#cmdk-list432 .cmdk-item', { hasText: /exporter/i });
+  await expect(matches.first()).toBeVisible();
+  expect(await matches.count()).toBeGreaterThanOrEqual(2);
+  await page.keyboard.press('Escape');
 });
 
 test('diagnostic : le dialogue s\'ouvre avec un rapport copiable (#19)', async ({ page }) => {
