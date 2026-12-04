@@ -13,6 +13,7 @@ test.beforeEach(async ({ page }) => {
     try {
       localStorage.setItem('eap-assistant420', 'false');
       localStorage.setItem('eap-welcome420', 'true');
+      localStorage.setItem('eap_adv439', '1'); // réglages avancés dépliés pour les tests d'outils
     } catch (e) {}
   });
   await page.goto(appUrl);
@@ -66,6 +67,27 @@ test('FAQ + raccourci « ? » + outils coffre/diagnostic (#19 #21 #23)', async (
   await expect(page.locator('#diagnose435')).toBeVisible();
   await expect(page.locator('#vault-export435')).toBeVisible();
   await expect(page.locator('#vault-import435')).toBeVisible();
+});
+
+test('réglages avancés repliés par défaut, dépliables via la case (v4.3.39)', async ({ page }) => {
+  await page.evaluate(() => localStorage.removeItem('eap_adv439'));
+  await page.reload();
+  await expect(page.locator('#sec-outils435')).toBeHidden();
+  await expect(page.locator('#adv-toggle439')).toBeVisible();
+  await page.locator('#adv-toggle439').check();
+  await expect(page.locator('#sec-outils435')).toBeVisible();
+  await expect(page.locator('#diagnose435')).toBeVisible();
+});
+
+test('barre de raccourcis + boutons v4.3.39', async ({ page }) => {
+  await expect(page.locator('.kbar439')).toBeVisible();
+  await expect(page.locator('.kbar439')).toContainText('Ctrl+K');
+  await expect(page.locator('#export-all439')).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#cmdk432')).toBeVisible();
+  await page.locator('#cmdk-input432').fill('exporter');
+  await expect(page.locator('#cmdk-list432 .cmdk-item').first()).toContainText('exporter');
+  await page.keyboard.press('Escape');
 });
 
 test('diagnostic : le dialogue s\'ouvre avec un rapport copiable (#19)', async ({ page }) => {
