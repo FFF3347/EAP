@@ -588,6 +588,32 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <h3>Lettre proposée (modifiable)</h3>
     <div id="lm-out440" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="La lettre de motivation apparaîtra ici — modifie-la librement avant de copier ou télécharger."></div>
   </section>
+  <section id="sec-tools440">
+    <h2>🧰 Boîte à outils « évolution pro »</h2>
+    <p class="note">Chaque outil s’appuie sur l’annonce collée ci-dessus (quand c’est pertinent) et sur les relevés de ton dossier. Le résultat s’affiche ci-dessous, modifiable avant copie / téléchargement.</p>
+    <div class="row" style="flex-wrap:wrap">
+      <button class="evo-tool-btn440" id="tool-gap440" type="button" title="Exigences de l’annonce vs profil : couvert / écart">🔎 Analyser l’annonce (écarts)</button>
+      <button class="evo-tool-btn440" id="tool-poste440" type="button" title="Colle ci-dessus l’annonce de TON poste actuel (même si tu y es déjà) : vérifie si tu couvres toutes les missions initiales">🪞 Évaluer mon poste actuel (missions)</button>
+      <button class="evo-tool-btn440" id="tool-cible440" type="button" title="Écart entre ton poste actuel (CERNE, C01, RPC) et l’annonce visée">🎯 Fiche poste cible (écart actuel ↔ visé)</button>
+      <button class="evo-tool-btn440" id="tool-form440" type="button" title="Compétences à aquérir pour l’annonce, jalonné sur 12–24 mois">📚 Plan de formation 12–24 mois</button>
+      <button class="evo-tool-btn440" id="tool-sim440" type="button" title="Questions probables + réponses suggérées pour l’annonce ; l’annonce est aussi transmise à la simulation interactive">💬 Préparer un entretien pour cette annonce</button>
+      <button class="evo-tool-btn440" id="tool-nego440" type="button" title="Arguments chiffrés, scénarios, objections anticipées">💰 Négociation salariale</button>
+      <button class="evo-tool-btn440" id="tool-pitch440" type="button" title="Pitch de 30 secondes + section « À propos » LinkedIn">📣 Pitch 30 s + LinkedIn</button>
+      <button class="evo-tool-btn440" id="tool-reco440" type="button" title="Brouillon d’e-mail de demande de lettre de recommandation">🤝 Demande de recommandation</button>
+      <button class="evo-tool-btn440" id="tool-bilan440" type="button" title="Compétences acquises avec preuves ; mapping éventuel vers un référentiel (VAE)">🎓 Bilan de compétences / VAE</button>
+    </div>
+    <div class="row" style="flex-wrap:wrap">
+      <div><label for="nego440">Fourchette / infos négociation (optionnel)</label><input id="nego440" type="text" placeholder="ex. 45–50 k€ brut/an, package…"></div>
+      <div><label for="reco440">Destinataire de la reco (optionnel)</label><input id="reco440" type="text" placeholder="ex. mon N+1, un collègue…"></div>
+      <div><label for="vae440">Diplôme / référentiel visé (optionnel)</label><input id="vae440" type="text" placeholder="ex. master, certification RNCP…"></div>
+    </div>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="tool-copy440" type="button" disabled>📋 Copier le résultat</button>
+      <button id="tool-dl440" type="button" disabled>💾 Télécharger (.txt)</button>
+    </div>
+    <p class="note" id="tool-status440" role="status" aria-live="polite"></p>
+    <div id="tool-out440" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le résultat de l’outil choisi apparaîtra ici — modifiable avant copie / téléchargement."></div>
+  </section>
   </div>
 </aside>
 
@@ -1920,7 +1946,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.40';
+const APP_VERSION='4.3.41';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -5757,7 +5783,7 @@ async function runSimulation(){
   intro.textContent='Jury prêt ('+pick().length+' document(s)). À chaque question, réponds dans la barre du bas.';
   for(sim.round=1;sim.round<=sim.total;sim.round++){
    if(aborted||ctrl.signal.aborted)break;
-   const qPrompt='Tu es un jury d’entretien annuel. À partir des relevés et de la transcription ci-dessous, pose UNE SEULE question réaliste et courte en français (question '+sim.round+'/'+sim.total+'). Une seule question, aucun commentaire.\n\nTRANSCRIPTION :\n'+(sim.transcript.map((x,i)=>'Q'+(i+1)+' : '+x.q+'\nR'+(i+1)+' : '+x.a).join('\n')||'(début de simulation)')+'\n\nRELEVÉS :\n'+evidence;
+   const qPrompt='Tu es un jury d’entretien annuel. À partir des relevés et de la transcription ci-dessous, pose UNE SEULE question réaliste et courte en français (question '+sim.round+'/'+sim.total+'). Une seule question, aucun commentaire.\n\nTRANSCRIPTION :\n'+(sim.transcript.map((x,i)=>'Q'+(i+1)+' : '+x.q+'\nR'+(i+1)+' : '+x.a).join('\n')||'(début de simulation)')+'\n\nRELEVÉS :\n'+evidence+(window.evo440SimContext?'\n\nANNONCE DU POSTE CIBLE :\n'+window.evo440SimContext+'\n\nOriente tes questions vers ce poste : missions, compétences requises, questions pièges du secteur.':'') ;
    const body={systemInstruction:{parts:[{text:SYS+' Tu conduis une simulation d’entretien : une question à la fois, en citant les pièces quand c’est utile.'}]},contents:[{role:'user',parts:[{text:qPrompt}]}],generationConfig:{maxOutputTokens:600,temperature:0.3}};
    const q=addMsg('assistant','Question '+sim.round+'/'+sim.total+' en cours…');
    const text=await simCall(body,'Question '+sim.round+'/'+sim.total);
@@ -5880,6 +5906,8 @@ const CMDS432=[
  {label:'🎯 Aller à Évolution pro',hint:'onglet',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}},
  {label:'📄 Générer mon CV depuis le dossier',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('cv-generate440');if(b)b.click();}},
  {label:'✉️ Lettre de motivation depuis une annonce',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const t=$('annonce440');if(t){try{t.scrollIntoView({block:'center'});}catch(e){}t.focus();}}},
+ {label:'\U0001FA9E \u00c9valuer mon poste actuel (annonce du poste)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-poste440');if(b)b.click();}},
+ {label:'\U0001F4AC Pr\u00e9parer un entretien cibl\u00e9 (annonce)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-sim440');if(b)b.click();}},
 ];
 let cmdkOpen432=false;
 function openCmdk432(){
@@ -6387,6 +6415,74 @@ function evo440Go440(){
 }
 try{$('assistant-switch420').addEventListener('click',()=>setTimeout(evo440Dock,0));}catch(e){}
 evo440Dock();
+</script>
+
+<style>
+/* v4.3.41 : boîte à outils Évolution pro */
+#sec-tools440 input[type=text]{min-width:220px;max-width:100%}
+#sec-tools440 .row>div{display:flex;flex-direction:column;gap:2px}
+</style>
+<script>
+/* ================= v4.3.41 : boîte à outils « évolution pro » (9 outils, annonce collée + relevés du dossier) ================= */
+const EVO440_TOOLS={
+ gap:{titre:'Analyse de l’annonce (écarts)',annonce:true,build:(a,e,f)=>
+  'Tu reçois une ANNONCE d’emploi et le PROFIL d’un candidat (relevés).\n\nANNONCE :\n'+a+'\n\nPROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nAnalyse : liste les exigences clés (missions, compétences requises, expérience, diplôme, qualités). Pour chaque : « couvert » (preuve, repère [type année · l. n]) ou « écart » (ce qui manque). Termine par 2-3 « points à creuser » pour l’entretien. Aucun fait inventé.'},
+ poste:{titre:'Évaluation du poste actuel (couverture des missions)',annonce:true,build:(a,e,f)=>
+  'L’ANNONCE ci-dessous est celle de TON POSTE ACTUEL (même si tu y as déjà été recruté). À partir des relevés du dossier, évalue si tu COUVRES les missions et exigences initiales du poste.\n\nANNONCE DU POSTE ACTUEL :\n'+a+'\n\nRÉALISATIONS (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nPour chaque mission/exigence de l’annonce : « couvert » / « partiellement couvert » / « non couvert », avec la preuve du dossier (repère [type année · l. n]). Puis : liste des missions non ou partiellement couvertes, avec pour chacune une suggestion concrète (montée en compétence, délégation, élargissement du périmètre, point à l’entretien annuel). Conclus par un bilan chiffré (ex. « 7/9 missions couvertes ») et les évolutions du poste constatées depuis la prise de fonction. Aucun fait inventé.'},
+ cible:{titre:'Fiche poste cible (écart actuel ↔ visé)',annonce:true,build:(a,e,f)=>
+  'Compare le POSTE ACTUEL (relevés : contrat CERNE, fiche C01, historique RPC → missions, GF/NR, rémunération si connue) et le POSTE VISÉ (annonce ci-dessous).\n\nANNONCE VISÉE :\n'+a+'\n\nPOSTE ACTUEL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nProduis : 1) un tableau d’écart (missions nouvelles, compétences à acquérir, grade GF/NR, mobilité géographique, rémunération) ; 2) 3 à 5 arguments pour demander cette mobilité (interne ou externe) ; 3) les risques / points d’attention. Aucun fait inventé.'},
+ form:{titre:'Plan de formation 12–24 mois',annonce:true,build:(a,e,f)=>
+  'À partir de l’annonce et du profil, construis un PLAN DE FORMATION sur 12 à 24 mois pour combler les écarts.\n\nANNONCE :\n'+a+'\n\nPROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nCompétences à acquérir (priorisées, liées aux exigences de l’annonce) ; pour chaque : formation/certification concrète (durée indicative), jalons à 6 / 12 / 24 mois, moyens mobilisables mentionnés dans le dossier (PIF, CPF, plan de formation…) — « à compléter » si non documenté. Aucun fait inventé.'},
+ sim:{titre:'Préparation d’entretien ciblé',annonce:true,build:(a,e,f)=>
+  'Prépare un ENTRETIEN D’EMBAUCHE pour le poste de l’annonce ci-dessous.\n\nANNONCE :\n'+a+'\n\nPROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nProduis : 1) 8 à 10 questions probables du recruteur, classées par thème (parcours, missions du poste, compétences requises, questions pièges du secteur) ; 2) pour chaque question, 2 à 3 éléments de réponse suggérés issus du profil (repères [type année · l. n]) ; 3) 5 questions à poser au recruteur ; 4) points de vigilance. Aucun fait inventé. (L’annonce est aussi transmise à la simulation interactive « 🎤 Simuler un entretien » de l’onglet Analyser.)'},
+ nego:{titre:'Préparation de la négociation salariale',annonce:true,build:(a,e,f,x)=>
+  'Prépare une NÉGOCIATION SALARIALE. Poste visé = annonce ci-dessous ; poste actuel et rémunération si connus des relevés.\n\nANNONCE :\n'+a+'\n\nPROFIL (relevés, incl. historique RPC/rémunération si présent) :\n'+e+'\n\nFourchette visée par l’utilisateur : '+(x.nego||'à définir')+'\n\nPRÉCISIONS :\n'+f+'\n\nProduis : arguments chiffrés issus du dossier (réalisations, responsabilités, évolution GF/NR) ; 3 scénarios (ambitieux / cible / conservateur) avec montant ou package ; objections anticipées du recruteur et réponses ; éléments non négociables suggérés (fixe/variable, avantages, remote, évolution à 12 mois). Si la rémunération n’est pas documentée : « à compléter ». Aucun fait inventé.'},
+ pitch:{titre:'Pitch 30 s + profil LinkedIn',annonce:false,build:(a,e,f)=>
+  'Rédige, à partir des relevés du profil'+(a?' et de l’annonce ci-dessous':'')+', :\n\n'+(a?'ANNONCE :\n'+a+'\n\n':'')+'PROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\n1) un PITCH de 30 secondes (≈ 80 à 100 mots) pour ce type de poste : accroche, 2 réalisations chiffrées, compétences clés, projet ; 2) une section « À propos » LinkedIn (150 à 250 mots), même structure, ton professionnel. Repères [type année · l. n] acceptés. « à compléter » si info manquante. Aucun fait inventé.'},
+ reco:{titre:'Demande de lettre de recommandation',annonce:true,build:(a,e,f,x)=>
+  'Rédige un brouillon de DEMANDE DE LETTRE DE RECOMMANDATION, en e-mail court et chaleureux, adressé à : '+(x.reco||'mon N+1 / un collègue (à compléter)')+'. Contexte : évolution visée = '+(a?'le poste de l’annonce ci-dessous':'une mobilité (à compléter)')+'.\n\n'+(a?'ANNONCE :\n'+a+'\n\n':'')+'PROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nPourquoi cette personne, ce qu’on lui demande précisément (lettre pour un poste, points à valoriser), délai proposé, remerciement, formule de politesse. 2 variantes : formelle et directe. Aucun fait inventé.'},
+ bilan:{titre:'Bilan de compétences / VAE',annonce:false,build:(a,e,f,x)=>
+  'Fais un BILAN DE COMPÉTENCES (pré-dossier VAE) à partir des relevés.'+(x.vae?' Diplôme / référentiel visé : '+x.vae+'.':'')+'\n\nPROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\n1) compétences acquises en situation professionnelle, chacune avec sa PREUVE dans le dossier (repère [type année · l. n]) ; 2) si un référentiel est visé : pour chaque compétence du référentiel → « acquise » / « partielle » / « à acquérir » avec preuve ; 3) écarts restants et preuves à rassembler pour un dossier VAE. Aucun fait inventé.'}
+};
+const EVO440_EVIDENCE_Q='Profil complet : parcours, poste actuel, missions et réalisations chiffrées, compétences, formations/diplômes, GF/NR, rémunération si connue, mobilité, projet professionnel, souhaits exprimés dans les entretiens.';
+EVO440.tool=null;
+function evo440CopyText(t){
+ if(!t){toast432('Rien à copier pour l’instant.','err');return;}
+ const done=()=>toast432('Copié dans le presse-papiers.');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done).catch(()=>{evo440FallbackCopy(t);done();});
+ else{evo440FallbackCopy(t);done();}
+}
+async function runEvo440Tool(key){
+ const tool=EVO440_TOOLS[key];if(!tool)return;
+ const st=$('tool-status440');
+ if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
+ if(tool.annonce&&!($('annonce440').value||'').trim()){st.textContent='Colle d’abord l’annonce dans le champ ci-dessus.';$('annonce440').focus();return;}
+ if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API Gemini — onglet Réglages.';gotoReglages433();return;}
+ if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ busy=true;aborted=false;ctrl=new AbortController();refresh();
+ document.querySelectorAll('.evo-tool-btn440').forEach(b=>b.disabled=true);
+ st.textContent='Relevés du dossier en cours…';
+ try{
+  const evidence=await deepEvidence(EVO440_EVIDENCE_Q,p=>{st.textContent='Relevés… '+p;});
+  const annonce=($('annonce440').value||'').trim();
+  const facts=anon($('facts').value||'');
+  const x={nego:$('nego440').value||'',reco:$('reco440').value||'',vae:$('vae440').value||''};
+  st.textContent='Génération « '+tool.titre+' » par l’IA en cours…';
+  const text=await evo440Call(tool.build(annonce,evidence,facts,x),st);
+  if(!text)throw new Error('Réponse vide.');
+  EVO440.tool={key:key,titre:tool.titre,text:text};
+  $('tool-out440').textContent=text;
+  $('tool-copy440').disabled=false;$('tool-dl440').disabled=false;
+  st.textContent='« '+tool.titre+' » généré — modifiable ci-dessous. Enregistré dans l’historique.';
+  historyRecord(tool.titre,text,currentRole,batchSignature());
+  if(key==='sim'&&annonce){try{window.evo440SimContext=annonce;}catch(e){}}
+ }catch(e){ if(e.name!=='AbortError'&&!(aborted&&/arr/i.test(e.message||''))){st.textContent='Outil interrompu : '+friendly(e);} }
+ finally{ busy=false;document.querySelectorAll('.evo-tool-btn440').forEach(b=>b.disabled=false);refresh(); }
+}
+for(const key of Object.keys(EVO440_TOOLS)){try{const b=$('tool-'+key+'440');if(b)b.addEventListener('click',()=>runEvo440Tool(key));}catch(e){}}
+try{$('tool-out440').addEventListener('input',()=>{if(EVO440.tool)EVO440.tool.text=evo440Text($('tool-out440'));const ok=!!(EVO440.tool&&EVO440.tool.text);$('tool-copy440').disabled=!ok;$('tool-dl440').disabled=!ok;});}catch(e){}
+try{$('tool-copy440').addEventListener('click',()=>evo440CopyText((EVO440.tool&&EVO440.tool.text)||evo440Text($('tool-out440'))));}catch(e){}
+try{$('tool-dl440').addEventListener('click',()=>{const t=(EVO440.tool&&EVO440.tool.text)||evo440Text($('tool-out440'));if(!t){toast432('Lance d’abord un outil de la boîte.','err');return;}evo440Dl('EvoPro_'+(EVO440.tool?EVO440.tool.key:'result')+'_'+new Date().toISOString().slice(0,10)+'.txt',t);});}catch(e){}
 </script>
 
 </body>

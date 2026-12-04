@@ -110,7 +110,7 @@ test('diagnostic : le dialogue s\'ouvre avec un rapport copiable (#19)', async (
   await expect(page.locator('dialog.dlg435[open]')).toHaveCount(0);
 });
 
-test('onglet Évolution pro (v4.3.40) : CV + lettre de motivation depuis une annonce', async ({ page }) => {
+test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async ({ page }) => {
   await page.locator('.tabs [data-tab="evopro"]').click();
   await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
   await expect(page.locator('#cv-generate440')).toBeVisible();
@@ -119,6 +119,13 @@ test('onglet Évolution pro (v4.3.40) : CV + lettre de motivation depuis une ann
   // lettre sans annonce collée : message d’aide, aucun traitement lancé
   await page.locator('#lm-generate440').click();
   await expect(page.locator('#lm-status440')).toContainText('annonce');
+  // boîte à outils v4.3.41 : 9 boutons, zone de résultat, outil « poste actuel » sans annonce -> message d'aide
+  await expect(page.locator('#sec-tools440')).toBeVisible();
+  await expect(page.locator('.evo-tool-btn440')).toHaveCount(9);
+  await expect(page.locator('#tool-poste440')).toBeVisible();
+  await expect(page.locator('#tool-out440')).toBeVisible();
+  await page.locator('#tool-poste440').click();
+  await expect(page.locator('#tool-status440')).toContainText('annonce');
 });
 
 test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {

@@ -224,3 +224,12 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
     puis lettre personnalisée modifiable, copiable / téléchargeable, enregistrée dans l’historique ;
   - 3 nouvelles commandes palette (aller à l’onglet, générer le CV, lettre depuis une annonce) ; aucun fait
     inventé (« à compléter » quand une info manque), envoi uniquement à Gemini avec anonymisation si activée.
+- v4.3.41 : **boîte à outils « évolution pro »** dans l'onglet 🎯 (9 outils, résultat modifiable + copier/.txt + historique) :
+  - 🔎 analyse de l'annonce (couvert/écart), 🪞 **évaluation du poste actuel via son annonce** (même si déjà pris :
+    chaque mission initiale → couvert / partiellement / non couvert, avec preuves, bilan chiffré et suggestions),
+  - 🎯 fiche poste cible (écart actuel ↔ visé : missions, GF/NR, mobilité, rémunération), 📚 plan de formation 12–24 mois,
+  - 💬 préparation d'entretien ciblé (questions probables + réponses suggérées ; l'annonce est aussi injectée dans la
+    simulation interactive « 🎤 Simuler un entretien » via `window.evo440SimContext`),
+  - 💰 négociation salariale (scénarios, objections anticipées), 📣 pitch 30 s + LinkedIn,
+  - 🤝 demande de lettre de recommandation (2 variantes), 🎓 bilan de compétences / VAE (mapping référentiel + preuves) ;
+  - champs optionnels : fourchette visée, destinataire de la reco, diplôme/référentiel visé ; 2 commandes palette de plus.
