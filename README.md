@@ -196,3 +196,12 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   **sans UI** s'il existe déjà un token enregistré localement (`eap_gh_pat`, lu directement,
   jamais réécrit) ; sinon il renvoie vers le changelog. Tableau de bord quota : « Clés API actives :
   N Gemini » uniquement. Aucun appel IA vers GitHub (retiré le 30/07/2026).
+- v4.3.38 : simplification d'utilisation (choix utilisateur) :
+  - **Bouton « ✨ Préparer mon entretien en 1 clic »** sur l'accueil : indexe si besoin, lance
+    « Tout analyser », puis affiche la carte des prochaines étapes ; si aucun document ou aucune
+    clé, guide directement vers l'import ou les réglages ;
+  - **Carte « 🧭 Prochaines étapes »** affichée en fin de lot (fiche A4, lettre d'avancement,
+    simulation d'entretien, export — boutons 1 clic) + commande palette ;
+  - **Assistant d'import « 📋 Pièces attendues pour l'EAP »** (onglet Dossier) : les 8 types
+    usuels, cochés auto quand un document du type est chargé (compteur X/8), cochables à la main
+    pour le papier (persisté), manquants en couleur d'alerte + commande palette.

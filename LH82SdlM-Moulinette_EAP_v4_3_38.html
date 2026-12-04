@@ -339,6 +339,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <p class="note" id="dstat"></p><details id="dstat-errors" hidden style="margin-top:4px"><summary id="dstat-errors-summary"></summary><ul id="dstat-errors-list" style="margin:6px 0 0;padding-left:18px;font-size:12px"></ul></details><div id="docdashboard" aria-live="polite">Aucun document chargé.</div>
     <ul class="docs" id="docs"></ul>
     <div class="row" style="margin-top:6px;align-items:center"><button id="docs-clear435" type="button" title="Efface le dossier en mémoire ET la copie automatique IndexedDB">🗑️ Vider le dossier</button><span class="note">Les documents importés sont conservés automatiquement (IndexedDB) et restaurés à l’ouverture.</span></div>
+    <details id="expected-docs438" style="margin-top:8px"><summary>📋 Pièces attendues pour l’EAP <span class="note" id="expected-count438"></span></summary><ul id="expected-list438" style="list-style:none;padding-left:0;margin:6px 0;font-size:13px"></ul><p class="note">Les types détectés automatiquement sont cochés tout seuls ; coche à la main ce que tu as en papier. Glisse tes fichiers ici, ou bouton <b>📁 Dossier…</b> en haut pour tout importer d’un coup.</p></details>
     <details id="dossier-profiles" style="margin-top:8px"><summary>💾 Dossiers nommés (ce navigateur)</summary>
       <div class="row"><select id="profile-select"></select><button id="profile-save" type="button" title="Enregistre années, précisions, CERNE/RPC et la liste des fichiers attendus">Enregistrer…</button></div>
       <div class="row" style="margin-top:6px"><button id="profile-load" type="button">Charger</button><button id="profile-del" type="button">Supprimer</button></div>
@@ -1885,7 +1886,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.37';
+const APP_VERSION='4.3.38';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -3726,6 +3727,7 @@ async function runAll(resume=false) {
  const batchMessage=b.completed.length===total?addMsg('status',`Les ${total} analyses sont terminées pour la perspective ${currentRole==='employee'?'salarié':'manager'}.`):!aborted?addMsg('err',`Analyses interrompues : ${b.completed.length}/${total} terminées. Utilise « Reprendre les analyses interrompues » pour poursuivre sans refaire les analyses achevées.`):null;
  if(batchMessage){batchMessage.dataset.dossier=dossier;batchMessage.dataset.perspective=currentRole;}
  if(!aborted&&b.completed.length===total&&dossier===dossierSignature())await suggestNexus(true);
+ if(!aborted&&b.completed.length>0){try{nextStepsCard438();}catch(e){}}
 }
 $('resumeall').addEventListener('click',()=>runAll(true));
 function sendQ() {
@@ -5836,6 +5838,8 @@ const CMDS432=[
  {label:'🔐 Exporter le coffre chiffré (AES-GCM, sans les clés)',hint:'',run:()=>vaultExport435()},
  {label:'🔓 Importer un coffre chiffré',hint:'',run:()=>$('vault-file435').click()},
  {label:'📄 Brouillon hors-ligne (cache local, sans IA)',hint:'',run:()=>{const m=addMsg('assistant',offlineReport435());m.dataset.dossier=dossierSignature();m.dataset.perspective=currentRole;}},
+ {label:'🧭 Prochaines étapes (fiche A4, lettre, simulation, export)',hint:'actions',run:()=>nextStepsCard438()},
+ {label:'📋 Voir les pièces attendues pour l’EAP',hint:'dossier',run:()=>{try{switchTab('dossier');}catch(e){}const d=$('expected-docs438');if(d){d.open=true;try{d.scrollIntoView({block:'center'});}catch(e){}}}},
 ];
 let cmdkOpen432=false;
 function openCmdk432(){
@@ -5888,9 +5892,10 @@ function renderHero432(){
   '</div>'+
   '<h3>Prêt à analyser tes entretiens</h3>'+
   '<p>Ajoute tes documents (type et année détectés automatiquement), puis lance « Tout analyser » ou pose une question. Chaque constat est rattaché à un document et une année.</p>'+
-  '<p><button class="primary hero-cta" id="hero-go432" type="button">▶ Tout analyser</button> <button type="button" id="hero-faq432">❓ Aide &amp; dépannage</button></p>'+
+  '<p><button class="primary hero-cta" id="hero-oneclick438" type="button">✨ Préparer mon entretien en 1 clic</button> <button class="hero-cta" id="hero-go432" type="button">▶ Tout analyser</button> <button type="button" id="hero-faq432">❓ Aide &amp; dépannage</button></p>'+
   '<p class="note">Astuce : <kbd>Ctrl+K</kbd> ouvre la palette de commandes.</p>';
  const go=$('hero-go432');if(go)go.onclick=()=>$('all').click();
+ const oc=$('hero-oneclick438');if(oc)oc.onclick=()=>{oneClick438().catch(e=>toast432('Lancement impossible : '+e.message,'err'));};
  const fq=$('hero-faq432');if(fq)fq.onclick=()=>{gotoReglages433();const f=$('faq-panel');if(f)f.open=true;setTimeout(()=>{const s=$('faq-search');if(s)s.focus();},60);};
 }
 (function(){
@@ -6085,6 +6090,75 @@ try{$('docs-clear435').addEventListener('click',clearDocs435);}catch(e){}
 try{$('quickfolder').addEventListener('click',()=>$('dfolder').click());}catch(e){}
 try{$('dfolder').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';if(files.length)recapFolder435(files);});}catch(e){}
 restoreDocs435();
+</script>
+
+<script>
+/* ================= v4.3.38 : simplification d'utilisation ================= */
+/* ---- Bouton « 1 clic » : indexe si besoin, analyse tout, puis propose les prochaines étapes ---- */
+async function oneClick438(){
+ if(typeof busy!=='undefined'&&(busy||batchRunning||indexing)){toast432('Un traitement est d\u00e9j\u00e0 en cours — attends la fin (ou \u25a0 Arr\u00eater).','err');return;}
+ if(!docs.length){
+  try{switchTab('dossier');}catch(e){}
+  toast432('D\u00e9pose d\u2019abord tes documents (zone de d\u00e9p\u00f4t, ou bouton \U0001F4C1 Dossier\u2026 en haut).','err');
+  const d=$('drop');if(d){try{d.scrollIntoView({block:'center'});}catch(e){}}
+  return;
+ }
+ if(!anyKeyConfigured427()){toast432('Renseigne d\u2019abord ta cl\u00e9 API Gemini (banni\u00e8re \u00ab Ouvrir les r\u00e9glages \u00bb en haut).','err');try{gotoReglages433();}catch(e){}return;}
+ try{
+  const missing=docs.filter(d=>!docIndex.has(d.id));
+  if(missing.length&&typeof buildIndex==='function'){
+   const st=$('indexstat');if(st)st.textContent='Indexation de '+missing.length+' document(s) non encore en cache\u2026';
+   try{await buildIndex();}catch(e){}
+  }
+  toast432('C\u2019est parti : analyse de tous les chapitres\u2026');
+  await runAll(false);
+  try{nextStepsCard438();}catch(e){}
+ }catch(e){toast432('Lancement impossible : '+e.message,'err');}
+}
+/* ---- Carte « Prochaines étapes » après un lot ---- */
+function nextStepsCard438(){
+ const el=addMsg('assistant','');
+ el.innerHTML='<b>\U0001F9ED Prochaines \u00e9tapes possibles :</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"></div><p class="note">Chaque bouton lance l\u2019action correspondante (fiche A4, lettre d\u2019avancement, simulation d\u2019entretien, export).</p>';
+ const row=el.querySelector('.row');
+ const acts=[
+  ['\U0001F4C4 Fiche A4','summary-generate'],
+  ['\u2709\ufe0f Lettre d\u2019avancement + \u00e9ch\u00e9ancier','advletter'],
+  ['\U0001F3A4 Simulation d\u2019entretien','simstart'],
+  ['\U0001F4E4 Exporter (PDF / Word)','exp'],
+ ];
+ for(const [label,id] of acts){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.addEventListener('click',()=>{const t=$(id);if(t)t.click();});
+  row.appendChild(b);
+ }
+ try{el.scrollIntoView({block:'nearest'});}catch(e){}
+ return el;
+}
+/* ---- Assistant d'import : pièces attendues pour l'EAP ---- */
+const EXPECTED438=['CV','EA','EP','EA+EP','Fiche C01','PIF','Contrat CERNE','Historique RPC'];
+function renderExpected438(){
+ const list=$('expected-list438');if(!list)return;
+ let manual={};try{manual=JSON.parse(localStorage.getItem('eap_expected438')||'{}');}catch(e){}
+ list.innerHTML='';
+ let ok=0;
+ for(const t of EXPECTED438){
+  const present=docs.some(d=>d.type===t);
+  if(present||manual[t])ok++;
+  const li=document.createElement('li');li.style.margin='2px 0';
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=present||!!manual[t];cb.disabled=present;
+  cb.setAttribute('aria-label',t);
+  cb.addEventListener('change',()=>{try{const m=JSON.parse(localStorage.getItem('eap_expected438')||'{}');m[t]=cb.checked;localStorage.setItem('eap_expected438',JSON.stringify(m));}catch(e){} renderExpected438();});
+  const sp=document.createElement('span');
+  const n=docs.filter(d=>d.type===t).length;
+  sp.textContent=' '+(present?'\u2705':(manual[t]?'\u2611':'\u2610'))+' '+t+(present&&n>1?' ('+n+')':'');
+  if(!present&&!manual[t])sp.style.color='var(--flag)';
+  li.append(cb,sp);
+  list.appendChild(li);
+ }
+ const c=$('expected-count438');if(c)c.textContent=ok+'/'+EXPECTED438.length+' pr\u00e9sentes';
+}
+try{const oldRefresh438=refresh; refresh=function(...a){oldRefresh438(...a);try{renderExpected438();}catch(e){}};}catch(e){}
+try{renderExpected438();}catch(e){}
 </script>
 
 </body>
