@@ -215,3 +215,21 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
     masquée en écran ≤ 820 px ;
   - **🎬 Démo en 1 clic** (accueil + palette) : 3 documents FICTIFS chargés localement (CV, EP 2024,
     C01 2024) pour essayer structure/visualisations sans toucher à ses vrais fichiers.
+- v4.3.40 : nouvel onglet **🎯 Évolution pro** (aussi en mode Assistant, 4e étape) :
+  - **📄 CV** : bouton « ✨ Générer mon CV depuis mon dossier » — relevés factuels du dossier
+    (expériences, formations, compétences, langues…) puis rédaction par Gemini, **modifiable** avant
+    copie / téléchargement (.txt), enregistré dans l’historique ;
+  - **✉️ Lettre de motivation ciblée** : coller l’annonce, puis « ✨ Analyser l’annonce et rédiger la lettre » —
+    analyse des exigences de l’offre (« couvert » / « écart » avec preuves du dossier + points à creuser)
+    puis lettre personnalisée modifiable, copiable / téléchargeable, enregistrée dans l’historique ;
+  - 3 nouvelles commandes palette (aller à l’onglet, générer le CV, lettre depuis une annonce) ; aucun fait
+    inventé (« à compléter » quand une info manque), envoi uniquement à Gemini avec anonymisation si activée.
+- v4.3.41 : **boîte à outils « évolution pro »** dans l'onglet 🎯 (9 outils, résultat modifiable + copier/.txt + historique) :
+  - 🔎 analyse de l'annonce (couvert/écart), 🪞 **évaluation du poste actuel via son annonce** (même si déjà pris :
+    chaque mission initiale → couvert / partiellement / non couvert, avec preuves, bilan chiffré et suggestions),
+  - 🎯 fiche poste cible (écart actuel ↔ visé : missions, GF/NR, mobilité, rémunération), 📚 plan de formation 12–24 mois,
+  - 💬 préparation d'entretien ciblé (questions probables + réponses suggérées ; l'annonce est aussi injectée dans la
+    simulation interactive « 🎤 Simuler un entretien » via `window.evo440SimContext`),
+  - 💰 négociation salariale (scénarios, objections anticipées), 📣 pitch 30 s + LinkedIn,
+  - 🤝 demande de lettre de recommandation (2 variantes), 🎓 bilan de compétences / VAE (mapping référentiel + preuves) ;
+  - champs optionnels : fourchette visée, destinataire de la reco, diplôme/référentiel visé ; 2 commandes palette de plus.
