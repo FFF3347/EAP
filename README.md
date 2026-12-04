@@ -215,3 +215,12 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
     masquée en écran ≤ 820 px ;
   - **🎬 Démo en 1 clic** (accueil + palette) : 3 documents FICTIFS chargés localement (CV, EP 2024,
     C01 2024) pour essayer structure/visualisations sans toucher à ses vrais fichiers.
+- v4.3.40 : nouvel onglet **🎯 Évolution pro** (aussi en mode Assistant, 4e étape) :
+  - **📄 CV** : bouton « ✨ Générer mon CV depuis mon dossier » — relevés factuels du dossier
+    (expériences, formations, compétences, langues…) puis rédaction par Gemini, **modifiable** avant
+    copie / téléchargement (.txt), enregistré dans l’historique ;
+  - **✉️ Lettre de motivation ciblée** : coller l’annonce, puis « ✨ Analyser l’annonce et rédiger la lettre » —
+    analyse des exigences de l’offre (« couvert » / « écart » avec preuves du dossier + points à creuser)
+    puis lettre personnalisée modifiable, copiable / téléchargeable, enregistrée dans l’historique ;
+  - 3 nouvelles commandes palette (aller à l’onglet, générer le CV, lettre depuis une annonce) ; aucun fait
+    inventé (« à compléter » quand une info manque), envoi uniquement à Gemini avec anonymisation si activée.

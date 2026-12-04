@@ -110,6 +110,17 @@ test('diagnostic : le dialogue s\'ouvre avec un rapport copiable (#19)', async (
   await expect(page.locator('dialog.dlg435[open]')).toHaveCount(0);
 });
 
+test('onglet Évolution pro (v4.3.40) : CV + lettre de motivation depuis une annonce', async ({ page }) => {
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+  await expect(page.locator('#cv-generate440')).toBeVisible();
+  await expect(page.locator('#annonce440')).toBeVisible();
+  await expect(page.locator('#lm-generate440')).toBeVisible();
+  // lettre sans annonce collée : message d’aide, aucun traitement lancé
+  await page.locator('#lm-generate440').click();
+  await expect(page.locator('#lm-status440')).toContainText('annonce');
+});
+
 test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {
   const tmp = path.join(os.tmpdir(), 'e2e-horsligne.txt');
   fs.writeFileSync(tmp, 'CV 2023 — CV fixture\nPoste visé : test. Compétences : E2E.\n', 'utf8');
