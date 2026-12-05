@@ -233,3 +233,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - 💰 négociation salariale (scénarios, objections anticipées), 📣 pitch 30 s + LinkedIn,
   - 🤝 demande de lettre de recommandation (2 variantes), 🎓 bilan de compétences / VAE (mapping référentiel + preuves) ;
   - champs optionnels : fourchette visée, destinataire de la reco, diplôme/référentiel visé ; 2 commandes palette de plus.
+- v4.3.42 : **correctif** — l’annonce transmise au simulateur d’entretien (`window.evo440SimContext`) est désormais
+  relue **en direct** dans le champ « annonce » de l’onglet Évolution pro à chaque question : champ vidé = aucune
+  annonce envoyée à Gemini, et plus besoin de recharger la page après un changement de dossier ou de poste
+  (l’ancienne annonce ne pouvait plus partir avec le nouveau dossier).

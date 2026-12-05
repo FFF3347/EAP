@@ -128,6 +128,14 @@ test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async 
   await expect(page.locator('#tool-status440')).toContainText('annonce');
 });
 
+test('v4.3.42 : le contexte annonce du simulateur suit le champ en direct', async ({ page }) => {
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await page.locator('#annonce440').fill('ANNONCE TEST 4242');
+  expect(await page.evaluate(() => window.evo440SimContext)).toBe('ANNONCE TEST 4242');
+  await page.locator('#annonce440').fill('');
+  expect(await page.evaluate(() => window.evo440SimContext || '')).toBe('');
+});
+
 test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {
   const tmp = path.join(os.tmpdir(), 'e2e-horsligne.txt');
   fs.writeFileSync(tmp, 'CV 2023 — CV fixture\nPoste visé : test. Compétences : E2E.\n', 'utf8');

@@ -1946,7 +1946,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.41';
+const APP_VERSION='4.3.42';
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -6446,6 +6446,11 @@ const EVO440_TOOLS={
 };
 const EVO440_EVIDENCE_Q='Profil complet : parcours, poste actuel, missions et réalisations chiffrées, compétences, formations/diplômes, GF/NR, rémunération si connue, mobilité, projet professionnel, souhaits exprimés dans les entretiens.';
 EVO440.tool=null;
+/* v4.3.42 (correctif) : l’annonce transmise au simulateur est relue EN DIRECT dans #annonce440 à chaque
+   question — champ vidé = aucune annonce envoyée ; plus de valeur périmée après changement de dossier/poste. */
+try{
+ Object.defineProperty(window,'evo440SimContext',{configurable:true,get:()=>{const t=document.getElementById('annonce440');return t?String(t.value||'').trim():'';}});
+}catch(e){}
 function evo440CopyText(t){
  if(!t){toast432('Rien à copier pour l’instant.','err');return;}
  const done=()=>toast432('Copié dans le presse-papiers.');
@@ -6475,7 +6480,7 @@ async function runEvo440Tool(key){
   $('tool-copy440').disabled=false;$('tool-dl440').disabled=false;
   st.textContent='« '+tool.titre+' » généré — modifiable ci-dessous. Enregistré dans l’historique.';
   historyRecord(tool.titre,text,currentRole,batchSignature());
-  if(key==='sim'&&annonce){try{window.evo440SimContext=annonce;}catch(e){}}
+  /* v4.3.42 : plus d’affectation ici — window.evo440SimContext est un getter live (défini ci-dessus). */
  }catch(e){ if(e.name!=='AbortError'&&!(aborted&&/arr/i.test(e.message||''))){st.textContent='Outil interrompu : '+friendly(e);} }
  finally{ busy=false;document.querySelectorAll('.evo-tool-btn440').forEach(b=>b.disabled=false);refresh(); }
 }
