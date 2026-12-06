@@ -667,6 +667,28 @@ Annonce 2…"></textarea>
     <p class="note" id="tool-status440" role="status" aria-live="polite"></p>
     <div id="tool-out440" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le résultat de l’outil choisi apparaîtra ici — modifiable avant copie / téléchargement."></div>
   </section>
+  <section id="sec-autoeval501">
+    <h2>📊 Auto-évaluation (inspirée GPEC)</h2>
+    <p class="note">10 métiers et 10 compétences transverses. Les compétences sont <b>extraites de ta fiche de poste actuelle</b> (bouton ci-dessous), puis tu t’auto-évalues (1=notions … 4=expert). Le bilan croise la grille, la fiche de poste et ton dossier.</p>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="ae-load501" type="button" title="Extraire 10 compétences transverses + niveaux requis depuis la fiche de poste chargée dans le dossier">📥 Extraire depuis ma fiche de poste</button>
+      <button id="ae-bilan501" type="button" title="Bilan GPEC : écarts requis/auto, points forts, métiers recommandés, plan 6–12 mois">📊 Générer mon bilan d’auto-évaluation</button>
+      <button id="ae-reset501" type="button" title="Repartir des 10 compétences et 10 métiers par défaut">↺ Réinitialiser</button>
+    </div>
+    <p class="note" id="ae-status501" role="status" aria-live="polite"></p>
+    <h3>10 compétences transverses (issues de la fiche de poste)</h3>
+    <div class="ae-grid-head501"><span>Compétence</span><span>Requis</span><span>Mon niveau</span></div>
+    <div id="ae-comp-list501"></div>
+    <div id="ae-radar501" aria-live="polite"></div>
+    <h3>10 métiers (ton intérêt)</h3>
+    <div class="ae-grid-head501"><span>Métier</span><span>Intérêt</span></div>
+    <div id="ae-metier-list501"></div>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="ae-copy501" type="button" disabled>📋 Copier le bilan</button>
+      <button id="ae-dl501" type="button" disabled>💾 Télécharger (.txt)</button>
+    </div>
+    <div id="ae-out501" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le bilan d’auto-évaluation apparaîtra ici — modifiable avant copie / téléchargement."></div>
+  </section>
   </div>
 </aside>
 
@@ -1999,7 +2021,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.0.0';
+const APP_VERSION='5.0.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -5992,6 +6014,7 @@ const CMDS432=[
  {label:'\U0001F3E0 Vue 360 (accueil)',hint:'onglet',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');}},
  {label:'\U0001F4D5 Passeport carrière (PDF imprimable)',hint:'export',run:()=>{if(typeof exportPasseport500==='function')exportPasseport500();}},
  {label:'\U0001F194 Comparer plusieurs annonces',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-multi500');if(b)b.click();}},
+ {label:'\U0001F4CA Auto-\u00e9valuation (GPEC : 10 m\u00e9tiers + 10 comp\u00e9tences de la fiche de poste)',hint:'mobilit\u00e9',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const s=$('sec-autoeval501');if(s){try{s.scrollIntoView({block:'start'});}catch(e){}}}},
 ];
 let cmdkOpen432=false;
 function openCmdk432(){
@@ -6705,6 +6728,134 @@ try{$('passeport500').addEventListener('click',exportPasseport500);}catch(e){}
 try{$('assistant-switch420').addEventListener('click',()=>setTimeout(k360Dock500,0));}catch(e){}
 fillIdentite500();renderEcheances500();k360Dock500();
 try{if(localStorage.getItem(NOTIF_KEY500)==='1')notifEcheances500();}catch(e){}
+</script>
+
+<style>
+/* v5.0.1 : auto-évaluation GPEC */
+.ae-grid-head501{display:grid;grid-template-columns:1fr 70px 90px;gap:6px;font-size:11px;color:var(--mute);margin-top:6px}
+.ae-grid-head501 span:last-child{grid-column:3}
+.ae-metier-row501{grid-template-columns:1fr 90px !important}
+.ae-comp-row501{display:grid;grid-template-columns:1fr 70px 90px;gap:6px;margin:3px 0;align-items:center}
+.ae-metier-row501{display:grid;gap:6px;margin:3px 0;align-items:center}
+.ae-name501{width:100%;box-sizing:border-box}
+#ae-radar501{margin:10px 0}
+</style>
+<script>
+/* ================= v5.0.1 : mode auto-évaluation inspiré GPEC (10 métiers + 10 compétences transverses de la fiche de poste) ================= */
+const AE_KEY501='assitrh_autoeval501';
+const AE_DEFAULT_COMPS=['Pilotage de projet','Communication','Travail en équipe','Gestion des priorités','Adaptabilité','Résolution de problèmes','Orientation client','Rigueur et qualité','Sécurité','Conduite du changement'].map(n=>({nom:n,requis:3,auto:0}));
+const AE_DEFAULT_METIERS=['Conduite et exploitation du réseau','Maintenance et travaux','Études et ingénierie','Relation clients et fournisseurs','Pilotage de projets','Management et encadrement','Qualité, sécurité, environnement','Systèmes d’information et données','Ressources humaines et formation','Contrôle de gestion et finances'].map(n=>({nom:n,interet:0}));
+function loadAE501(){
+ try{const o=JSON.parse(localStorage.getItem(AE_KEY501)||'null');if(o&&Array.isArray(o.comps)&&Array.isArray(o.metiers))return o;}catch(e){}
+ return {comps:AE_DEFAULT_COMPS.map(c=>({nom:c.nom,requis:c.requis,auto:0})),metiers:AE_DEFAULT_METIERS.map(m=>({nom:m.nom,interet:0})),last:''};
+}
+function saveAE501(ae){try{localStorage.setItem(AE_KEY501,JSON.stringify({comps:ae.comps,metiers:ae.metiers,last:ae.last||''}));}catch(e){}}
+function sel501(vals,cur,label){const s=document.createElement('select');for(const v of vals){const o=document.createElement('option');o.value=v;o.textContent=(v==='0'?('\u2014'):v);if(String(v)===String(cur))o.selected=true;s.appendChild(o);}if(label)s.setAttribute('aria-label',label);return s;}
+function renderRadar501(){
+ const host=$('ae-radar501');if(!host)return;
+ const ae=loadAE501();const comps=(ae.comps||[]).slice(0,10);const n=comps.length;
+ if(!n){host.textContent='';return;}
+ const W=340,H=300,CX=W/2,CY=H/2+8,R=105;
+ const pt=(i,val)=>{const a=-Math.PI/2+i*2*Math.PI/n;const r=R*(val/4);return [CX+r*Math.cos(a),CY+r*Math.sin(a)];};
+ const poly=(key)=>{let d='';comps.forEach((c,i)=>{const p=pt(i,key==='req'?(+c.requis||0):(+c.auto||0));d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)+' ';});return d+'Z';};
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Radar : niveaux requis (fiche de poste) vs auto-évalués" style="max-width:360px;width:100%">';
+ for(let ring=1;ring<=4;ring++){svg+='<circle cx="'+CX+'" cy="'+CY+'" r="'+(R*ring/4)+'" fill="none" stroke="#d2f4ff" stroke-width="1" opacity="0.5"/>';}
+ comps.forEach((c,i)=>{const p=pt(i,4);svg+='<line x1="'+CX+'" y1="'+CY+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#d2f4ff" stroke-width="1" opacity="0.6"/>';
+  const l=pt(i,4.75);svg+='<text x="'+l[0]+'" y="'+l[1]+'" font-size="9" text-anchor="middle" fill="currentColor">'+esc(String(c.nom||'').slice(0,20))+'</text>';});
+ svg+='<path d="'+poly('req')+'" fill="rgba(251,146,60,.16)" stroke="#fb923c" stroke-width="2" stroke-dasharray="5 3"><title>Niveau requis (fiche de poste)</title></path>';
+ svg+='<path d="'+poly('auto')+'" fill="rgba(56,189,248,.25)" stroke="#38bdf8" stroke-width="2"><title>Mon auto-évaluation</title></path>';
+ svg+='<text x="'+CX+'" y="'+(H-6)+'" font-size="9" text-anchor="middle" fill="currentColor">orange = requis (fiche de poste) · bleu = mon niveau</text></svg>';
+ host.innerHTML=svg;
+}
+function renderAE501(){
+ const ae=loadAE501();
+ const cl=$('ae-comp-list501');
+ if(cl){cl.replaceChildren();
+  (ae.comps||[]).forEach((c,i)=>{
+   const row=document.createElement('div');row.className='ae-comp-row501';
+   const name=document.createElement('input');name.type='text';name.value=c.nom||'';name.className='ae-name501';name.setAttribute('aria-label','Compétence '+(i+1));
+   name.addEventListener('input',()=>{c.nom=name.value;saveAE501(ae);});
+   const req=sel501(['1','2','3','4'],c.requis,'Niveau requis (fiche de poste)');req.className='ae-req501';
+   req.addEventListener('change',()=>{c.requis=+req.value;saveAE501(ae);renderRadar501();});
+   const au=sel501(['0','1','2','3','4'],c.auto,'Mon niveau d’auto-évaluation');au.className='ae-auto501';
+   au.addEventListener('change',()=>{c.auto=+au.value;saveAE501(ae);renderRadar501();});
+   row.append(name,req,au);cl.appendChild(row);
+  });
+ }
+ const ml=$('ae-metier-list501');
+ if(ml){ml.replaceChildren();
+  (ae.metiers||[]).forEach((m,i)=>{
+   const row=document.createElement('div');row.className='ae-metier-row501';
+   const name=document.createElement('input');name.type='text';name.value=m.nom||'';name.className='ae-name501';name.setAttribute('aria-label','Métier '+(i+1));
+   name.addEventListener('input',()=>{m.nom=name.value;saveAE501(ae);});
+   const it=sel501(['0','1','2','3','4','5'],m.interet,'Intérêt pour ce métier');it.className='ae-int501';
+   it.addEventListener('change',()=>{m.interet=+it.value;saveAE501(ae);});
+   row.append(name,it);ml.appendChild(row);
+  });
+ }
+ renderRadar501();
+}
+async function aeLoadFromFiche501(){
+ const st=$('ae-status501');
+ if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
+ const fiche=docs.find(d=>/fiche de poste/i.test((d.type||'')+' '+(d.name||'')));
+ if(!fiche){st.textContent='Importe d’abord ta fiche de poste actuelle (type « Fiche de poste », onglet Dossier) : les 10 compétences transverses en seront extraites.';return;}
+ if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API Gemini — onglet Réglages.';gotoReglages433();return;}
+ busy=true;aborted=false;ctrl=new AbortController();refresh();
+ st.textContent='Extraction des 10 compétences transverses depuis « '+fiche.name+' »…';
+ try{
+  const excerpt=splitChunks(fiche.text||'').slice(0,3).join('\n…\n').slice(0,15000);
+  const prompt='Tu reçois un extrait de FICHE DE POSTE. Extrais EXACTEMENT 10 compétences TRANSVERSES (savoir-faire transversaux et savoir-être : pilotage de projet, communication, gestion de crise, conduite du changement…) exigées ou mentionnées. Pour chacune, donne le niveau requis : 1=notions, 2=occasionnel, 3=régulier, 4=expert/référent. Réponds UNIQUEMENT en JSON : [{"nom":"...","requis":3}, …] (10 éléments, aucun commentaire).\n\nFICHE DE POSTE :\n'+excerpt;
+  const body={systemInstruction:{parts:[{text:SYS+' Extraction factuelle, JSON strict uniquement.'}]},contents:[{role:'user',parts:[{text:prompt}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:2000,temperature:0.1}};
+  const {result}=await routeGemini('analysis',(m,s)=>geminiStream(m,body,()=>{},s),ctrl.signal,p=>{st.textContent=p||'Extraction…';});
+  const raw=String(result.text||'').trim();
+  let arr=null;
+  try{arr=JSON.parse(raw.replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/i,''));}catch(e){const m=raw.match(/\[[\s\S]*\]/);if(m)try{arr=JSON.parse(m[0]);}catch(e2){}}
+  if(!Array.isArray(arr)||!arr.length)throw new Error('Réponse JSON illisible.');
+  arr=arr.filter(x=>x&&x.nom).slice(0,10).map(x=>({nom:String(x.nom).slice(0,80),requis:Math.min(4,Math.max(1,+x.requis||3)),auto:0}));
+  while(arr.length<10)arr.push({nom:'Compétence '+(arr.length+1)+' (à compléter)',requis:3,auto:0});
+  const old=loadAE501();
+  const byName=new Map((old.comps||[]).map(c=>[c.nom,+c.auto||0]));
+  for(const c of arr)c.auto=byName.get(c.nom)||0;
+  old.comps=arr;saveAE501(old);renderAE501();
+  st.textContent='10 compétences transverses extraites de la fiche de poste — niveaux requis pré-remplis ; auto-évalue-toi dans la colonne « Mon niveau ».';
+ }catch(e){ if(e.name!=='AbortError'&&!(aborted&&/arr/i.test(e.message||''))){st.textContent='Extraction interrompue : '+friendly(e);} }
+ finally{ busy=false;refresh(); }
+}
+async function aeBilan501(){
+ const st=$('ae-status501');
+ if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
+ if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API Gemini — onglet Réglages.';gotoReglages433();return;}
+ if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ const ae=loadAE501();
+ const comps=(ae.comps||[]).filter(c=>c.nom).map(c=>'- '+c.nom+' : requis '+(+c.requis||0)+'/4, auto-évalué '+(+c.auto||0)+'/4');
+ const metiers=(ae.metiers||[]).filter(m=>m.nom).map(m=>'- '+m.nom+' : intérêt '+(+m.interet||0)+'/5');
+ busy=true;aborted=false;ctrl=new AbortController();refresh();
+ st.textContent='Relevés du dossier en cours…';
+ try{
+  const evidence=await deepEvidence('Auto-évaluation GPEC : postes occupés, réalisations prouvées, formations suivies, souhaits de mobilité exprimés.',p=>{st.textContent='Relevés… '+p;});
+  const fiche=docs.find(d=>/fiche de poste/i.test((d.type||'')+' '+(d.name||'')));
+  const ficheTxt=fiche?splitChunks(fiche.text||'').slice(0,2).join('\n…\n').slice(0,8000):'(pas de fiche de poste chargée)';
+  const facts=anon($('facts').value||'');
+  const prompt='Tu es un conseiller GPEC. À partir de la FICHE DE POSTE, de la GRILLE D’AUTO-ÉVALUATION et des RELEVÉS, produis un BILAN D’AUTO-ÉVALUATION en français :\n1) tableau : Compétence | Niveau requis (fiche de poste) | Mon niveau | Écart | commentaire (preuve si disponible) ;\n2) synthèse : points forts (auto ≥ requis) et axes de développement (écart ≥ 2 prioritaires) ;\n3) pour chacun des 10 métiers : adéquation /5 avec justification courte ; top 3 métiers recommandés ;\n4) plan d’action 6–12 mois : formations, mises en situation, mobilité (croise avec les outils « plan de formation » et « fiche poste cible » de cet onglet) ;\n5) alertes : compétences critiques en écart ≥ 2.\nN’invente rien : « à compléter » si une info manque.\n\nFICHE DE POSTE :\n'+ficheTxt+'\n\nGRILLE (10 compétences transverses) :\n'+(comps.join('\n')||'- (aucune)')+'\n\n10 MÉTIERS (intérêt déclaré) :\n'+(metiers.join('\n')||'- (aucun)')+'\n\nRELEVÉS DU DOSSIER :\n'+evidence+'\n\nPRÉCISIONS :\n'+facts;
+  st.textContent='Bilan GPEC en cours de rédaction…';
+  const text=await evo440Call(prompt,st);
+  if(!text)throw new Error('Réponse vide.');
+  ae.last=text;saveAE501(ae);
+  $('ae-out501').textContent=text;
+  $('ae-copy501').disabled=false;$('ae-dl501').disabled=false;
+  st.textContent='Bilan généré — modifiable ci-dessous. Enregistré dans l’historique.';
+  historyRecord('Auto-évaluation GPEC',text,currentRole,batchSignature());
+ }catch(e){ if(e.name!=='AbortError'&&!(aborted&&/arr/i.test(e.message||''))){st.textContent='Bilan interrompu : '+friendly(e);} }
+ finally{ busy=false;refresh(); }
+}
+try{$('ae-load501').addEventListener('click',aeLoadFromFiche501);}catch(e){}
+try{$('ae-bilan501').addEventListener('click',aeBilan501);}catch(e){}
+try{$('ae-reset501').addEventListener('click',()=>{try{localStorage.removeItem(AE_KEY501);}catch(e){}renderAE501();$('ae-status501').textContent='Grille réinitialisée (10 compétences / 10 métiers par défaut).';});}catch(e){}
+try{$('ae-out501').addEventListener('input',()=>{const ae=loadAE501();ae.last=evo440Text($('ae-out501'));saveAE501(ae);const ok=!!ae.last;$('ae-copy501').disabled=!ok;$('ae-dl501').disabled=!ok;});}catch(e){}
+try{$('ae-copy501').addEventListener('click',()=>evo440CopyText((loadAE501().last||'')||evo440Text($('ae-out501'))));}catch(e){}
+try{$('ae-dl501').addEventListener('click',()=>{const t=(loadAE501().last||'')||evo440Text($('ae-out501'));if(!t){toast432('Génère d’abord le bilan.','err');return;}evo440Dl('Autoevaluation_GPEC_'+new Date().toISOString().slice(0,10)+'.txt',t);});}catch(e){}
+renderAE501();
 </script>
 
 </body>

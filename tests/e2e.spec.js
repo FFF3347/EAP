@@ -187,3 +187,17 @@ test('Vue 360 (accueil par défaut, v5.0.0) : piliers, échéances, passeport, n
   expect(opts).toContain('Fiche de poste');
   expect(opts).toContain('Diplôme/Certificat');
 });
+
+test('auto-évaluation GPEC (v5.0.1) : grille 10 compétences + 10 métiers, persistance, aide sans fiche de poste', async ({ page }) => {
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('#sec-autoeval501')).toBeVisible();
+  await expect(page.locator('.ae-comp-row501')).toHaveCount(10);
+  await expect(page.locator('.ae-metier-row501')).toHaveCount(10);
+  await expect(page.locator('#ae-radar501 svg')).toBeAttached();
+  await page.locator('.ae-comp-row501 select.ae-auto501').first().selectOption('4');
+  await page.reload();
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('.ae-comp-row501 select.ae-auto501').first()).toHaveValue('4');
+  await page.locator('#ae-load501').click();
+  await expect(page.locator('#ae-status501')).toContainText('fiche de poste');
+});

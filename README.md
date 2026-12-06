@@ -257,3 +257,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - nouveaux types de documents : **fiche de poste, annonce, diplôme/certificat, lettre, autre** (+ détection auto) ;
   - onglet « Évolution pro » renommé **🚀 Mobilité & vitrine** ; 10e outil **🆚 comparer plusieurs annonces** (séparées par `---`) ;
   - 3 commandes palette de plus (CMDS432 → 35) : Vue 360, passeport, comparatif.
+- v5.0.1 : mode **📊 auto-évaluation inspiré GPEC** (onglet Mobilité & vitrine) : **10 métiers** (intérêt /5) +
+  **10 compétences transverses extraites de la fiche de poste actuelle** (bouton d’extraction JSON, niveaux requis 1–4),
+  auto-évaluation persistée (1–4), **radar requis vs auto-évalué**, et **bilan GPEC** (tableau des écarts,
+  points forts, top 3 métiers recommandés, plan d’action 6–12 mois, alertes écart ≥ 2) + commande palette (CMDS432 → 36).
