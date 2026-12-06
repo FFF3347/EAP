@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Moulinette EAP</title>
+<title>Assist’RH — assistant carrière personnel</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
@@ -311,23 +311,70 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Moulinette EAP <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (changelog GitHub)">🔄</button></h1><p class="sub">Gemini · analyse documentaire approfondie · <span id="verstat" class="verstat" role="status"></span></p></div>
+    <div><h1>Assist’RH <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (changelog GitHub)">🔄</button></h1><p class="sub">Gemini · 100 % local, sans compte · analyse documentaire · <span id="verstat" class="verstat" role="status"></span></p></div>
   </div>
 
   
   <div class="tabs" role="tablist" aria-label="Sections">
-    <button type="button" role="tab" data-tab="dossier" aria-pressed="true">📁 Dossier</button>
-    <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Analyser</button>
+    <button type="button" role="tab" data-tab="accueil" aria-pressed="true">🏠 Vue 360</button>
+    <button type="button" role="tab" data-tab="dossier" aria-pressed="false">📁 Dossier</button>
+    <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Analyses</button>
+    <button type="button" role="tab" data-tab="evopro" aria-pressed="false">🚀 Mobilité & vitrine</button>
     <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
-    <button type="button" role="tab" data-tab="evopro" aria-pressed="false">🎯 Évolution pro</button>
   </div>
 
-  <div class="tabpane" data-tabpane="dossier">
+  <div class="tabpane" data-tabpane="accueil">
+  <section>
+    <h2>🏠 Vue 360 — ta carrière en un coup d’œil</h2>
+    <p class="note"><b>Assist’RH</b> : ton assistant carrière personnel — 100 % local, sans compte, sans serveur. Cinq piliers : EAP, poste actuel, mobilité, formation, vitrine pro. Aucune donnée ne quitte ton appareil, sauf vers Gemini avec ta clé.</p>
+  </section>
+  <section id="sec-identite500">
+    <h2>🪪 Carte d’identité pro</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <div><label for="id-poste500">Poste</label><input id="id-poste500" type="text" placeholder="Poste actuel"></div>
+      <div><label for="id-employeur500">Employeur</label><input id="id-employeur500" type="text" placeholder="Employeur / entité"></div>
+      <div><label for="id-gfnr500">GF / NR</label><input id="id-gfnr500" type="text" placeholder="ex. GF 5 · NR 320"></div>
+      <div><label for="id-anciennete500">Ancienneté</label><input id="id-anciennete500" type="text" placeholder="ex. depuis 2019"></div>
+      <div><label for="id-rem500">Rémunération (optionnel)</label><input id="id-rem500" type="text" placeholder="si tu veux la suivre"></div>
+    </div>
+    <p class="note">Enregistrée localement (jamais envoyée) et reprise dans le passeport carrière.</p>
+  </section>
+  <section id="sec-piliers500">
+    <h2>🧭 Les piliers</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="pilier-eap500" type="button">📋 Mon EAP (dossier & analyses)</button>
+      <button id="pilier-poste500" type="button">🪞 Mon poste aujourd’hui (évaluer mes missions)</button>
+      <button id="pilier-mobilite500" type="button">🚀 Ma mobilité (annonces, lettre, CV ciblé)</button>
+      <button id="pilier-formation500" type="button">📚 Ma formation (plan 12–24 mois, bilan/VAE)</button>
+      <button id="pilier-vitrine500" type="button">🌐 Ma vitrine (CV, pitch, LinkedIn)</button>
+      <button id="pilier-coffre500" type="button">🗂️ Coffre chiffré & réglages</button>
+    </div>
+  </section>
+  <section id="sec-echeances500">
+    <h2>⏰ Mes échéances</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <div><label for="ech-libelle500">Libellé</label><input id="ech-libelle500" type="text" placeholder="ex. Entretien annuel 2026"></div>
+      <div><label for="ech-date500">Date</label><input id="ech-date500" type="date"></div>
+      <button id="ech-add500" type="button">＋ Ajouter</button>
+      <button id="ech-notif500" type="button" title="Rappels navigateur pour les échéances à moins de 7 jours (opt-in, 100 % local)">🔔 Rappels navigateur</button>
+    </div>
+    <ul id="ech-list500"></ul>
+    <p class="note" id="ech-status500" role="status" aria-live="polite"></p>
+  </section>
+  <section id="sec-passeport500">
+    <h2>📕 Passeport carrière</h2>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="passeport500" type="button" title="Ouvre une page imprimable (PDF via l’aperçu d’impression) : identité, documents, historique, CV/lettre générés, échéances">📕 Exporter mon passeport carrière (PDF)</button>
+    </div>
+    <p class="note">Récapitulatif imprimable — enregistrer en PDF depuis la boîte d’impression du navigateur.</p>
+  </section>
+  </div>
+  <div class="tabpane" data-tabpane="dossier" hidden>
 <section>
     <h2>Documents</h2>
     <div class="row">
       <div><label for="dtype">Type</label>
-        <select id="dtype"><option value="auto" selected>Auto</option><option value="EA">EA (appréciation)</option><option value="EP">EP (professionnel)</option><option>Fiche C01</option><option>PIF</option><option>CV</option><option>Contrat CERNE</option><option>Historique RPC</option></select></div>
+        <select id="dtype"><option value="auto" selected>Auto</option><option value="EA">EA (appréciation)</option><option value="EP">EP (professionnel)</option><option>Fiche C01</option><option>PIF</option><option>CV</option><option>Contrat CERNE</option><option>Historique RPC</option><option>Fiche de poste</option><option>Annonce</option><option>Diplôme/Certificat</option><option>Lettre</option><option>Autre</option></select></div>
       <div><label for="dyear">Année</label><input id="dyear" inputmode="numeric" placeholder="Auto"></div>
     </div>
     <div class="drop" id="drop" role="button" tabindex="0" aria-label="Ajouter des fichiers PDF ou texte">
@@ -578,6 +625,10 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
     <h2>✉️ Lettre de motivation ciblée</h2>
     <label for="annonce440">Colle ici le texte de l’annonce (poste, missions, compétences requises, prérequis) :</label>
     <textarea id="annonce440" rows="7" maxlength="20000" placeholder="Copie-colle l’offre d’emploi ici…"></textarea>
+    <label for="annonces-multi500">Plusieurs annonces à comparer (séparées par une ligne <code>---</code>) :</label>
+    <textarea id="annonces-multi500" rows="5" maxlength="40000" placeholder="Annonce 1…
+---
+Annonce 2…"></textarea>
     <div class="row" style="flex-wrap:wrap">
       <button id="lm-generate440" type="button" title="Analyse l’annonce, la compare à ton profil et rédige une lettre adaptée">✨ Analyser l’annonce et rédiger la lettre</button>
       <button id="lm-copy440" type="button" disabled>📋 Copier</button>
@@ -602,6 +653,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
       <button class="evo-tool-btn440" id="tool-pitch440" type="button" title="Pitch de 30 secondes + section « À propos » LinkedIn">📣 Pitch 30 s + LinkedIn</button>
       <button class="evo-tool-btn440" id="tool-reco440" type="button" title="Brouillon d’e-mail de demande de lettre de recommandation">🤝 Demande de recommandation</button>
       <button class="evo-tool-btn440" id="tool-bilan440" type="button" title="Compétences acquises avec preuves ; mapping éventuel vers un référentiel (VAE)">🎓 Bilan de compétences / VAE</button>
+      <button class="evo-tool-btn440" id="tool-multi500" type="button" title="Colle plusieurs annonces (séparées par ---) : tableau comparatif + recommandation">🆚 Comparer plusieurs annonces</button>
     </div>
     <div class="row" style="flex-wrap:wrap">
       <div><label for="nego440">Fourchette / infos négociation (optionnel)</label><input id="nego440" type="text" placeholder="ex. 45–50 k€ brut/an, package…"></div>
@@ -1947,7 +1999,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.43';
+const APP_VERSION='5.0.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2171,7 +2223,7 @@ async function checkVersion428(manual){
  const t=$('vertag');
  if(t){ t.textContent='v'+APP_VERSION; t.addEventListener('click',()=>window.open('https://github.com/FFF3347/EAP#versions','_blank','noopener')); }
  const b=$('vercheck'); if(b) b.addEventListener('click',()=>checkVersion428(true));
- try{document.title='Moulinette EAP V'+APP_VERSION;}catch(e){}
+ try{document.title='Assist’RH V'+APP_VERSION;}catch(e){}
  checkVersion428(false);
 })();
 
@@ -2215,7 +2267,7 @@ function clean(t) {
     }).join("\n");
 }
 function detect(name, text) {
-  const n = name.replace(/_/g, " "), head = text.slice(0, 800);
+  const n = name.replace(/[-_]+/g, " "), head = text.slice(0, 800);
   let type = null;
   if (/EAP[ \/-]*EP/i.test(n) || /EAP\/EP/.test(head)) type = "EA+EP";
   else if (/profession|[ -]pro\b|\bEP\b/i.test(n)) type = "EP";
@@ -2225,6 +2277,10 @@ function detect(name, text) {
   else if (/\bCV\b/i.test(n)) type = "CV";
   else if (/\bCERNE\b|contrat d.engagements/i.test(n)) type = "Contrat CERNE";
   else if (/RPCM|\br[eé]cap\b/i.test(n)) type = "Historique RPC";
+  else if (/annonce|offre|poste . pourvoir|vacance/i.test(n)) type = "Annonce";
+  else if (/fiche de poste|fiche poste|job description/i.test(n)) type = "Fiche de poste";
+  else if (/dipl[oô]me|certificat|RNCP/i.test(n)) type = "Diplôme/Certificat";
+  else if (/lettre/i.test(n)) type = "Lettre";
   else if (/Entretien professionnel/i.test(head)) type = "EP";
   else if (/appréciation/i.test(head)) type = "EA";
   if (type === "EA" && /Professionnalisation/i.test(text) && /Appréciation/i.test(text)) type = "EA+EP";
@@ -4078,7 +4134,7 @@ function historyGet(){try{return JSON.parse(localStorage.getItem(V31_HISTORY)||'
 function historySave(items){try{localStorage.setItem(V31_HISTORY,JSON.stringify(items.slice(0,40)));}catch(e){console.warn('Historique non enregistré (stockage navigateur saturé)',e);}}
 function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
 function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION});historySave(items);historyRender();}
-function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Moulinette EAP — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='Moulinette_EAP_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Assist’RH — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AssistRH_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // V3.7 : export Word/PDF configurables installés ci-dessous.
 // Mise à jour non intrusive : ne modifie pas le texte produit par Gemini.
 const observer=new MutationObserver(()=>{updateToc();for(const n of $('thread').querySelectorAll('[data-report-ready="1"]:not([data-sources-done])')){visibleReferences(n);decorateSources(n);}});
@@ -4672,7 +4728,7 @@ window.moulinetteSyncSummary=()=>{syncSummary();window.simpleEapPreview?.(summar
 function summarySection(draft,role,references){
  draft=summaryReviewed410(Object.fromEntries(Object.entries(summaryPay432(draft)).map(([name,text])=>[name,alignPerformance431(text,dossierSignature())])));
  const section=document.createElement('section');section.className='summary-sheet';
- section.innerHTML='<h1>Préparer mon EAP</h1><p class="caption">Vision '+role+' · Moulinette EAP V'+APP_VERSION+'</p>';
+ section.innerHTML='<h1>Préparer mon EAP</h1><p class="caption">Vision '+role+' · Assist’RH V'+APP_VERSION+'</p>';
  for(const [id,label] of summaryFields){
   const text=draft[id];if(!text)continue;
   const h=document.createElement('h2');h.textContent=label;section.append(h);
@@ -4790,7 +4846,7 @@ function cleanAnalysis(item,references){
 }
 function reportFilename(){
  const date=new Date(),stamp=[date.getFullYear(),date.getMonth()+1,date.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
- return 'Moulinette_EAP_V'+APP_VERSION+'_Vision_'+(currentRole==='manager'?'Manager':'Salarié')+'_'+stamp;
+ return 'AssistRH_V'+APP_VERSION+'_Vision_'+(currentRole==='manager'?'Manager':'Salarié')+'_'+stamp;
 }
 function reportHtml(filename,only=false,draft={}){
  const prevView=$v('career-view').value,prevFilter=$v('career-filter').value,prevHidden=$v('visualdashboard').hidden;
@@ -4853,7 +4909,7 @@ function reportHtml(filename,only=false,draft={}){
   $v('visualdashboard').hidden=prevHidden;
  }
  const css='@page{size:A4;margin:15mm}body{font:10.5pt Arial,sans-serif;color:#162b3d;background:white}h1{color:#12577b;font-size:23pt;margin-bottom:8px}h2{color:#12577b;border-bottom:2px solid #a8c5d8;padding-bottom:4px}h3,h4,h5{color:#17688e}h4,h5{font-size:inherit}table{width:100%;border-collapse:collapse;font-size:9pt}td,th{border:1px solid #b8c9d7;padding:5px;text-align:left;vertical-align:top;overflow-wrap:break-word}td:first-child,th:first-child{min-width:45px}th{background:#e7f2f8}thead{display:table-header-group}.report-section{margin:0 0 18px}.message{padding:6px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.caption{font-size:9pt;color:#526779}.report-alert{display:block;color:#873514;font-weight:bold;margin-top:3px}.report-contents{margin-bottom:10px}.report-contents a{display:block;color:#12577b}.print-control{padding:5px 0}svg{display:block;width:100%;max-height:315px}ul{padding-left:22px}p{line-height:1.35}@media print{.print-control{display:none}tr,svg{break-inside:avoid}h1,h2,h3,h4,h5{break-after:avoid}p{orphans:2;widows:2}}';
- const heading='<h1>Moulinette EAP V'+APP_VERSION+' · Vision '+role+'</h1><p>Édité le '+new Date().toLocaleString('fr-FR')+' · '+pick().length+' document(s) sélectionné(s)</p><p class="caption">Aide à la préparation de l’entretien. Les décisions RH relèvent des personnes habilitées.</p>';
+ const heading='<h1>Assist’RH V'+APP_VERSION+' · Vision '+role+'</h1><p>Édité le '+new Date().toLocaleString('fr-FR')+' · '+pick().length+' document(s) sélectionné(s)</p><p class="caption">Aide à la préparation de l’entretien. Les décisions RH relèvent des personnes habilitées.</p>';
  const summaryCss='.summary-sheet p{margin:4px 0;line-height:1.24}.summary-sheet h1{margin:0 0 6px}.summary-sheet h2{font-size:12pt;margin:10px 0 4px;color:#12577b}.summary-sheet .caption{font-size:8.5pt;overflow-wrap:anywhere}@media print{.summary-sheet:not(:last-child){break-after:page}}';
  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+escHtml(filename)+'</title><style>'+css+summaryCss+'</style></head><body>'+cover+(only?'':heading+sections.join(''))+'</body></html>';
 }
@@ -5066,7 +5122,7 @@ body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182
  const pane=node('div');pane.id='eap-work410';
  const header=node('header');header.id='eap-header410';
  const top=node('div','','eap-row410 spread'),roles=node('div','','eap-row410');
- top.append(node('strong','Moulinette EAP'),roles);header.append(top);
+ top.append(node('strong','Assist’RH'),roles);header.append(top);
  for(const [id,label] of [['role-employee','Salarié'],['role-manager','Manager']]){const b=$(id);b.textContent=label;roles.append(b);}
  roles.append(button('Paramètres',()=>settings.showModal()));
  const nav=node('nav','','eap-tabs410');nav.setAttribute('aria-label','Étapes');
@@ -5598,7 +5654,7 @@ body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182
   const welcome=node('dialog');welcome.id='welcome420';welcome.setAttribute('aria-labelledby','welcome-title420');
   const title=node('h1','Chaque parcours a sa propre histoire.');title.id='welcome-title420';
   const enter=button('Commencer',()=>welcome.close(),'primary');
-  welcome.append(node('strong','Moulinette EAP'),title,node('p','Retrouvez les moments qui ont marqué votre parcours, les compétences que vous avez développées et les projets que vous souhaitez aborder en entretien.'),enter);
+  welcome.append(node('strong','Assist’RH'),title,node('p','Retrouvez les moments qui ont marqué votre parcours, les compétences que vous avez développées et les projets que vous souhaitez aborder en entretien.'),enter);
   welcome.addEventListener('close',()=>{writeLocal410('eap-welcome420',true);welcome.remove();});
   document.body.append(welcome);welcome.showModal();
  }
@@ -5748,8 +5804,8 @@ $('key-banner-go').addEventListener('click',()=>{
  },80);
 });
 (function(){
- let t='dossier';try{t=localStorage.getItem(EAP_TAB_KEY)||'dossier';}catch(e){}
- switchTab(['dossier','analyser','reglages'].includes(t)?t:'dossier');
+ let t='accueil';try{t=localStorage.getItem(EAP_TAB_KEY)||'accueil';}catch(e){}
+ switchTab(['accueil','dossier','analyser','evopro','reglages'].includes(t)?t:'accueil');
  window.updateKeyBanner();
  if(geminiKeys439().length&&!modelLoadPromise)modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null);
  const tm=$('topmenu'),tl=$('topmenu-list');
@@ -5933,6 +5989,9 @@ const CMDS432=[
  {label:'✉️ Lettre de motivation depuis une annonce',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const t=$('annonce440');if(t){try{t.scrollIntoView({block:'center'});}catch(e){}t.focus();}}},
  {label:'\U0001FA9E \u00c9valuer mon poste actuel (annonce du poste)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-poste440');if(b)b.click();}},
  {label:'\U0001F4AC Pr\u00e9parer un entretien cibl\u00e9 (annonce)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-sim440');if(b)b.click();}},
+ {label:'\U0001F3E0 Vue 360 (accueil)',hint:'onglet',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');}},
+ {label:'\U0001F4D5 Passeport carrière (PDF imprimable)',hint:'export',run:()=>{if(typeof exportPasseport500==='function')exportPasseport500();}},
+ {label:'\U0001F194 Comparer plusieurs annonces',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-multi500');if(b)b.click();}},
 ];
 let cmdkOpen432=false;
 function openCmdk432(){
@@ -6117,7 +6176,7 @@ async function vaultExport435(){
  const pw=await askPassword435('Mot de passe du coffre (min. 8 caract\u00e8res). Il ne quitte pas cet appareil : note-le ailleurs.');
  if(pw===null)return;
  if(pw.length<8){toast432('Export annul\u00e9 : mot de passe < 8 caract\u00e8res.','err');return;}
- const payload={app:'Moulinette EAP',kind:'coffre',version:APP_VERSION,at:new Date().toISOString(),
+ const payload={app:'Assist’RH',kind:'coffre',version:APP_VERSION,at:new Date().toISOString(),
   docs:docs.map(d=>({name:d.name,type:d.type,year:d.year,alias:d.alias||'',text:d.text||''})),
   settings:{yrs:localStorage.getItem('eap_yrs_auto')||'',facts:localStorage.getItem('eap_facts_auto')||'',alias:localStorage.getItem('eap_alias_auto')||'',profiles:localStorage.getItem('eap_profiles')||'',theme:document.documentElement.dataset.theme||'',prov:sessionStorage.getItem('eap_prov427')||''},
   history:historyGet()};
@@ -6139,7 +6198,7 @@ async function vaultImport435(file){
  if(!file)return;
  if(!(crypto&&crypto.subtle)){toast432('WebCrypto indisponible dans ce contexte.','err');return;}
  let outer;try{outer=JSON.parse(await file.text());}catch(e){toast432('Fichier coffre illisible.','err');return;}
- if(!outer||!outer.salt||!outer.iv||!outer.data){toast432('Ce JSON n\u2019est pas un coffre Moulinette.','err');return;}
+ if(!outer||!outer.salt||!outer.iv||!outer.data){toast432('Ce JSON n\u2019est pas un coffre Assist’RH.','err');return;}
  const pw=await askPassword435('Mot de passe du coffre \u00ab '+esc(file.name)+' \u00bb :');
  if(pw===null)return;
  try{
@@ -6148,7 +6207,7 @@ async function vaultImport435(file){
   const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b64dec435(outer.salt),iterations:120000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64dec435(outer.iv)},aes,b64dec435(outer.data));
   const payload=JSON.parse(dec.decode(plain));
-  if(!payload||payload.app!=='Moulinette EAP')throw new Error('format inattendu');
+  if(!payload||!['Moulinette EAP','Assist’RH'].includes(payload.app))throw new Error('format inattendu');
   let nd=0;
   for(const r of (payload.docs||[])){const d={id:Date.now()+Math.random()+nd,name:r.name,type:r.type||'Document',year:r.year||'',alias:r.alias||'',text:r.text||'',pdfFile:null,short:(r.text||'').length<400,unsure:!r.year};docs.push(d);saveDocToIdb435(d);nd++;}
   const st=payload.settings||{};
@@ -6290,9 +6349,9 @@ function exportAll439(){
   const viz=$('visualdashboard');const vizHtml=viz?viz.outerHTML:'';
   const fiche=$('summary-editor');const ficheHtml=fiche?fiche.outerHTML:'';
   const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h1,h3{color:#047857}.msg{margin-bottom:18px;border-bottom:1px solid #ddd;padding-bottom:10px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}@media print{.kbar439,.bar,.prog,.top{display:none}}';
-  const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Moulinette EAP \u2014 dossier complet</title><style>'+css+'</style></head><body><h1>Moulinette EAP \u2014 dossier complet (v'+APP_VERSION+', '+new Date().toLocaleDateString('fr-FR')+')</h1>'+ficheHtml+msgs+vizHtml+'</body></html>';
+  const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Assist’RH \u2014 passeport carrière</title><style>'+css+'</style></head><body><h1>Assist’RH \u2014 passeport carrière (v'+APP_VERSION+', '+new Date().toLocaleDateString('fr-FR')+')</h1>'+ficheHtml+msgs+vizHtml+'</body></html>';
   const blob=new Blob(['\ufeff',html],{type:'text/html;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Moulinette_EAP_dossier_'+new Date().toISOString().slice(0,10)+'.html';a.click();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AssistRH_dossier_'+new Date().toISOString().slice(0,10)+'.html';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   toast432('Export OK : .doc + .html t\u00e9l\u00e9charg\u00e9s. Pour le PDF : bouton \U0001F4C4 PDF (aper\u00e7u imprimable).');
  }catch(e){toast432('Export HTML impossible : '+e.message,'err');}
@@ -6418,7 +6477,7 @@ function evo440Dock(){
   screen.append(pane);pane.dataset.docked440='1';pane.hidden=false;
   let tab=nav.querySelector('button[data-evo440]');
   if(!tab){
-   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='Évolution pro';
+   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='\U0001F680 Mobilité & vitrine';
    tab.addEventListener('click',()=>{
     pane.hidden=false;
     work.querySelectorAll(':scope > section').forEach(s=>{s.hidden=s.id!==EVO440_SCREEN;});
@@ -6487,7 +6546,8 @@ async function runEvo440Tool(key){
  const tool=EVO440_TOOLS[key];if(!tool)return;
  const st=$('tool-status440');
  if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
- if(tool.annonce&&!($('annonce440').value||'').trim()){st.textContent='Colle d’abord l’annonce dans le champ ci-dessus.';$('annonce440').focus();return;}
+ const src0=tool.champ?$(tool.champ):$('annonce440');
+ if(tool.annonce&&!((src0&&src0.value)||'').trim()){st.textContent='Colle d’abord l’annonce dans le champ ci-dessus.';if(src0)src0.focus();return;}
  if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API Gemini — onglet Réglages.';gotoReglages433();return;}
  if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();
@@ -6495,7 +6555,7 @@ async function runEvo440Tool(key){
  st.textContent='Relevés du dossier en cours…';
  try{
   const evidence=await deepEvidence(EVO440_EVIDENCE_Q,p=>{st.textContent='Relevés… '+p;});
-  const annonce=($('annonce440').value||'').trim();
+  const src=tool.champ?$(tool.champ):$('annonce440');const annonce=((src&&src.value)||'').trim();
   const facts=anon($('facts').value||'');
   const x={nego:$('nego440').value||'',reco:$('reco440').value||'',vae:$('vae440').value||''};
   st.textContent='Génération « '+tool.titre+' » par l’IA en cours…';
@@ -6517,6 +6577,134 @@ try{$('tool-dl440').addEventListener('click',()=>{const t=(EVO440.tool&&EVO440.t
 /* v4.3.43 (audit F4) : erreurs globales consignées dans la console (le diagnostic les lit) */
 window.addEventListener('error',e=>{try{console.error('[EAP]',e.message,e.filename,e.lineno);}catch(_){}});
 window.addEventListener('unhandledrejection',e=>{try{console.error('[EAP] rejet non géré :',e.reason);}catch(_){}});
+</script>
+
+<style>
+/* v5.0.0 Assist’RH : Vue 360 (accueil) */
+#sec-piliers500 .row button{text-align:left}
+#ech-list500{list-style:none;padding-left:0;margin:8px 0}
+#ech-list500 li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+#ech-list500 li button{padding:2px 8px}
+#sec-identite500 input,#sec-echeances500 input{min-width:160px;max-width:100%}
+</style>
+<script>
+/* ================= v5.0.0 « Assist’RH » : Vue 360 (accueil), échéances, passeport carrière, comparatif multi-annonces ================= */
+const ID_KEY500='assitrh_identite500', ECH_KEY500='assitrh_echeances500', NOTIF_KEY500='assitrh_notif500';
+function loadIdentite500(){try{return JSON.parse(localStorage.getItem(ID_KEY500)||'{}')||{};}catch(e){return{};}}
+function saveIdentite500(){try{const o={};for(const k of ['poste','employeur','gfnr','anciennete','rem']){const el=$('id-'+k+'500');o[k]=el?el.value:'';}localStorage.setItem(ID_KEY500,JSON.stringify(o));}catch(e){}}
+function fillIdentite500(){const o=loadIdentite500();for(const k of ['poste','employeur','gfnr','anciennete','rem']){const el=$('id-'+k+'500');if(el)el.value=o[k]||'';}}
+function loadEcheances500(){try{const l=JSON.parse(localStorage.getItem(ECH_KEY500)||'[]');return Array.isArray(l)?l:[];}catch(e){return[];}}
+function saveEcheances500(l){try{localStorage.setItem(ECH_KEY500,JSON.stringify(l.slice(0,60)));}catch(e){}}
+function renderEcheances500(){
+ const ul=$('ech-list500');if(!ul)return;
+ const list=loadEcheances500().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ ul.replaceChildren();
+ const today=new Date();today.setHours(0,0,0,0);
+ let next=null;
+ for(const e of list){
+  const li=document.createElement('li');
+  const d=e.date?new Date(e.date+'T00:00:00'):null;
+  const j=d?Math.round((d-today)/86400000):null;
+  if(d&&!next&&d>=today)next=e;
+  li.textContent=(e.libelle||'(sans libellé)')+' — '+String(e.date||'?')+(j==null?'':' · J'+(j>=0?'-'+j:'+'+(-j)));
+  if(d&&j<0)li.style.color='var(--flag)';
+  const del=document.createElement('button');del.type='button';del.textContent='✕';del.title='Supprimer cette échéance';
+  del.addEventListener('click',()=>{saveEcheances500(loadEcheances500().filter(x=>x!==e));renderEcheances500();});
+  li.appendChild(del);
+  ul.appendChild(li);
+ }
+ const st=$('ech-status500');if(st)st.textContent=list.length?('Prochaine échéance : '+(next?(next.libelle+' ('+next.date+')'):'passée')):('Aucune échéance — ajoute-en une ci-dessus.');
+}
+function notifEcheances500(){
+ try{
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const soon=loadEcheances500().filter(e=>e.date).filter(e=>{const d=new Date(e.date+'T00:00:00');return d>=today&&d-today<=7*86400000;});
+  for(const e of soon.slice(0,5))new Notification('Assist’RH — échéance proche',{body:(e.libelle||'')+' — '+e.date});
+ }catch(e){}
+}
+function exportPasseport500(){
+ try{
+  const id=loadIdentite500();
+  const idRows=['poste','employeur','gfnr','anciennete','rem'].filter(k=>id[k]).map(k=>'<tr><th>'+k+'</th><td>'+esc(id[k])+'</td></tr>').join('');
+  const docRows=(docs||[]).map(d=>'<tr><td>'+esc(d.name)+'</td><td>'+esc(d.type||'—')+'</td><td>'+esc(String(d.year||'—'))+'</td></tr>').join('');
+  const hist=historyGet().map(h=>'<li>'+new Date(h.date).toLocaleString('fr-FR')+' — <b>'+esc(h.label)+'</b></li>').join('');
+  const ech=loadEcheances500().map(e=>'<li>'+esc(e.libelle||'')+' — '+esc(e.date||'')+'</li>').join('');
+  const cv=(window.EVO440&&EVO440.cv)?'<h2>CV généré</h2><pre>'+esc(EVO440.cv)+'</pre>':'';
+  const lm=(window.EVO440&&EVO440.lm)?'<h2>Lettre de motivation générée</h2><pre>'+esc(EVO440.lm)+'</pre>':'';
+  const html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Assist’RH — Passeport carrière</title><style>body{font-family:Arial,sans-serif;color:#222;font-size:11pt;max-width:820px;margin:24px auto}h1,h2{color:#12577b}h2{border-bottom:1px solid #bbb;margin-top:18px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:4px 8px;text-align:left}pre{white-space:pre-wrap;background:#f6f6f6;padding:10px;border:1px solid #ddd}.foot{color:#777;font-size:9pt}</style></head><body>'+
+   '<h1>Assist’RH — Passeport carrière</h1><p>Généré le '+new Date().toLocaleString('fr-FR')+' · v'+APP_VERSION+' · 100 % local, sans compte</p>'+
+   '<h2>Carte d’identité pro</h2><table>'+(idRows||'<tr><td colspan="2">Renseigne-la dans la Vue 360.</td></tr>')+'</table>'+
+   '<h2>Documents ('+(docs||[]).length+')</h2><table><tr><th>Fichier</th><th>Type</th><th>Année</th></tr>'+(docRows||'<tr><td colspan="3">Aucun document chargé.</td></tr>')+'</table>'+
+   '<h2>Historique des analyses</h2><ul>'+(hist||'<li>Aucune analyse enregistrée.</li>')+'</ul>'+
+   cv+lm+
+   '<h2>Échéances</h2><ul>'+(ech||'<li>Aucune.</li>')+'</ul>'+
+   '<p class="foot">Données personnelles : ce passeport ne quitte pas ton appareil (impression locale).</p></body></html>';
+  const w=window.open('','_blank');
+  if(!w){toast432('Autorise les pop-ups pour l’aperçu d’impression.','err');return;}
+  w.document.open();w.document.write(html);w.document.close();
+  setTimeout(()=>{try{w.focus();w.print();}catch(e){}},400);
+  toast432('Passeport ouvert dans un onglet — « Enregistrer au format PDF » dans la boîte d’impression.');
+ }catch(e){toast432('Passeport impossible : '+friendly(e),'err');}
+}
+/* ---- dock de la Vue 360 en mode Assistant (onglet de .eap-tabs410) ---- */
+const K360_SCREEN500='assitrh-accueil500-screen';
+function k360Dock500(){
+ const aside=$('sidebar'),pane=document.querySelector('.tabpane[data-tabpane="accueil"]');
+ const work=$('eap-work410'),nav=document.querySelector('.eap-tabs410');
+ if(!aside||!pane||!work||!nav)return;
+ if(document.body.classList.contains('eap410')){
+  if(pane.dataset.docked500==='1')return;
+  let screen=document.getElementById(K360_SCREEN500);
+  if(!screen){screen=document.createElement('section');screen.id=K360_SCREEN500;screen.hidden=true;
+   const h=document.createElement('h1');h.className='flow-title';h.textContent='🏠 Vue 360';screen.append(h);work.insertBefore(screen,work.firstChild);}
+  screen.append(pane);pane.dataset.docked500='1';pane.hidden=false;
+  let tab=nav.querySelector('button[data-k360]');
+  if(!tab){
+   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-k360','1');tab.textContent='🏠 Vue 360';
+   tab.addEventListener('click',()=>{
+    pane.hidden=false;
+    work.querySelectorAll(':scope > section').forEach(s=>{s.hidden=s.id!==K360_SCREEN500;});
+    nav.querySelectorAll('button').forEach(x=>{if(x!==tab)x.removeAttribute('aria-current');});
+    tab.setAttribute('aria-current','step');
+   });
+   nav.insertBefore(tab,nav.firstChild);
+  }
+  nav.querySelectorAll('button').forEach(x=>{if(x!==tab&&!x.dataset.k360hook){x.dataset.k360hook='1';x.addEventListener('click',()=>{const s=document.getElementById(K360_SCREEN500);if(s)s.hidden=true;});}});
+ }else if(pane.dataset.docked500==='1'){
+  pane.dataset.docked500='';aside.append(pane);
+  const screen=document.getElementById(K360_SCREEN500);if(screen)screen.remove();
+  const tab=nav.querySelector('button[data-k360]');if(tab)tab.remove();
+  try{const cur=document.querySelector('.tabs [aria-pressed="true"]');const t=cur?cur.dataset.tab:'accueil';pane.hidden=(t!=='accueil');switchTab(t);}catch(e){}
+ }
+}
+function k360GoAccueil500(){
+ if(document.body.classList.contains('eap410')){k360Dock500();const t=document.querySelector('.eap-tabs410 button[data-k360]');if(t)t.click();}
+ else{try{switchTab('accueil');}catch(e){}}
+}
+/* ---- comparatif multi-annonces (outil n°10) ---- */
+try{
+ EVO440_TOOLS.multi={titre:'Comparatif multi-annonces',annonce:true,champ:'annonces-multi500',build:(a,e,f)=>
+  'Tu reçois plusieurs ANNONCES d’emploi séparées par des lignes « --- », et le PROFIL d’un candidat (relevés du dossier).\n\nANNONCES :\n'+a+'\n\nPROFIL (relevés) :\n'+e+'\n\nPRÉCISIONS :\n'+f+'\n\nProduis : 1) un tableau comparatif (poste, missions clés, compétences requises, avantages mentionnés, adéquation avec le profil : couvert / partiel / écart) ; 2) un score d’adéquation sur 10 par annonce, justifié ; 3) une recommandation : quelle annonce candidater en priorité et pourquoi. Aucun fait inventé.'};
+ $('tool-multi500').addEventListener('click',()=>runEvo440Tool('multi'));
+}catch(e){}
+/* ---- câblage Vue 360 ---- */
+for(const k of ['poste','employeur','gfnr','anciennete','rem']){try{$('id-'+k+'500').addEventListener('input',saveIdentite500);}catch(e){}}
+const PIL500={
+ 'pilier-eap500':()=>{try{switchTab('dossier');}catch(e){}},
+ 'pilier-poste500':()=>{if(typeof evo440Go440==='function')evo440Go440();else{try{switchTab('evopro');}catch(e){}}const b=$('tool-poste440');if(b)b.click();},
+ 'pilier-mobilite500':()=>{if(typeof evo440Go440==='function')evo440Go440();else{try{switchTab('evopro');}catch(e){}}},
+ 'pilier-formation500':()=>{if(typeof evo440Go440==='function')evo440Go440();else{try{switchTab('evopro');}catch(e){}}const b=$('tool-form440');if(b)b.click();},
+ 'pilier-vitrine500':()=>{if(typeof evo440Go440==='function')evo440Go440();else{try{switchTab('evopro');}catch(e){}}const b=$('tool-pitch440');if(b)b.click();},
+ 'pilier-coffre500':()=>{try{gotoReglages433();}catch(e){}}
+};
+for(const id of Object.keys(PIL500)){try{$(id).addEventListener('click',PIL500[id]);}catch(e){}}
+try{$('ech-add500').addEventListener('click',()=>{const l=($('ech-libelle500').value||'').trim(),d=$('ech-date500').value;if(!l||!d){const st=$('ech-status500');if(st)st.textContent='Indique un libellé et une date.';return;}const list=loadEcheances500();list.push({libelle:l,date:d});saveEcheances500(list);$('ech-libelle500').value='';renderEcheances500();notifEcheances500();});}catch(e){}
+try{$('ech-notif500').addEventListener('click',async()=>{try{if(!('Notification' in window)){toast432('Notifications non disponibles ici.','err');return;}const p=await Notification.requestPermission();try{localStorage.setItem(NOTIF_KEY500,p==='granted'?'1':'0');}catch(e){}if(p==='granted'){toast432('Rappels activés (échéances à moins de 7 jours).');notifEcheances500();}else toast432('Rappels refusés — restent désactivés.','err');}catch(e){toast432('Rappels indisponibles : '+friendly(e),'err');}});}catch(e){}
+try{$('passeport500').addEventListener('click',exportPasseport500);}catch(e){}
+try{$('assistant-switch420').addEventListener('click',()=>setTimeout(k360Dock500,0));}catch(e){}
+fillIdentite500();renderEcheances500();k360Dock500();
+try{if(localStorage.getItem(NOTIF_KEY500)==='1')notifEcheances500();}catch(e){}
 </script>
 
 </body>

@@ -4,7 +4,7 @@ const path = require('path');
 const os = require('os');
 
 const root = path.join(__dirname, '..');
-const appFile = fs.readdirSync(root).find(f => /^LH82SdlM-.*\.html$/.test(f));
+const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssitRH)-[\w.-]+\.html$/.test(f));
 const appUrl = '/' + appFile;
 
 test.beforeEach(async ({ page }) => {
@@ -20,7 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('chargement : titre, tag de version, bannière clé absente', async ({ page }) => {
-  await expect(page).toHaveTitle(/Moulinette EAP V\d+\.\d+\.\d+/);
+  await expect(page).toHaveTitle(/Assist’RH V\d+\.\d+\.\d+/);
   await expect(page.locator('#vertag')).toHaveText(/^v\d+\.\d+\.\d+$/);
   await expect(page.locator('#key-banner')).toBeVisible();
   await expect(page.locator('#key-banner')).toContainText('Gemini');
@@ -42,6 +42,7 @@ test('palette Ctrl+K (>= 20 commandes) puis Échap ferme', async ({ page }) => {
 });
 
 test('import d\'un document texte synthétique + persistance IndexedDB au rechargement (#18)', async ({ page }) => {
+  await page.locator('.tabs [data-tab="dossier"]').click();
   const tmp = path.join(os.tmpdir(), 'e2e-ep-2024.txt');
   fs.writeFileSync(tmp, 'EP 2024 — Entretien professionnel\nDate de l\'entretien : 12/03/2024.\nPoste : fixture E2E Playwright. Réalisations : test automatisé.\n', 'utf8');
   await page.setInputFiles('#dfile', tmp);
@@ -53,6 +54,7 @@ test('import d\'un document texte synthétique + persistance IndexedDB au rechar
 });
 
 test('onglet Dossier : bouton « Vider le dossier » + import dossier (#22)', async ({ page }) => {
+  await page.locator('.tabs [data-tab="dossier"]').click();
   await expect(page.locator('#docs-clear435')).toBeVisible();
   await expect(page.locator('#quickfolder')).toBeVisible();
   await expect(page.locator('#dfolder')).toBeAttached();
@@ -121,7 +123,7 @@ test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async 
   await expect(page.locator('#lm-status440')).toContainText('annonce');
   // boîte à outils v4.3.41 : 9 boutons, zone de résultat, outil « poste actuel » sans annonce -> message d'aide
   await expect(page.locator('#sec-tools440')).toBeVisible();
-  await expect(page.locator('.evo-tool-btn440')).toHaveCount(9);
+  await expect(page.locator('.evo-tool-btn440')).toHaveCount(10);
   await expect(page.locator('#tool-poste440')).toBeVisible();
   await expect(page.locator('#tool-out440')).toBeVisible();
   await page.locator('#tool-poste440').click();
@@ -154,6 +156,7 @@ test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (
   await page.addInitScript(() => { try { localStorage.setItem('eap-assistant420', 'true'); } catch (e) {} });
   await page.reload();
   await expect(page.locator('.eap-tabs410')).toBeVisible();
+  await expect(page.locator('.eap-tabs410 button[data-k360]')).toBeVisible();
   const tab = page.locator('.eap-tabs410 button[data-evo440]');
   await expect(tab).toBeVisible();
   await tab.click();
@@ -165,4 +168,22 @@ test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (
   await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeAttached();
   await page.locator('.tabs [data-tab="evopro"]').click();
   await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+});
+
+test('Vue 360 (accueil par défaut, v5.0.0) : piliers, échéances, passeport, nouveaux types', async ({ page }) => {
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  await expect(page.locator('#sec-piliers500')).toBeVisible();
+  await expect(page.locator('#pilier-mobilite500')).toBeVisible();
+  await expect(page.locator('#passeport500')).toBeVisible();
+  await page.locator('#ech-libelle500').fill('EAP 2026');
+  await page.locator('#ech-date500').fill('2026-03-15');
+  await page.locator('#ech-add500').click();
+  await expect(page.locator('#ech-list500 li')).toHaveCount(1);
+  await expect(page.locator('#ech-list500 li').first()).toContainText('EAP 2026');
+  await page.locator('#ech-list500 li button').first().click();
+  await expect(page.locator('#ech-list500 li')).toHaveCount(0);
+  const opts = await page.locator('#dtype option').allTextContents();
+  expect(opts).toContain('Annonce');
+  expect(opts).toContain('Fiche de poste');
+  expect(opts).toContain('Diplôme/Certificat');
 });
