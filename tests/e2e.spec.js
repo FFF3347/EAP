@@ -208,6 +208,7 @@ test('v5.1.0 : progression GF/NR, échéances auto, snapshots, brief, outil mail
   fs.writeFileSync(tmp, 'Historique RPC\n2021 : GF 4 - NR 280\n2022 : GF 4 - NR 300\n2023 : GF 5 - NR 320\nDate de l\'entretien annuel : 12/03/2026\n', 'utf8');
   await page.setInputFiles('#dfile', tmp);
   await page.reload();
+  await page.locator('.tabs [data-tab="accueil"]').click();
   await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
   await expect(page.locator('#prog-chart510 svg')).toBeAttached();
   await expect(page.locator('#brief510')).toBeVisible();
