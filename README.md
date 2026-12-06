@@ -1,13 +1,15 @@
-# EAP — Moulinette EAP
+# Assist’RH (ex-Moulinette EAP)
 
 Application web **mono-fichier** (HTML autonome) pour préparer l'entretien annuel
 (EA/EP) à partir d'un dossier documentaire : CV, entretiens, fiche C01, PIF,
 contrat CERNE, historique RPC… Analyse par **Google Gemini**, rapports structurés,
 visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 
+> **v5.0.0 — Assist’RH** : la vision 360° de ta carrière (EAP, poste actuel, mobilité, formation, vitrine pro), toujours 100 % local, sans compte.
+
 ## Lancer
 
-- **Ouvrir directement le fichier** `LH82SdlM-*.html` dans un navigateur (double-clic,
+- **Ouvrir directement le fichier** `AssitRH-*.html` dans un navigateur (double-clic,
   `file://`) : aucune installation, aucun serveur local requis (le moteur est Gemini,
   en ligne, avec ta clé API).
 
@@ -247,3 +249,15 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **F4** : gestionnaires globaux `error` / `unhandledrejection` (console `[EAP]`) ;
   - **F5/F8** : nouveau test E2E **mode Assistant ON (défaut)** : 4e onglet « Évolution pro » docké, bascule ON/OFF ;
   - **F6/F7** : messages PDF/Word/Excel plus explicites quand une bibliothèque CDN est encore en chargement.
+- v5.0.0 **Assist’RH** (rebrand + vision 360°, « tout d’un coup ») :
+  - produit renommé **Assist’RH** (fichier `AssitRH-v5_0_0.html`) : titre, accueil, exports, coffre (rétrocompatible), flyer ;
+  - nouvel onglet d’accueil **🏠 Vue 360** (par défaut, aussi docké en mode Assistant) : carte d’identité pro (poste,
+    employeur, GF/NR, ancienneté, rémunération — locale), 5 piliers en raccourcis, **échéances** avec compte à rebours
+    + rappels navigateur opt-in, **passeport carrière PDF** (impression locale : identité + documents + historique + CV/lettre + échéances) ;
+  - nouveaux types de documents : **fiche de poste, annonce, diplôme/certificat, lettre, autre** (+ détection auto) ;
+  - onglet « Évolution pro » renommé **🚀 Mobilité & vitrine** ; 10e outil **🆚 comparer plusieurs annonces** (séparées par `---`) ;
+  - 3 commandes palette de plus (CMDS432 → 35) : Vue 360, passeport, comparatif.
+- v5.0.1 : mode **📊 auto-évaluation inspiré GPEC** (onglet Mobilité & vitrine) : **10 métiers** (intérêt /5) +
+  **10 compétences transverses extraites de la fiche de poste actuelle** (bouton d’extraction JSON, niveaux requis 1–4),
+  auto-évaluation persistée (1–4), **radar requis vs auto-évalué**, et **bilan GPEC** (tableau des écarts,
+  points forts, top 3 métiers recommandés, plan d’action 6–12 mois, alertes écart ≥ 2) + commande palette (CMDS432 → 36).
