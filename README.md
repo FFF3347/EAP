@@ -261,3 +261,11 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   **10 compétences transverses extraites de la fiche de poste actuelle** (bouton d’extraction JSON, niveaux requis 1–4),
   auto-évaluation persistée (1–4), **radar requis vs auto-évalué**, et **bilan GPEC** (tableau des écarts,
   points forts, top 3 métiers recommandés, plan d’action 6–12 mois, alertes écart ≥ 2) + commande palette (CMDS432 → 36).
+- v5.1.0 (suggestions retenues 2/3/4/5/7/8) :
+  - **📈 courbe de progression GF/NR** dans la Vue 360, extraite localement de l’historique RPC / C01 / CERNE (SVG, aucune donnée envoyée) ;
+  - **🔔 échéances auto-détectées** dans les documents chargés (regex local : entretiens, renouvellements, visites…) pré-remplies dans « Mes échéances » ;
+  - **📬 11e outil « Répondre à un e-mail RH »** : coller le mail → brouillon de réponse (2 variantes, appuyé sur le dossier, alerte prudence données sensibles) ;
+  - **⚖️ comparatif multi-annonces pondéré** : critères + poids éditables (`critère | poids %`), scores par critère, total /100, classement, recommandation ;
+  - **📸 snapshots du dossier** (IndexedDB, store `snapshots` v3) : snapshot auto avant chaque « Tout analyser » + manuel, liste/restauration/suppression, 10 max ;
+  - **📋 brief carrière 1 page** (Vue 360 + palette) : poste, progression, écarts GPEC, échéances, derniers rapports, 3 prochains pas — modifiable, exportable, repris dans le **passeport carrière** ;
+  - palette → 38 commandes.
