@@ -123,7 +123,7 @@ test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async 
   await expect(page.locator('#lm-status440')).toContainText('annonce');
   // boîte à outils v4.3.41 : 9 boutons, zone de résultat, outil « poste actuel » sans annonce -> message d'aide
   await expect(page.locator('#sec-tools440')).toBeVisible();
-  await expect(page.locator('.evo-tool-btn440')).toHaveCount(10);
+  await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
   await expect(page.locator('#tool-poste440')).toBeVisible();
   await expect(page.locator('#tool-out440')).toBeVisible();
   await page.locator('#tool-poste440').click();
@@ -200,4 +200,32 @@ test('auto-évaluation GPEC (v5.0.1) : grille 10 compétences + 10 métiers, per
   await expect(page.locator('.ae-comp-row501 select.ae-auto501').first()).toHaveValue('4');
   await page.locator('#ae-load501').click();
   await expect(page.locator('#ae-status501')).toContainText('fiche de poste');
+});
+
+test('v5.1.0 : progression GF/NR, échéances auto, snapshots, brief, outil mail RH', async ({ page }) => {
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const tmp = path.join(os.tmpdir(), 'e2e-recap-rpc.txt');
+  fs.writeFileSync(tmp, 'Historique RPC\n2021 : GF 4 - NR 280\n2022 : GF 4 - NR 300\n2023 : GF 5 - NR 320\nDate de l\'entretien annuel : 12/03/2026\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  // attendre que l ecriture IndexedDB (async, fire-and-forget dans l app) soit commitee avant le reload
+  await page.waitForFunction(() => new Promise(res => {
+    try {
+      const r = indexedDB.open('moulinette-eap-index-v2', 3);
+      r.onsuccess = () => { const db = r.result; const q = db.transaction('docs', 'readonly').objectStore('docs').count(); q.onsuccess = () => { db.close(); res(q.result >= 1); }; q.onerror = () => { db.close(); res(false); }; };
+      r.onerror = () => res(false);
+    } catch (e) { res(false); }
+  }));
+  await page.reload();
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  await expect(page.locator('#prog-chart510 svg')).toBeAttached();
+  await expect(page.locator('#brief510')).toBeVisible();
+  await page.locator('#ech-auto510').click();
+  await expect(page.locator('#ech-list500 li').first()).toContainText('2026');
+  await page.locator('#snap510').click();
+  await expect(page.locator('#snap-list510 li')).toHaveCount(1);
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('#tool-mail510')).toBeVisible();
+  await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
 });
