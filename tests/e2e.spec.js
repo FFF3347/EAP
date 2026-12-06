@@ -207,6 +207,15 @@ test('v5.1.0 : progression GF/NR, échéances auto, snapshots, brief, outil mail
   const tmp = path.join(os.tmpdir(), 'e2e-recap-rpc.txt');
   fs.writeFileSync(tmp, 'Historique RPC\n2021 : GF 4 - NR 280\n2022 : GF 4 - NR 300\n2023 : GF 5 - NR 320\nDate de l\'entretien annuel : 12/03/2026\n', 'utf8');
   await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  // attendre que l ecriture IndexedDB (async, fire-and-forget dans l app) soit commitee avant le reload
+  await page.waitForFunction(() => new Promise(res => {
+    try {
+      const r = indexedDB.open('moulinette-eap-index-v2', 3);
+      r.onsuccess = () => { const db = r.result; const q = db.transaction('docs', 'readonly').objectStore('docs').count(); q.onsuccess = () => { db.close(); res(q.result >= 1); }; q.onerror = () => { db.close(); res(false); }; };
+      r.onerror = () => res(false);
+    } catch (e) { res(false); }
+  }));
   await page.reload();
   await page.locator('.tabs [data-tab="accueil"]').click();
   await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
