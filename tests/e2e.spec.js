@@ -128,6 +128,14 @@ test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async 
   await expect(page.locator('#tool-status440')).toContainText('annonce');
 });
 
+test('v4.3.42 : le contexte annonce du simulateur suit le champ en direct', async ({ page }) => {
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await page.locator('#annonce440').fill('ANNONCE TEST 4242');
+  expect(await page.evaluate(() => window.evo440SimContext)).toBe('ANNONCE TEST 4242');
+  await page.locator('#annonce440').fill('');
+  expect(await page.evaluate(() => window.evo440SimContext || '')).toBe('');
+});
+
 test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {
   const tmp = path.join(os.tmpdir(), 'e2e-horsligne.txt');
   fs.writeFileSync(tmp, 'CV 2023 — CV fixture\nPoste visé : test. Compétences : E2E.\n', 'utf8');
@@ -138,4 +146,23 @@ test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {
   await page.locator('#cmdk-list432 .cmdk-item').first().click();
   await expect(page.locator('#cmdk432')).toBeHidden();
   await expect(page.locator('#thread .msg').last()).toContainText('BROUILLON HORS-LIGNE');
+});
+
+
+test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (v4.3.43, audit F5/F8)', async ({ page }) => {
+  // init script enregistré APRÈS celui du beforeEach -> il gagne (assistant ON)
+  await page.addInitScript(() => { try { localStorage.setItem('eap-assistant420', 'true'); } catch (e) {} });
+  await page.reload();
+  await expect(page.locator('.eap-tabs410')).toBeVisible();
+  const tab = page.locator('.eap-tabs410 button[data-evo440]');
+  await expect(tab).toBeVisible();
+  await tab.click();
+  await expect(page.locator('#eap-evopro-screen440')).toBeVisible();
+  await expect(page.locator('#cv-generate440')).toBeVisible();
+  await expect(page.locator('#tool-poste440')).toBeVisible();
+  // bascule OFF : le panneau revient dans la sidebar classique et l'onglet fonctionne
+  await page.locator('#assistant-switch420').click();
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeAttached();
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
 });

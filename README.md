@@ -233,3 +233,17 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - 💰 négociation salariale (scénarios, objections anticipées), 📣 pitch 30 s + LinkedIn,
   - 🤝 demande de lettre de recommandation (2 variantes), 🎓 bilan de compétences / VAE (mapping référentiel + preuves) ;
   - champs optionnels : fourchette visée, destinataire de la reco, diplôme/référentiel visé ; 2 commandes palette de plus.
+- v4.3.42 : **correctif** — l’annonce transmise au simulateur d’entretien (`window.evo440SimContext`) est désormais
+  relue **en direct** dans le champ « annonce » de l’onglet Évolution pro à chaque question : champ vidé = aucune
+  annonce envoyée à Gemini, et plus besoin de recharger la page après un changement de dossier ou de poste
+  (l’ancienne annonce ne pouvait plus partir avec le nouveau dossier).
+- v4.3.43 : **audit de fiabilité** (rapport : `AUDIT-fiabilite-v4_3_42.md`) — correctifs F1 à F8 :
+  - **F1** : hash SHA-256 avec **fallback FNV local** (`sha256Hex`) quand `crypto.subtle` est indisponible
+    (contexte non sécurisé `http://IP-LAN`) : indexation, relevés d'analyse, cache OCR continuent de fonctionner
+    + nouvelle entrée FAQ (ouvrir en `http://localhost` plutôt que par l'IP) ;
+  - **F2** : `sigTimeout443` / `sigAny443` — fallbacks compatibles vieux navigateurs pour `AbortSignal.timeout/any`
+    (4 appels corrigés : Gemini, check version GitHub, diagnostic) ;
+  - **F3** : plafond de 80 messages dans le fil (le DOM ne grossit plus indéfiniment) ;
+  - **F4** : gestionnaires globaux `error` / `unhandledrejection` (console `[EAP]`) ;
+  - **F5/F8** : nouveau test E2E **mode Assistant ON (défaut)** : 4e onglet « Évolution pro » docké, bascule ON/OFF ;
+  - **F6/F7** : messages PDF/Word/Excel plus explicites quand une bibliothèque CDN est encore en chargement.
