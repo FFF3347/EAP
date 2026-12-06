@@ -147,3 +147,22 @@ test('brouillon hors-ligne local depuis la palette (#20)', async ({ page }) => {
   await expect(page.locator('#cmdk432')).toBeHidden();
   await expect(page.locator('#thread .msg').last()).toContainText('BROUILLON HORS-LIGNE');
 });
+
+
+test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (v4.3.43, audit F5/F8)', async ({ page }) => {
+  // init script enregistré APRÈS celui du beforeEach -> il gagne (assistant ON)
+  await page.addInitScript(() => { try { localStorage.setItem('eap-assistant420', 'true'); } catch (e) {} });
+  await page.reload();
+  await expect(page.locator('.eap-tabs410')).toBeVisible();
+  const tab = page.locator('.eap-tabs410 button[data-evo440]');
+  await expect(tab).toBeVisible();
+  await tab.click();
+  await expect(page.locator('#eap-evopro-screen440')).toBeVisible();
+  await expect(page.locator('#cv-generate440')).toBeVisible();
+  await expect(page.locator('#tool-poste440')).toBeVisible();
+  // bascule OFF : le panneau revient dans la sidebar classique et l'onglet fonctionne
+  await page.locator('#assistant-switch420').click();
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeAttached();
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+});

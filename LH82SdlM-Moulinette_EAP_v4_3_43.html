@@ -503,6 +503,7 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
         <details class="faq-item"><summary>Rapport partiel / analyse interrompue</summary><p>Onglet Analyser → « ↻ Reprendre les analyses interrompues » : seuls les chapitres manquants sont rejoués.</p></details>
         <details class="faq-item"><summary>La fiche A4 est en erreur</summary><p>Regénère-la (« Proposer la fiche avec Gemini ») et vérifie qu’un identifiant valide est renseigné. Tu peux aussi la remplir à la main (dépliable « Modifier la fiche A4 »).</p></details>
         <details class="faq-item"><summary>Rien ne répond / erreur réseau depuis le fichier ouvert en double-clic (file://)</summary><p>Certains navigateurs bloquent les appels cross-origin en <code>file://</code>. Solution : lance un petit serveur local dans le dossier de l’app (<code>python -m http.server 8000</code>) puis ouvre <code>http://localhost:8000/…</code>. Sinon, vérifie la connexion.</p></details>
+        <details class="faq-item"><summary>J'ouvre l'app par l'IP du réseau (http://192.168…) : indexation, analyses, coffre ou OCR bloqués</summary><p>Ces fonctions exigent un <b>contexte sécurisé</b> (WebCrypto). Depuis la même machine, ouvre plutôt <code>http://localhost:8000/…</code> (ou <code>https://…</code>) après <code>python -m http.server 8000</code>. Le diagnostic (Réglages → Diagnostiquer) affiche alors « WebCrypto : oui » ; sinon « NON (contexte non sécurisé ?) ». Depuis v4.3.43, l'indexation et les relevés continuent avec un hash local de secours, mais le coffre chiffré reste indisponible hors contexte sécurisé.</p></details>
         <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
         <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
         <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (utilise automatiquement un éventuel token GitHub déjà enregistré sur cet appareil ; plus de champ dédié dans les réglages).</p></details>
@@ -1326,7 +1327,7 @@ function disposeC01Pdf437(pdf){
  if(pdf)Promise.resolve().then(()=>pdf.destroy()).catch(()=>{});
 }
 async function openC01Pdf436(doc,signal){
- if(!window.pdfjsLib)throw new Error('Le lecteur PDF est indisponible.');
+ if(!window.pdfjsLib)throw new Error('Le lecteur PDF est indisponible (hors ligne, ou bibliothèque encore en cours de chargement — réessayez dans un instant).');
  pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerSrc();
  const data=await c01Await437(doc.pdfFile.arrayBuffer(),signal);
  signal?.throwIfAborted();
@@ -1946,7 +1947,32 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='4.3.42';
+const APP_VERSION='4.3.43';
+
+/* ================= v4.3.43 : audit de fiabilité ================= */
+/* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
+function fnv1aHex443(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}return ('0000000'+h.toString(16)).slice(-8)+'-fnv43';}
+async function sha256Hex(bytes){
+ try{
+  if(window.crypto&&crypto.subtle&&typeof crypto.subtle.digest==='function'){
+   const d=await crypto.subtle.digest('SHA-256',bytes);
+   return Array.from(new Uint8Array(d)).map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+ }catch(e){}
+ if(typeof bytes==='string')return fnv1aHex443(bytes);
+ try{return fnv1aHex443(new TextDecoder().decode(bytes));}catch(e){return fnv1aHex443(String(bytes));}
+}
+/* F2 : AbortSignal.timeout / AbortSignal.any avec fallback pour vieux navigateurs */
+function sigTimeout443(ms){
+ if(window.AbortSignal&&typeof AbortSignal.timeout==='function'){try{return AbortSignal.timeout(ms);}catch(e){}}
+ const c=new AbortController();setTimeout(()=>{try{c.abort();}catch(e){}},ms);return c.signal;
+}
+function sigAny443(signals){
+ if(window.AbortSignal&&typeof AbortSignal.any==='function'){try{return AbortSignal.any(signals);}catch(e){}}
+ const c=new AbortController();
+ for(const s of signals){if(!s)continue;if(s.aborted){try{c.abort();}catch(e){}break;}try{s.addEventListener('abort',()=>{try{c.abort();}catch(e){}},{once:true});}catch(e){}}
+ return c.signal;
+}
 const auditInstructions=`Sépare strictement les champs explicitement libellés GF, NR et échelon ; conserve le code textuel et ses zéros initiaux. Si une valeur est ambiguë ou manque, ne la déduis pas d’un champ voisin. Sépare périodes d’emploi par employeur, secteur et statut ; marque toute entrée statutaire attestée comme jalon distinct des emplois précédents. Interprète ADP selon les pièces applicables et distingue l’ADP envisagée de celle obtenue, ainsi que d’une décision de passage cadre. Pour les faits RH sensibles, cite le nom exact du fichier, le repère du passage et la nature de la preuve. CERNE : distingue date de signature, date d'effet, affectation effective et échéance. Relie les NR déjà attribués au CERNE seulement si la pièce le confirme. Ne calcule aucun délai entre dates imprécises. RPC : sépare exercice, année d’entretien, montant annoncé et taux éventuel. Rapproche les occurrences d’un même montant pour un même exercice. Objectifs : sépare exercice évalué et date de l'entretien ; compare chaque résultat au seuil exact et à son opérateur. Distingue cible officielle et proposition. Formations : sépare demande, avis, inscription, réalisation et éventuel renouvellement. En présence d'écarts, affiche « À vérifier sur la pièce source » à côté des deux versions et cite les pièces.`;
 let currentRole='employee';
 const ROLE_GUIDANCE={
@@ -2123,7 +2149,7 @@ async function checkVersion428(manual){
  if(!manual&&cached&&Date.now()-(cached.at||0)<6*3600000){out.textContent=cached.msg||'';return;}
  out.textContent='Vérification de la version…';
  try{
-  const r=await fetch('https://api.github.com/repos/FFF3347/EAP/contents/README.md?ref=main',{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer '+pat},signal:AbortSignal.timeout(15000)});
+  const r=await fetch('https://api.github.com/repos/FFF3347/EAP/contents/README.md?ref=main',{headers:{'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','Authorization':'Bearer '+pat},signal:sigTimeout443(15000)});
   if(!r.ok){
    let m='HTTP '+r.status;
    if(r.status===401||r.status===403)m='token insuffisant ('+r.status+') : ajoute « Contents → Read-only » dans les permissions du dépôt';
@@ -2323,8 +2349,7 @@ $('ocr-cache-clear').addEventListener('click',async()=>{
  }finally{control.disabled=bulkImport;}
 });
 async function ocrCacheKey(bytes){
- const digest=await crypto.subtle.digest('SHA-256',bytes);
- return OCR_CACHE_VERSION+':'+Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+ return OCR_CACHE_VERSION+':'+await sha256Hex(bytes);
 }
 async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
   const bytes=await file.arrayBuffer();
@@ -2341,7 +2366,7 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
     cacheKey=null; // L’import reste disponible même si le stockage est inaccessible.
    }
   }
-  if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (connexion requise pour le charger).");
+  if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (hors ligne, ou bibliothèque encore en cours de chargement — réessayez dans un instant).");
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc();
   let pdf;
   let pwSaved=""; try{ pwSaved=$("pdf-pw").value||""; }catch(e){}
@@ -2376,7 +2401,7 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
   return out;
 }
 async function readDocx(file) {
-  if (!window.JSZip) throw new Error('Lecteur Word indisponible : connexion nécessaire pour charger JSZip.');
+  if (!window.JSZip) throw new Error('Lecteur Word indisponible (hors ligne, ou JSZip encore en cours de chargement — réessayez dans un instant).');
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const xml = await zip.file('word/document.xml').async('string');
   return xml
@@ -2388,7 +2413,7 @@ async function readDocx(file) {
     .replace(/&amp;/g, '&');
 }
 async function readExcel(file) {
-  if (!window.XLSX) throw new Error('Lecteur Excel indisponible : connexion nécessaire pour charger SheetJS.');
+  if (!window.XLSX) throw new Error('Lecteur Excel indisponible (hors ligne, ou SheetJS encore en cours de chargement — réessayez dans un instant).');
   const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
   return wb.SheetNames.map(name=>{
     const ws=wb.Sheets[name];
@@ -2698,6 +2723,7 @@ function addMsg(kind, text) {
   d.className = "msg " + (kind === "assistant" ? "" : kind);
   if (kind === "assistant") d.innerHTML = md(text); else d.textContent = text;
   $("thread").appendChild(d);
+  try{const th=$("thread");let n=th.querySelectorAll(":scope > .msg").length;while(n>80){const f=th.querySelector(":scope > .msg");if(!f)break;f.remove();n--;}}catch(e){} /* v4.3.43 (audit F3) : plafond 80 messages */
   d.scrollIntoView({ block: "end", behavior: "smooth" });
   return d;
 }
@@ -2707,13 +2733,13 @@ const INDEX_DB = 'moulinette-eap-index-v2';
 function openIndexDB(name=INDEX_DB) { return new Promise((resolve,reject)=>{ const r=indexedDB.open(name,2); r.onupgradeneeded=()=>{const db=r.result; if(!db.objectStoreNames.contains('records'))db.createObjectStore('records'); if(!db.objectStoreNames.contains('docs'))db.createObjectStore('docs');}; r.onsuccess=()=>resolve(r.result); r.onerror=()=>reject(r.error); }); }
 async function dbGet(key,name=INDEX_DB) { const db=await openIndexDB(name); return new Promise((res,rej)=>{ const tx=db.transaction('records','readonly'); const r=tx.objectStore('records').get(key); r.onsuccess=()=>{db.close();res(r.result)};r.onerror=()=>{db.close();rej(r.error)}; }); }
 async function dbPut(key,value,name=INDEX_DB) { const db=await openIndexDB(name); return new Promise((res,rej)=>{ const tx=db.transaction('records','readwrite');tx.objectStore('records').put(value,key);tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)}; }); }
-async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.name,d.text].join('\n')); const hash=await crypto.subtle.digest('SHA-256',b);return Array.from(new Uint8Array(hash)).map(x=>x.toString(16).padStart(2,'0')).join(''); }
+async function docKey(d) { const b=new TextEncoder().encode([d.type,d.year,d.name,d.text].join('\n')); return await sha256Hex(b); }
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
 async function geminiIndexOnce(messages, maxOut, model, signal){
  const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
-  method:'POST',signal:signal?AbortSignal.any([signal,AbortSignal.timeout(90000)]):AbortSignal.timeout(90000),headers:{'content-type':'application/json','x-goog-api-key':key},
+  method:'POST',signal:sigAny443([signal,sigTimeout443(90000)].filter(Boolean)),headers:{'content-type':'application/json','x-goog-api-key':key},
   body:JSON.stringify({systemInstruction:{parts:[{text:messages[0].content}]},contents:[{role:'user',parts:[{text:messages[1].content}]}],generationConfig:{maxOutputTokens:maxOut,temperature:0.1}})
  }).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
  if(!r.ok){let j={};try{j=await r.json()}catch(e){};const e=new Error(j.error?.message||'Gemini HTTP '+r.status);e.status=r.status;e.data=j;const retry=r.headers.get('retry-after');if(retry)e.retryAfter=retry;e.key=key;throw e;}
@@ -3189,8 +3215,7 @@ async function readEvidence430(progress){
    const cached=unique.get(token);
    segments++;
    if(cached){cached.ids.push(id);return;}
-   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
-   const key=evidencePolicy430+'-'+Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('');
+   const key=evidencePolicy430+'-'+await sha256Hex(new TextEncoder().encode(token));
    const segment={id,ids:[id],start,end,content,key,doc:entry.doc};
    unique.set(token,segment);
    const record=evidenceMemory430.get(key)||await dbGet(key).catch(()=>null);
@@ -3822,7 +3847,7 @@ async function loadModels() {
   for (let attempt = 0; attempt < 3; attempt++) {
    try {
     const base = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=200";
-    let url = base; const ids = [], signal = AbortSignal.timeout(12000);
+    let url = base; const ids = [], signal = sigTimeout443(12000);
     for (let n = 0; n < 5 && url; n++) {
       const r = await fetch(url, { signal, headers: { "x-goog-api-key": key } });
       const d = await r.json();
@@ -6042,7 +6067,7 @@ async function runDiagnose435(){
  add('WebGPU',navigator.gpu?'oui':'non');
  add('Worker pdf.js',(window.pdfjsLib&&pdfjsLib.PDFWorker&&pdfjsLib.PDFWorker.src)?pdfjsLib.PDFWorker.src:'pdf.js non charg\u00e9 / worker non configur\u00e9');
  for(const [label,url] of [['API Gemini (generativelanguage.googleapis.com)','https://generativelanguage.googleapis.com/'],['API REST GitHub (api.github.com)','https://api.github.com/'],['CDN jsdelivr (web-llm/tesseract)','https://cdn.jsdelivr.net/npm/'],['CDN cdnjs (pdf.js, xlsx, jszip)','https://cdnjs.cloudflare.com/ajax/libs/']]){
-  try{const r=await fetch(url,{mode:'cors',signal:AbortSignal.timeout(8000)});add('R\u00e9seau '+label,'atteignable (HTTP '+r.status+')');}
+  try{const r=await fetch(url,{mode:'cors',signal:sigTimeout443(8000)});add('R\u00e9seau '+label,'atteignable (HTTP '+r.status+')');}
   catch(e){add('R\u00e9seau '+label,'\u00c9CHEC \u2014 '+(e.message||e)+' (hors-ligne, CORS ou DNS)');}
  }
  const dlg=document.createElement('dialog');dlg.className='dlg435';
@@ -6488,6 +6513,9 @@ for(const key of Object.keys(EVO440_TOOLS)){try{const b=$('tool-'+key+'440');if(
 try{$('tool-out440').addEventListener('input',()=>{if(EVO440.tool)EVO440.tool.text=evo440Text($('tool-out440'));const ok=!!(EVO440.tool&&EVO440.tool.text);$('tool-copy440').disabled=!ok;$('tool-dl440').disabled=!ok;});}catch(e){}
 try{$('tool-copy440').addEventListener('click',()=>evo440CopyText((EVO440.tool&&EVO440.tool.text)||evo440Text($('tool-out440'))));}catch(e){}
 try{$('tool-dl440').addEventListener('click',()=>{const t=(EVO440.tool&&EVO440.tool.text)||evo440Text($('tool-out440'));if(!t){toast432('Lance d’abord un outil de la boîte.','err');return;}evo440Dl('EvoPro_'+(EVO440.tool?EVO440.tool.key:'result')+'_'+new Date().toISOString().slice(0,10)+'.txt',t);});}catch(e){}
+/* v4.3.43 (audit F4) : erreurs globales consignées dans la console (le diagnostic les lit) */
+window.addEventListener('error',e=>{try{console.error('[EAP]',e.message,e.filename,e.lineno);}catch(_){}});
+window.addEventListener('unhandledrejection',e=>{try{console.error('[EAP] rejet non géré :',e.reason);}catch(_){}});
 </script>
 
 </body>
