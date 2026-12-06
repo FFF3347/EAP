@@ -6415,11 +6415,12 @@ function evo440Dock(){
   let screen=document.getElementById(EVO440_SCREEN);
   if(!screen){screen=document.createElement('section');screen.id=EVO440_SCREEN;screen.hidden=true;
    const h=document.createElement('h1');h.className='flow-title';h.textContent='Évolution professionnelle';screen.append(h);work.append(screen);}
-  screen.append(pane);pane.dataset.docked440='1';
+  screen.append(pane);pane.dataset.docked440='1';pane.hidden=false;
   let tab=nav.querySelector('button[data-evo440]');
   if(!tab){
    tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='Évolution pro';
    tab.addEventListener('click',()=>{
+    pane.hidden=false;
     work.querySelectorAll(':scope > section').forEach(s=>{s.hidden=s.id!==EVO440_SCREEN;});
     nav.querySelectorAll('button').forEach(x=>{if(x!==tab)x.removeAttribute('aria-current');});
     tab.setAttribute('aria-current','step');
@@ -6431,7 +6432,7 @@ function evo440Dock(){
   pane.dataset.docked440='';aside.append(pane);
   const screen=document.getElementById(EVO440_SCREEN);if(screen)screen.remove();
   const tab=nav.querySelector('button[data-evo440]');if(tab)tab.remove();
-  try{const cur=document.querySelector('.tabs [aria-pressed="true"]');switchTab(cur?cur.dataset.tab:'dossier');}catch(e){}
+  try{const cur=document.querySelector('.tabs [aria-pressed="true"]');const t=cur?cur.dataset.tab:'dossier';pane.hidden=(t!=='evopro');switchTab(t);}catch(e){}
  }
 }
 function evo440Go440(){
