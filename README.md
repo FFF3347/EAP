@@ -275,3 +275,11 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - si le chapitre reste incomplet malgré tout, le **texte partiel est conservé** et affiché sous la note « À reprendre » (il n’est plus effacé) ;
   - FAQ mise à jour ( « Rapport partiel / analyse interrompue » ) ;
   - **nom de fichier corrigé : `AssistRH-*.html`** (le S manquait dans `AssitRH-*`) — les anciens noms restent reconnus par les tests (rétrocompatibilité).
+- v5.2.0 **« interface simplifiée »** (toutes les pistes proposées) :
+  - **carte « Par où commencer ? »** fixe en haut de l’accueil : 3 étapes cliquables (clé API / démo fictive → déposer les documents → « Tout analyser »), cochées au fur et à mesure, message « ✅ tout est prêt » en fin de parcours ;
+  - **bascule « ⚙ Options avancées »** (sidebar, persistée `eap_adv520`) : par défaut, seules les sections essentielles sont visibles (identité, piliers, échéances, CV/lettre/boîte à outils, clé API + export) ; les sections secondaires (snapshots, brief, passeport, progression, FAQ, outils coffre/diagnostic, GPEC, dashboard, indexation avancée, programmation horaire…) sont masquées jusqu’à activation — le raccourci `?` et le bouton « Aide » activent automatiquement le mode avancé ;
+  - **boîte à outils : 3 favoris visibles** (analyser l’annonce, préparer un entretien, fiche poste cible) + **8 autres outils dans un dépliant** ; champs optionnels (négociation, reco, VAE) et textareas annexes (multi-annonces, critères, e-mail RH) repliés dans des `<details>` ;
+  - **onglets renommés** : « Vue 360 » → **Accueil**, « Analyses » → **Préparer mon entretien**, « Mobilité & vitrine » → **Ma carrière** (+ libellés palette/dock/passeport) ; captions ajoutées sous les titres de section ;
+  - **boîte de bienvenue enrichie** : « 🎭 Essayer la démo (données fictives) », « 🗝 Renseigner ma clé API Gemini », « 🗂 Voir les onglets (mode classique) » vs « 🤖 Continuer en mode guidé (Assistant) » ;
+  - **« ? » d’aide contextuel** sur chaque titre de section (infobulle au survol) ;
+  - E2E : nouveau test v5.2.0 (17 tests au total).

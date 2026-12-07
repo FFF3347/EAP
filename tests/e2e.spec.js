@@ -13,7 +13,8 @@ test.beforeEach(async ({ page }) => {
     try {
       localStorage.setItem('eap-assistant420', 'false');
       localStorage.setItem('eap-welcome420', 'true');
-      localStorage.setItem('eap_adv439', '1'); // réglages avancés dépliés pour les tests d'outils
+      localStorage.setItem('eap_adv439', '1');
+      localStorage.setItem('eap_adv520', '1'); // v5.2.0 : options avancées visibles pendant les tests // réglages avancés dépliés pour les tests d'outils
     } catch (e) {}
   });
   await page.goto(appUrl);
@@ -226,6 +227,39 @@ test('v5.1.0 : progression GF/NR, échéances auto, snapshots, brief, outil mail
   await page.locator('#snap510').click();
   await expect(page.locator('#snap-list510 li')).toHaveCount(1);
   await page.locator('.tabs [data-tab="evopro"]').click();
+  await page.locator('#tools-others520 summary').click();
   await expect(page.locator('#tool-mail510')).toBeVisible();
   await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
+});
+
+test('v5.2.0 : interface simplifiée — onglets renommés, guide 3 étapes, bascule options avancées, bienvenue avec démo', async ({ page }) => {
+  // onglets renommés (labels visibles)
+  await expect(page.locator('.tabs [data-tab="accueil"]')).toContainText('Accueil');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer mon entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Ma carrière');
+  // carte guide 3 étapes visible en haut de l'accueil + aide « ? » sur les titres
+  await expect(page.locator('#sec-guide520')).toBeVisible();
+  await expect(page.locator('#g520-key')).not.toHaveClass(/done/);
+  await expect(page.locator('#sec-identite500 h2 .q520')).toBeAttached();
+  // bascule « Options avancées » : masque/affiche les sections .adv520
+  await page.locator('#adv-toggle520').uncheck();
+  await expect(page.locator('#sec-snap510')).toBeHidden();
+  await expect(page.locator('#sec-identite500')).toBeVisible();
+  await page.locator('#adv-toggle520').check();
+  await expect(page.locator('#sec-snap510')).toBeVisible();
+  // boîte à outils : 3 favoris visibles, 8 autres dans le dépliant, 11 boutons au total
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
+  await expect(page.locator('.evo-tool-btn440:visible')).toHaveCount(3);
+  await expect(page.locator('#tools-others520')).toBeAttached();
+  // boîte de bienvenue : démo fictive + clé API + choix de mode
+  await page.addInitScript(() => { try { localStorage.removeItem('eap-welcome420'); } catch (e) {} });
+  await page.reload();
+  await expect(page.locator('#welcome420')).toBeVisible();
+  await expect(page.locator('#welcome-demo520')).toBeVisible();
+  await expect(page.locator('#welcome-key520')).toBeVisible();
+  await expect(page.locator('#welcome-tabs520')).toBeVisible();
+  await page.locator('#welcome-demo520').click();
+  await expect(page.locator('#docs li')).toHaveCount(3); // 3 documents fictifs chargés
+  await expect(page.locator('#g520-docs')).toHaveClass(/done/); // étape 2 cochée par le guide
 });
