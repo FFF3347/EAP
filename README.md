@@ -269,3 +269,8 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **📸 snapshots du dossier** (IndexedDB, store `snapshots` v3) : snapshot auto avant chaque « Tout analyser » + manuel, liste/restauration/suppression, 10 max ;
   - **📋 brief carrière 1 page** (Vue 360 + palette) : poste, progression, écarts GPEC, échéances, derniers rapports, 3 prochains pas — modifiable, exportable, repris dans le **passeport carrière** ;
   - palette → 38 commandes.
+- v5.1.1 (correctif) : **les analyses par chapitre ne sont plus jetées quand la réponse atteint la limite de longueur** (avant : « À reprendre · … · La réponse a été interrompue avant la fin. » à la plupart des chapitres, le texte affiché disparaissait) ;
+  - plafond de sortie relevé **8000 → 16000 tokens** par requête de chapitre ;
+  - si la réponse est tronquée (`MAX_TOKENS`), elle est **automatiquement continuée** (jusqu’à 3 passes au total, la suite est demandée dans la conversation avec le texte partiel) au lieu de repartir à zéro ;
+  - si le chapitre reste incomplet malgré tout, le **texte partiel est conservé** et affiché sous la note « À reprendre » (il n’est plus effacé) ;
+  - FAQ mise à jour ( « Rapport partiel / analyse interrompue » ).
