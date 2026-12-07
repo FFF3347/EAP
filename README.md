@@ -9,7 +9,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 
 ## Lancer
 
-- **Ouvrir directement le fichier** `AssitRH-*.html` dans un navigateur (double-clic,
+- **Ouvrir directement le fichier** `AssistRH-*.html` dans un navigateur (double-clic,
   `file://`) : aucune installation, aucun serveur local requis (le moteur est Gemini,
   en ligne, avec ta clé API).
 
@@ -250,7 +250,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **F5/F8** : nouveau test E2E **mode Assistant ON (défaut)** : 4e onglet « Évolution pro » docké, bascule ON/OFF ;
   - **F6/F7** : messages PDF/Word/Excel plus explicites quand une bibliothèque CDN est encore en chargement.
 - v5.0.0 **Assist’RH** (rebrand + vision 360°, « tout d’un coup ») :
-  - produit renommé **Assist’RH** (fichier `AssitRH-v5_0_0.html`) : titre, accueil, exports, coffre (rétrocompatible), flyer ;
+  - produit renommé **Assist’RH** (fichier `AssistRH-v5_0_0.html` — orthographe corrigée en v5.1.1, le S manquait) : titre, accueil, exports, coffre (rétrocompatible), flyer ;
   - nouvel onglet d’accueil **🏠 Vue 360** (par défaut, aussi docké en mode Assistant) : carte d’identité pro (poste,
     employeur, GF/NR, ancienneté, rémunération — locale), 5 piliers en raccourcis, **échéances** avec compte à rebours
     + rappels navigateur opt-in, **passeport carrière PDF** (impression locale : identité + documents + historique + CV/lettre + échéances) ;
@@ -269,3 +269,18 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **📸 snapshots du dossier** (IndexedDB, store `snapshots` v3) : snapshot auto avant chaque « Tout analyser » + manuel, liste/restauration/suppression, 10 max ;
   - **📋 brief carrière 1 page** (Vue 360 + palette) : poste, progression, écarts GPEC, échéances, derniers rapports, 3 prochains pas — modifiable, exportable, repris dans le **passeport carrière** ;
   - palette → 38 commandes.
+- v5.1.1 (correctif) : **les analyses par chapitre ne sont plus jetées quand la réponse atteint la limite de longueur** (avant : « À reprendre · … · La réponse a été interrompue avant la fin. » à la plupart des chapitres, le texte affiché disparaissait) ;
+  - plafond de sortie relevé **8000 → 16000 tokens** par requête de chapitre ;
+  - si la réponse est tronquée (`MAX_TOKENS`), elle est **automatiquement continuée** (jusqu’à 3 passes au total, la suite est demandée dans la conversation avec le texte partiel) au lieu de repartir à zéro ;
+  - si le chapitre reste incomplet malgré tout, le **texte partiel est conservé** et affiché sous la note « À reprendre » (il n’est plus effacé) ;
+  - FAQ mise à jour ( « Rapport partiel / analyse interrompue » ) ;
+  - **nom de fichier corrigé : `AssistRH-*.html`** (le S manquait dans `AssitRH-*`) — les anciens noms restent reconnus par les tests (rétrocompatibilité).
+- v5.2.0 **« interface simplifiée »** (toutes les pistes proposées) :
+  - **carte « Par où commencer ? »** fixe en haut de l’accueil : 3 étapes cliquables (clé API / démo fictive → déposer les documents → « Tout analyser »), cochées au fur et à mesure, message « ✅ tout est prêt » en fin de parcours ;
+  - **bascule « ⚙ Options avancées »** (sidebar, persistée `eap_adv520`) : par défaut, seules les sections essentielles sont visibles (identité, piliers, échéances, CV/lettre/boîte à outils, clé API + export) ; les sections secondaires (snapshots, brief, passeport, progression, FAQ, outils coffre/diagnostic, GPEC, dashboard, indexation avancée, programmation horaire…) sont masquées jusqu’à activation — le raccourci `?` et le bouton « Aide » activent automatiquement le mode avancé ;
+  - **boîte à outils : 3 favoris visibles** (analyser l’annonce, préparer un entretien, fiche poste cible) + **8 autres outils dans un dépliant** ; champs optionnels (négociation, reco, VAE) et textareas annexes (multi-annonces, critères, e-mail RH) repliés dans des `<details>` ;
+  - **onglets renommés** : « Vue 360 » → **Accueil**, « Analyses » → **Préparer mon entretien**, « Mobilité & vitrine » → **Ma carrière** (+ libellés palette/dock/passeport) ; captions ajoutées sous les titres de section ;
+  - **boîte de bienvenue enrichie** : « 🎭 Essayer la démo (données fictives) », « 🗝 Renseigner ma clé API Gemini », « 🗂 Voir les onglets (mode classique) » vs « 🤖 Continuer en mode guidé (Assistant) » ;
+  - **« ? » d’aide contextuel** sur chaque titre de section (infobulle au survol) ;
+  - E2E : nouveau test v5.2.0 (17 tests au total) ;
+  - **dernier cas avant merge** : si Gemini renvoie une erreur (ex. 503) pendant un chapitre ou sa reprise, le **texte partiel déjà affiché n’est plus effacé** — il reste lisible sous la note « À reprendre · … · Échec de l’appel : … » et le chapitre est enregistré dans les écarts, donc relançable via « ↻ Reprendre les analyses interrompues » (test E2E n°18 avec stub 503).

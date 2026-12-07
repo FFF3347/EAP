@@ -4,7 +4,7 @@ const path = require('path');
 const os = require('os');
 
 const root = path.join(__dirname, '..');
-const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssitRH)-[\w.-]+\.html$/.test(f));
+const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
 const appUrl = '/' + appFile;
 
 test.beforeEach(async ({ page }) => {
@@ -13,7 +13,8 @@ test.beforeEach(async ({ page }) => {
     try {
       localStorage.setItem('eap-assistant420', 'false');
       localStorage.setItem('eap-welcome420', 'true');
-      localStorage.setItem('eap_adv439', '1'); // réglages avancés dépliés pour les tests d'outils
+      localStorage.setItem('eap_adv439', '1');
+      localStorage.setItem('eap_adv520', '1'); // v5.2.0 : options avancées visibles pendant les tests // réglages avancés dépliés pour les tests d'outils
     } catch (e) {}
   });
   await page.goto(appUrl);
@@ -124,6 +125,7 @@ test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async 
   // boîte à outils v4.3.41 : 9 boutons, zone de résultat, outil « poste actuel » sans annonce -> message d'aide
   await expect(page.locator('#sec-tools440')).toBeVisible();
   await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
+  await page.locator('#tools-others520 summary').click(); // v5.2.0 : l'outil « poste actuel » est dans le dépliant
   await expect(page.locator('#tool-poste440')).toBeVisible();
   await expect(page.locator('#tool-out440')).toBeVisible();
   await page.locator('#tool-poste440').click();
@@ -162,6 +164,7 @@ test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (
   await tab.click();
   await expect(page.locator('#eap-evopro-screen440')).toBeVisible();
   await expect(page.locator('#cv-generate440')).toBeVisible();
+  await page.locator('#tools-others520 summary').click(); // v5.2.0 : dépliant « 8 autres outils »
   await expect(page.locator('#tool-poste440')).toBeVisible();
   // bascule OFF : le panneau revient dans la sidebar classique et l'onglet fonctionne
   await page.locator('#assistant-switch420').click();
@@ -226,6 +229,67 @@ test('v5.1.0 : progression GF/NR, échéances auto, snapshots, brief, outil mail
   await page.locator('#snap510').click();
   await expect(page.locator('#snap-list510 li')).toHaveCount(1);
   await page.locator('.tabs [data-tab="evopro"]').click();
+  await page.locator('#tools-others520 summary').click();
   await expect(page.locator('#tool-mail510')).toBeVisible();
   await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
+});
+
+test('v5.2.0 : interface simplifiée — onglets renommés, guide 3 étapes, bascule options avancées, bienvenue avec démo', async ({ page }) => {
+  // onglets renommés (labels visibles)
+  await expect(page.locator('.tabs [data-tab="accueil"]')).toContainText('Accueil');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer mon entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Ma carrière');
+  // carte guide 3 étapes visible en haut de l'accueil + aide « ? » sur les titres
+  await expect(page.locator('#sec-guide520')).toBeVisible();
+  await expect(page.locator('#g520-key')).not.toHaveClass(/done/);
+  await expect(page.locator('#sec-identite500 h2 .q520')).toBeAttached();
+  // bascule « Options avancées » : masque/affiche les sections .adv520
+  await page.locator('#adv-toggle520').uncheck();
+  await expect(page.locator('#sec-snap510')).toBeHidden();
+  await expect(page.locator('#sec-identite500')).toBeVisible();
+  await page.locator('#adv-toggle520').check();
+  await expect(page.locator('#sec-snap510')).toBeVisible();
+  // boîte à outils : 3 favoris visibles, 8 autres dans le dépliant, 11 boutons au total
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
+  await expect(page.locator('.evo-tool-btn440:visible')).toHaveCount(3);
+  await expect(page.locator('#tools-others520')).toBeAttached();
+  // boîte de bienvenue : démo fictive + clé API + choix de mode
+  await page.addInitScript(() => { try { localStorage.removeItem('eap-welcome420'); } catch (e) {} });
+  await page.reload();
+  await expect(page.locator('#welcome420')).toBeVisible();
+  await expect(page.locator('#welcome-demo520')).toBeVisible();
+  await expect(page.locator('#welcome-key520')).toBeVisible();
+  await expect(page.locator('#welcome-tabs520')).toBeVisible();
+  await page.locator('#welcome-demo520').click();
+  await expect(page.locator('#docs li')).toHaveCount(3); // 3 documents fictifs chargés
+  await expect(page.locator('#g520-docs')).toHaveClass(/done/); // étape 2 cochée par le guide
+});
+
+test('v5.2.0 : 503 pendant un chapitre — le texte partiel reste lisible sous « À reprendre » et le chapitre est relançable', async ({ page }) => {
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const tmp = path.join(os.tmpdir(), 'e2e-ea-2025-503.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel\nDate de l\'entretien : 10/03/2025.\nPoste : fixture E2E. Réalisations : test 503.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  // stubs : modèle fictif + geminiWithRetries qui streame un peu de texte puis jette une 503 (sauf job 'evidence')
+  const out = await page.evaluate(async () => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    try { sessionStorage.setItem('eap_prov427', 'gemini'); } catch (e) {}
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      if (job === 'evidence') return { text: '[]', fin: 'STOP', model: 'modele-fictif' };
+      if (onText) onText('## Résultats partiels\n- fait A [D1:L1]\n');
+      const e = new Error('503 Service indisponible'); e.status = 503; throw e;
+    };
+    const r = await ask(ACTIONS[0][1], ACTIONS[0][0], { isolated: true, batch: true, step: 0, total: 1 });
+    const err = document.querySelector('#thread .msg.err[data-chapter-gap]');
+    return { r, found: !!err, text: err ? err.textContent : '', gaps: [...chapterGaps430.keys()] };
+  });
+  expect(out.r).toBe(false); // chapitre non validé
+  expect(out.found).toBe(true); // message d'erreur avec écart de chapitre
+  expect(out.text).toContain('À reprendre');
+  expect(out.text).toContain('Résultats partiels'); // texte partiel conservé et lisible
+  expect(out.text).toContain('503');
+  expect(out.gaps.some(k => k.endsWith('|0'))).toBe(true); // écart enregistré -> relançable via « Reprendre »
 });
