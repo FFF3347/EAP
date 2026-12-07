@@ -3,8 +3,8 @@ const fs = require('fs');
 const path = require('path');
 
 const root = __dirname; // config à la racine du dépôt
-const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssitRH)-[\w.-]+\.html$/.test(f));
-if (!appFile) throw new Error('Fichier app (LH82SdlM-* ou AssitRH-*).html introuvable à la racine');
+const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
+if (!appFile) throw new Error('Fichier app (LH82SdlM-*, AssistRH-* ou AssitRH-*).html introuvable à la racine');
 
 module.exports = defineConfig({
   testDir: path.join(__dirname, 'tests'),

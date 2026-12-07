@@ -9,7 +9,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 
 ## Lancer
 
-- **Ouvrir directement le fichier** `AssitRH-*.html` dans un navigateur (double-clic,
+- **Ouvrir directement le fichier** `AssistRH-*.html` dans un navigateur (double-clic,
   `file://`) : aucune installation, aucun serveur local requis (le moteur est Gemini,
   en ligne, avec ta clé API).
 
@@ -250,7 +250,7 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **F5/F8** : nouveau test E2E **mode Assistant ON (défaut)** : 4e onglet « Évolution pro » docké, bascule ON/OFF ;
   - **F6/F7** : messages PDF/Word/Excel plus explicites quand une bibliothèque CDN est encore en chargement.
 - v5.0.0 **Assist’RH** (rebrand + vision 360°, « tout d’un coup ») :
-  - produit renommé **Assist’RH** (fichier `AssitRH-v5_0_0.html`) : titre, accueil, exports, coffre (rétrocompatible), flyer ;
+  - produit renommé **Assist’RH** (fichier `AssistRH-v5_0_0.html` — orthographe corrigée en v5.1.1, le S manquait) : titre, accueil, exports, coffre (rétrocompatible), flyer ;
   - nouvel onglet d’accueil **🏠 Vue 360** (par défaut, aussi docké en mode Assistant) : carte d’identité pro (poste,
     employeur, GF/NR, ancienneté, rémunération — locale), 5 piliers en raccourcis, **échéances** avec compte à rebours
     + rappels navigateur opt-in, **passeport carrière PDF** (impression locale : identité + documents + historique + CV/lettre + échéances) ;
@@ -273,4 +273,5 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - plafond de sortie relevé **8000 → 16000 tokens** par requête de chapitre ;
   - si la réponse est tronquée (`MAX_TOKENS`), elle est **automatiquement continuée** (jusqu’à 3 passes au total, la suite est demandée dans la conversation avec le texte partiel) au lieu de repartir à zéro ;
   - si le chapitre reste incomplet malgré tout, le **texte partiel est conservé** et affiché sous la note « À reprendre » (il n’est plus effacé) ;
-  - FAQ mise à jour ( « Rapport partiel / analyse interrompue » ).
+  - FAQ mise à jour ( « Rapport partiel / analyse interrompue » ) ;
+  - **nom de fichier corrigé : `AssistRH-*.html`** (le S manquait dans `AssitRH-*`) — les anciens noms restent reconnus par les tests (rétrocompatibilité).

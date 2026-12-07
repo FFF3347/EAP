@@ -4,7 +4,7 @@ const path = require('path');
 const os = require('os');
 
 const root = path.join(__dirname, '..');
-const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssitRH)-[\w.-]+\.html$/.test(f));
+const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
 const appUrl = '/' + appFile;
 
 test.beforeEach(async ({ page }) => {
