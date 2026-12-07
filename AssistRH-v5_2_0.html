@@ -3815,9 +3815,10 @@ async function ask(prompt, label, opt = {}) {
     } else if (text) {
       // v5.2.0 (dernier cas avant merge) : une erreur (ex. 503) en cours de chapitre ne doit pas effacer le texte déjà affiché — il reste lisible sous « À reprendre » et le chapitre peut être relancé
       const gap="Échec de l’appel : "+friendly(err);
-      if(chapter>=0){try{chapterGaps430.set(batchSignature()+'|'+chapter,gap);}catch(e){} wait.dataset.chapterGap=String(chapter);}
+      const ch=ACTIONS.findIndex(([,action])=>action===prompt); // « chapter » n'est pas visible depuis le catch (déclaré dans le try)
+      if(ch>=0){try{chapterGaps430.set(batchSignature()+'|'+ch,gap);}catch(e){} wait.dataset.chapterGap=String(ch);}
       wait.className="msg err";
-      wait.innerHTML='<p class="note"><strong>'+escHtml((chapter>=0?'À reprendre · '+(label||ACTIONS[chapter][0])+' · ':'')+gap)+'</strong></p>'+md(text);
+      wait.innerHTML='<p class="note"><strong>'+escHtml((ch>=0?'À reprendre · '+(label||ACTIONS[ch][0])+' · ':'')+gap)+'</strong></p>'+md(text);
     } else { wait.className = "msg err"; wait.textContent = "Échec de l’appel : " + friendly(err); }
   } finally {
     clearInterval(ptimer);
