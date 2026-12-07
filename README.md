@@ -282,4 +282,5 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **onglets renommés** : « Vue 360 » → **Accueil**, « Analyses » → **Préparer mon entretien**, « Mobilité & vitrine » → **Ma carrière** (+ libellés palette/dock/passeport) ; captions ajoutées sous les titres de section ;
   - **boîte de bienvenue enrichie** : « 🎭 Essayer la démo (données fictives) », « 🗝 Renseigner ma clé API Gemini », « 🗂 Voir les onglets (mode classique) » vs « 🤖 Continuer en mode guidé (Assistant) » ;
   - **« ? » d’aide contextuel** sur chaque titre de section (infobulle au survol) ;
-  - E2E : nouveau test v5.2.0 (17 tests au total).
+  - E2E : nouveau test v5.2.0 (17 tests au total) ;
+  - **dernier cas avant merge** : si Gemini renvoie une erreur (ex. 503) pendant un chapitre ou sa reprise, le **texte partiel déjà affiché n’est plus effacé** — il reste lisible sous la note « À reprendre · … · Échec de l’appel : … » et le chapitre est enregistré dans les écarts, donc relançable via « ↻ Reprendre les analyses interrompues » (test E2E n°18 avec stub 503).

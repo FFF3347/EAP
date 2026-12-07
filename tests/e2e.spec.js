@@ -265,3 +265,29 @@ test('v5.2.0 : interface simplifiée — onglets renommés, guide 3 étapes, bas
   await expect(page.locator('#docs li')).toHaveCount(3); // 3 documents fictifs chargés
   await expect(page.locator('#g520-docs')).toHaveClass(/done/); // étape 2 cochée par le guide
 });
+
+test('v5.2.0 : 503 pendant un chapitre — le texte partiel reste lisible sous « À reprendre » et le chapitre est relançable', async ({ page }) => {
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const tmp = path.join(os.tmpdir(), 'e2e-ea-2025-503.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel\nDate de l\'entretien : 10/03/2025.\nPoste : fixture E2E. Réalisations : test 503.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  // stubs : modèle fictif + geminiWithRetries qui streame un peu de texte puis jette une 503 (sauf job 'evidence')
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    try { sessionStorage.setItem('eap_prov427', 'gemini'); } catch (e) {}
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      if (job === 'evidence') return { text: '[]', fin: 'STOP', model: 'modele-fictif' };
+      if (onText) onText('## Résultats partiels\n- fait A [D1:L1]\n');
+      const e = new Error('503 Service indisponible'); e.status = 503; throw e;
+    };
+  });
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await page.locator('#all').click();
+  const err = page.locator('#thread .msg.err', { hasText: 'À reprendre' }).first();
+  await expect(err).toBeVisible();
+  await expect(err).toContainText('Résultats partiels'); // texte partiel conservé et lisible
+  await expect(err).toContainText('503');
+  await expect(page.locator('#resumeall')).toBeVisible(); // chapitre marqué « à reprendre »
+});
