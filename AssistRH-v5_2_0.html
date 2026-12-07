@@ -3678,6 +3678,7 @@ function objectiveComparisons430(text){
  }).join('\n');
 }
 
+function esc520(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function ask(prompt, label, opt = {}) {
   if (busy || indexing || !pick().length) return false;
   let text = "", ok = false, wait = null;
@@ -3774,7 +3775,7 @@ async function ask(prompt, label, opt = {}) {
        wait.dataset.chapterGap=String(chapter);
        wait.className='msg err';
        // v5.1.1 : le texte partiel produit est conservé et affiché sous la note, au lieu d’être effacé
-       wait.innerHTML='<p class="note"><strong>'+escHtml('À reprendre · '+(label||ACTIONS[chapter][0])+' · '+issue)+'</strong></p>'+md(text||'');
+       wait.innerHTML='<p class="note"><strong>'+esc520('À reprendre · '+(label||ACTIONS[chapter][0])+' · '+issue)+'</strong></p>'+md(text||'');
        return false;
       }
       if(chapter>=0){
@@ -3818,7 +3819,7 @@ async function ask(prompt, label, opt = {}) {
       const ch=ACTIONS.findIndex(([,action])=>action===prompt); // « chapter » n'est pas visible depuis le catch (déclaré dans le try)
       if(ch>=0){try{chapterGaps430.set(batchSignature()+'|'+ch,gap);}catch(e){} wait.dataset.chapterGap=String(ch);}
       wait.className="msg err";
-      wait.innerHTML='<p class="note"><strong>'+escHtml((ch>=0?'À reprendre · '+(label||ACTIONS[ch][0])+' · ':'')+gap)+'</strong></p>'+md(text);
+      wait.innerHTML='<p class="note"><strong>'+esc520((ch>=0?'À reprendre · '+(label||ACTIONS[ch][0])+' · ':'')+gap)+'</strong></p>'+md(text);
     } else { wait.className = "msg err"; wait.textContent = "Échec de l’appel : " + friendly(err); }
   } finally {
     clearInterval(ptimer);
