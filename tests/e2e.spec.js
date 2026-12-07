@@ -125,6 +125,7 @@ test('onglet Évolution pro (v4.3.40/41) : CV, lettre, boîte à outils', async 
   // boîte à outils v4.3.41 : 9 boutons, zone de résultat, outil « poste actuel » sans annonce -> message d'aide
   await expect(page.locator('#sec-tools440')).toBeVisible();
   await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
+  await page.locator('#tools-others520 summary').click(); // v5.2.0 : l'outil « poste actuel » est dans le dépliant
   await expect(page.locator('#tool-poste440')).toBeVisible();
   await expect(page.locator('#tool-out440')).toBeVisible();
   await page.locator('#tool-poste440').click();
@@ -163,6 +164,7 @@ test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (
   await tab.click();
   await expect(page.locator('#eap-evopro-screen440')).toBeVisible();
   await expect(page.locator('#cv-generate440')).toBeVisible();
+  await page.locator('#tools-others520 summary').click(); // v5.2.0 : dépliant « 8 autres outils »
   await expect(page.locator('#tool-poste440')).toBeVisible();
   // bascule OFF : le panneau revient dans la sidebar classique et l'onglet fonctionne
   await page.locator('#assistant-switch420').click();
