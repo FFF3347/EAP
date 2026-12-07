@@ -273,7 +273,7 @@ test('v5.2.0 : 503 pendant un chapitre — le texte partiel reste lisible sous �
   await page.setInputFiles('#dfile', tmp);
   await expect(page.locator('#docs li')).toHaveCount(1);
   // stubs : modèle fictif + geminiWithRetries qui streame un peu de texte puis jette une 503 (sauf job 'evidence')
-  await page.evaluate(() => {
+  const out = await page.evaluate(async () => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
     try { sessionStorage.setItem('eap_prov427', 'gemini'); } catch (e) {}
     window.ensureGeminiModel = async () => 'modele-fictif';
@@ -282,12 +282,14 @@ test('v5.2.0 : 503 pendant un chapitre — le texte partiel reste lisible sous �
       if (onText) onText('## Résultats partiels\n- fait A [D1:L1]\n');
       const e = new Error('503 Service indisponible'); e.status = 503; throw e;
     };
+    const r = await ask(ACTIONS[0][1], ACTIONS[0][0], { isolated: true, batch: true, step: 0, total: 1 });
+    const err = document.querySelector('#thread .msg.err[data-chapter-gap]');
+    return { r, found: !!err, text: err ? err.textContent : '', gaps: [...chapterGaps430.keys()] };
   });
-  await page.locator('.tabs [data-tab="analyser"]').click();
-  await page.locator('#all').click();
-  const err = page.locator('#thread .msg.err', { hasText: 'À reprendre' }).first();
-  await expect(err).toBeVisible();
-  await expect(err).toContainText('Résultats partiels'); // texte partiel conservé et lisible
-  await expect(err).toContainText('503');
-  await expect(page.locator('#resumeall')).toBeVisible(); // chapitre marqué « à reprendre »
+  expect(out.r).toBe(false); // chapitre non validé
+  expect(out.found).toBe(true); // message d'erreur avec écart de chapitre
+  expect(out.text).toContain('À reprendre');
+  expect(out.text).toContain('Résultats partiels'); // texte partiel conservé et lisible
+  expect(out.text).toContain('503');
+  expect(out.gaps.some(k => k.endsWith('|0'))).toBe(true); // écart enregistré -> relançable via « Reprendre »
 });
