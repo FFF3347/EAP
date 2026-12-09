@@ -5,7 +5,7 @@ Application web **mono-fichier** (HTML autonome) pour préparer l'entretien annu
 contrat CERNE, historique RPC… Analyse par **Google Gemini**, rapports structurés,
 visualisations de carrière, fiche A4, exports HTML/Word/PDF.
 
-> **v5.0.0 — Assist’RH** : la vision 360° de ta carrière (EAP, poste actuel, mobilité, formation, vitrine pro), toujours 100 % local, sans compte.
+> **v5.0.0 — Assist’RH** : la vision 360° de ta carrière (EAP, poste actuel, mobilité, formation, vitrine pro), toujours en stockage local, sans compte — Gemini uniquement sur action explicite.
 
 ## Lancer
 
@@ -30,7 +30,7 @@ Mise en place (une fois le dépôt passé en public, plan gratuit suffisant) :
 
 ```bash
 # 1) passer le dépôt en public + description + page d'accueil
-gh api -X PATCH repos/FFF3347/EAP -f private=false -f description="Assist’RH — assistant carrière 100 % local (EAP/EA/EP)" -f homepage="https://FFF3347.github.io/EAP/"
+gh api -X PATCH repos/FFF3347/EAP -f private=false -f description="Assist’RH — stockage local, Gemini sur action explicite (EAP/EA/EP)" -f homepage="https://FFF3347.github.io/EAP/"
 # 2) activer GitHub Pages (branche main, racine /)
 gh api -X POST repos/FFF3347/EAP/pages -F source='{"branch":"main","path":"/"}'
 ```
@@ -336,3 +336,4 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 - v5.2.5 (audit global) : **cohérence mode essentiel** — tout clic (palette, piliers, réglages) dans une zone avancée masquée active automatiquement le mode avancé, `gotoReglages433` aussi, et le dépliant « 8 autres outils » reste visible (déjà replié) ; libellés harmonisés (« 🚀 Aller à Ma carrière », hint « Accueil ») ; flyer corrigé (onglets actuels, Accueil par défaut) ; `PRIVACY.md` §4 documente aussi l’appel Google Fonts ; test E2E n°21 (palette « Brief carrière » en mode essentiel → section visible).
 - v5.3.0 (performance) : **pause anti-quota adaptative** (0 s tant qu’aucun 429/503 récent, valeur du réglage sinon — exposée via `pauseEffective530()`) ; **indexation en 2 lots parallèles** ; **OCR parallèle** (pool de 2–3 workers Tesseract, ordre des pages conservé, cache OCR inchangé) ; **lecture PDF texte en lots de 4 pages** ; debounce des visualisations 150→400 ms ; **cache du rendu markdown** (cap 200) ; test E2E n°22 (pause adaptative).
 - v5.3.1 (avant démo) : la commande Ctrl+K « Brief carrière » devient **« Ouvrir le brief carrière »** — ouvre la section même en mode essentiel **sans aucune requête** ; génération distincte via le bouton « ✨ Générer avec Gemini (1 page) » ; test E2E n°23 (vraie palette Ctrl+K, doc fictif, API simulée : 0 requête à l’ouverture, génération au clic) ; `PRIVACY.md` §4 réécrite : téléchargements de ressources (police, libs, tesseract, web-llm) vs envois de contenu (Gemini uniquement), promesse « 100 % sans CDN » conditionnée au test réseau bloqué.
+- v5.3.2 (formulation) : harmonisation de « 100 % local » (revendication globale) en **« stockage local, Gemini sur action explicite »** — page d’entrée `index.html` (titre + texte), sous-titre de l’app, note d’accueil, README (dont la description suggérée pour le dépôt) ; les mentions « 100 % local » restantes ne visent que des fonctions réellement locales (IndexedDB, compteur quota, coffre, TTS, détection d’échéances) ; assertion E2E (sous-titre sans « 100 % local »).

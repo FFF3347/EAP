@@ -25,6 +25,8 @@ test('chargement : titre, tag de version, bannière clé absente', async ({ page
   await expect(page.locator('#vertag')).toHaveText(/^v\d+\.\d+\.\d+$/);
   await expect(page.locator('#key-banner')).toBeVisible();
   await expect(page.locator('#key-banner')).toContainText('Gemini');
+  await expect(page.locator('p.sub')).not.toContainText('100 % local'); // v5.3.2 : « stockage local, Gemini sur action explicite »
+  await expect(page.locator('p.sub')).toContainText('stockage local');
 });
 
 test('bouton « Ouvrir les réglages » de la bannière (mode classique)', async ({ page }) => {
