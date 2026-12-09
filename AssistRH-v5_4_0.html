@@ -438,6 +438,17 @@ body:not(.adv-on520) .adv520{display:none!important}
     <ul class="docs" id="docs"></ul>
     <div class="row" style="margin-top:6px;align-items:center"><button id="docs-clear435" type="button" title="Efface le dossier en mémoire ET la copie automatique IndexedDB">🗑️ Vider le dossier</button><span class="note">Les documents importés sont conservés automatiquement (IndexedDB) et restaurés à l’ouverture.</span></div>
     <details id="expected-docs438" class="adv520" style="margin-top:8px"><summary>📋 Pièces attendues pour l’EAP <span class="note" id="expected-count438"></span></summary><ul id="expected-list438" style="list-style:none;padding-left:0;margin:6px 0;font-size:13px"></ul><p class="note">Les types détectés automatiquement sont cochés tout seuls ; coche à la main ce que tu as en papier. Glisse tes fichiers ici, ou bouton <b>📁 Dossier…</b> en haut pour tout importer d’un coup.</p></details>
+    <section id="sec-fiche531">
+      <h2>📄 Fiche A4 (résultat utile en premier)</h2>
+      <div class="row" style="flex-wrap:wrap">
+        <button id="fiche-generate531" type="button" class="primary">✨ Générer la fiche A4 avec Gemini</button>
+        <button id="fiche-open531" type="button" title="Ouvre l’éditeur de fiche — aucun appel IA à l’ouverture">📄 Ouvrir / éditer la fiche</button>
+        <button id="fiche-export531" type="button" title="Export uniquement la fiche A4 (PDF / Word / HTML)">⬇ Exporter la fiche seule</button>
+      </div>
+      <p class="note" id="fiche-status531" role="status" aria-live="polite"></p>
+      <div id="fiche-preview531" class="evo-out440" hidden></div>
+      <p class="note">La fiche est sourcée (repères [D…:L…]), éditable et exportable seule — sans lancer « Tout analyser » (qui reste l’action rapport complet). L’ouverture/l’aperçu n’appelle aucune IA : seul le bouton « Générer » lance Gemini (1 appel, après indexation).</p>
+    </section>
     <details id="dossier-profiles" class="adv520" style="margin-top:8px"><summary>💾 Dossiers nommés (ce navigateur)</summary>
       <div class="row"><select id="profile-select"></select><button id="profile-save" type="button" title="Enregistre années, précisions, CERNE/RPC et la liste des fichiers attendus">Enregistrer…</button></div>
       <div class="row" style="margin-top:6px"><button id="profile-load" type="button">Charger</button><button id="profile-del" type="button">Supprimer</button></div>
@@ -473,7 +484,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <section id="guide-panel" hidden><h2>Bienvenue — 3 étapes</h2><ol class="guide">
     <li id="guide-key">Renseigner une clé API Gemini <button type="button" data-goto="reglages">Ouvrir les réglages</button></li>
     <li id="guide-docs">Déposer les documents du dossier <button type="button" data-goto="dossier">Ouvrir le dossier</button></li>
-    <li id="guide-run">Indexer, puis lancer « Tout analyser »</li>
+    <li id="guide-run">Indexer, puis fiche A4 (bouton dédié) et/ou « Tout analyser »</li>
   </ol></section>
 <section id="perspectivepanel"><h2>Perspective EAP</h2>
     <div class="perspective-switch" role="group" aria-label="Perspective d'analyse">
@@ -663,10 +674,12 @@ body:not(.adv-on520) .adv520{display:none!important}
     </details>
     <details><summary>⚙ Options avancées — analyses en lot</summary><label for="pause">Pause entre deux analyses (secondes)</label>
     <input id="pause" type="number" min="0" max="120" value="20">
+    <label class="chk"><input type="checkbox" id="par531"><span>Deux chapitres en parallèle (expérimental — comparer d’abord dans « ⏱ Mesures de performance » ; à n’activer que si cela réduit le temps sans augmenter les 429/503)</span></label>
     <p class="note">Évite les erreurs de quota : chaque analyse est envoyée seule, avec une pause entre deux.</p></details>
   <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
   </details>
   <section id="sec-outils435" class="adv520">
+    <details id="perf531-panel" style="margin-bottom:8px"><summary>⏱ Mesures de performance (stockées localement, jamais de documents/prompts/clés)</summary><div id="perf531-list"></div><p class="note">Compteurs locaux uniquement : durées, appels, réutilisations du cache. « API simulée » = durées de test, non représentatives de Gemini en production.</p></details>
     <h2>Outils & confidentialité</h2>
     <div class="row" style="flex-wrap:wrap">
       <button id="diagnose435" type="button" title="Rapport de diagnostic copiable : réseau, CORS, worker PDF, stockage, WebGPU, version…">🔎 Diagnostiquer</button>
@@ -2109,7 +2122,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.3.2';
+const APP_VERSION='5.4.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2932,6 +2945,7 @@ async function indexNote(messages){
  return {note:call.result,model:call.model,provider:modelProvider427(call.model)};
 }
 async function buildIndex(){
+ try{window.__perfNew531&&window.__perfNew531();}catch(e){} // v5.4.0 : début de mesure
  if(indexing||busy||batchRunning)return;
  if(!anyKeyConfigured427()){addMsg('err','Renseigne ta clé API Gemini dans Réglages.');return;}
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0;
@@ -2959,7 +2973,7 @@ async function buildIndex(){
   if(!indexAbort)addMsg('assistant',`Indexation terminée : ${completed} document(s) indexés ou retrouvés dans le cache. Tu peux maintenant lancer les analyses.`);
   else addMsg('assistant','Indexation arrêtée. Les extraits déjà traités sont conservés dans le cache.');
  }catch(e){addMsg('err','Indexation interrompue : '+(e.message||e)+' Les fiches déjà sauvegardées seront réutilisées à la reprise.');}
- finally{indexing=false;ctrl=null;refresh();}
+ finally{try{window.__perfIndexEnd531&&window.__perfIndexEnd531();}catch(e){}indexing=false;ctrl=null;refresh();}
 }
 function anonIndex(t){
  if(!$('anon').checked)return t;
@@ -3323,6 +3337,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
      lastError=err;
      if(err.name==='AbortError'||signal?.aborted)throw err;
      const kind=geminiDisposition(err);
+     try{if(window.__perfCount531)window.__perfCount531({rate:'429',daily:'429',global:'429',transient:'503',network:'network'}[kind]||'err');}catch(e){} // v5.4.0 : erreurs quota/reseau
      if(kind==='fatal'){
       if((err.status===401||err.status===403)&&err.key){
        keyBlacklist439.set(err.key,{until:Date.now()+600000});
@@ -3407,6 +3422,7 @@ async function readEvidence430(progress){
    const segment={id,ids:[id],start,end,content,key,doc:entry.doc};
    unique.set(token,segment);
    const record=evidenceMemory430.get(key)||await dbGet(key).catch(()=>null);
+   try{window.__perfCount531&&window.__perfCount531(record?'cacheHit':'cacheMiss');}catch(e){} // v5.4.0 : cache index
    segment.facts=Array.isArray(record?.facts)?record.facts:[];
    segment.partial=record?.partial!==false&&(!Array.isArray(record?.facts)||record.partial===true);
    if(!segment.partial||evidenceDeferred431.has(key))loaded.push(segment);
@@ -3730,9 +3746,9 @@ function objectiveComparisons430(text){
 
 function esc520(t){return String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function ask(prompt, label, opt = {}) {
-  if (busy || indexing || !pick().length) return false;
+  if ((busy && !opt.parallel) || indexing || !pick().length) return false; // v5.4.0 : opt.parallel = chapitres par 2
   let text = "", ok = false, wait = null;
-  busy = true;
+  if(opt.parallel){window.__par531=(window.__par531||0)+1;}else{busy=true;}
   if(!opt.batch)aborted=false;
   try {
     refresh();
@@ -3746,7 +3762,7 @@ async function ask(prompt, label, opt = {}) {
     const question = addMsg("user", label || prompt);
     wait = addMsg("assistant", "Analyse lancée. Préparation de la requête…");
     tagReportContext(wait, label || prompt, scope, question,dossier);
-    ctrl = new AbortController();
+    if(!opt.parallel||!ctrl)ctrl=new AbortController(); // v5.4.0 : en parallèle, partage le ctrl du lot
     Object.assign(st, { label: label || "Question", step: opt.step == null ? null : opt.step, total: opt.total || null, chars: 0, toks: 0, tFirst: 0, phase: "envoi à l’IA", t0: Date.now(), paused: false });
     clearInterval(ptimer); ptimer = setInterval(tick, 500); tick();
     if ($("prov").value === "local") {
@@ -3874,8 +3890,9 @@ async function ask(prompt, label, opt = {}) {
   } finally {
     clearInterval(ptimer);
     if (!opt.batch) hideProg();
-    ctrl = null;
-    busy = false;
+    if(!opt.parallel)ctrl=null; // v5.4.0
+    if(opt.parallel){window.__par531=Math.max(0,(window.__par531||1)-1);if(!window.__par531)busy=false;}else busy=false;
+    refresh();
     refresh();
   }
   wait?.scrollIntoView({ block: "start", behavior: "smooth" });
@@ -3997,18 +4014,24 @@ async function runAll(resume=false) {
     }
    }finally{hideProg();ctrl=prevCtrl;}
   }
-  for(let i=0;i<total&&!aborted;i++){
-   const action=steps[i];
-   if(b.completed.includes(action))continue;
-   const ok=await ask(ACTIONS[action][1],ACTIONS[action][0],{isolated:true,batch:true,step:i,total});
-   if(!ok){
-    if(!chapterGaps430.has(b.signature+'|'+action)||aborted)break;
-    if(!b.incomplete.includes(action))b.incomplete.push(action);
-    saveBatch(b);continue;
+  const par=$('par531')&&$('par531').checked&&total>1; // v5.4.0 : 2 chapitres en parallèle (opt-in)
+  let pi=0,stopLoop=false;
+  while(!stopLoop&&pi<total&&!aborted){
+   const group=[];
+   while(group.length<(par?2:1)&&pi<total){const a=steps[pi];pi++;if(!b.completed.includes(a))group.push(a);}
+   const oks=await Promise.all(group.map((action,k)=>{const idx=pi-group.length+k;return ask(ACTIONS[action][1],ACTIONS[action][0],{isolated:true,batch:true,step:idx,total,parallel:par});}));
+   for(let k=0;k<group.length;k++){ // v5.4.0 : on dépouille TOUT le lot, même après arrêt demandé : chaque chapitre réussi est sauvegardé avant de stopper
+    const action=group[k],ok=oks[k];
+    if(!ok){
+     if(!chapterGaps430.has(b.signature+'|'+action)||aborted)stopLoop=true; // arrêt : on continue quand même le dépouillement du lot
+     else if(!b.incomplete.includes(action))b.incomplete.push(action);
+     saveBatch(b);continue;
+    }
+    b.incomplete=b.incomplete.filter(index=>index!==action);
+    if(!b.completed.includes(action))b.completed.push(action);
+    saveBatch(b);renderBatch();
    }
-   b.incomplete=b.incomplete.filter(index=>index!==action);
-   b.completed.push(action);saveBatch(b);renderBatch();
-   if(b.completed.length<total&&!aborted)await countdown(window.pauseEffective530?window.pauseEffective530():pause,`Analyse ${i+1}/${total} terminée, pause anti-quota`,(i+1)/total);
+   if(b.completed.length<total&&!aborted)await countdown(window.pauseEffective530?window.pauseEffective530():pause,`Analyse ${pi}/${total} terminée, pause anti-quota`,pi/total);
   }
  }catch(error){
   const emsg=addMsg('err','Échec du traitement : '+friendly(error));emsg.dataset.dossier=dossierSignature();
@@ -4847,8 +4870,8 @@ async function generateAdvanceLetter428(){
 }
 $('advletter').addEventListener('click',generateAdvanceLetter428);
 async function generateSummary(){
- if(busy||batchRunning||indexing||!pick().length)return;
- if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return;}
+ if(busy||batchRunning||indexing||!pick().length)return false; // v5.4.0 : false = aucune fiche sauvegardée
+ if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return false;}
  const key=summaryKey();
  busy=true;aborted=false;ctrl=new AbortController();
  const generate=$('summary-generate');generate.disabled=true;
@@ -4861,7 +4884,7 @@ async function generateSummary(){
   const wishes=summaryNexus431();
   const request={systemInstruction:{parts:[{text:SYS+' '+sourceInstruction+' Réponds uniquement par un objet JSON, champs position (texte), results (3 lignes au plus dans un tableau), career (4), actions (3), checks (2). Pour chaque ligne, rédige une phrase entière de 18 mots maximum, hors références. Position : poste actuel et périmètre. Results : trois réalisations concrètes et leurs effets documentés. Un NR, une prime ou une décision RH ne constitue pas une réalisation. Career : commence par le projet actuel et le poste ciblé, puis indique les jalons d’évolution les plus utiles à l’entretien. Regroupe les mentions datées d’un même projet sur une ligne quand c’est possible, avec une référence par occurrence. Fais apparaître le collège visé et les métiers à moyen et long terme lorsqu’ils sont documentés. Pour un projet de passage Cadre sourcé, mets sa mise à l’étude en première décision et présente l’ADP comme une voie éventuelle seulement quand elle est évoquée. Actions : demande ou décision concrète. Indique action, responsable et échéance dans la perspective Manager, ou « à convenir » si inconnus. Donne priorité au poste cible et aux jalons datés d’un même projet sur l’historique des postes. Checks : décris clairement le point à vérifier ou les versions en présence. N’invente aucune année ni décision. Pour chaque fait, utilise un repère valide présent dans les relevés.'}]},contents:[{role:'user',parts:[{text:question+'\n\n'+evidence+'\n\nANALYSES CONTRÔLÉES · BASE PRIORITAIRE\n'+analyses+'\n\nSOUHAITS SOURCÉS DU DERNIER ENTRETIEN · PRIORITAIRES POUR LE PROJET ACTUEL\n'+wishes+'\n\n'+careerProjectEvidence433()}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:2600,temperature:0.1}};
   const result=await geminiWithRetries(request,()=>{});
-  if(aborted||key!==summaryKey())return;
+  if(aborted||key!==summaryKey())return false; // v5.4.0 : annulation/retour anticipé = pas de fiche
   const data=JSON.parse(result.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));
   if(!data||typeof data!=='object')throw new Error('Format de fiche inattendu.');
   if(!summaryFields.some(([id])=>typeof data[id]==='string'&&data[id].trim()||Array.isArray(data[id])&&data[id].some(item=>typeof item==='string'&&item.trim())))throw new Error('Fiche vide. Relance la génération.');
@@ -4873,7 +4896,8 @@ async function generateSummary(){
   }
   captureSummary();
   $('summary-status').textContent='Fiche générée. Relis et ajuste les éléments avant l’export.';
- }catch(error){$('summary-status').textContent=aborted?'Génération arrêtée.':friendly(error);}
+  return true; // v5.4.0 : fiche A4 sauvegardée et exploitable
+ }catch(error){$('summary-status').textContent=aborted?'Génération arrêtée.':friendly(error);return false;}
  finally{busy=false;ctrl=null;generate.disabled=false;refresh();}
 }
 function restoreReferenceText(node){
@@ -5075,7 +5099,7 @@ function downloadReport(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-$v('summary-generate').onclick=generateSummary;
+$v('summary-generate').onclick=()=>window.generateSummary(); // v5.4.0 : passe par l'enveloppe de mesure
 $v('summary-restore435').onclick=()=>{
  const saved=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];
  if(saved&&pick().length){summaryDrafts.set(summaryKey(),saved);window.moulinetteSyncSummary();}
@@ -5122,6 +5146,7 @@ $v('export-confirm').onclick=async()=>{
  finally{button.disabled=false;}
 };
 window.restoreReferenceText=restoreReferenceText;
+window.openExport=openExport;window.summaryKey=summaryKey;window.generateSummary=generateSummary;window.captureSummary=captureSummary; // v5.4.0 : exposition au bloc mesures/fiche (bloc 22)
 
 })();
 </script>
@@ -7330,6 +7355,64 @@ renderProgression510();renderSnap510();
  const tog=$('discret521');if(tog)tog.addEventListener('change',()=>setDiscret521(tog.checked));
  const add=$('consent-add521');if(add)add.addEventListener('click',addConsent521);
  applyDiscret521();renderConsent521();
+})();
+</script>
+
+<script>
+/* ============ v5.4.0 : fiche A4 en premier + mesures de performance locales + chapitres parallèles opt-in ============ */
+(function(){
+ const PERF_KEY='assitrh_perf531';
+ const P={cur:null};
+ function newRun(){P.cur={at:Date.now(),started:false,simulated:!!window.__perfSim531,import:{ms:0,files:0},ocr:{ms:0,pages:0},index:{ms:0,calls:0,cacheHit:0,cacheMiss:0},chapters:[],calls:0,err429:0,err503:0,errNet:0,quotaWaitS:0,fiche:{ms:0,calls:0,done:false,firstMs:null},report:{ms:0}};return P.cur;}
+ function cur(){return P.cur||newRun();}
+ function saveRun(){try{if(!P.cur)return;P.cur.report.ms=Date.now()-P.cur.at;const runs=JSON.parse(localStorage.getItem(PERF_KEY)||'[]');runs.unshift(P.cur);while(runs.length>10)runs.pop();localStorage.setItem(PERF_KEY,JSON.stringify(runs));renderPerf531();}catch(e){}}
+ window.perfRuns531=function(){try{return JSON.parse(localStorage.getItem(PERF_KEY)||'[]');}catch(e){return[];}};
+ window.__perfNew531=function(){if(!P.cur||P.cur.started)newRun();};
+ window.__perfIndexEnd531=function(){cur().index.ms=cur().index.ms;saveRun();};
+ window.__perfCount531=function(kind){try{const c=cur();if(kind==='cacheHit')c.index.cacheHit++;else if(kind==='cacheMiss')c.index.cacheMiss++;else if(kind==='call')c.calls++;else if(kind==='evidenceCall'){c.calls++;c.index.calls++;}else if(kind==='429')c.err429++;else if(kind==='503')c.err503++;else if(kind==='network')c.errNet++;}catch(e){}};
+ // wrappers (appels par nom global -> la version enveloppée est utilisée)
+ try{const o=window.runAll;window.runAll=async function(resume){if(!P.cur||P.cur.started)newRun();P.cur.started=true;try{return await o.apply(this,arguments);}finally{saveRun();}};}catch(e){}
+ try{const o=window.readEvidence430;window.readEvidence430=async function(p){const t0=Date.now();try{return await o.apply(this,arguments);}finally{cur().index.ms+=Date.now()-t0;}};}catch(e){}
+ try{const o=window.geminiWithRetries;window.geminiWithRetries=async function(body,onText,job){window.__perfCount531(job==='evidence'?'evidenceCall':'call');return o.apply(this,arguments);};}catch(e){}
+ try{const o=window.ask;window.ask=async function(prompt,label,opt){const t0=Date.now();const before=cur().calls;try{return await o.apply(this,arguments);}finally{const c=cur();c.chapters.push({ms:Date.now()-t0,calls:c.calls-before});}};}catch(e){}
+ try{const o=window.countdown;window.countdown=async function(sec,label,frac){cur().quotaWaitS+=Math.max(0,+sec||0);return o.apply(this,arguments);};}catch(e){}
+ try{const o=window.addDoc;window.addDoc=function(name,text,pdf){const t0=Date.now();try{return o.apply(this,arguments);}finally{const c=cur();c.import.files++;c.import.ms+=Date.now()-t0;}};}catch(e){}
+ try{const o=window.ocrPdf;window.ocrPdf=async function(pdf,name,signal,onProgress){const t0=Date.now();try{return await o.apply(this,arguments);}finally{const c=cur();c.ocr.pages+=pdf?+pdf.numPages||0:0;c.ocr.ms+=Date.now()-t0;}};}catch(e){}
+ try{const o=window.generateSummary;window.generateSummary=async function(){if(!P.cur||P.cur.started)newRun();const t0=Date.now();const before=cur().calls;let ok=false;try{const r=await o.apply(this,arguments);ok=(r===true);return r;}finally{const c=cur();c.fiche.ms+=Date.now()-t0;c.fiche.calls+=Math.max(0,c.calls-before);if(ok&&!c.fiche.done){c.fiche.done=true;c.fiche.firstMs=Date.now()-c.at;}saveRun();}};}catch(e){} // v5.4.0 : done/firstMs seulement après sauvegarde d'une fiche exploitable
+ try{const o=window.captureSummary;window.captureSummary=function(save){const r=o.apply(this,arguments);try{renderFiche531();}catch(e){}return r;};}catch(e){}
+ /* ---- fiche A4 en premier ---- */
+ function renderFiche531(){
+  const pv=$('fiche-preview531'),st=$('fiche-status531');if(!pv)return;
+  let draft=null;
+  try{const all=JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts')||'{}');draft=all[summaryKey()]||null;}catch(e){}
+  const has=!!(draft&&Object.values(draft).some(v=>String(v||'').trim()));
+  pv.hidden=!has;
+  if(has)pv.textContent=Object.entries(draft).map(([k,v])=>String(v||'').trim()).filter(Boolean).join('\n\n');
+  if(st)st.textContent=has?'Fiche A4 disponible (sourcée, éditable, exportable seule).':'Aucune fiche pour l’instant — « Générer la fiche A4 » produit un résultat sourcé sans lancer « Tout analyser ». L’ouverture n’appelle aucune IA.';
+  const g=$('fiche-generate531');if(g)g.disabled=!(pick().length&&anyKeyConfigured427());
+ }
+ window.renderFiche531=renderFiche531;
+ try{$('fiche-generate531').addEventListener('click',()=>{ // v5.4.0 : clic explicite = seul déclencheur d’appel IA
+   if(!pick().length){const st=$('fiche-status531');if(st)st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+   if(!anyKeyConfigured427()){const st=$('fiche-status531');if(st)st.textContent='Renseigne ta clé API Gemini (Réglages).';try{gotoReglages433();}catch(e){}return;}
+   generateSummary();
+ });}catch(e){}
+ try{$('fiche-open531').addEventListener('click',()=>{try{openExport('print');}catch(e){}try{const d=$('summary-editor');if(d)d.open=true;}catch(e){}});}catch(e){} // v5.4.0 : ouvre l’éditeur SANS appel IA
+ try{$('fiche-export531').addEventListener('click',()=>{try{$('export-summary').checked=true;$('export-summary-only').checked=true;openExport('pdf');}catch(e){}});}catch(e){} // v5.4.0 : pré-remplit l’export fiche seule
+ try{const r0=window.refresh;window.refresh=function(){const out=r0.apply(this,arguments);try{renderFiche531();}catch(e){}return out;};}catch(e){}
+ /* ---- panneau mesures ---- */
+ function renderPerf531(){
+  const el=$('perf531-list');if(!el)return;
+  const runs=window.perfRuns531();
+  if(!runs.length){el.innerHTML='<p class="note">Aucune mesure pour l’instant — importe des documents, indexe, lance une analyse.</p>';return;}
+  const rows=runs.map(r=>{
+   const d=new Date(r.at).toLocaleString('fr-FR');
+   return '<tr><td>'+d+'</td><td>'+(r.simulated?'simulée':'réelle')+'</td><td>'+r.import.files+'</td><td>'+Math.round(r.import.ms)+'</td><td>'+Math.round(r.ocr.ms)+' / '+r.ocr.pages+'p</td><td>'+Math.round(r.index.ms)+' · '+r.index.calls+' appels · cache '+r.index.cacheHit+' hit / '+r.index.cacheMiss+' miss</td><td>'+r.chapters.length+' chap. · '+Math.round(r.chapters.reduce((a,c)=>a+c.ms,0))+' ms · '+r.chapters.reduce((a,c)=>a+c.calls,0)+' appels</td><td>'+(r.err429+r.err503+r.errNet)+' ('+r.err429+'×429, '+r.err503+'×503, '+r.errNet+'×réseau)</td><td>'+Math.round(r.quotaWaitS)+' s</td><td>'+(r.fiche.done?Math.round(r.fiche.firstMs)+' ms (1re fiche) · '+Math.round(r.fiche.ms)+' ms':'—')+'</td><td><b>'+Math.round(r.report.ms)+' ms</b></td></tr>';
+  }).join('');
+  el.innerHTML='<table style="border-collapse:collapse;font-size:12px"><tr><th>date</th><th>API</th><th>fichiers</th><th>import ms</th><th>OCR ms/pages</th><th>indexation</th><th>rédaction</th><th>erreurs</th><th>attente quota</th><th>1re fiche</th><th>total</th></tr>'+rows+'</table>';
+ }
+ try{const d=$('perf531-panel');if(d)d.addEventListener('toggle',renderPerf531);}catch(e){}
+ renderFiche531();renderPerf531();
 })();
 </script>
 
