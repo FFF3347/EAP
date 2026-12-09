@@ -344,5 +344,13 @@ test('v5.2.5 : en mode essentiel, une commande palette ciblant une zone avancée
   await page.keyboard.press('Control+k');
   await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Brief carrière' }).click();
   await expect(page.locator('body')).toHaveClass(/adv-on520/); // mode avancé auto-activé
+  const diag = await page.evaluate(() => {
+    const s = document.getElementById('sec-brief510'); const chain = []; let el = s;
+    while (el && el !== document.documentElement) { const cs = getComputedStyle(el); chain.push((el.id || el.tagName) + '|disp=' + cs.display + '|hidden=' + el.hidden); el = el.parentElement; }
+    return { bodyCls: document.body.className, chain };
+  });
+  console.log('DIAG v5.2.5', JSON.stringify(diag));
+  const disp = await page.evaluate(() => getComputedStyle(document.getElementById('sec-brief510')).display);
+  expect(disp).not.toBe('none'); // la section n'est plus display:none
   await expect(page.locator('#sec-brief510')).toBeVisible();
 });
