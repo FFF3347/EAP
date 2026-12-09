@@ -21,6 +21,43 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   Les noms propres ne sont pas masqués : anonymise tes documents avant envoi.
 - Palier gratuit Google : contenus potentiellement relus — **ne rien envoyer de sensible**.
 
+## 🌐 Site public (GitHub Pages)
+
+Le dépôt est public ; le site statique est servi par **GitHub Pages** : **https://FFF3347.github.io/EAP/**
+(`index.html` redirige vers le fichier application courant — à mettre à jour à chaque version).
+
+Mise en place (une fois le dépôt passé en public, plan gratuit suffisant) :
+
+```bash
+# 1) passer le dépôt en public + description + page d'accueil
+gh api -X PATCH repos/FFF3347/EAP -f private=false -f description="Assist’RH — assistant carrière 100 % local (EAP/EA/EP)" -f homepage="https://FFF3347.github.io/EAP/"
+# 2) activer GitHub Pages (branche main, racine /)
+gh api -X POST repos/FFF3347/EAP/pages -F source='{"branch":"main","path":"/"}'
+```
+
+(ou interface : *Settings → Pages → Deploy from a branch → `main` / `/ (root)`* ; visibilité : *Settings → General → Danger Zone → Change visibility → Public*).
+
+Recommandé dès le passage en public : **protéger `main`** (voir issue #24) — merge via PR uniquement.
+
+## 🔒 Confidentialité & RGPD (résumé)
+
+Voir **[PRIVACY.md](PRIVACY.md)** pour le détail. L’app est mono-fichier et 100 % côté client : pas de compte,
+pas de cookie, pas d’analytics, pas de serveur. Données uniquement dans ton navigateur (IndexedDB/localStorage).
+Seul transfert sortant : vers l’API **Google Gemini** avec **ta** clé, lors d’une analyse (anonymisation
+activée par défaut). Le coffre chiffré n’exporte jamais les clés. GitHub Pages journalise les accès serveur
+(IP) comme tout hébergeur statique (voir déclaration GitHub). Pour zéro appel CDN : `tools/fetch-libs.sh` puis
+valider `lib/`.
+
+## 🏢 Utilisation avec son employeur
+
+Avant d’analyser des données RH professionnelles avec une API externe (Gemini) : **vérifier la politique SI/RGPD
+de l’employeur** (certains interdisent l’envoi de données RH à un service cloud). Garder l’anonymisation activée.
+Voir aussi la FAQ intégrée de l’app (« Utilisation au travail / employeur & RGPD ») et `PRIVACY.md` §6.
+
+> Note interne : à la mise en public (v5.2.1), le nom de l’employeur codé en dur dans l’app a été supprimé
+> (détection de plage M3E désormais générique) ; l’historique git a été audité (aucun secret, aucun token).
+> La PR #33 ouverte mentionne encore l’employeur dans son titre — à fermer avant/après la mise en public.
+
 ## Astuces quota (palier gratuit)
 
 - Quotas **par minute et par modèle** (et par jour) : éviter les heures de pointe
@@ -284,3 +321,4 @@ visualisations de carrière, fiche A4, exports HTML/Word/PDF.
   - **« ? » d’aide contextuel** sur chaque titre de section (infobulle au survol) ;
   - E2E : nouveau test v5.2.0 (17 tests au total) ;
   - **dernier cas avant merge** : si Gemini renvoie une erreur (ex. 503) pendant un chapitre ou sa reprise, le **texte partiel déjà affiché n’est plus effacé** — il reste lisible sous la note « À reprendre · … · Échec de l’appel : … » et le chapitre est enregistré dans les écarts, donc relançable via « ↻ Reprendre les analyses interrompues » (test E2E n°18 avec stub 503).
+- v5.2.1 (préparation dépôt public) : **plus aucun nom d’employeur en dur dans le code** (plage M3E générique, plus de référence interne « Pers. 946 ») ; FAQ « dépôt privé » → « dépôt public » + nouvelle FAQ « Utilisation au travail / employeur & RGPD » ; ajout de `index.html` (redirection GitHub Pages), `PRIVACY.md` (RGPD), `SECURITY.md` ; README : sections Pages / RGPD / employeur ; audit historique git : aucun secret/token (31 commits scannés).
