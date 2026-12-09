@@ -360,14 +360,15 @@ test('v5.2.5 : en mode essentiel, un clic dans une zone avancée masquée active
 });
 
 test('v5.3.0 : perf — pause anti-quota adaptative (0 s sans échec récent, réglage appliqué après un 429)', async ({ page }) => {
-  await page.locator('#key-banner-go').click(); // réglages
-  await page.locator('#pause').fill('20');
-  const p1 = await page.evaluate(() => (window.pauseEffective530 ? window.pauseEffective530() : -1));
-  expect(p1).toBe(0); // aucun échec récent -> pas de pause
-  await page.evaluate(() => {
+  const r = await page.evaluate(() => {
+    const p = document.getElementById('pause'); if (p) p.value = '20';
+    const f = window.pauseEffective530;
+    const p1 = f ? f() : -1; // aucun échec récent -> 0
     try { localStorage.setItem('eap_gemini_state439', JSON.stringify({ at: Date.now(), avail: { 'modele-x': { until: Date.now() + 60000, kind: 'rate', status: 429 } }, failures: {}, working: {} })); } catch (e) {}
+    const p2 = f ? f() : -1; // modèle en cooldown 429 -> réglage (20)
+    try { localStorage.removeItem('eap_gemini_state439'); } catch (e) {}
+    return { p1, p2 };
   });
-  const p2 = await page.evaluate(() => window.pauseEffective530());
-  expect(p2).toBe(20); // modèle en cooldown -> la pause du réglage s'applique
-  await page.evaluate(() => { try { localStorage.removeItem('eap_gemini_state439'); } catch (e) {} });
+  expect(r.p1).toBe(0);
+  expect(r.p2).toBe(20);
 });
