@@ -345,8 +345,8 @@ test('v5.2.5 : en mode essentiel, un clic dans une zone avancée masquée active
     const pane = document.querySelector('.tabpane[data-tabpane="accueil"]');
     const sec = document.getElementById('sec-brief510');
     const before = { paneHidden: pane.hidden, secDisp: getComputedStyle(sec).display, bodyCls: document.body.className };
-    sec.querySelector('#brief510').click(); // clic programmatique dans la zone adv520 (ce que font palette/piliers)
-    const after = { paneHidden: pane.hidden, secDisp: getComputedStyle(sec).display, bodyCls: document.body.className, rect: sec.getBoundingClientRect().toJSON() };
+    sec.click(); // clic dans la zone adv520 masquée (ce que font la palette et les piliers, via .click() programmatique)
+    const after = { paneHidden: pane.hidden, secDisp: getComputedStyle(sec).display, bodyCls: document.body.className, w: sec.getBoundingClientRect().width };
     return { before, after };
   });
   console.log('DIAG v5.2.5', JSON.stringify(res));
@@ -355,5 +355,6 @@ test('v5.2.5 : en mode essentiel, un clic dans une zone avancée masquée active
   expect(res.after.bodyCls).toContain('adv-on520'); // mode avancé auto-activé par le clic
   expect(res.after.secDisp).not.toBe('none'); // section affichée
   expect(res.after.paneHidden).toBe(false);
+  expect(res.after.w).toBeGreaterThan(0);
   await expect(page.locator('#sec-brief510')).toBeVisible();
 });
