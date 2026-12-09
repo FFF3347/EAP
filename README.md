@@ -48,6 +48,11 @@ activée par défaut). Le coffre chiffré n’exporte jamais les clés. GitHub P
 (IP) comme tout hébergeur statique (voir déclaration GitHub). Pour zéro appel CDN : `tools/fetch-libs.sh` puis
 valider `lib/`.
 
+## 📜 Licence
+
+**CC BY-NC-SA 4.0** (Creative Commons Attribution – NonCommercial – ShareAlike) — voir [LICENSE](LICENSE).
+Partage/adaptation autorisés avec attribution, sans usage commercial, sous la même licence.
+
 ## 🏢 Utilisation avec son employeur
 
 Avant d’analyser des données RH professionnelles avec une API externe (Gemini) : **vérifier la politique SI/RGPD
@@ -321,4 +326,4 @@ Voir aussi la FAQ intégrée de l’app (« Utilisation au travail / employeur &
   - **« ? » d’aide contextuel** sur chaque titre de section (infobulle au survol) ;
   - E2E : nouveau test v5.2.0 (17 tests au total) ;
   - **dernier cas avant merge** : si Gemini renvoie une erreur (ex. 503) pendant un chapitre ou sa reprise, le **texte partiel déjà affiché n’est plus effacé** — il reste lisible sous la note « À reprendre · … · Échec de l’appel : … » et le chapitre est enregistré dans les écarts, donc relançable via « ↻ Reprendre les analyses interrompues » (test E2E n°18 avec stub 503).
-- v5.2.1 (préparation dépôt public) : **plus aucun nom d’employeur en dur dans le code** (plage M3E générique, plus de référence interne « Pers. 946 ») ; FAQ « dépôt privé » → « dépôt public » + nouvelle FAQ « Utilisation au travail / employeur & RGPD » ; ajout de `index.html` (redirection GitHub Pages), `PRIVACY.md` (RGPD), `SECURITY.md` ; README : sections Pages / RGPD / employeur ; audit historique git : aucun secret/token (31 commits scannés).
+- v5.2.1 (préparation dépôt public) : licence **CC BY-NC-SA 4.0** ajoutée (`LICENSE`) ; **plus aucun nom d’employeur en dur dans le code** (plage M3E générique, plus de référence interne « Pers. 946 ») ; FAQ « dépôt privé » → « dépôt public » + nouvelle FAQ « Utilisation au travail / employeur & RGPD » ; ajout de `index.html` (redirection GitHub Pages), `PRIVACY.md` (RGPD), `SECURITY.md` ; README : sections Pages / RGPD / employeur ; audit historique git : aucun secret/token (31 commits scannés).
