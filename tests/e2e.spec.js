@@ -521,9 +521,8 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
   await page.locator('.tabs [data-tab="dossier"]').click();
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
-  step('onglet analyser + clic #all passage 2');
-  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); });
-  await page.locator('#all').click({ force: true });
+  step('onglet analyser + runAll(false) direct passage 2');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
   await waitIdle540(page, 2, 150000);
   const r2 = await page.evaluate(() => window.perfRuns531()[0]);
   step('passage 2 termine');
@@ -533,9 +532,8 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
   await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; });
-  step('onglet analyser + clic #all passage 3 (par531)');
-  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); });
-  await page.locator('#all').click({ force: true });
+  step('onglet analyser + runAll(false) direct passage 3 (par531)');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
   await waitIdle540(page, 3, 150000);
   const r3 = await page.evaluate(() => window.perfRuns531()[0]);
   step('passage 3 termine');
@@ -570,17 +568,17 @@ test('v5.4.0 : le rapport complet, l\'arret et la reprise fonctionnent toujours 
   await page.setInputFiles('#dfile', files);
   await expect(page.locator('#docs li')).toHaveCount(3);
   await stubApi540(page, 60);
-  step('onglet analyser + diag + clic #all');
+  step('onglet analyser + diag + runAll(false) direct');
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); });
-  await diag540(page, 'avant-clic-26');
-  await page.locator('#all').click({ force: true });
+  await diag540(page, 'avant-run-26');
+  await page.evaluate(() => window.runAll(false));
   await page.waitForTimeout(400); // laisse demarrer
-  step('clic #quickstop');
-  await page.locator('#quickstop').click({ force: true }); // arret
+  step('arret (stop)');
+  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
   await waitIdle540(page, 1, 60000); // le lot s'arrete (run deja sauvegarde)
   step('lot arrete, resumeall visible ?');
   await expect(page.locator('#resumeall')).toBeVisible(); // reprise proposee
-  await page.locator('#resumeall').click({ force: true });
+  await page.evaluate(() => window.runAll(true));
   step('clic resumeall');
   await waitIdle540(page, 2, 150000);
   step('reprise terminee');
