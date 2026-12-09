@@ -4020,15 +4020,16 @@ async function runAll(resume=false) {
    const group=[];
    while(group.length<(par?2:1)&&pi<total){const a=steps[pi];pi++;if(!b.completed.includes(a))group.push(a);}
    const oks=await Promise.all(group.map((action,k)=>{const idx=pi-group.length+k;return ask(ACTIONS[action][1],ACTIONS[action][0],{isolated:true,batch:true,step:idx,total,parallel:par});}));
-   for(let k=0;k<group.length;k++){
+   for(let k=0;k<group.length;k++){ // v5.4.0 : on dépouille TOUT le lot, même après arrêt demandé : chaque chapitre réussi est sauvegardé avant de stopper
     const action=group[k],ok=oks[k];
     if(!ok){
-     if(!chapterGaps430.has(b.signature+'|'+action)||aborted){stopLoop=true;break;}
-     if(!b.incomplete.includes(action))b.incomplete.push(action);
+     if(!chapterGaps430.has(b.signature+'|'+action)||aborted)stopLoop=true; // arrêt : on continue quand même le dépouillement du lot
+     else if(!b.incomplete.includes(action))b.incomplete.push(action);
      saveBatch(b);continue;
     }
     b.incomplete=b.incomplete.filter(index=>index!==action);
-    b.completed.push(action);saveBatch(b);renderBatch();
+    if(!b.completed.includes(action))b.completed.push(action);
+    saveBatch(b);renderBatch();
    }
    if(b.completed.length<total&&!aborted)await countdown(window.pauseEffective530?window.pauseEffective530():pause,`Analyse ${pi}/${total} terminée, pause anti-quota`,pi/total);
   }
@@ -4869,8 +4870,8 @@ async function generateAdvanceLetter428(){
 }
 $('advletter').addEventListener('click',generateAdvanceLetter428);
 async function generateSummary(){
- if(busy||batchRunning||indexing||!pick().length)return;
- if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return;}
+ if(busy||batchRunning||indexing||!pick().length)return false; // v5.4.0 : false = aucune fiche sauvegardée
+ if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return false;}
  const key=summaryKey();
  busy=true;aborted=false;ctrl=new AbortController();
  const generate=$('summary-generate');generate.disabled=true;
@@ -4883,7 +4884,7 @@ async function generateSummary(){
   const wishes=summaryNexus431();
   const request={systemInstruction:{parts:[{text:SYS+' '+sourceInstruction+' Réponds uniquement par un objet JSON, champs position (texte), results (3 lignes au plus dans un tableau), career (4), actions (3), checks (2). Pour chaque ligne, rédige une phrase entière de 18 mots maximum, hors références. Position : poste actuel et périmètre. Results : trois réalisations concrètes et leurs effets documentés. Un NR, une prime ou une décision RH ne constitue pas une réalisation. Career : commence par le projet actuel et le poste ciblé, puis indique les jalons d’évolution les plus utiles à l’entretien. Regroupe les mentions datées d’un même projet sur une ligne quand c’est possible, avec une référence par occurrence. Fais apparaître le collège visé et les métiers à moyen et long terme lorsqu’ils sont documentés. Pour un projet de passage Cadre sourcé, mets sa mise à l’étude en première décision et présente l’ADP comme une voie éventuelle seulement quand elle est évoquée. Actions : demande ou décision concrète. Indique action, responsable et échéance dans la perspective Manager, ou « à convenir » si inconnus. Donne priorité au poste cible et aux jalons datés d’un même projet sur l’historique des postes. Checks : décris clairement le point à vérifier ou les versions en présence. N’invente aucune année ni décision. Pour chaque fait, utilise un repère valide présent dans les relevés.'}]},contents:[{role:'user',parts:[{text:question+'\n\n'+evidence+'\n\nANALYSES CONTRÔLÉES · BASE PRIORITAIRE\n'+analyses+'\n\nSOUHAITS SOURCÉS DU DERNIER ENTRETIEN · PRIORITAIRES POUR LE PROJET ACTUEL\n'+wishes+'\n\n'+careerProjectEvidence433()}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:2600,temperature:0.1}};
   const result=await geminiWithRetries(request,()=>{});
-  if(aborted||key!==summaryKey())return;
+  if(aborted||key!==summaryKey())return false; // v5.4.0 : annulation/retour anticipé = pas de fiche
   const data=JSON.parse(result.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));
   if(!data||typeof data!=='object')throw new Error('Format de fiche inattendu.');
   if(!summaryFields.some(([id])=>typeof data[id]==='string'&&data[id].trim()||Array.isArray(data[id])&&data[id].some(item=>typeof item==='string'&&item.trim())))throw new Error('Fiche vide. Relance la génération.');
@@ -4895,7 +4896,8 @@ async function generateSummary(){
   }
   captureSummary();
   $('summary-status').textContent='Fiche générée. Relis et ajuste les éléments avant l’export.';
- }catch(error){$('summary-status').textContent=aborted?'Génération arrêtée.':friendly(error);}
+  return true; // v5.4.0 : fiche A4 sauvegardée et exploitable
+ }catch(error){$('summary-status').textContent=aborted?'Génération arrêtée.':friendly(error);return false;}
  finally{busy=false;ctrl=null;generate.disabled=false;refresh();}
 }
 function restoreReferenceText(node){
@@ -7376,7 +7378,7 @@ renderProgression510();renderSnap510();
  try{const o=window.countdown;window.countdown=async function(sec,label,frac){cur().quotaWaitS+=Math.max(0,+sec||0);return o.apply(this,arguments);};}catch(e){}
  try{const o=window.addDoc;window.addDoc=function(name,text,pdf){const t0=Date.now();try{return o.apply(this,arguments);}finally{const c=cur();c.import.files++;c.import.ms+=Date.now()-t0;}};}catch(e){}
  try{const o=window.ocrPdf;window.ocrPdf=async function(pdf,name,signal,onProgress){const t0=Date.now();try{return await o.apply(this,arguments);}finally{const c=cur();c.ocr.pages+=pdf?+pdf.numPages||0:0;c.ocr.ms+=Date.now()-t0;}};}catch(e){}
- try{const o=window.generateSummary;window.generateSummary=async function(){if(!P.cur||P.cur.started)newRun();const t0=Date.now();const before=cur().calls;try{return await o.apply(this,arguments);}finally{const c=cur();c.fiche.ms+=Date.now()-t0;c.fiche.calls+=Math.max(0,c.calls-before);if(!c.fiche.done){c.fiche.done=true;c.fiche.firstMs=Date.now()-c.at;}saveRun();}};}catch(e){}
+ try{const o=window.generateSummary;window.generateSummary=async function(){if(!P.cur||P.cur.started)newRun();const t0=Date.now();const before=cur().calls;let ok=false;try{const r=await o.apply(this,arguments);ok=(r===true);return r;}finally{const c=cur();c.fiche.ms+=Date.now()-t0;c.fiche.calls+=Math.max(0,c.calls-before);if(ok&&!c.fiche.done){c.fiche.done=true;c.fiche.firstMs=Date.now()-c.at;}saveRun();}};}catch(e){} // v5.4.0 : done/firstMs seulement après sauvegarde d'une fiche exploitable
  try{const o=window.captureSummary;window.captureSummary=function(save){const r=o.apply(this,arguments);try{renderFiche531();}catch(e){}return r;};}catch(e){}
  /* ---- fiche A4 en premier ---- */
  function renderFiche531(){

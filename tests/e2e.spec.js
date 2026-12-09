@@ -588,3 +588,142 @@ test('v5.4.0 : le rapport complet, l\'arret et la reprise fonctionnent toujours 
   const msgCount = await page.locator('#thread .msg').count();
   expect(msgCount).toBeGreaterThan(0);
 });
+
+test('v5.4.0 : chrono de la 1re fiche — JSON invalide non compté, relance valide comptée une seule fois', async ({ page }) => {
+  page.on('pageerror', e => console.log('PAGEERROR540', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const tmp = path.join(os.tmpdir(), 'e2e-fichechrono-540.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel\nPoste : fixture. Réalisations : test chrono fiche v5.4.0.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  // stub pilotable : mode 'bad' -> JSON invalide ; mode 'good' -> fiche A4 valide
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__calls = 0; window.__mode = 'bad';
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
+      await sleep(10);
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (JSON.stringify(body || {}).includes('fiche A4')) {
+        if (window.__mode === 'bad') return { text: 'CECI N EST PAS DU JSON', fin: 'STOP', model: 'm' };
+        return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['Realisation fictive [D1:L2]'], career: ['Projet fictif [D1:L3]'], actions: ['Decision fictive [D1:L4]'], checks: ['Point a confirmer [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+  });
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  await expect(page.locator('#fiche-generate531')).toBeEnabled();
+  // 1) génération avec réponse JSON invalide -> AUCUNE première fiche comptée
+  await page.locator('#fiche-generate531').click();
+  await page.waitForFunction(() => window.__calls >= 2, null, { timeout: 20000 }); // relevé + appel fiche
+  let r = await page.evaluate(() => (window.perfRuns531()[0] || {}).fiche || null);
+  console.log('CHRONO540 bad=', JSON.stringify(r));
+  expect(r && r.done).toBeFalsy();
+  expect(r && r.firstMs).toBeFalsy();
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de fiche affichée
+  // 2) relance valide -> fiche visible, done + firstMs enregistrés
+  await page.evaluate(() => { window.__mode = 'good'; });
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif');
+  r = await page.evaluate(() => (window.perfRuns531()[0] || {}).fiche || null);
+  console.log('CHRONO540 good=', JSON.stringify(r));
+  expect(r.done).toBe(true);
+  expect(r.firstMs).toBeGreaterThan(0);
+  const firstMs = r.firstMs;
+  // 3) régénération valide -> un SEUL temps enregistré (firstMs inchangé)
+  await page.locator('#fiche-generate531').click();
+  await page.waitForFunction(() => window.__calls >= 4, null, { timeout: 20000 });
+  r = await page.evaluate(() => (window.perfRuns531()[0] || {}).fiche || null);
+  console.log('CHRONO540 again=', JSON.stringify(r));
+  expect(r.done).toBe(true);
+  expect(r.firstMs).toBe(firstMs);
+});
+
+test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaque chapitre réussi sauvegardé avant l\'arrêt ; « Reprendre » ne régénère pas le chapitre réussi', async ({ page }) => {
+  test.setTimeout(180000);
+  page.on('pageerror', e => console.log('PAGEERROR540', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  const step = m => console.log('STEP540', m);
+  const files = [];
+  for (const i of [2024, 2025]) {
+    const f = path.join(os.tmpdir(), 'e2e-par-' + i + '.txt');
+    fs.writeFileSync(f, 'EA ' + i + ' — Entretien annuel fictif\nPoste : fixture. Réalisations : test reprise parallèle v5.4.0.\n', 'utf8');
+    files.push(f);
+  }
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  // stub : chapitres "riches" (passent le contrôle de cohérence) ; le 1er appel chapitre échoue (erreur dure, sans gap)
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__calls = 0; window.__chap = 0; window.__failFirstChap = true;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
+      await sleep(10);
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      const s = JSON.stringify(body || {});
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) { // appel de rédaction d'un chapitre
+        window.__chap++;
+        if (window.__failFirstChap) { window.__failFirstChap = false; throw new Error('503 simulé sur le 1er chapitre du lot'); }
+        return { text: 'Bilan 2025 fictif : constat documenté et sourcé pour le test de reprise parallèle.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async (job, req, signal, prog) => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); });
+  step('runAll(false) parallèle, 1er chapitre du lot en échec (erreur dure)');
+  await page.evaluate(() => window.runAll(false));
+  await waitIdle540(page, 1, 120000);
+  let b = await page.evaluate(() => getBatch());
+  let chap = await page.evaluate(() => window.__chap);
+  console.log('PAR540 run1 completed=', JSON.stringify(b && b.completed), 'chap=', chap);
+  expect(chap).toBe(2); // les 2 chapitres du 1er lot ont été demandés
+  expect(b.completed.length).toBe(1); // RÉGRESSION : avant, le break sautait le 2e résultat -> completed=[]
+  expect(b.completed.filter(x => x === 0 || x === 1).length).toBe(1); // exactement un des deux chapitres du lot est marqué réussi
+  // reprise : le chapitre en échec est relancé, le réussi ne l'est pas
+  step('runAll(true) reprise');
+  await page.evaluate(() => window.runAll(true));
+  await waitIdle540(page, 2, 120000);
+  b = await page.evaluate(() => getBatch());
+  chap = await page.evaluate(() => window.__chap);
+  console.log('PAR540 resume completed=', JSON.stringify(b && b.completed), 'chap=', chap);
+  expect(b.completed.length).toBe(7); // tous les chapitres applicables réussis
+  expect(chap).toBe(8); // 2 (lot 1) + 6 (reprise) : le chapitre réussi du lot 1 n'a PAS été régénéré (sinon 9)
+  // ---- arrêt explicite pendant un lot parallèle (branche ||aborted) : ask factice ----
+  step('runAll parallèle + arrêt demandé au 1er résultat du lot (ask factice)');
+  await page.evaluate(() => {
+    window.__realAsk = window.ask;
+    let n = 0; window.__fakeLog = [];
+    window.ask = async (prompt, label, opt) => {
+      const idx = ACTIONS.findIndex(([, a]) => a === prompt);
+      window.__fakeLog.push({ idx, par: !!(opt && opt.parallel) });
+      n++;
+      if (n === 1) { aborted = true; return false; } // arrêt demandé : 1er résultat en échec
+      return true;
+    };
+  });
+  await page.evaluate(() => window.runAll(false));
+  await waitIdle540(page, 3, 120000);
+  b = await page.evaluate(() => getBatch());
+  const fl = await page.evaluate(() => window.__fakeLog);
+  console.log('PAR540 abort completed=', JSON.stringify(b && b.completed), 'fakeLog=', JSON.stringify(fl));
+  expect(fl.length).toBe(2); // les deux résultats du lot ont été demandés
+  expect(fl[0].par && fl[1].par).toBe(true); // bien en parallèle
+  expect(b.completed).toContain(1); // le chapitre réussi du lot est sauvegardé malgré l'arrêt
+  expect(b.completed).not.toContain(0);
+  await page.evaluate(() => { window.ask = window.__realAsk; });
+});
