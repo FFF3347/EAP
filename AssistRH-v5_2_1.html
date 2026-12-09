@@ -604,10 +604,11 @@ body:not(.adv-on520) .adv520{display:none!important}
         <details class="faq-item"><summary>J'ouvre l'app par l'IP du réseau (http://192.168…) : indexation, analyses, coffre ou OCR bloqués</summary><p>Ces fonctions exigent un <b>contexte sécurisé</b> (WebCrypto). Depuis la même machine, ouvre plutôt <code>http://localhost:8000/…</code> (ou <code>https://…</code>) après <code>python -m http.server 8000</code>. Le diagnostic (Réglages → Diagnostiquer) affiche alors « WebCrypto : oui » ; sinon « NON (contexte non sécurisé ?) ». Depuis v4.3.43, l'indexation et les relevés continuent avec un hash local de secours, mais le coffre chiffré reste indisponible hors contexte sécurisé.</p></details>
         <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
         <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
+        <details class="faq-item"><summary>Utilisation au travail / employeur &amp; RGPD</summary><p>Assist’RH n’envoie rien à personne, sauf vers l’API Gemini avec <b>ta</b> clé, quand tu lances une analyse. Avant d’analyser des données RH professionnelles, vérifie la politique SI de ton employeur (certains interdisent d’envoyer des données RH à un service externe). L’anonymisation (e-mails, téléphones, matricules) est activée par défaut ; les noms propres restent visibles. Détails : <code>PRIVACY.md</code> dans le dépôt.</p></details>
         <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (utilise automatiquement un éventuel token GitHub déjà enregistré sur cet appareil ; plus de champ dédié dans les réglages).</p></details>
         <details class="faq-item"><summary>Alias de citation d’un document</summary><p>Clique sur le nom d’un document dans la liste : l’alias est réutilisé dans les citations (ex. « CERNE 2024 ») et mémorisé d’une session à l’autre.</p></details>
       </div>
-      <p class="note">Docs aussi dans le dépôt privé : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (facultatif, uniquement pour la vérification de version).</p>
+      <p class="note">Docs aussi dans le dépôt public : <code>docs/flyer-a4-recto-verso.pdf</code> (flyer A4) et <code>docs/creer-pat-github-models.md</code> (facultatif, uniquement pour la vérification de version).</p>
     </details>
   </section>
 
@@ -1090,7 +1091,7 @@ function classification434(){
    if(!match||!grade)continue;
    const range=m3eRanges434[match[1].toUpperCase()],explicit=context.match(/\bGF\s*(\d{1,2})\s*(?:à|[-–])\s*(\d{1,2})\b/i);
    const specified=explicit&&+explicit[2]>=+explicit[1]&&+explicit[2]-+explicit[1]<12?Array.from({length:+explicit[2]-+explicit[1]+1},(_,j)=>+explicit[1]+j):null;
-   const points=specified||(/\bEnedis\b/i.test(doc.name+' '+lines.slice(0,20).join(' '))?range:null);
+   const points=specified||range; // v5.2.1 : aucun nom d'employeur en dur — la plage M3E s'applique dès que le document mentionne « M3E » + position/plage
    if(!points?.includes(+grade[1]))continue;
    return {grade:+grade[1],range:points,letter:match[1].toUpperCase(),referenceRange:!specified,ref:'['+id+':L'+(Math.max(0,i-2)+1)+'-L'+Math.min(lines.length,i+5)+']'};
   }
@@ -1103,7 +1104,7 @@ function careerOptions434(project){
  if(classification){
   const {grade,range,letter,ref}=classification;
   const above=range.filter(value=>value>grade);
-  lines.push('Plage du poste : M3E '+letter+' · GF '+range.join(', ')+' ; GF individuel '+grade+'. '+ref+(classification.referenceRange?' · Correspondance M3E : Pers. 946.':''));
+  lines.push('Plage du poste : M3E '+letter+' · GF '+range.join(', ')+' ; GF individuel '+grade+'. '+ref+(classification.referenceRange?' · Barème M3E déduit de la lettre du poste.':''));
   if(above.length)lines.push('À examiner sur le poste actuel : évolution vers GF '+above[0]+(grade===11&&above[0]===12?' avec changement de collège à instruire selon les règles applicables':'')+'. '+ref);
  }
  if(project.past.length)lines.push('À examiner en mobilité : candidature à un poste cadre et modalités d’accès'+(projectAdp433(project)?' ; ADP citée dans le dossier, modalités à confirmer':'')+'.');
@@ -2089,7 +2090,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.2.0';
+const APP_VERSION='5.2.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
