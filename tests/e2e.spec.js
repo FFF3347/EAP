@@ -507,12 +507,12 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
   await page.setInputFiles('#dfile', files);
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
-  step('stub ok, onglet analyser + diag + clic #all passage 1');
+  step('stub ok, onglet analyser + diag + runAll(false) direct passage 1');
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); });
-  await diag540(page, 'avant-clic-1');
-  await page.locator('#all').click({ force: true }); // panneau « Préparer mon entretien » actif
-  await page.waitForTimeout(1500);
-  console.log('AFTERCLICK540', JSON.stringify(await page.evaluate(() => ({ runs: window.perfRuns531 ? window.perfRuns531().length : -1, busy: typeof busy !== 'undefined' ? busy : null, batch: typeof batchRunning !== 'undefined' ? batchRunning : null, calls: window.__calls || 0 }))));
+  await diag540(page, 'avant-run-1');
+  await page.evaluate(() => window.runAll(false));
+  await page.waitForTimeout(1000);
+  console.log('AFTERRUN540', JSON.stringify(await page.evaluate(() => ({ runs: window.perfRuns531 ? window.perfRuns531().length : -1, busy: typeof busy !== 'undefined' ? busy : null, batch: typeof batchRunning !== 'undefined' ? batchRunning : null, calls: window.__calls || 0 }))));
   await waitIdle540(page, 1, 150000);
   const r1 = await page.evaluate(() => window.perfRuns531()[0]);
   step('passage 1 termine runs=' + (await page.evaluate(() => window.perfRuns531().length)));
