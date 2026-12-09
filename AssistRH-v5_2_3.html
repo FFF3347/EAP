@@ -2109,7 +2109,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.2.2';
+const APP_VERSION='5.2.3';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -6119,14 +6119,14 @@ const CMDS432=[
  {label:'🎯 Aller à Évolution pro',hint:'onglet',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}},
  {label:'📄 Générer mon CV depuis le dossier',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('cv-generate440');if(b)b.click();}},
  {label:'✉️ Lettre de motivation depuis une annonce',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const t=$('annonce440');if(t){try{t.scrollIntoView({block:'center'});}catch(e){}t.focus();}}},
- {label:'\U0001FA9E \u00c9valuer mon poste actuel (annonce du poste)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-poste440');if(b)b.click();}},
- {label:'\U0001F4AC Pr\u00e9parer un entretien cibl\u00e9 (annonce)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-sim440');if(b)b.click();}},
+ {label:'🪞 \u00c9valuer mon poste actuel (annonce du poste)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-poste440');if(b)b.click();}},
+ {label:'💬 Pr\u00e9parer un entretien cibl\u00e9 (annonce)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-sim440');if(b)b.click();}},
  {label:'🏠 Accueil (Vue 360)',hint:'onglet',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');}},
- {label:'\U0001F4D5 Passeport carrière (PDF imprimable)',hint:'export',run:()=>{if(typeof exportPasseport500==='function')exportPasseport500();}},
- {label:'\U0001F194 Comparer plusieurs annonces',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-multi500');if(b)b.click();}},
- {label:'\U0001F4CA Auto-\u00e9valuation (GPEC : 10 m\u00e9tiers + 10 comp\u00e9tences de la fiche de poste)',hint:'mobilit\u00e9',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const s=$('sec-autoeval501');if(s){try{s.scrollIntoView({block:'start'});}catch(e){}}}},
- {label:'\U0001F4CB Brief carri\u00e8re (1 page)',hint:'Vue 360',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');const b=$('brief510');if(b)b.click();}},
- {label:'\U0001F4F8 Snapshot du dossier (versioning local)',hint:'s\u00e9curit\u00e9',run:()=>{if(typeof snapshotNow510==='function')snapshotNow510('manuel');}},
+ {label:'📕 Passeport carrière (PDF imprimable)',hint:'export',run:()=>{if(typeof exportPasseport500==='function')exportPasseport500();}},
+ {label:'🆔 Comparer plusieurs annonces',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-multi500');if(b)b.click();}},
+ {label:'📊 Auto-\u00e9valuation (GPEC : 10 m\u00e9tiers + 10 comp\u00e9tences de la fiche de poste)',hint:'mobilit\u00e9',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const s=$('sec-autoeval501');if(s){try{s.scrollIntoView({block:'start'});}catch(e){}}}},
+ {label:'📋 Brief carri\u00e8re (1 page)',hint:'Vue 360',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');const b=$('brief510');if(b)b.click();}},
+ {label:'📸 Snapshot du dossier (versioning local)',hint:'s\u00e9curit\u00e9',run:()=>{if(typeof snapshotNow510==='function')snapshotNow510('manuel');}},
 ];
 let cmdkOpen432=false;
 function openCmdk432(){
@@ -6387,7 +6387,7 @@ async function oneClick438(){
  if(typeof busy!=='undefined'&&(busy||batchRunning||indexing)){toast432('Un traitement est d\u00e9j\u00e0 en cours — attends la fin (ou \u25a0 Arr\u00eater).','err');return;}
  if(!docs.length){
   try{switchTab('dossier');}catch(e){}
-  toast432('D\u00e9pose d\u2019abord tes documents (zone de d\u00e9p\u00f4t, ou bouton \U0001F4C1 Dossier\u2026 en haut).','err');
+  toast432('D\u00e9pose d\u2019abord tes documents (zone de d\u00e9p\u00f4t, ou bouton 📁 Dossier\u2026 en haut).','err');
   const d=$('drop');if(d){try{d.scrollIntoView({block:'center'});}catch(e){}}
   return;
  }
@@ -6406,13 +6406,13 @@ async function oneClick438(){
 /* ---- Carte « Prochaines étapes » après un lot ---- */
 function nextStepsCard438(){
  const el=addMsg('assistant','');
- el.innerHTML='<b>\U0001F9ED Prochaines \u00e9tapes possibles :</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"></div><p class="note">Chaque bouton lance l\u2019action correspondante (fiche A4, lettre d\u2019avancement, simulation d\u2019entretien, export).</p>';
+ el.innerHTML='<b>🧭 Prochaines \u00e9tapes possibles :</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"></div><p class="note">Chaque bouton lance l\u2019action correspondante (fiche A4, lettre d\u2019avancement, simulation d\u2019entretien, export).</p>';
  const row=el.querySelector('.row');
  const acts=[
-  ['\U0001F4C4 Fiche A4','summary-generate'],
+  ['📄 Fiche A4','summary-generate'],
   ['\u2709\ufe0f Lettre d\u2019avancement + \u00e9ch\u00e9ancier','advletter'],
-  ['\U0001F3A4 Simulation d\u2019entretien','simstart'],
-  ['\U0001F4E4 Exporter (PDF / Word)','exp'],
+  ['🎤 Simulation d\u2019entretien','simstart'],
+  ['📤 Exporter (PDF / Word)','exp'],
  ];
  for(const [label,id] of acts){
   const b=document.createElement('button');b.type='button';b.textContent=label;
@@ -6488,7 +6488,7 @@ function exportAll439(){
   const blob=new Blob(['\ufeff',html],{type:'text/html;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='AssistRH_dossier_'+new Date().toISOString().slice(0,10)+'.html';a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
-  toast432('Export OK : .doc + .html t\u00e9l\u00e9charg\u00e9s. Pour le PDF : bouton \U0001F4C4 PDF (aper\u00e7u imprimable).');
+  toast432('Export OK : .doc + .html t\u00e9l\u00e9charg\u00e9s. Pour le PDF : bouton 📄 PDF (aper\u00e7u imprimable).');
  }catch(e){toast432('Export HTML impossible : '+e.message,'err');}
 }
 /* ---- d\u00e9mo locale : 3 documents FICTIFS (aucune donn\u00e9e r\u00e9elle) ---- */
@@ -6501,7 +6501,7 @@ function loadDemo439(){
  ];
  for(const [name,text,type] of demo){addDoc(name,text);const d=docs[docs.length-1];d.type=type;d.year='2024';d.unsure=false;}
  refresh();
- toast432('\U0001F3AC 3 documents FICTIFS charg\u00e9s (aucune donn\u00e9e r\u00e9elle) : structure et visualisations visibles localement. \u00ab Vider le dossier \u00bb pour les retirer. Analyses possibles avec ta cl\u00e9 Gemini.');
+ toast432('🎬 3 documents FICTIFS charg\u00e9s (aucune donn\u00e9e r\u00e9elle) : structure et visualisations visibles localement. \u00ab Vider le dossier \u00bb pour les retirer. Analyses possibles avec ta cl\u00e9 Gemini.');
  try{switchTab('dossier');}catch(e){}
 }
 try{$('export-all439').addEventListener('click',exportAll439);}catch(e){}
@@ -6612,7 +6612,7 @@ function evo440Dock(){
   screen.append(pane);pane.dataset.docked440='1';pane.hidden=false;
   let tab=nav.querySelector('button[data-evo440]');
   if(!tab){
-   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='\U0001F680 Mobilité & vitrine';
+   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='🚀 Ma carrière';
    tab.addEventListener('click',()=>{
     pane.hidden=false;
     work.querySelectorAll(':scope > section').forEach(s=>{s.hidden=s.id!==EVO440_SCREEN;});
