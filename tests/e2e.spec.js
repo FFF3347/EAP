@@ -335,3 +335,26 @@ test('v5.2.4 : Visualisations/Trajectoire — le dashboard s’affiche en mode e
   await page.locator('#career-view').selectOption('nexus');
   await expect(page.locator('#nexus-panel')).toBeVisible(); // ligne de temps NEXUS
 });
+
+test('v5.2.5 : en mode essentiel, un clic dans une zone avancée masquée active le mode avancé (comme la palette/piliers)', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.removeItem('eap_adv520'); } catch (e) {} }); // mode essentiel
+  await page.reload();
+  await expect(page.locator('#tools-others520')).not.toHaveClass(/adv520/); // dépliant outils visible (replié)
+  const res = await page.evaluate(() => {
+    document.querySelector('.tabs [data-tab="accueil"]').click(); // onglet Accueil actif
+    const pane = document.querySelector('.tabpane[data-tabpane="accueil"]');
+    const sec = document.getElementById('sec-brief510');
+    const before = { paneHidden: pane.hidden, secDisp: getComputedStyle(sec).display, bodyCls: document.body.className };
+    sec.click(); // clic dans la zone adv520 masquée (ce que font la palette et les piliers, via .click() programmatique)
+    const after = { paneHidden: pane.hidden, secDisp: getComputedStyle(sec).display, bodyCls: document.body.className, w: sec.getBoundingClientRect().width };
+    return { before, after };
+  });
+  console.log('DIAG v5.2.5', JSON.stringify(res));
+  expect(res.before.bodyCls).not.toContain('adv-on520'); // mode essentiel au départ
+  expect(res.before.secDisp).toBe('none'); // section masquée
+  expect(res.after.bodyCls).toContain('adv-on520'); // mode avancé auto-activé par le clic
+  expect(res.after.secDisp).not.toBe('none'); // section affichée
+  expect(res.after.paneHidden).toBe(false);
+  expect(res.after.w).toBeGreaterThan(0);
+  await expect(page.locator('#sec-brief510')).toBeVisible();
+});

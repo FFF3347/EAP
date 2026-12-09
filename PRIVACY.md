@@ -37,6 +37,9 @@ optionnel est enregistré sur l’appareil ; aucun document n’est transmis dan
 
 Si le dossier `lib/` n’est pas présent (non « vendangé »), le navigateur charge à la demande :
 `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) et `tesseract.js` / `web-llm` (cdn.jsdelivr.net).
+La police **Plus Jakarta Sans** est chargée depuis `fonts.googleapis.com` à chaque chargement en ligne
+(aucune donnée envoyée, mais l’IP est visible de ce CDN) ; pour éviter cet appel, remplacer le `<link>`
+de police par une police locale ou `system-ui`.
 **Aucune donnée de document n’est envoyée à ces CDN** (ce sont de simples requêtes de bibliothèques ; l’IP est
 visible du CDN, comme pour toute ressource web). Pour un fonctionnement **100 % sans CDN** : exécuter
 `tools/fetch-libs.sh` puis valider le dossier `lib/` dans le dépôt.
