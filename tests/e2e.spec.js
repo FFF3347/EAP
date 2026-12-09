@@ -372,3 +372,34 @@ test('v5.3.0 : perf — pause anti-quota adaptative (0 s sans échec récent, r�
   expect(r.p1).toBe(0);
   expect(r.p2).toBe(20);
 });
+
+test('v5.3.1 : « Ouvrir le brief carrière » (vraie palette Ctrl+K) n’envoie aucune requête ; génération uniquement au clic sur « Générer avec Gemini »', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.removeItem('eap_adv520'); } catch (e) {} }); // mode essentiel
+  await page.reload();
+  // document fictif + clé fictive + API simulée avec compteur de requêtes
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const tmp = path.join(os.tmpdir(), 'e2e-brief-531.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel\nPoste : fixture E2E. Réalisations : test brief v5.3.1.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    window.__calls = 0;
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => { window.__calls++; if (job === 'evidence') return { text: '[]', fin: 'STOP', model: 'modele-fictif' }; return { text: 'BRIEF FICTIF\n1) Poste fixture\n', fin: 'STOP', model: 'modele-fictif' }; };
+    window.routeGemini = async (job, req, signal, prog) => { window.__calls++; return { result: { text: 'BRIEF FICTIF\n1) Poste fixture\n', fin: 'STOP' } }; };
+  });
+  // vraie palette Ctrl+K -> « Ouvrir le brief carrière »
+  await page.keyboard.press('Control+k');
+  await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Ouvrir le brief carrière' }).click();
+  await expect(page.locator('body')).toHaveClass(/adv-on520/); // section affichée même en mode essentiel
+  await expect(page.locator('#sec-brief510')).toBeVisible();
+  const callsAfterOpen = await page.evaluate(() => window.__calls);
+  expect(callsAfterOpen).toBe(0); // AUCUNE requête à l'ouverture
+  // génération UNIQUEMENT après clic explicite sur « Générer avec Gemini »
+  await page.locator('#brief510').click();
+  await expect(page.locator('#brief-out510')).toContainText('BRIEF FICTIF');
+  const callsAfterGen = await page.evaluate(() => window.__calls);
+  expect(callsAfterGen).toBeGreaterThan(0);
+});

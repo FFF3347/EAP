@@ -370,7 +370,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <section id="sec-brief510" class="adv520">
     <h2>📋 Brief carrière (1 page)</h2>
     <div class="row" style="flex-wrap:wrap">
-      <button id="brief510" type="button" title="Résume en une page : poste actuel, écarts GPEC, prochaines échéances, derniers rapports, 3 prochains pas">✨ Générer mon brief carrière (1 page)</button>
+      <button id="brief510" type="button" title="Résume en une page : poste actuel, écarts GPEC, prochaines échéances, derniers rapports, 3 prochains pas">✨ Générer avec Gemini (1 page)</button>
       <button id="brief-copy510" type="button" disabled>📋 Copier</button>
       <button id="brief-dl510" type="button" disabled>💾 Télécharger (.txt)</button>
     </div>
@@ -2109,7 +2109,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.3.0';
+const APP_VERSION='5.3.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -6155,7 +6155,7 @@ const CMDS432=[
  {label:'📕 Passeport carrière (PDF imprimable)',hint:'export',run:()=>{if(typeof exportPasseport500==='function')exportPasseport500();}},
  {label:'🆔 Comparer plusieurs annonces',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-multi500');if(b)b.click();}},
  {label:'📊 Auto-\u00e9valuation (GPEC : 10 m\u00e9tiers + 10 comp\u00e9tences de la fiche de poste)',hint:'mobilit\u00e9',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const s=$('sec-autoeval501');if(s){try{s.scrollIntoView({block:'start'});}catch(e){}}}},
- {label:'📋 Brief carri\u00e8re (1 page)',hint:'Accueil',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');const b=$('brief510');if(b)b.click();}},
+ {label:'📋 Ouvrir le brief carrière',hint:'Accueil',run:()=>{if(typeof k360GoAccueil500==='function')k360GoAccueil500();else switchTab('accueil');try{if(typeof setAdv520520==='function')setAdv520520(true);}catch(e){}const s=$('sec-brief510');if(s){try{s.scrollIntoView({block:'start'});}catch(e){}}}}, // v5.3.1 : ouvre la section (même en mode essentiel) SANS aucune requête — génération uniquement via le bouton « Générer avec Gemini »
  {label:'📸 Snapshot du dossier (versioning local)',hint:'s\u00e9curit\u00e9',run:()=>{if(typeof snapshotNow510==='function')snapshotNow510('manuel');}},
 ];
 let cmdkOpen432=false;
