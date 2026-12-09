@@ -66,3 +66,17 @@ L’auteur du projet n’est pas responsable de l’usage fait des données de t
 
 Signaler une question de confidentialité : ouvrir une issue sur <https://github.com/FFF3347/EAP/issues>
 (ou via l’onglet Security → « Report a vulnerability » pour un problème de sécurité — voir `SECURITY.md`).
+
+## 8. Mode discret & consentements (poste professionnel)
+
+Depuis la v5.2.2, l’app propose dans **Réglages** :
+
+- **🕶 Mode discret** : rien n’est persisté sur le poste — clés API en session uniquement (« Mémoriser » désactivé),
+  aucune écriture localStorage/IndexedDB, effacement complet à la fermeture de l’onglet. Cela protège **tes données**
+  sur un poste partagé ; cela ne masque pas l’utilisation de l’outil auprès du SI de l’employeur.
+- **✅ Consentements** : journal **local** des autorisations — accord écrit de l’employeur (RSSI/DPO) pour l’usage
+  d’une IA externe sur des données pro, et consentements des collègues sélectionnés avec lesquels tu partages
+  des éléments (privilégier l’export « dossier démo anonymisé »).
+
+**Shadow IA** : si la politique de ton employeur interdit les IA « shadow », aucune fonctionnalité de l’app ne permet
+de contourner cette règle ; recueille d’abord l’autorisation écrite, puis utilise l’outil dans ce périmètre.

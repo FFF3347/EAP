@@ -58,6 +58,7 @@ Partage/adaptation autorisés avec attribution, sans usage commercial, sous la m
 Avant d’analyser des données RH professionnelles avec une API externe (Gemini) : **vérifier la politique SI/RGPD
 de l’employeur** (certains interdisent l’envoi de données RH à un service cloud). Garder l’anonymisation activée.
 Voir aussi la FAQ intégrée de l’app (« Utilisation au travail / employeur & RGPD ») et `PRIVACY.md` §6.
+Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (rien de persisté sur le poste : clés en session, aucune écriture localStorage/IndexedDB, effacement à la fermeture) et un **✅ panneau Consentements** (autorisation employeur RSSI/DPO + collègues sélectionnés, journal local).
 
 > Note interne : à la mise en public (v5.2.1), le nom de l’employeur codé en dur dans l’app a été supprimé
 > (détection de plage M3E désormais générique) ; l’historique git a été audité (aucun secret, aucun token).
@@ -327,3 +328,4 @@ Voir aussi la FAQ intégrée de l’app (« Utilisation au travail / employeur &
   - E2E : nouveau test v5.2.0 (17 tests au total) ;
   - **dernier cas avant merge** : si Gemini renvoie une erreur (ex. 503) pendant un chapitre ou sa reprise, le **texte partiel déjà affiché n’est plus effacé** — il reste lisible sous la note « À reprendre · … · Échec de l’appel : … » et le chapitre est enregistré dans les écarts, donc relançable via « ↻ Reprendre les analyses interrompues » (test E2E n°18 avec stub 503).
 - v5.2.1 (préparation dépôt public) : licence **CC BY-NC-SA 4.0** ajoutée (`LICENSE`) ; **plus aucun nom d’employeur en dur dans le code** (plage M3E générique, plus de référence interne « Pers. 946 ») ; FAQ « dépôt privé » → « dépôt public » + nouvelle FAQ « Utilisation au travail / employeur & RGPD » ; ajout de `index.html` (redirection GitHub Pages), `PRIVACY.md` (RGPD), `SECURITY.md` ; README : sections Pages / RGPD / employeur ; audit historique git : aucun secret/token (31 commits scannés).
+- v5.2.2 : **mode discret** (minimisation des données sur le poste : rien de persisté, effacé à la fermeture, « Mémoriser » désactivé) + **panneau Consentements** (autorisation employeur + consentements collègues, journal local, partage via export démo anonymisé) ; FAQ employeur mise à jour ; `PRIVACY.md` §8 ; test E2E n°19.
