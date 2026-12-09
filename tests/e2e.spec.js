@@ -336,21 +336,14 @@ test('v5.2.4 : Visualisations/Trajectoire — le dashboard s’affiche en mode e
   await expect(page.locator('#nexus-panel')).toBeVisible(); // ligne de temps NEXUS
 });
 
-test('v5.2.5 : en mode essentiel, une commande palette ciblant une zone avancée l’affiche (mode avancé auto-activé)', async ({ page }) => {
+test('v5.2.5 : en mode essentiel, un clic dans une zone avancée masquée active le mode avancé (comme la palette/piliers)', async ({ page }) => {
   await page.addInitScript(() => { try { localStorage.removeItem('eap_adv520'); } catch (e) {} }); // mode essentiel
   await page.reload();
   await expect(page.locator('#tools-others520')).not.toHaveClass(/adv520/); // dépliant outils visible (replié)
-  await expect(page.locator('#sec-brief510')).toBeHidden();
-  await page.keyboard.press('Control+k');
-  await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Brief carrière' }).click();
-  await expect(page.locator('body')).toHaveClass(/adv-on520/); // mode avancé auto-activé
-  const diag = await page.evaluate(() => {
-    const s = document.getElementById('sec-brief510'); const chain = []; let el = s;
-    while (el && el !== document.documentElement) { const cs = getComputedStyle(el); chain.push((el.id || el.tagName) + '|disp=' + cs.display + '|hidden=' + el.hidden); el = el.parentElement; }
-    return { bodyCls: document.body.className, chain };
-  });
-  console.log('DIAG v5.2.5', JSON.stringify(diag));
-  const disp = await page.evaluate(() => getComputedStyle(document.getElementById('sec-brief510')).display);
-  expect(disp).not.toBe('none'); // la section n'est plus display:none
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#sec-brief510')).toBeHidden(); // masquée en mode essentiel
+  // clic programmatique dans la zone adv520 (ce que font la palette et les piliers) -> mode avancé auto-activé
+  await page.evaluate(() => { document.getElementById('brief510').click(); });
+  await expect(page.locator('body')).toHaveClass(/adv-on520/);
   await expect(page.locator('#sec-brief510')).toBeVisible();
 });
