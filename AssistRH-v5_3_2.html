@@ -324,7 +324,7 @@ body:not(.adv-on520) .adv520{display:none!important}
 <aside id="sidebar">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
-    <div><h1>Assist’RH <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (changelog GitHub)">🔄</button></h1><p class="sub">Gemini · 100 % local, sans compte · analyse documentaire · <span id="verstat" class="verstat" role="status"></span></p></div>
+    <div><h1>Assist’RH <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (changelog GitHub)">🔄</button></h1><p class="sub">stockage local, sans compte · Gemini sur action explicite · analyse documentaire · <span id="verstat" class="verstat" role="status"></span></p></div>
   </div>
 
   
@@ -349,7 +349,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   </section>
   <section>
     <h2>🏠 Accueil — ta carrière en un coup d’œil</h2>
-    <p class="note"><b>Assist’RH</b> : ton assistant carrière personnel — 100 % local, sans compte, sans serveur. Cinq piliers : EAP, poste actuel, mobilité, formation, vitrine pro. Aucune donnée ne quitte ton appareil, sauf vers Gemini avec ta clé.</p>
+    <p class="note"><b>Assist’RH</b> : ton assistant carrière personnel — stockage local, sans compte, sans serveur (Gemini uniquement sur action explicite). Cinq piliers : EAP, poste actuel, mobilité, formation, vitrine pro. Aucune donnée ne quitte ton appareil, sauf vers Gemini avec ta clé.</p>
   </section>
   <section id="sec-identite500">
     <h2>🪪 Carte d’identité pro</h2>
@@ -2109,7 +2109,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.3.1';
+const APP_VERSION='5.3.2';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
