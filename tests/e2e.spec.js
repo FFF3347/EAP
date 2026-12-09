@@ -38,6 +38,7 @@ test('palette Ctrl+K (>= 20 commandes) puis Échap ferme', async ({ page }) => {
   await expect(page.locator('#cmdk432')).toBeVisible();
   const n = await page.locator('#cmdk-list432 .cmdk-item').count();
   expect(n).toBeGreaterThanOrEqual(20);
+  await expect(page.locator('#cmdk-list432')).not.toContainText('U0001F'); // v5.2.3 : plus d'échappement cassé \U0001Fxxx
   await page.keyboard.press('Escape');
   await expect(page.locator('#cmdk432')).toBeHidden();
 });
@@ -161,6 +162,7 @@ test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (
   await expect(page.locator('.eap-tabs410 button[data-k360]')).toBeVisible();
   const tab = page.locator('.eap-tabs410 button[data-evo440]');
   await expect(tab).toBeVisible();
+  await expect(tab).toContainText('Ma carrière'); // v5.2.3 : emoji corrigé + libellé aligné
   await tab.click();
   await expect(page.locator('#eap-evopro-screen440')).toBeVisible();
   await expect(page.locator('#cv-generate440')).toBeVisible();
