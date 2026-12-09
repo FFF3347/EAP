@@ -33,16 +33,24 @@ ne sont pas masqués — relis-toi avant envoi.
 Le bouton « 🔍 Vérifier la version » peut appeler l’API REST GitHub (`api.github.com`) si un token GitHub (PAT)
 optionnel est enregistré sur l’appareil ; aucun document n’est transmis dans ce cas.
 
-## 4. Bibliothèques externes (CDN)
+## 4. Ressources externes : téléchargements vs envois de contenu
 
-Si le dossier `lib/` n’est pas présent (non « vendangé »), le navigateur charge à la demande :
-`pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) et `tesseract.js` / `web-llm` (cdn.jsdelivr.net).
-La police **Plus Jakarta Sans** est chargée depuis `fonts.googleapis.com` à chaque chargement en ligne
-(aucune donnée envoyée, mais l’IP est visible de ce CDN) ; pour éviter cet appel, remplacer le `<link>`
-de police par une police locale ou `system-ui`.
-**Aucune donnée de document n’est envoyée à ces CDN** (ce sont de simples requêtes de bibliothèques ; l’IP est
-visible du CDN, comme pour toute ressource web). Pour un fonctionnement **100 % sans CDN** : exécuter
-`tools/fetch-libs.sh` puis valider le dossier `lib/` dans le dépôt.
+Deux flux **distincts** :
+
+- **Contenu de tes documents** : envoyé **uniquement** à l’API Google Gemini, avec **ta** clé, lors d’une
+  indexation/analyse (cf. §3). Aucune donnée de document n’est envoyée ailleurs.
+- **Téléchargements de ressources** (bibliothèques, police, modèles) : aucun contenu de document n’y est
+  transmis (seule l’IP de la requête est visible du CDN) :
+  - au **démarrage** : la police Plus Jakarta Sans (`fonts.googleapis.com`) ;
+  - si `lib/` est absent : `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) — `tools/fetch-libs.sh`
+    les « vendange » dans `lib/` pour supprimer ces appels au démarrage ;
+  - **à la demande** : `tesseract.js` (OCR des PDF scannés) et `web-llm` (mode IA 100 % local),
+    tous deux depuis `cdn.jsdelivr.net` — **`tools/fetch-libs.sh` ne couvre pas ces deux ressources**.
+
+**Promesse « 100 % sans CDN / hors ligne »** : elle n’est tenue que si, **réseau externe bloqué** (hors localhost) :
+le démarrage de l’app, l’OCR d’un PDF scanné et le chargement du modèle local fonctionnent tous. À ce jour ce
+n’est **pas** le cas (la police, tesseract.js et web-llm restent externes) : ne pas présenter l’application comme
+« 100 % sans CDN » tant que ces trois ressources ne sont pas vendangées et testées dans ces conditions.
 
 ## 5. Hébergement du site (GitHub Pages)
 

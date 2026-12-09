@@ -45,8 +45,10 @@ Voir **[PRIVACY.md](PRIVACY.md)** pour le détail. L’app est mono-fichier et 1
 pas de cookie, pas d’analytics, pas de serveur. Données uniquement dans ton navigateur (IndexedDB/localStorage).
 Seul transfert sortant : vers l’API **Google Gemini** avec **ta** clé, lors d’une analyse (anonymisation
 activée par défaut). Le coffre chiffré n’exporte jamais les clés. GitHub Pages journalise les accès serveur
-(IP) comme tout hébergeur statique (voir déclaration GitHub). Pour zéro appel CDN : `tools/fetch-libs.sh` puis
-valider `lib/`.
+(IP) comme tout hébergeur statique (voir déclaration GitHub). Pour zéro appel CDN **au démarrage**
+(pdf.js/xlsx/jszip) : `tools/fetch-libs.sh` puis valider `lib/`. **Attention** : la police (Google Fonts),
+`tesseract.js` (OCR) et `web-llm` (mode local) restent chargés à la demande depuis des CDN — voir `PRIVACY.md` §4
+(la promesse « 100 % sans CDN » n'est tenue que si démarrage + OCR + modèle local passent réseau externe bloqué).
 
 ## 📜 Licence
 
@@ -333,3 +335,4 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 - v5.2.4 (correctif) : le bouton **Trajectoire** (et « ◈ Visualisations ») avait aucun effet en mode essentiel — `#visualdashboard` avait hérité de la classe `adv520` en v5.2.0 et restait `display:none` ; classe retirée (le panneau est déjà `hidden` par défaut) et le bouton Trajectoire ouvre le dashboard **directement en vue « Temporal Nexus »** ; test E2E n°20.
 - v5.2.5 (audit global) : **cohérence mode essentiel** — tout clic (palette, piliers, réglages) dans une zone avancée masquée active automatiquement le mode avancé, `gotoReglages433` aussi, et le dépliant « 8 autres outils » reste visible (déjà replié) ; libellés harmonisés (« 🚀 Aller à Ma carrière », hint « Accueil ») ; flyer corrigé (onglets actuels, Accueil par défaut) ; `PRIVACY.md` §4 documente aussi l’appel Google Fonts ; test E2E n°21 (palette « Brief carrière » en mode essentiel → section visible).
 - v5.3.0 (performance) : **pause anti-quota adaptative** (0 s tant qu’aucun 429/503 récent, valeur du réglage sinon — exposée via `pauseEffective530()`) ; **indexation en 2 lots parallèles** ; **OCR parallèle** (pool de 2–3 workers Tesseract, ordre des pages conservé, cache OCR inchangé) ; **lecture PDF texte en lots de 4 pages** ; debounce des visualisations 150→400 ms ; **cache du rendu markdown** (cap 200) ; test E2E n°22 (pause adaptative).
+- v5.3.1 (avant démo) : la commande Ctrl+K « Brief carrière » devient **« Ouvrir le brief carrière »** — ouvre la section même en mode essentiel **sans aucune requête** ; génération distincte via le bouton « ✨ Générer avec Gemini (1 page) » ; test E2E n°23 (vraie palette Ctrl+K, doc fictif, API simulée : 0 requête à l’ouverture, génération au clic) ; `PRIVACY.md` §4 réécrite : téléchargements de ressources (police, libs, tesseract, web-llm) vs envois de contenu (Gemini uniquement), promesse « 100 % sans CDN » conditionnée au test réseau bloqué.
