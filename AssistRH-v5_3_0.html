@@ -2109,7 +2109,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.2.5';
+const APP_VERSION='5.3.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2457,7 +2457,7 @@ async function ocrPdf(pdf, name, signal=null, onProgress=null) {
   notice.hidden = false;
   progress.textContent = "Préparation de « " + name + " »…";
   $("dstat").textContent = "🔴 OCR en cours : " + name;
-  let w;
+  let w; let ws = [];
   try {
     if (!window.Tesseract) await new Promise((ok, ko) => {
       const sc = document.createElement("script");
@@ -2465,22 +2465,29 @@ async function ocrPdf(pdf, name, signal=null, onProgress=null) {
       sc.onload = ok; sc.onerror = () => ko(new Error("OCR indisponible (connexion requise)"));
       document.head.appendChild(sc);
     });
-    w = await Tesseract.createWorker("fra");
-    let out = "";
-    for (let i = 1; i <= pdf.numPages; i++) {
-      if (signal && signal.aborted) throw new Error("Lecture interrompue (délai de 180 s sans progression).");
-      const status = "« " + name + " » — page " + i + " / " + pdf.numPages;
-      progress.textContent = status;
-      $("dstat").textContent = "🔴 OCR en cours : " + status;
-      const page = await pdf.getPage(i), vp = page.getViewport({ scale: 2 });
-      const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
-      await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
-      out += (await w.recognize(c)).data.text + "\n";
-      if (onProgress) onProgress();
+    const OCR_POOL = Math.min(3, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)); // v5.3.0 : OCR parallèle
+    ws = []; for (let k = 0; k < OCR_POOL; k++) ws.push(await Tesseract.createWorker("fra"));
+    w = ws[0];
+    const texts = new Array(pdf.numPages);
+    let next = 1;
+    async function ocrOne() {
+      while (next <= pdf.numPages) {
+        if (signal && signal.aborted) throw new Error("Lecture interrompue (délai de 180 s sans progression).");
+        const i = next++;
+        const status = "« " + name + " » — page " + i + " / " + pdf.numPages;
+        progress.textContent = status;
+        $("dstat").textContent = "🔴 OCR en cours : " + status;
+        const page = await pdf.getPage(i), vp = page.getViewport({ scale: 2 });
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+        texts[i - 1] = (await ws[(i - 1) % ws.length].recognize(c)).data.text + "\n";
+        if (onProgress) onProgress();
+      }
     }
-    return out;
+    await Promise.all(ws.map(() => ocrOne()));
+    return texts.join("");
   } finally {
-    if (w) await w.terminate().catch(() => {});
+    for (const x of ws) await x.terminate().catch(() => {}); // v5.3.0 : termine tout le pool OCR
     notice.hidden = true;
     $("dstat").textContent = "";
   }
@@ -2547,19 +2554,23 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
     }
     if (!pdf) throw new Error("PDF protégé par mot de passe — renseigne-le dans Réglages (champ « Mot de passe des PDF protégés »).");
   }
-  let out = "";
-  for (let i = 1; i <= pdf.numPages; i++) {
+  const pageTexts = new Array(pdf.numPages); // v5.3.0 : lecture PDF en lots de 4 pages (ordre conservé)
+  async function readPage(i) {
     if (signal && signal.aborted) throw new Error("Lecture interrompue (délai de 180 s sans progression).");
-    if (onProgress) onProgress();
     const c = await (await pdf.getPage(i)).getTextContent();
-    let lastY = null, line = "";
+    let lastY = null, line = "", t = "";
     for (const it of c.items) {
       const y = Math.round(it.transform[5]);
-      if (lastY !== null && Math.abs(y - lastY) > 2) { out += line + "\n"; line = ""; }
+      if (lastY !== null && Math.abs(y - lastY) > 2) { t += line + "\n"; line = ""; }
       line += it.str + " "; lastY = y;
     }
-    out += line + "\n";
+    pageTexts[i - 1] = t + line + "\n";
+    if (onProgress) onProgress();
   }
+  for (let base = 1; base <= pdf.numPages; base += 4) {
+    await Promise.all(Array.from({ length: Math.min(4, pdf.numPages - base + 1) }, (_, k) => readPage(base + k)));
+  }
+  let out = pageTexts.join("");
   if (out.replace(/\s/g, "").length < 150){
    out=await ocrPdf(pdf,file.name,signal,onProgress);
    if(cacheKey&&ocrCacheEnabled.checked&&out.trim().length>=20)await dbPut(cacheKey,out,OCR_DB).catch(()=>{});
@@ -2840,7 +2851,9 @@ function prioritizeWish431(lines){
  return lines;
 }
 
-function md(src) {
+const MD_CACHE530=new Map(); // v5.3.0 : cache du rendu markdown (cap 200)
+function md(src){const k=String(src);if(MD_CACHE530.has(k))return MD_CACHE530.get(k);const r=mdRender530(k);MD_CACHE530.set(k,r);if(MD_CACHE530.size>200)MD_CACHE530.delete(MD_CACHE530.keys().next().value);return r;}
+function mdRender530(src) {
   const L = normalizeTables431(src).replace(/\r/g, "").split("\n"), stack = [];
   let h = "", i = 0;
   const closeLists = () => { while (stack.length) h += "</li></" + stack.pop().t + ">"; };
@@ -3159,6 +3172,15 @@ function restoreGeminiState439(){
 }
 let geminiPaceBoost439=0;
 let geminiGlobalPauseUntil439=0;
+// v5.3.0 : pause adaptative — vrai si pause globale active ou modèle indisponible/échoué récemment
+function quotaHot439(){
+ try{if(Date.now()<geminiGlobalPauseUntil439)return true;}catch(e){}
+ try{for(const [,v] of geminiAvailability)if(v&&v.until>Date.now())return true;}catch(e){}
+ try{const s=JSON.parse(localStorage.getItem('eap_gemini_state439')||'null');if(s&&s.at&&Date.now()-s.at<3600000){for(const m in (s.avail||{})){const v=s.avail[m];if(v&&v.until>Date.now())return true;}}}catch(e){}
+ return false;
+}
+function pauseEffective530(){const p=Math.max(0,Math.min(120,+$('pause').value||0));return quotaHot439()?p:0;}
+window.pauseEffective530=pauseEffective530;
 restoreGeminiState439();
 function geminiRecord439(model,kind,status,until=0,description=''){
   geminiObservations439.set(model,{kind,status,until,description,at:Date.now()});
@@ -3455,9 +3477,17 @@ async function readEvidence430(progress){
  }
  status(batches.length?'préparation de la lecture':'relevé commun chargé');
  try{
-  for(const [i,batch] of batches.entries()){
-   await extract(batch,'Lot '+(i+1)+'/'+batches.length);
-   failures.push(...batch.filter(segment=>segment.partial));
+  { // v5.3.0 : jusqu'à 2 lots d'indexation en parallèle (le routage gère la rotation multi-clés)
+   let bi=0;const CONC=Math.min(2,Math.max(1,batches.length));
+   async function lotWorker(){
+    while(bi<batches.length){
+     if(aborted||(typeof ctrl!=='undefined'&&ctrl&&ctrl.signal&&ctrl.signal.aborted))throw new DOMException('Arrêt demandé','AbortError');
+     const i=bi++;const batch=batches[i];
+     await extract(batch,'Lot '+(i+1)+'/'+batches.length);
+     failures.push(...batch.filter(segment=>segment.partial));
+    }
+   }
+   await Promise.all(Array.from({length:CONC},()=>lotWorker()));
   }
   // Retry only incomplete segments, with one segment per request.
   for(const [i,segment] of failures.entries()){
@@ -3978,7 +4008,7 @@ async function runAll(resume=false) {
    }
    b.incomplete=b.incomplete.filter(index=>index!==action);
    b.completed.push(action);saveBatch(b);renderBatch();
-   if(b.completed.length<total&&!aborted)await countdown(pause,`Analyse ${i+1}/${total} terminée, pause anti-quota`,(i+1)/total);
+   if(b.completed.length<total&&!aborted)await countdown(window.pauseEffective530?window.pauseEffective530():pause,`Analyse ${i+1}/${total} terminée, pause anti-quota`,(i+1)/total);
   }
  }catch(error){
   const emsg=addMsg('err','Échec du traitement : '+friendly(error));emsg.dataset.dossier=dossierSignature();
@@ -4591,7 +4621,7 @@ function nexusGraphic(facts,paths,interactive=false){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('presentation-mode'))$v('presenttoggle').click();});
  const activity=$v('gemini-activity'),prog=$v('prog');function sync(){const active=!prog.hidden;activity.hidden=!active;if(active)$v('activity-detail').textContent=$v('ptext').textContent||'Traitement en cours…';}
  new MutationObserver(sync).observe(prog,{attributes:true,attributeFilter:['hidden'],childList:true,subtree:true,characterData:true});sync();
- const dashboard=$v('docdashboard');let vizTimer=null;new MutationObserver(()=>{if(!$v('visualdashboard').hidden){renderCareer();clearTimeout(vizTimer);vizTimer=setTimeout(render,150);}}).observe(dashboard,{childList:true,subtree:true,characterData:true});
+ const dashboard=$v('docdashboard');let vizTimer=null;new MutationObserver(()=>{if(!$v('visualdashboard').hidden){renderCareer();clearTimeout(vizTimer);vizTimer=setTimeout(render,400);}}).observe(dashboard,{childList:true,subtree:true,characterData:true}); // v5.3.0 : debounce 150→400 ms
 })();
 
 </script>
