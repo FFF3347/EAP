@@ -293,3 +293,28 @@ test('v5.2.0 : 503 pendant un chapitre — le texte partiel reste lisible sous �
   expect(out.text).toContain('503');
   expect(out.gaps.some(k => k.endsWith('|0'))).toBe(true); // écart enregistré -> relançable via « Reprendre »
 });
+
+test('v5.2.2 : mode discret (rien de persisté sur le poste) + journal des consentements', async ({ page }) => {
+  await page.locator('#key-banner-go').click(); // ouvre les réglages (mode classique)
+  await expect(page.locator('#sec-discret521')).toBeVisible();
+  await expect(page.locator('#sec-consent521')).toBeVisible();
+  // ajouter un consentement -> listé, puis persisté au rechargement
+  await page.locator('#consent-who521').fill('Collègue A');
+  await page.locator('#consent-scope521').fill('Export démo anonymisée');
+  await page.locator('#consent-add521').click();
+  await expect(page.locator('#consent-list521 li').first()).toContainText('Collègue A');
+  await page.reload();
+  await page.locator('#key-banner-go').click();
+  await expect(page.locator('#consent-list521 li').first()).toContainText('Collègue A');
+  // mode discret : bloque les écritures localStorage de l'app
+  await page.evaluate(() => { try { localStorage.setItem('eap_test_x', '1'); } catch (e) {} });
+  await page.locator('#discret521').check();
+  await expect(page.locator('#discret-banner521')).toBeVisible();
+  await expect(page.locator('#key-remember')).toBeDisabled();
+  const blocked = await page.evaluate(() => { try { writeLocal410('eap_test_y', '1'); } catch (e) {} return localStorage.getItem('eap_test_y') === null; });
+  expect(blocked).toBe(true);
+  // au rechargement en mode discret : les clés persistantes de l'app sont effacées
+  await page.reload();
+  const wiped = await page.evaluate(() => localStorage.getItem('eap_test_x') === null && document.body.classList.contains('discret-on521'));
+  expect(wiped).toBe(true);
+});

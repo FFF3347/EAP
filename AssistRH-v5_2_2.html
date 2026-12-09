@@ -510,6 +510,25 @@ body:not(.adv-on520) .adv520{display:none!important}
 
   <div class="tabpane" data-tabpane="reglages" hidden>
 <label class="chk" style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" id="adv-toggle439"><span>⚙️ Afficher tous les réglages (avancés, outils, historique…)</span></label>
+<section id="sec-discret521">
+  <h2>🕶 Mode discret (poste partagé / professionnel)</h2>
+  <label class="chk"><input type="checkbox" id="discret521"><span>Mode discret : <b>rien n’est enregistré sur ce poste</b> — clés en session uniquement (« Mémoriser » désactivé), aucune écriture localStorage/IndexedDB, tout est effacé à la fermeture de l’onglet</span></label>
+  <p class="note">Le mode discret protège <b>tes données</b> (rien ne reste sur la machine) ; il ne masque pas l’utilisation de l’outil. Avant toute analyse de données professionnelles avec une IA externe, recueille l’<b>autorisation écrite</b> de ton employeur (RSSI/DPO) — enregistre-la ci-dessous.</p>
+  <div id="discret-banner521" class="warn" hidden>🕶 Mode discret actif : aucune donnée conservée sur ce poste (effacées à la fermeture).</div>
+</section>
+<section id="sec-consent521">
+  <h2>✅ Consentements (employeur &amp; collègues)</h2>
+  <p class="note">Journal <b>local</b> des autorisations : accord employeur (politique « shadow IA » / IA externe) et consentements de collègues sélectionnés pour partager des éléments (privilégier l’export « dossier démo anonymisé »). Rien n’est envoyé.</p>
+  <div class="row" style="flex-wrap:wrap">
+    <div><label for="consent-type521">Type</label><select id="consent-type521"><option value="employeur">Autorisation employeur (RSSI/DPO)</option><option value="collègue" selected>Consentement collègue</option></select></div>
+    <div><label for="consent-who521">Qui</label><input id="consent-who521" type="text" placeholder="ex. RSSI, ou prénom du collègue"></div>
+    <div><label for="consent-date521">Date</label><input id="consent-date521" type="date"></div>
+    <div><label for="consent-scope521">Périmètre</label><input id="consent-scope521" type="text" placeholder="ex. analyses EAP perso, export démo anonymisé…"></div>
+    <button id="consent-add521" type="button">＋ Ajouter</button>
+  </div>
+  <ul id="consent-list521" style="list-style:none;padding-left:0"></ul>
+  <p class="note" id="consent-status521" role="status" aria-live="polite"></p>
+</section>
 <section>
     <h2>Google Gemini</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div style="display:none">
     <label for="prov">Fournisseur</label>
@@ -604,7 +623,7 @@ body:not(.adv-on520) .adv520{display:none!important}
         <details class="faq-item"><summary>J'ouvre l'app par l'IP du réseau (http://192.168…) : indexation, analyses, coffre ou OCR bloqués</summary><p>Ces fonctions exigent un <b>contexte sécurisé</b> (WebCrypto). Depuis la même machine, ouvre plutôt <code>http://localhost:8000/…</code> (ou <code>https://…</code>) après <code>python -m http.server 8000</code>. Le diagnostic (Réglages → Diagnostiquer) affiche alors « WebCrypto : oui » ; sinon « NON (contexte non sécurisé ?) ». Depuis v4.3.43, l'indexation et les relevés continuent avec un hash local de secours, mais le coffre chiffré reste indisponible hors contexte sécurisé.</p></details>
         <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
         <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
-        <details class="faq-item"><summary>Utilisation au travail / employeur &amp; RGPD</summary><p>Assist’RH n’envoie rien à personne, sauf vers l’API Gemini avec <b>ta</b> clé, quand tu lances une analyse. Avant d’analyser des données RH professionnelles, vérifie la politique SI de ton employeur (certains interdisent d’envoyer des données RH à un service externe). L’anonymisation (e-mails, téléphones, matricules) est activée par défaut ; les noms propres restent visibles. Détails : <code>PRIVACY.md</code> dans le dépôt.</p></details>
+        <details class="faq-item"><summary>Utilisation au travail / employeur &amp; RGPD</summary><p>Assist’RH n’envoie rien à personne, sauf vers l’API Gemini avec <b>ta</b> clé, quand tu lances une analyse. Avant d’analyser des données RH professionnelles, vérifie la politique SI de ton employeur (certains interdisent d’envoyer des données RH à un service externe). L’anonymisation (e-mails, téléphones, matricules) est activée par défaut ; les noms propres restent visibles. Détails : <code>PRIVACY.md</code> dans le dépôt. Voir aussi « 🕶 Mode discret » et « ✅ Consentements » dans Réglages.</p></details>
         <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (utilise automatiquement un éventuel token GitHub déjà enregistré sur cet appareil ; plus de champ dédié dans les réglages).</p></details>
         <details class="faq-item"><summary>Alias de citation d’un document</summary><p>Clique sur le nom d’un document dans la liste : l’alias est réutilisé dans les citations (ex. « CERNE 2024 ») et mémorisé d’une session à l’autre.</p></details>
       </div>
@@ -2090,7 +2109,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.2.1';
+const APP_VERSION='5.2.2';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -7213,6 +7232,71 @@ renderProgression510();renderSnap510();
  try{const oldR=refresh;refresh=function(...a){const r=oldR.apply(this,a);try{renderGuide520();}catch(e){}return r;};}catch(e){}
  try{const og=window.updateGuide;window.updateGuide=function(){try{if(og)og();}catch(e){}renderGuide520();};}catch(e){}
  renderGuide520();markHelp520();
+})();
+</script>
+
+<script>
+/* ================= v5.2.2 : mode discret (minimisation des données sur le poste) + journal des consentements ================= */
+(function(){
+ const SKEY='eap_discret521';
+ const appKey=/^(eap|moulinette|assitrh|LH82)/i;
+ function discret521(){try{return sessionStorage.getItem(SKEY)==='1';}catch(e){return false;}}
+ function wipeLocal521(){
+  try{for(const k of Object.keys(localStorage))if(appKey.test(k))localStorage.removeItem(k);}catch(e){}
+  try{indexedDB.deleteDatabase('moulinette-eap-index-v2');}catch(e){}
+ }
+ function applyDiscret521(){
+  const on=discret521();
+  document.body.classList.toggle('discret-on521',on);
+  const b=$('discret-banner521');if(b)b.hidden=!on;
+  const t=$('discret521');if(t)t.checked=on;
+  const kr=$('key-remember');if(kr){kr.disabled=on;if(on)kr.checked=false;}
+  if(on)wipeLocal521();
+ }
+ function setDiscret521(on){try{sessionStorage.setItem(SKEY,on?'1':'0');}catch(e){}applyDiscret521();}
+ // en mode discret, aucune écriture persistante (localStorage) pour les clés de l'app
+ try{
+  const proto=Object.getPrototypeOf(localStorage);const orig=proto.setItem;
+  proto.setItem=function(k,v){if(discret521()&&appKey.test(String(k)))return;orig.call(this,k,v);};
+ }catch(e){}
+ // idem pour les écritures IndexedDB de l'app
+ function guardWrite(fn){return function(...a){if(discret521())return undefined;return fn.apply(this,a);};}
+ try{if(typeof writeLocal410==='function')window.writeLocal410=guardWrite(writeLocal410);}catch(e){}
+ try{if(typeof dbPut==='function')window.dbPut=guardWrite(dbPut);}catch(e){}
+ try{if(typeof idbPutDoc435==='function')window.idbPutDoc435=guardWrite(idbPutDoc435);}catch(e){}
+ try{if(typeof snapPut510==='function')window.snapPut510=guardWrite(snapPut510);}catch(e){}
+ window.addEventListener('pagehide',()=>{if(discret521())wipeLocal521();});
+ /* ---- journal des consentements (local uniquement) ---- */
+ const CKEY='assitrh_consent521';
+ function consentLoad(){try{return JSON.parse(readLocal410(CKEY,'[]')||'[]');}catch(e){return [];}}
+ function consentSave(list){try{writeLocal410(CKEY,JSON.stringify(list));}catch(e){}}
+ function renderConsent521(){
+  const ul=$('consent-list521');if(!ul)return;
+  const list=consentLoad();
+  ul.replaceChildren();
+  for(const c of list){
+   const li=document.createElement('li');li.style.display='flex';li.style.gap='8px';li.style.alignItems='center';li.style.flexWrap='wrap';
+   const txt=document.createElement('span');
+   txt.textContent=(c.type==='employeur'?'🏢 Autorisation employeur':'🤝 Collègue')+' · '+(c.who||'—')+' · '+(c.date||'—')+' · '+(c.scope||'—');
+   const del=document.createElement('button');del.type='button';del.textContent='🗑';del.title='Supprimer cette entrée';
+   del.addEventListener('click',()=>{consentSave(consentLoad().filter(x=>x!==c));renderConsent521();});
+   li.append(txt,del);ul.appendChild(li);
+  }
+  const st=$('consent-status521');if(st)st.textContent=list.length?list.length+' entrée(s) — stockées uniquement sur cet appareil.':'';
+ }
+ function addConsent521(){
+  const who=$('consent-who521');
+  if(!who||!who.value.trim()){const st=$('consent-status521');if(st)st.textContent='Indique au moins « qui ».';return;}
+  const type=$('consent-type521'),date=$('consent-date521'),scope=$('consent-scope521');
+  const list=consentLoad();
+  list.unshift({type:type?type.value:'collègue',who:who.value.trim(),date:date?date.value:'',scope:scope?scope.value.trim():'',at:Date.now()});
+  consentSave(list);renderConsent521();
+  who.value='';if(scope)scope.value='';
+  const st=$('consent-status521');if(st)st.textContent='Ajouté — enregistré localement uniquement.';
+ }
+ const tog=$('discret521');if(tog)tog.addEventListener('change',()=>setDiscret521(tog.checked));
+ const add=$('consent-add521');if(add)add.addEventListener('click',addConsent521);
+ applyDiscret521();renderConsent521();
 })();
 </script>
 
