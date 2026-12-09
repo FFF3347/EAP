@@ -335,3 +335,14 @@ test('v5.2.4 : Visualisations/Trajectoire — le dashboard s’affiche en mode e
   await page.locator('#career-view').selectOption('nexus');
   await expect(page.locator('#nexus-panel')).toBeVisible(); // ligne de temps NEXUS
 });
+
+test('v5.2.5 : en mode essentiel, une commande palette ciblant une zone avancée l’affiche (mode avancé auto-activé)', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.removeItem('eap_adv520'); } catch (e) {} }); // mode essentiel
+  await page.reload();
+  await expect(page.locator('#tools-others520')).not.toHaveClass(/adv520/); // dépliant outils visible (replié)
+  await expect(page.locator('#sec-brief510')).toBeHidden();
+  await page.keyboard.press('Control+k');
+  await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Brief carrière' }).click();
+  await expect(page.locator('body')).toHaveClass(/adv-on520/); // mode avancé auto-activé
+  await expect(page.locator('#sec-brief510')).toBeVisible();
+});
