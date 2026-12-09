@@ -422,6 +422,25 @@ async function waitIdle540(page, minRuns, timeoutMs) {
     await page.waitForTimeout(1000);
   }
 }
+async function diag540(page, label) {
+  try {
+    const d = await page.evaluate(() => ({
+      runAllType: typeof window.runAll,
+      wrapper: String(window.runAll || '').includes('saveRun'),
+      pick: typeof pick === 'function' ? pick().length : -1,
+      docsN: typeof docs !== 'undefined' ? docs.length : -1,
+      busy: typeof busy !== 'undefined' ? busy : null,
+      batch: typeof batchRunning !== 'undefined' ? batchRunning : null,
+      allHidden: (() => { const el = document.getElementById('all'); const pane = el && el.closest('.tabpane'); return pane ? pane.hidden : null; })()
+    }));
+    console.log('DIAG540', label, JSON.stringify(d));
+    const cdp = await page.context().newCDPSession(page);
+    const doc = await cdp.send('DOM.getDocument', { depth: -1 });
+    const q = await cdp.send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#all' });
+    const ls = await cdp.send('DOMDebugger.getEventListeners', { nodeId: q.nodeId });
+    console.log('LISTENERS540', label, JSON.stringify((ls.listeners || []).map(l => l.type)));
+  } catch (e) { console.log('DIAG540 err', label, e.message); }
+}
 async function stubApi540(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
@@ -493,8 +512,12 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
   await page.setInputFiles('#dfile', files);
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
-  step('stub ok, clic #all (evaluate) passage 1');
-  await page.evaluate(() => document.getElementById('all').click());
+  step('stub ok, onglet analyser + diag + clic #all passage 1');
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await diag540(page, 'avant-clic-1');
+  await page.locator('#all').click(); // vrai clic, panneau « Préparer mon entretien » visible
+  await page.waitForTimeout(1500);
+  console.log('AFTERCLICK540', JSON.stringify(await page.evaluate(() => ({ runs: window.perfRuns531 ? window.perfRuns531().length : -1, busy: typeof busy !== 'undefined' ? busy : null, batch: typeof batchRunning !== 'undefined' ? batchRunning : null, calls: window.__calls || 0 }))));
   await waitIdle540(page, 1, 150000);
   const r1 = await page.evaluate(() => window.perfRuns531()[0]);
   step('passage 1 termine runs=' + (await page.evaluate(() => window.perfRuns531().length)));
@@ -503,8 +526,9 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
   await page.locator('.tabs [data-tab="dossier"]').click();
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
-  step('clic #all passage 2');
-  await page.evaluate(() => document.getElementById('all').click());
+  step('onglet analyser + clic #all passage 2');
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await page.locator('#all').click();
   await waitIdle540(page, 2, 150000);
   const r2 = await page.evaluate(() => window.perfRuns531()[0]);
   step('passage 2 termine');
@@ -514,8 +538,9 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
   await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; });
-  step('clic #all passage 3 (par531)');
-  await page.evaluate(() => document.getElementById('all').click());
+  step('onglet analyser + clic #all passage 3 (par531)');
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await page.locator('#all').click();
   await waitIdle540(page, 3, 150000);
   const r3 = await page.evaluate(() => window.perfRuns531()[0]);
   step('passage 3 termine');
@@ -550,16 +575,18 @@ test('v5.4.0 : le rapport complet, l\'arret et la reprise fonctionnent toujours 
   await page.setInputFiles('#dfile', files);
   await expect(page.locator('#docs li')).toHaveCount(3);
   await stubApi540(page, 60);
-  step('clic #all (evaluate)');
-  await page.evaluate(() => document.getElementById('all').click());
+  step('onglet analyser + diag + clic #all');
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await diag540(page, 'avant-clic-26');
+  await page.locator('#all').click();
   await page.waitForTimeout(400); // laisse demarrer
-  step('clic #quickstop (evaluate)');
-  await page.evaluate(() => document.getElementById('quickstop').click()); // arret
+  step('clic #quickstop');
+  await page.locator('#quickstop').click(); // arret
   await waitIdle540(page, 1, 60000); // le lot s'arrete (run deja sauvegarde)
   step('lot arrete, resumeall visible ?');
   await expect(page.locator('#resumeall')).toBeVisible(); // reprise proposee
-  await page.evaluate(() => document.getElementById('resumeall').click());
-  step('clic resumeall (evaluate)');
+  await page.locator('#resumeall').click();
+  step('clic resumeall');
   await waitIdle540(page, 2, 150000);
   step('reprise terminee');
   const r = await page.evaluate(() => window.perfRuns531()[0]);
