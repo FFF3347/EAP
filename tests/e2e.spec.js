@@ -585,5 +585,6 @@ test('v5.4.0 : le rapport complet, l\'arret et la reprise fonctionnent toujours 
   const r = await page.evaluate(() => window.perfRuns531()[0]);
   console.log('RESUME540', JSON.stringify({ chapters: r.chapters.length, calls: r.calls, reportMs: r.report.ms }));
   expect(r.chapters.length).toBeGreaterThan(0); // des chapitres ont abouti malgre l'arret
-  await expect(page.locator('#thread .msg')).toHaveCountGreaterThan(0);
+  const msgCount = await page.locator('#thread .msg').count();
+  expect(msgCount).toBeGreaterThan(0);
 });
