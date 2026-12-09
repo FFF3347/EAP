@@ -320,3 +320,18 @@ test('v5.2.2 : mode discret (rien de persisté sur le poste) + journal des conse
   const wiped = await page.evaluate(() => localStorage.getItem('eap_test_x') === null && document.body.classList.contains('discret-on521'));
   expect(wiped).toBe(true);
 });
+
+test('v5.2.4 : Visualisations/Trajectoire — le dashboard s’affiche en mode essentiel et la vue NEXUS est accessible', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.removeItem('eap_adv520'); } catch (e) {} }); // mode essentiel (défaut)
+  await page.reload();
+  await expect(page.locator('#visualdashboard')).not.toHaveClass(/adv520/); // v5.2.4 : plus masqué par le mode essentiel
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const tmp = path.join(os.tmpdir(), 'e2e-c01-2024.txt');
+  fs.writeFileSync(tmp, 'Fiche C01 2024\nDéroulement de carrière : 2021 poste A, 2024 poste B. GF 4 puis GF 5.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await page.locator('#visualtoggle').click();
+  await expect(page.locator('#visualdashboard')).toBeVisible(); // visible même en mode essentiel
+  await page.locator('#career-view').selectOption('nexus');
+  await expect(page.locator('#nexus-panel')).toBeVisible(); // ligne de temps NEXUS
+});
