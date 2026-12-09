@@ -5097,7 +5097,7 @@ function downloadReport(blob,name){
  const url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-$v('summary-generate').onclick=generateSummary;
+$v('summary-generate').onclick=()=>window.generateSummary(); // v5.4.0 : passe par l'enveloppe de mesure
 $v('summary-restore435').onclick=()=>{
  const saved=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];
  if(saved&&pick().length){summaryDrafts.set(summaryKey(),saved);window.moulinetteSyncSummary();}
@@ -5144,6 +5144,7 @@ $v('export-confirm').onclick=async()=>{
  finally{button.disabled=false;}
 };
 window.restoreReferenceText=restoreReferenceText;
+window.openExport=openExport;window.summaryKey=summaryKey;window.generateSummary=generateSummary;window.captureSummary=captureSummary; // v5.4.0 : exposition au bloc mesures/fiche (bloc 22)
 
 })();
 </script>
@@ -7360,22 +7361,22 @@ renderProgression510();renderSnap510();
 (function(){
  const PERF_KEY='assitrh_perf531';
  const P={cur:null};
- function newRun(){P.cur={at:Date.now(),simulated:!!window.__perfSim531,import:{ms:0,files:0},ocr:{ms:0,pages:0},index:{ms:0,calls:0,cacheHit:0,cacheMiss:0},chapters:[],calls:0,err429:0,err503:0,errNet:0,quotaWaitS:0,fiche:{ms:0,calls:0,done:false,firstMs:null},report:{ms:0}};return P.cur;}
+ function newRun(){P.cur={at:Date.now(),started:false,simulated:!!window.__perfSim531,import:{ms:0,files:0},ocr:{ms:0,pages:0},index:{ms:0,calls:0,cacheHit:0,cacheMiss:0},chapters:[],calls:0,err429:0,err503:0,errNet:0,quotaWaitS:0,fiche:{ms:0,calls:0,done:false,firstMs:null},report:{ms:0}};return P.cur;}
  function cur(){return P.cur||newRun();}
  function saveRun(){try{if(!P.cur)return;P.cur.report.ms=Date.now()-P.cur.at;const runs=JSON.parse(localStorage.getItem(PERF_KEY)||'[]');runs.unshift(P.cur);while(runs.length>10)runs.pop();localStorage.setItem(PERF_KEY,JSON.stringify(runs));renderPerf531();}catch(e){}}
  window.perfRuns531=function(){try{return JSON.parse(localStorage.getItem(PERF_KEY)||'[]');}catch(e){return[];}};
- window.__perfNew531=function(){if(!P.cur)newRun();};
+ window.__perfNew531=function(){if(!P.cur||P.cur.started)newRun();};
  window.__perfIndexEnd531=function(){cur().index.ms=cur().index.ms;saveRun();};
  window.__perfCount531=function(kind){try{const c=cur();if(kind==='cacheHit')c.index.cacheHit++;else if(kind==='cacheMiss')c.index.cacheMiss++;else if(kind==='call')c.calls++;else if(kind==='evidenceCall'){c.calls++;c.index.calls++;}else if(kind==='429')c.err429++;else if(kind==='503')c.err503++;else if(kind==='network')c.errNet++;}catch(e){}};
  // wrappers (appels par nom global -> la version enveloppée est utilisée)
- try{const o=window.runAll;window.runAll=async function(resume){if(!P.cur)newRun();try{return await o.apply(this,arguments);}finally{saveRun();}};}catch(e){}
+ try{const o=window.runAll;window.runAll=async function(resume){if(!P.cur||P.cur.started)newRun();P.cur.started=true;try{return await o.apply(this,arguments);}finally{saveRun();}};}catch(e){}
  try{const o=window.readEvidence430;window.readEvidence430=async function(p){const t0=Date.now();try{return await o.apply(this,arguments);}finally{cur().index.ms+=Date.now()-t0;}};}catch(e){}
  try{const o=window.geminiWithRetries;window.geminiWithRetries=async function(body,onText,job){window.__perfCount531(job==='evidence'?'evidenceCall':'call');return o.apply(this,arguments);};}catch(e){}
  try{const o=window.ask;window.ask=async function(prompt,label,opt){const t0=Date.now();const before=cur().calls;try{return await o.apply(this,arguments);}finally{const c=cur();c.chapters.push({ms:Date.now()-t0,calls:c.calls-before});}};}catch(e){}
  try{const o=window.countdown;window.countdown=async function(sec,label,frac){cur().quotaWaitS+=Math.max(0,+sec||0);return o.apply(this,arguments);};}catch(e){}
  try{const o=window.addDoc;window.addDoc=function(name,text,pdf){const t0=Date.now();try{return o.apply(this,arguments);}finally{const c=cur();c.import.files++;c.import.ms+=Date.now()-t0;}};}catch(e){}
  try{const o=window.ocrPdf;window.ocrPdf=async function(pdf,name,signal,onProgress){const t0=Date.now();try{return await o.apply(this,arguments);}finally{const c=cur();c.ocr.pages+=pdf?+pdf.numPages||0:0;c.ocr.ms+=Date.now()-t0;}};}catch(e){}
- try{const o=window.generateSummary;window.generateSummary=async function(){if(!P.cur)newRun();const t0=Date.now();const before=cur().calls;try{return await o.apply(this,arguments);}finally{const c=cur();c.fiche.ms+=Date.now()-t0;c.fiche.calls+=Math.max(0,c.calls-before);if(!c.fiche.done){c.fiche.done=true;c.fiche.firstMs=Date.now()-c.at;}saveRun();}};}catch(e){}
+ try{const o=window.generateSummary;window.generateSummary=async function(){if(!P.cur||P.cur.started)newRun();const t0=Date.now();const before=cur().calls;try{return await o.apply(this,arguments);}finally{const c=cur();c.fiche.ms+=Date.now()-t0;c.fiche.calls+=Math.max(0,c.calls-before);if(!c.fiche.done){c.fiche.done=true;c.fiche.firstMs=Date.now()-c.at;}saveRun();}};}catch(e){}
  try{const o=window.captureSummary;window.captureSummary=function(save){const r=o.apply(this,arguments);try{renderFiche531();}catch(e){}return r;};}catch(e){}
  /* ---- fiche A4 en premier ---- */
  function renderFiche531(){
