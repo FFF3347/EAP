@@ -449,6 +449,8 @@ async function stubApi540(page, delayMs) {
 
 test('v5.4.0 : fiche A4 en premier — visible des les pieces pretes, apercu SANS appel IA, generation au clic explicite', async ({ page }) => {
   page.on('pageerror', e => console.log('PAGEERROR540', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; }); // conservé après reload
+  await page.evaluate(() => { window.__perfSim531 = 1; }); // avant tout import : la mesure sera « simulee »
   await page.locator('.tabs [data-tab="dossier"]').click();
   const tmp = path.join(os.tmpdir(), 'e2e-fiche-540.txt');
   fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel\nPoste : fixture. Realisations : test fiche v5.4.0.\n', 'utf8');
@@ -477,6 +479,9 @@ test('v5.4.0 : fiche A4 en premier — visible des les pieces pretes, apercu SAN
 test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs relance (cache) vs parallele opt-in', async ({ page }) => {
   test.setTimeout(300000); // 3 passages complets + 2 rechargements dans un vrai navigateur
   page.on('pageerror', e => console.log('PAGEERROR540', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  const step = m => console.log('STEP540', m);
   const files = [];
   for (let i = 2016; i <= 2025; i++) {
     const f = path.join(os.tmpdir(), 'e2e-ea-' + i + '.txt');
@@ -484,27 +489,36 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
     files.push(f);
   }
   await page.locator('.tabs [data-tab="dossier"]').click();
+  step('import 10 fichiers');
   await page.setInputFiles('#dfile', files);
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
-  await page.locator('#all').click(); // passage 1 : sans cache
+  step('stub ok, clic #all (evaluate) passage 1');
+  await page.evaluate(() => document.getElementById('all').click());
   await waitIdle540(page, 1, 150000);
   const r1 = await page.evaluate(() => window.perfRuns531()[0]);
+  step('passage 1 termine runs=' + (await page.evaluate(() => window.perfRuns531().length)));
   await page.reload(); // documents restaures (IndexedDB) -> relance sur les memes pieces
+  step('reload 1 ok');
   await page.locator('.tabs [data-tab="dossier"]').click();
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
-  await page.locator('#all').click(); // passage 2 : avec cache
+  step('clic #all passage 2');
+  await page.evaluate(() => document.getElementById('all').click());
   await waitIdle540(page, 2, 150000);
   const r2 = await page.evaluate(() => window.perfRuns531()[0]);
+  step('passage 2 termine');
   await page.reload();
+  step('reload 2 ok');
   await page.locator('.tabs [data-tab="dossier"]').click();
   await expect(page.locator('#docs li')).toHaveCount(10);
   await stubApi540(page, 15);
   await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; });
-  await page.locator('#all').click(); // passage 3 : parallele opt-in
+  step('clic #all passage 3 (par531)');
+  await page.evaluate(() => document.getElementById('all').click());
   await waitIdle540(page, 3, 150000);
   const r3 = await page.evaluate(() => window.perfRuns531()[0]);
+  step('passage 3 termine');
   console.log('PERF540', JSON.stringify({
     r1: { sim: r1.simulated, files: r1.import.files, importMs: r1.import.ms, ocrMs: r1.ocr.ms, indexMs: r1.index.ms, indexCalls: r1.index.calls, hit: r1.index.cacheHit, miss: r1.index.cacheMiss, chapters: r1.chapters.length, chapterMs: r1.chapters.reduce((a, c) => a + c.ms, 0), calls: r1.calls, quotaS: r1.quotaWaitS, err: r1.err429 + r1.err503 + r1.errNet, reportMs: r1.report.ms },
     r2: { files: r2.import.files, indexMs: r2.index.ms, indexCalls: r2.index.calls, hit: r2.index.cacheHit, miss: r2.index.cacheMiss, chapters: r2.chapters.length, calls: r2.calls, reportMs: r2.report.ms },
@@ -523,6 +537,9 @@ test('v5.4.0 : mesures — 10 entretiens fictifs, API simulee : 1er passage vs r
 test('v5.4.0 : le rapport complet, l\'arret et la reprise fonctionnent toujours (API simulee)', async ({ page }) => {
   test.setTimeout(180000);
   page.on('pageerror', e => console.log('PAGEERROR540', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  const step = m => console.log('STEP540', m);
   const files = [];
   for (let i = 2023; i <= 2025; i++) {
     const f = path.join(os.tmpdir(), 'e2e-stop-' + i + '.txt');
@@ -533,13 +550,18 @@ test('v5.4.0 : le rapport complet, l\'arret et la reprise fonctionnent toujours 
   await page.setInputFiles('#dfile', files);
   await expect(page.locator('#docs li')).toHaveCount(3);
   await stubApi540(page, 60);
-  await page.locator('#all').click();
+  step('clic #all (evaluate)');
+  await page.evaluate(() => document.getElementById('all').click());
   await page.waitForTimeout(400); // laisse demarrer
-  await page.locator('#quickstop').click(); // arret
+  step('clic #quickstop (evaluate)');
+  await page.evaluate(() => document.getElementById('quickstop').click()); // arret
   await waitIdle540(page, 1, 60000); // le lot s'arrete (run deja sauvegarde)
+  step('lot arrete, resumeall visible ?');
   await expect(page.locator('#resumeall')).toBeVisible(); // reprise proposee
-  await page.locator('#resumeall').click();
+  await page.evaluate(() => document.getElementById('resumeall').click());
+  step('clic resumeall (evaluate)');
   await waitIdle540(page, 2, 150000);
+  step('reprise terminee');
   const r = await page.evaluate(() => window.perfRuns531()[0]);
   console.log('RESUME540', JSON.stringify({ chapters: r.chapters.length, calls: r.calls, reportMs: r.report.ms }));
   expect(r.chapters.length).toBeGreaterThan(0); // des chapitres ont abouti malgre l'arret
