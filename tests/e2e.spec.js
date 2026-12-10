@@ -1151,3 +1151,121 @@ test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger
   expect(all).not.toContain('e2e-fermeffA');
   expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de brouillon de A
 });
+
+test('v5.4.1 : effacement localStorage — panne brouillons puis panne historique → « Effacement incomplet » (jamais « suppression confirmée »), identifiant du dossier conservé tant que incomplet, relance sans rouvrir puis plus rien après rechargement', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('dialog', d => d.accept());
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  const FERME_KEY = 'assitrh_dossier_ferme541';
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const filesA = () => [
+    mk('e2e-lsA-2019.txt', 'EA 2019 — DOSSIER-LSA : fait ancien 2019, projet Alpha.'),
+    mk('e2e-lsA-2025.txt', 'EA 2025 — DOSSIER-LSA : bilan 2025, contradiction interne LSA.')
+  ];
+  const stub541 = () => page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['Realisation A [D1:L2]'], career: ['Projet A [D1:L3]'], actions: ['Decision A [D1:L4]'], checks: ['Point A [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: 'Bilan 2025 fictif : constat documenté et sourcé.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  const flagInfo = () => page.evaluate(k => { const raw = localStorage.getItem(k); try { const p = JSON.parse(raw); return { raw, sig: Array.isArray(p) ? p[1] : null }; } catch (e) { return { raw, sig: null }; } }, FERME_KEY);
+  const draftsHave = dos => page.evaluate(d => { try { const dr = JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}'); return Object.keys(dr).some(k => { try { return JSON.parse(k)[1] === d; } catch (e) { return k.includes(d); } }); } catch (e) { return false; } }, dos);
+  const histHave = dos => page.evaluate(d => { try { return JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]').some(it => { try { return JSON.parse(it.signature || '')[1] === d; } catch (e) { return String(it.signature || '').includes(d); } }); } catch (e) { return false; } }, dos);
+  const failKey = key => page.evaluate(k => { if (!window.__origSetItem) window.__origSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (kk, v) { if (kk === k) throw new Error('quota simulé sur ' + kk); return window.__origSetItem.call(this, kk, v); }; }, key);
+  const buildA = async minRuns => {
+    await page.locator('.tabs [data-tab="dossier"]').click();
+    await page.setInputFiles('#dfile', filesA());
+    await expect(page.locator('#docs li')).toHaveCount(2);
+    await page.evaluate(() => { if (window.refresh) window.refresh(); });
+    await page.locator('#fiche-generate531').click();
+    await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+    await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+    await waitIdle540(page, minRuns, 120000);
+  };
+  const fermerRecharger = async () => {
+    await page.locator('.tabs [data-tab="dossier"]').click();
+    await page.locator('#docs-close435').click();
+    await expect(page.locator('#toasts432')).toContainText('ferm');
+    await page.reload();
+    await expect(page.locator('#docs li')).toHaveCount(0); // pas de restauration auto après « Fermer »
+    await expect(page.locator('#docs-restore435')).toBeVisible();
+    await page.locator('.tabs [data-tab="dossier"]').click();
+  };
+  // ---------- phase 1 : dossier A complet (pièces + brouillon + historique), puis Fermer + recharger ----------
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA(1);
+  const dosA = await page.evaluate(() => dossierSignature());
+  expect(await histHave(dosA)).toBe(true);
+  expect(await draftsHave(dosA)).toBe(true);
+  await fermerRecharger();
+  let fl = await flagInfo();
+  console.log('LSWIPE541 fermé: flag.sig===dosA ?', fl.sig === dosA);
+  expect(fl.sig).toBe(dosA); // la signature du dossier fermé est conservée dans le drapeau
+  // ---------- phase 2 : tentative 1 SANS rouvrir — panne d'écriture sur les BROUILLONS ----------
+  await failKey('moulinette-eap-v410-drafts');
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT correctif : « Dossier vidé — suppression confirmée »
+  let toastTxt = await page.locator('#toasts432').innerText();
+  console.log('LSWIPE541 panne-brouillons toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(toastTxt).not.toContain('Dossier vid');
+  expect(await draftsHave(dosA)).toBe(true); // le brouillon est toujours stocké
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // AVANT correctif : l'identifiant était remis à 0 AVANT la suppression -> perdu
+  // ---------- phase 3 : on recrée A, on referme, recharge ----------
+  await page.reload();
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA(2);
+  const dosA2 = await page.evaluate(() => dossierSignature());
+  expect(dosA2).toBe(dosA); // mêmes noms -> même signature
+  expect(await histHave(dosA)).toBe(true);
+  await fermerRecharger();
+  // ---------- phase 4 : tentative 2 SANS rouvrir — panne d'écriture sur l'HISTORIQUE (historySave avale l'erreur) ----------
+  await failKey('moulinette-eap-v400-reports');
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT correctif : « suppression confirmée » malgré l'échec
+  toastTxt = await page.locator('#toasts432').innerText();
+  console.log('LSWIPE541 panne-historique toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(await histHave(dosA)).toBe(true); // les rapports sont toujours stockés
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // identifiant conservé -> la relance ciblera le même dossier
+  // ---------- phase 5 : stockage rétabli (page rechargée sans panne), nouvelle tentative SANS rouvrir -> succès ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await expect(page.locator('#docs-restore435')).toBeVisible(); // toujours « fermé », pas rouvert
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Dossier vid');
+  fl = await flagInfo();
+  expect(fl.raw).toBe('0'); // l'identifiant n'est consommé qu'après un effacement confirmé
+  expect(await draftsHave(dosA)).toBe(false);
+  expect(await histHave(dosA)).toBe(false);
+  const lsAfter = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  console.log('LSWIPE541 succes leakInLS=', lsAfter.includes('DOSSIER-LSA') || lsAfter.includes('e2e-lsA'));
+  expect(lsAfter).not.toContain('DOSSIER-LSA');
+  expect(lsAfter).not.toContain('e2e-lsA');
+  // ---------- phase 6 : après rechargement, plus aucune donnée de A ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await expect(page.locator('#docs-restore435')).toBeHidden();
+  const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  expect(all).not.toContain('DOSSIER-LSA');
+  expect(all).not.toContain('e2e-lsA');
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true);
+});
