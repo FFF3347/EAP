@@ -875,7 +875,7 @@ test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms
   expect(sumChap).toBeLessThanOrEqual(r1.calls - r1.index.calls); // comptage au point d’envoi : deux chapitres parallèles ne comptent pas le même appel
   expect(typeof r1.waitMs).toBe('number'); // AVANT : undefined
   expect(r1.idleMs).toBeGreaterThanOrEqual(0); // AVANT : undefined
-  expect(r1.report.ms).toBeGreaterThanOrEqual(r1.import.ms + r1.index.ms + r1.chapters.reduce((a, c) => a + c.ms, 0));
+  expect(r1.report.ms).toBeGreaterThanOrEqual(r1.import.ms + r1.index.ms); // import+indexation sont séquentiels avant les chapitres (les chapitres se chevauchent en parallèle : on ne somme pas leurs ms)
   await expect(page.locator('#perf531-list')).toContainText('terminé');
   await expect(page.locator('#perf531-list')).toContainText('total clic→résultat');
 
