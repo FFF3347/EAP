@@ -22,3 +22,10 @@ jobs:
           npx playwright install chromium
       - name: Tests E2E (chargement, import, persistance IDB, palette, FAQ, diagnostic, brouillon hors-ligne)
         run: npx playwright test
+      - name: Captures d'écran (shots/)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
+          if-no-files-found: ignore

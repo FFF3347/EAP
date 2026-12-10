@@ -250,9 +250,10 @@ test('v5.2.0 : interface simplifiée — onglets renommés, guide 3 étapes, bas
   // bascule « Options avancées » : masque/affiche les sections .adv520
   await page.locator('#adv-toggle520').uncheck();
   await expect(page.locator('#sec-snap510')).toBeHidden();
-  await expect(page.locator('#sec-identite500')).toBeVisible();
+  await expect(page.locator('#sec-identite500')).toBeHidden(); // v5.5.0 : identité aussi en options avancées
   await page.locator('#adv-toggle520').check();
   await expect(page.locator('#sec-snap510')).toBeVisible();
+  await expect(page.locator('#sec-identite500')).toBeVisible(); // v5.5.0 : de retour en mode avancé
   // boîte à outils : 3 favoris visibles, 8 autres dans le dépliant, 11 boutons au total
   await page.locator('.tabs [data-tab="evopro"]').click();
   await expect(page.locator('.evo-tool-btn440')).toHaveCount(11);
@@ -1558,4 +1559,150 @@ test('v5.4.4 : mesures — délai jusqu\u2019à la fiche A4 puis jusqu\u2019au r
   expect(r2.index.cacheHit).toBeGreaterThan(0);
   expect(r2.status).toBe('terminé');
   console.log('PERF544 TABLEAU simule | 1re fiche (ms)=' + Math.round(fiche.firstMs) + ' | r1: import=' + Math.round(r1.import.ms) + ' index=' + Math.round(r1.index.ms) + ' (' + r1.index.calls + ' appels) redaction=' + Math.round(sumChapMs) + ' ms (' + sumChapCalls + ' appels) attente=' + Math.round(r1.waitMs) + ' ms total=' + Math.round(r1.report.ms) + ' ms | r2 cache: indexCalls=0 hit=' + r2.index.cacheHit + ' total=' + Math.round(r2.report.ms) + ' ms');
+});
+
+// ---------- v5.5.0 : accueil simplifié (hero 4 entrées par perspective + CTA contextuelle) ----------
+test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, CTA contextuelle par état du dossier, zéro requête Gemini à l’ouverture/navigation', async ({ page }) => {
+  test.setTimeout(180000);
+  page.on('pageerror', e => console.log('PAGEERROR550', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => {
+    window.__calls = 0;
+    window.ensureGeminiModel = async () => { window.__calls++; return 'modele-fictif'; };
+    window.geminiWithRetries = async () => { window.__calls++; return { text: '', fin: 'STOP', model: 'm' }; };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '', fin: 'STOP' } }; };
+  });
+  await page.reload(); // le stub de comptage est en place dès le chargement
+  // accueil visible par défaut + hero
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  await expect(page.locator('#sec-hero550')).toBeVisible();
+  await expect(page.locator('body')).toHaveAttribute('data-perspective', 'employee');
+  await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
+  await expect(page.locator('#persp-employee550')).toHaveAttribute('aria-pressed', 'true');
+  // 4 grandes entrées (perspective salarié)
+  const cards = page.locator('#hero-cards550 .hero-card550');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText('Mon dossier professionnel');
+  await expect(cards.nth(1)).toContainText('Préparer mon entretien annuel');
+  await expect(cards.nth(2)).toContainText('Ma carrière');
+  await expect(cards.nth(3)).toContainText('Ma mobilité');
+  // état « aucun document » : CTA « Constituer le dossier »
+  await expect(page.locator('#hero-cta550')).toContainText('Constituer le dossier');
+  await expect(page.locator('#hero-status550')).toContainText('Aucun document');
+  await page.locator('#hero-cta550').click();
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
+  // import d’un document fictif
+  const tmp = path.join(os.tmpdir(), 'e2e-hero550-ea.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel fictif\nDate de l’entretien : 10/03/2025.\nPoste : fixture 550. Réalisations : test accueil v5.5.0.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  // retour accueil : CTA « Préparer l’entretien » + statut « 1 document »
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.evaluate(() => window.renderHero550());
+  await expect(page.locator('#hero-cta550')).toContainText('Préparer l’ent');
+  await expect(page.locator('#hero-status550')).toContainText('1 document');
+  // navigation via les 4 cartes vers les fonctionnalités existantes (pas de duplication)
+  await page.locator('#hero-cards550 .hero-card550').nth(0).click();
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-cards550 .hero-card550').nth(1).click();
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-cards550 .hero-card550').nth(2).click(); // Ma carrière -> visualisations
+  await expect(page.locator('#visualdashboard')).toBeVisible();
+  await page.locator('#visualclose').click();
+  await expect(page.locator('#visualdashboard')).toBeHidden();
+  await page.locator('#hero-cards550 .hero-card550').nth(3).click(); // Ma mobilité -> onglet evopro
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+  // lien « Analyses précédentes » -> onglet réglages + panneau historique ouvert
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-history550').click();
+  await expect(page.locator('.tabpane[data-tabpane="reglages"]')).toBeVisible();
+  await expect(page.locator('#historypanel')).toHaveAttribute('open', '');
+  // aucune requête Gemini pendant toute l’ouverture / navigation
+  expect(await page.evaluate(() => window.__calls)).toBe(0);
+  // --- analyse interrompue -> CTA « Reprendre l’analyse » ---
+  await stubApi540(page, 4000); // API simulée lente pour pouvoir interrompre
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
+  await waitIdle540(page, 1, 90000);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.evaluate(() => window.renderHero550());
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre l’');
+  await expect(page.locator('#hero-status550')).toContainText('interrompue');
+  // --- reprise au clic du CTA (action explicite) -> terminée -> CTA « Consulter les résultats » ---
+  await stubApi540(page, 10); // API simulée rapide
+  const n0 = await page.evaluate(() => window.perfRuns531().length);
+  await page.locator('#hero-cta550').click();
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  await waitIdle540(page, n0 + 1, 150000);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.evaluate(() => window.renderHero550());
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  await expect(page.locator('#hero-status550')).toContainText('termin');
+  // les sections secondaires restent accessibles en « options avancées » ; le hero reste visible
+  await page.locator('#adv-toggle520').uncheck();
+  await expect(page.locator('#sec-guide520')).toBeHidden();
+  await expect(page.locator('#sec-identite500')).toBeHidden();
+  await expect(page.locator('#sec-hero550')).toBeVisible();
+  await page.locator('#adv-toggle520').check();
+  await expect(page.locator('#sec-identite500')).toBeVisible();
+});
+
+test('v5.5.0 : accueil simplifié — perspective manager : badge, code couleur violet conservé, 4 entrées manager, CTA « Préparer son entretien », zéro requête Gemini', async ({ page }) => {
+  page.on('pageerror', e => console.log('PAGEERROR550', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => {
+    window.__calls = 0;
+    window.ensureGeminiModel = async () => { window.__calls++; return 'modele-fictif'; };
+    window.geminiWithRetries = async () => { window.__calls++; return { text: '', fin: 'STOP', model: 'm' }; };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '', fin: 'STOP' } }; };
+  });
+  await page.reload();
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  await page.locator('#persp-manager550').click(); // aucun document ni rapport -> pas de modale de confirmation
+  await expect(page.locator('#persp-badge550')).toContainText('Vision manager');
+  await expect(page.locator('#persp-manager550')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('body')).toHaveAttribute('data-perspective', 'manager');
+  // code couleur manager conservé (violet)
+  const primary = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--primary').trim());
+  console.log('HERO550 manager --primary =', primary);
+  expect(primary).toBe('#7c3aed');
+  // 4 grandes entrées (perspective manager)
+  const cards = page.locator('#hero-cards550 .hero-card550');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.nth(0)).toContainText('Dossier du collaborateur');
+  await expect(cards.nth(1)).toContainText('Préparer son entretien annuel');
+  await expect(cards.nth(2)).toContainText('Son parcours');
+  await expect(cards.nth(3)).toContainText('Accompagnement et développement');
+  // CTA sans document : « Constituer le dossier »
+  await expect(page.locator('#hero-cta550')).toContainText('Constituer le dossier');
+  await page.locator('#hero-cta550').click();
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
+  // import d’un document fictif en perspective manager
+  const tmp = path.join(os.tmpdir(), 'e2e-hero550-mgr.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel fictif du collaborateur\nPoste : fixture 550 manager. Réalisations : test.\n', 'utf8');
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.evaluate(() => window.renderHero550());
+  // libellé métier manager : « Préparer son entretien »
+  await expect(page.locator('#hero-cta550')).toContainText('Préparer son entretien');
+  await expect(page.locator('#hero-status550')).toContainText('1 document');
+  // les cartes manager mènent aux mêmes fonctionnalités existantes
+  await page.locator('#hero-cards550 .hero-card550').nth(0).click();
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-cards550 .hero-card550').nth(1).click();
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  // zéro requête Gemini pendant toute la navigation
+  expect(await page.evaluate(() => window.__calls)).toBe(0);
+  // retour en perspective salarié : badge + cartes + CTA mis à jour
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#persp-employee550').click();
+  await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
+  await expect(page.locator('body')).toHaveAttribute('data-perspective', 'employee');
+  await expect(page.locator('#hero-cards550 .hero-card550').nth(0)).toContainText('Mon dossier professionnel');
+  await expect(page.locator('#hero-cta550')).toContainText('Préparer l’ent');
 });
