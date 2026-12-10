@@ -1322,3 +1322,139 @@ test('v5.4.2 : onglet Analyse — la carte « Prochaines étapes » n\u2019appar
   const btns = await page.evaluate(() => { const c = [...document.querySelectorAll('#thread .msg')].find(m => m.innerHTML.includes('Prochaines étapes')); return c ? c.querySelectorAll('button').length : 0; });
   expect(btns).toBe(4); // la carte unique contient bien les 4 boutons (fiche A4, lettre, simulation, export)
 });
+
+test('v5.4.3 : « Effacer de cet appareil » avec le dossier OUVERT — identifiant mémorisé+vérifié avant vidage, gardé jusqu\u2019à confirmation ; panne identifiant/brouillon/historique simulées séparément → « Effacement incomplet », réessai sans rouvrir, aucun autre dossier touché', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('dialog', d => d.accept());
+  page.on('pageerror', e => console.log('PAGEERROR543', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  const FERME_KEY = 'assitrh_dossier_ferme541';
+  const SIG_B = JSON.stringify(['employee', 'AUTRE-DOSSIER-B']); // un autre dossier, planté pour vérifier qu'il n'est pas touché
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const filesA = () => [
+    mk('e2e-effA-2019.txt', 'EA 2019 — DOSSIER-EFFA : fait ancien 2019.'),
+    mk('e2e-effA-2025.txt', 'EA 2025 — DOSSIER-EFFA : bilan 2025, contradiction interne EFFA.')
+  ];
+  const stub543 = () => page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: ['Bilan 2025 fictif : constat documenté et sourcé.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  const flagInfo = () => page.evaluate(k => { const raw = localStorage.getItem(k); let p = null; try { p = JSON.parse(raw); } catch (e) {} if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) {} } return { raw, sig: Array.isArray(p) ? p[1] : null }; }, FERME_KEY);
+  const draftsHave = dos => page.evaluate(d => { try { return Object.keys(JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}')).some(k => { try { return JSON.parse(k)[1] === d; } catch (e) { return k.includes(d); } }); } catch (e) { return false; } }, dos);
+  const histHave = dos => page.evaluate(d => { try { return JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]').some(it => { try { return JSON.parse(it.signature || '')[1] === d; } catch (e) { return String(it.signature || '').includes(d); } }); } catch (e) { return false; } }, dos);
+  const draftsHaveSig = sig => page.evaluate(s => { try { return !!JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}')[s]; } catch (e) { return false; } }, sig);
+  const histHaveSig = sig => page.evaluate(s => { try { return JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]').some(it => it.signature === s); } catch (e) { return false; } }, sig);
+  const idbDocs = () => page.evaluate(() => idbGetAll435().then(r => (r || []).length));
+  const failKey = key => page.evaluate(k => { if (!window.__origSetItem) window.__origSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (kk, v) { if (kk === k) throw new Error('quota simulé sur ' + kk); return window.__origSetItem.call(this, kk, v); }; }, key);
+  const buildA = async () => {
+    await page.locator('.tabs [data-tab="dossier"]').click();
+    await page.setInputFiles('#dfile', filesA());
+    await expect(page.locator('#docs li')).toHaveCount(2);
+    await page.evaluate(() => { if (window.refresh) window.refresh(); });
+    await page.locator('#fiche-generate531').click();
+    await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+    await page.waitForFunction(() => (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning) && (typeof indexing === 'undefined' || !indexing), null, { timeout: 30000 });
+    await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+    await page.waitForFunction(() => { const b = typeof getBatch === 'function' ? getBatch() : null; return !!(b && b.completed && b.completed.length > 0 && (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning)); }, null, { timeout: 120000 });
+  };
+  // ---------- phase 1 : dossier A OUVERT (pas fermé), + un autre dossier planté ----------
+  await stub543();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA();
+  const dosA = await page.evaluate(() => dossierSignature());
+  expect(await histHave(dosA)).toBe(true);
+  expect(await draftsHave(dosA)).toBe(true);
+  await page.evaluate(sigB => { // planter un AUTRE dossier (brouillon + historique) pour vérifier qu'il n'est pas touché
+    const h = JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]');
+    h.unshift({ date: 1, label: 'Rapport B', text: 'texte B', perspective: 'employee', signature: sigB, validated430: true, format: '5.4.3' });
+    localStorage.setItem('moulinette-eap-v400-reports', JSON.stringify(h));
+    const dr = JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}');
+    dr[sigB] = { position: 'Poste B' };
+    localStorage.setItem('moulinette-eap-v410-drafts', JSON.stringify(dr));
+  }, SIG_B);
+  expect(await draftsHaveSig(SIG_B)).toBe(true);
+  expect(await histHaveSig(SIG_B)).toBe(true);
+  // ---------- phase 2 : l'identifiant ne PEUT PAS être enregistré → on n'entame PAS l'effacement ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await failKey(FERME_KEY);
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT : l'effacement démarrait quand même
+  let toastTxt = await page.locator('#toasts432').innerText();
+  console.log('EFF543 panne-identifiant toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(await idbDocs()).toBe(2); // RIEN supprimé
+  expect(await draftsHave(dosA)).toBe(true);
+  expect(await histHave(dosA)).toBe(true);
+  // ---------- phase 3 : panne d'écriture BROUILLONS, dossier toujours ouvert ----------
+  await page.reload();
+  await stub543();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA(); // A rouvert (réimporté, même signature)
+  const dosA2 = await page.evaluate(() => dossierSignature());
+  expect(dosA2).toBe(dosA);
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await failKey('moulinette-eap-v410-drafts');
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet');
+  toastTxt = await page.locator('#toasts432').innerText();
+  console.log('EFF543 panne-brouillons toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(await draftsHave(dosA)).toBe(true);
+  let fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // AVANT : l'identifiant n'était PAS mémorisé avant le vidage (dossier ouvert) -> perdu en cas d'échec
+  // ---------- phase 4 : panne d'écriture HISTORIQUE (dossier A recréé, toujours pas rouvert entre les tentatives) ----------
+  await page.reload();
+  await stub543();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await failKey('moulinette-eap-v400-reports');
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet');
+  toastTxt = await page.locator('#toasts432').innerText();
+  console.log('EFF543 panne-historique toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(await histHave(dosA)).toBe(true);
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // l'identifiant est GARDÉ jusqu'à ce que toutes les suppressions soient confirmées
+  // ---------- phase 5 : stockage rétabli, réessai SANS rouvrir le dossier ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // drapeau posé -> pas de restauration auto
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // la relance cible le MÊME dossier
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Dossier vid');
+  fl = await flagInfo();
+  expect(fl.raw).toBe('0'); // identifiant consommé seulement après effacement confirmé
+  expect(await draftsHave(dosA)).toBe(false);
+  expect(await histHave(dosA)).toBe(false);
+  expect(await idbDocs()).toBe(0);
+  // l'autre dossier n'a PAS été touché
+  expect(await draftsHaveSig(SIG_B)).toBe(true);
+  expect(await histHaveSig(SIG_B)).toBe(true);
+  // ---------- phase 6 : après rechargement, données de A disparues, autre dossier intact ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await expect(page.locator('#docs-restore435')).toBeHidden();
+  const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  console.log('EFF543 final leakA=', all.includes('DOSSIER-EFFA') || all.includes('e2e-effA'), 'autreDossierIntact=', all.includes('AUTRE-DOSSIER-B'));
+  expect(all).not.toContain('DOSSIER-EFFA');
+  expect(all).not.toContain('e2e-effA');
+  expect(all).toContain('AUTRE-DOSSIER-B'); // l'autre dossier est toujours là
+});
