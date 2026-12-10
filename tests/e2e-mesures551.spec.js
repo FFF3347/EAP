@@ -112,9 +112,9 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   if (await hasHero()) {
     const card = page.locator('#hero-cards550 .hero-card550', { hasText: /fiche A4/i });
     if (await card.count()) await click(card.first());
-    else await click(page.locator('#hero-cards550 .hero-card550').nth(1));
-  } else await click(page.locator('.tabs [data-tab="analyser"]'));
-  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+    else await click(page.locator('.tabs [data-tab="dossier"]')); // v5.5.0 : pas de carte fiche A4 -> onglet dossier
+  } else await click(page.locator('.tabs [data-tab="dossier"]'));
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   await expect(page.locator('#sec-fiche531')).toBeVisible();
   J.acceder_fiche_A4 = clicks;
 
