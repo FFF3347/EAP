@@ -1363,8 +1363,10 @@ test('v5.4.3 : « Effacer de cet appareil » avec le dossier OUVERT — identifi
   const failKey = key => page.evaluate(k => { if (!window.__origSetItem) window.__origSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (kk, v) { if (kk === k) throw new Error('quota simulé sur ' + kk); return window.__origSetItem.call(this, kk, v); }; }, key);
   const buildA = async () => {
     await page.locator('.tabs [data-tab="dossier"]').click();
-    await page.setInputFiles('#dfile', filesA());
-    await expect(page.locator('#docs li')).toHaveCount(2);
+    if (await page.locator('#docs li').count() !== 2) { // après rechargement les pièces peuvent déjà être restaurées (pas de doublon)
+      await page.setInputFiles('#dfile', filesA());
+      await expect(page.locator('#docs li')).toHaveCount(2);
+    }
     await page.evaluate(() => { if (window.refresh) window.refresh(); });
     await page.locator('#fiche-generate531').click();
     await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
