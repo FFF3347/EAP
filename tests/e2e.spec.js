@@ -1021,7 +1021,7 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
   expect(allBodies).toContain('e2e-qual541-EA-2016.pdf');
   expect(allBodies).toContain('INVENTAIRE GLOBAL (10');
   // (2) le rapport rendu cite une ligne valide et signale la contradiction
-  await expect(page.locator('#thread')).toContainText('[D1:L1]');
+  await expect(page.locator('#thread')).toContainText('l. 1]'); // citation [D1:L1] résolue et rendue « [EA 2016 · qual541 · l. 1] »
   await expect(page.locator('#thread')).toContainText('\u00c0 V\u00c9RIFIER');
   // (3) le chapitre sans référence valide est signalé « À reprendre » et non validé
   await expect(page.locator('#thread')).toContainText('\u00c0 reprendre');
@@ -1032,6 +1032,8 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
   expect(threadText).not.toMatch(/aucun CV|CV absent|sans CV/i);
   const hist1 = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
   console.log('QUAL541 historyItems=', hist1);
+  const histRaw = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).map(h => h.text).join(' '));
+  expect(histRaw).toContain('[D1:L1]'); // la citation brute [D1:L1] est conservée dans l'historique
   expect(hist1).toBeGreaterThanOrEqual(total - 1); // chapitres validés historisés (validés = avec réf)
   // (5) reprise après rechargement : chapitres validés restaurés depuis l'historique, NON régénérés
   const nRuns = await page.evaluate(() => window.perfRuns531().length);
@@ -1046,5 +1048,5 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
   console.log('QUAL541 resume chapCalls', chapCalls1, '->', chapCalls2, 'completed=', JSON.stringify(b2 && b2.completed));
   expect(b2.completed.length).toBe(total); // tout est validé après reprise
   expect(chapCalls2 - chapCalls1).toBe(1); // seul le chapitre « À reprendre » a été rejoué (les 6 validés viennent de l'historique)
-  await expect(page.locator('#thread')).toContainText('[D1:L1]');
+  await expect(page.locator('#thread')).toContainText('l. 1]'); // citation [D1:L1] résolue et rendue « [EA 2016 · qual541 · l. 1] »
 });
