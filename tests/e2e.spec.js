@@ -830,7 +830,7 @@ test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
     const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
-    window.__perfSim531 = 1; window.__calls = 0; window.__chap = 0; window.__nexus = 0;
+    window.__perfSim531 = 1; window.__calls = 0; window.__chap = 0; window.__chapCalls = 0; window.__nexus = 0;
     window.__failFirstChap = !!f;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     window.ensureGeminiModel = async () => 'modele-fictif';
@@ -842,7 +842,7 @@ test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms
       if (s.includes('"scenarios"')) { window.__nexus++; return { text: '[]', fin: 'STOP', model: 'm' }; }
       if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['Realisation fictive [D1:L2]'], career: ['Projet fictif [D1:L3]'], actions: ['Decision fictive [D1:L4]'], checks: ['Point a confirmer [D1:L5]'] }), fin: 'STOP', model: 'm' };
       if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) {
-        window.__chap++;
+        window.__chap++; window.__chapCalls++;
         if (window.__failFirstChap) { window.__failFirstChap = false; throw new Error('erreur dure simulée sur le premier chapitre du lot'); }
         return { text: ['Bilan 2025 fictif : constat documenté et sourcé pour le test chrono 541.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(String.fromCharCode(10)), fin: 'STOP', model: 'm' };
       }
@@ -869,7 +869,10 @@ test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms
   const sumChap = r1.chapters.reduce((a, c) => a + c.calls, 0);
   console.log('CHRONO541 r1', JSON.stringify({ status: r1.status, calls: r1.calls, indexCalls: r1.index.calls, sumChap, nexus: nexus1, chapters: r1.chapters.length, waitMs: r1.waitMs, idleMs: r1.idleMs, reportMs: r1.report.ms }));
   expect(r1.status).toBe('terminé'); // AVANT correctif : undefined
-  expect(sumChap).toBe(r1.calls - r1.index.calls - nexus1); // comptage au point d’envoi : deux chapitres parallèles ne comptent pas le même appel
+  const chapCalls = await page.evaluate(() => window.__chapCalls || 0);
+  console.log('CHRONO541 chapCalls côté stub =', chapCalls);
+  expect(sumChap).toBe(chapCalls); // chaque appel de rédaction est attribué à exactement UN chapitre (avant : diff de compteur global -> double comptage en parallèle)
+  expect(sumChap).toBeLessThanOrEqual(r1.calls - r1.index.calls); // comptage au point d’envoi : deux chapitres parallèles ne comptent pas le même appel
   expect(typeof r1.waitMs).toBe('number'); // AVANT : undefined
   expect(r1.idleMs).toBeGreaterThanOrEqual(0); // AVANT : undefined
   expect(r1.report.ms).toBeGreaterThanOrEqual(r1.import.ms + r1.index.ms + r1.chapters.reduce((a, c) => a + c.ms, 0));
