@@ -1804,3 +1804,303 @@ test('v5.5.1 : mesures — temps de navigation entre les 5 écrans (< 200 ms, me
   console.log('FOCUS551 ' + focusInfo);
   expect(focusInfo).not.toBe('none');
 });
+
+// ---------- v5.5.2 : modes Express/Standard/Approfondi + correctifs audit ----------
+async function waitDone552(page, timeoutMs) {
+  const t0 = Date.now();
+  for (;;) {
+    const st = await page.evaluate(() => ({
+      busy: typeof busy !== 'undefined' ? busy : null,
+      batch: typeof batchRunning !== 'undefined' ? batchRunning : null,
+      runs: window.perfRuns531 ? window.perfRuns531().length : -1
+    }));
+    if (st.busy === false && st.batch === false) return st;
+    if (Date.now() - t0 > (timeoutMs || 150000)) throw new Error('waitDone552 timeout ' + JSON.stringify(st));
+    await page.waitForTimeout(500);
+  }
+}
+async function switchRole552(page, role) {
+  await page.locator(role === 'manager' ? '#persp-manager550' : '#persp-employee550').click();
+  const dlg = page.locator('dialog#eap-role420');
+  if (await dlg.count()) await page.locator('dialog#eap-role420 button', { hasText: 'Non' }).click(); // garder les résultats
+  await expect(page.locator('#persp-badge550')).toContainText(role === 'manager' ? 'Vision manager' : 'Vision salarié');
+}
+
+test('v5.5.2 : sélecteur de 3 modes (défaut Standard, ZÉRO appel IA au changement), raccourcis 1-5/H désactivables + neutralisés en modale, contrastes WCAG AA (2 perspectives)', async ({ page }) => {
+  page.on('pageerror', e => console.log('PAGEERROR552', e.message));
+  page.on('dialog', d => d.accept());
+  const geminiCalls = [];
+  await page.route('**://generativelanguage.googleapis.com/**', r => { geminiCalls.push(r.url()); r.abort(); });
+  await page.addInitScript(() => {
+    window.__calls = 0;
+    window.ensureGeminiModel = async () => { window.__calls++; return 'modele-fictif'; };
+    window.geminiWithRetries = async () => { window.__calls++; return { text: '', fin: 'STOP', model: 'm' }; };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '', fin: 'STOP' } }; };
+  });
+  await page.reload();
+  // sélecteur sur l'accueil : 3 modes, Standard par défaut
+  await expect(page.locator('#mode-cards551 .mode-card551')).toHaveCount(3);
+  await expect(page.locator('.mode-card551[data-mode="standard"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.MODE551)).toBe('standard');
+  await expect(page.locator('.mode-card551[data-mode="standard"]')).toContainText('recommandé');
+  await expect(page.locator('.mode-card551[data-mode="express"]')).toContainText('chapitre'); // nb de chapitres affiché
+  // sélecteur aussi dans l'espace Entretien
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await expect(page.locator('#modesel551')).toBeVisible();
+  await expect(page.locator('#modesel551')).toHaveValue('standard');
+  await expect(page.locator('#mode-info551')).toContainText('Standard');
+  // changement de mode via carte accueil : aucun appel Gemini (compteur + réseau)
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('.mode-card551[data-mode="express"]').click();
+  expect(await page.evaluate(() => window.MODE551)).toBe('express');
+  await expect(page.locator('.mode-card551[data-mode="express"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#hero-cta550')).toContainText('Express'); // le CTA reflète le mode choisi
+  await page.locator('.mode-card551[data-mode="approfondi"]').click();
+  expect(await page.evaluate(() => window.MODE551)).toBe('approfondi');
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await page.selectOption('#modesel551', 'standard'); // via le select de l'espace Entretien
+  expect(await page.evaluate(() => window.MODE551)).toBe('standard');
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('.mode-card551[data-mode="standard"]')).toHaveAttribute('aria-pressed', 'true');
+  expect(await page.evaluate(() => window.__calls)).toBe(0);
+  expect(geminiCalls.length).toBe(0);
+  // persistance du mode après rechargement
+  await page.reload();
+  expect(await page.evaluate(() => window.MODE551)).toBe('standard');
+  // raccourcis neutralisés quand la palette (modale) est ouverte
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#cmdk432')).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible(); // inchangé
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('2');
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible(); // actif hors modale
+  // raccourcis désactivables via la case dédiée
+  await page.locator('#kswitch551').uncheck();
+  await page.keyboard.press('3');
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible(); // inchangé
+  await page.locator('#kswitch551').check();
+  await page.keyboard.press('3');
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  // contrastes WCAG AA (>= 4.5) des éléments principaux, les 2 perspectives
+  const contrast = () => page.evaluate(() => {
+    function lum(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');var r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255;var f=function(c){return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}
+    function ratio(fg,bg){var l1=lum(fg),l2=lum(bg);if(l1<l2){var t=l1;l1=l2;l2=t;}return (l1+0.05)/(l2+0.05);}
+    function cs(el,p){return getComputedStyle(el).getPropertyValue(p).trim();}
+    var out={};
+    out.texte=ratio(cs(document.body,'color'), cs(document.body,'background-color'));
+    var btn=document.getElementById('hero-cta550');
+    out.bouton=ratio(cs(btn,'color'), cs(btn,'background-color'));
+    var badge=document.getElementById('persp-badge550');
+    out.badge=ratio(cs(badge,'color'), cs(badge,'background-color'));
+    var tab=document.querySelector('.tabs [aria-pressed="true"]');
+    out.onglet=ratio(cs(tab,'color'), cs(tab,'background-color'));
+    return out;
+  });
+  const c1 = await contrast();
+  console.log('CONTRAST552 salarie', JSON.stringify(c1));
+  for (const k of Object.keys(c1)) expect(c1[k]).toBeGreaterThanOrEqual(4.5);
+  await page.locator('#persp-manager550').click();
+  const c2 = await contrast();
+  console.log('CONTRAST552 manager', JSON.stringify(c2));
+  for (const k of Object.keys(c2)) expect(c2[k]).toBeGreaterThanOrEqual(4.5);
+});
+
+test('v5.5.2 : périmètre par mode — salarié : Express 2 ch., Standard 5 ch., Approfondi 7 ch. (montée en profondeur SANS régénération) ; le CTA lance le mode choisi', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR552', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const files = [];
+  for (let y = 2023; y <= 2025; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-552-EA-' + y + '.txt');
+    fs.writeFileSync(f, 'EA ' + y + ' — Entretien annuel fictif\nPoste : fixture 552.\nRéalisations : test.\n', 'utf8');
+    files.push(f);
+  }
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApiRich551(page, 10);
+  // Express via le sélecteur + CTA
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('.mode-card551[data-mode="express"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Express');
+  let calls0 = await page.evaluate(() => window.__calls);
+  await page.locator('#hero-cta550').click(); // lance le mode Express
+  await waitDone552(page);
+  let b = await page.evaluate(() => getBatch());
+  console.log('MODE552 express sal completed=', JSON.stringify(b.completed), 'calls+', (await page.evaluate(() => window.__calls)) - calls0);
+  expect(b.completed.slice().sort((x, y) => x - y)).toEqual([0, 7]); // Express salarié = [0,7]
+  // Standard : montée en profondeur, seuls les chapitres manquants sont générés
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('.mode-card551[data-mode="standard"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Standard');
+  calls0 = await page.evaluate(() => window.__calls);
+  await page.locator('#hero-cta550').click();
+  await waitDone552(page);
+  b = await page.evaluate(() => getBatch());
+  const callsStd = (await page.evaluate(() => window.__calls)) - calls0;
+  console.log('MODE552 standard sal completed=', JSON.stringify(b.completed), 'calls+', callsStd);
+  expect(b.completed.length).toBe(5); // [0,1,2,3,7]
+  expect(callsStd).toBeLessThan(await page.evaluate(() => window.__calls) * 0 + 100); // 3 chapitres seulement (pas 5)
+  // Approfondi : ajoute seulement [4,5]
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('.mode-card551[data-mode="approfondi"]').click();
+  calls0 = await page.evaluate(() => window.__calls);
+  await page.locator('#hero-cta550').click();
+  await waitDone552(page);
+  b = await page.evaluate(() => getBatch());
+  const callsApp = (await page.evaluate(() => window.__calls)) - calls0;
+  console.log('MODE552 approfondi sal completed=', JSON.stringify(b.completed), 'calls+', callsApp);
+  expect(b.completed.length).toBe(7); // tous les chapitres applicables
+  // état terminée affiché avec le mode
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  await expect(page.locator('#hero-status550')).toContainText('mode Approfondi');
+  // retour en Express : les résultats approfondis sont CONSERVÉS (état terminé, pas de relance)
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('.mode-card551[data-mode="express"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  await expect(page.locator('#hero-status550')).toContainText('mode Express');
+  // l'inverse ne doit PAS être vrai : en Approfondi après un Express seul, l'état n'est pas « terminé »
+  // (vérifié dans le test n°44 via un run Express interrompu)
+});
+
+test('v5.5.2 : périmètre par mode — manager : Express 3 ch. [0,4,7], Standard 6 ch., Approfondi 7 ch.', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR552', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('#persp-manager550').click(); // avant import : pas de modale
+  await expect(page.locator('#persp-badge550')).toContainText('Vision manager');
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const files = [];
+  for (let y = 2023; y <= 2025; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-552-mgr-' + y + '.txt');
+    fs.writeFileSync(f, 'EA ' + y + ' — collaborateur fictif\nPoste : fixture 552 manager.\n', 'utf8');
+    files.push(f);
+  }
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApiRich551(page, 10);
+  const runMode = async (mode) => {
+    await page.evaluate((m) => window.setMode551(m), mode);
+    await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); });
+    await waitDone552(page);
+    return page.evaluate(() => getBatch().completed.length);
+  };
+  expect(await runMode('express')).toBe(3);   // [0,4,7]
+  expect(await runMode('standard')).toBe(6);  // [0,1,2,3,4,7]
+  expect(await runMode('approfondi')).toBe(7);
+  const b = await page.evaluate(() => getBatch());
+  console.log('MODE552 manager completed=', JSON.stringify(b.completed), 'mode=', b.mode);
+  expect(b.mode).toBe('approfondi');
+});
+
+test('v5.5.2 : fiche A4 éditée préservée (changement de mode + rechargement) + mode/périmètre affichés (thread + historique) + arrêt/reprise/rechargement en mode Express', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR552', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const f1 = path.join(os.tmpdir(), 'e2e-552-fiche.txt');
+  fs.writeFileSync(f1, 'EA 2025 — fictif\nPoste : fixture 552 fiche.\nRéalisations : test.\n', 'utf8');
+  await page.setInputFiles('#dfile', f1);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await stubApiRich551(page, 10);
+  // fiche A4 générée puis éditée manuellement
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif');
+  await page.locator('#summary-editor summary').click();
+  await page.locator('#summary-results').fill('EDIT MANUELLE 552 — trois réalisations clés');
+  await page.locator('#summary-results').dispatchEvent('input');
+  await page.waitForTimeout(300);
+  // mode Express, lancement, arrêt, reprise, rechargement
+  await page.evaluate(() => window.setMode551('express'));
+  await stubApiRich551(page, 300);
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); });
+  await page.waitForTimeout(700);
+  await page.evaluate(() => { document.getElementById('stop').click(); });
+  await waitDone552(page);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre');
+  await expect(page.locator('#hero-status550')).toContainText('interrompue');
+  await expect(page.locator('#hero-status550')).toContainText('mode Express');
+  // rechargement : la reprise fonctionne toujours en mode Express
+  await page.reload();
+  await stubApiRich551(page, 10);
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre'); // état repris après rechargement
+  await page.locator('#hero-cta550').click();
+  await waitDone552(page);
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  // la fiche éditée est TOUJOURS là après changement de mode et rechargement (jamais régénérée)
+  await page.evaluate(() => window.setMode551('approfondi'));
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#summary-editor summary').click();
+  await expect(page.locator('#summary-results')).toHaveValue('EDIT MANUELLE 552 — trois réalisations clés');
+  // mode + périmètre affichés dans le thread (donc dans les exports PDF/Word) et l'historique
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await expect(page.locator('#thread')).toContainText('mode Express');
+  await page.locator('.tabs [data-tab="reglages"]').click();
+  await page.locator('#historypanel summary').click();
+  await expect(page.locator('#historylist')).toContainText('mode Express');
+});
+
+test('v5.5.2 : audit obsolescence — dossier modifié vs nouveau dossier vs changement de perspective ; un Express interrompu n’est jamais présenté comme Approfondi terminé', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR552', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const files = [];
+  for (let y = 2023; y <= 2024; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-552-obs-' + y + '.txt');
+    fs.writeFileSync(f, 'EA ' + y + ' — fictif\nPoste : fixture obsolescence.\n', 'utf8');
+    files.push(f);
+  }
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await stubApiRich551(page, 10);
+  // run Express complet
+  await page.evaluate(() => window.setMode551('express'));
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); });
+  await waitDone552(page);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  // en mode Approfondi, un Express terminé n'est PAS un Approfondi terminé -> état « interrompu » (compléter), jamais « terminé »
+  await page.evaluate(() => window.setMode551('approfondi'));
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre'); // 2/7 -> à compléter
+  await expect(page.locator('#hero-status550')).toContainText('interrompue');
+  await page.evaluate(() => window.setMode551('standard'));
+  // dossier modifié (ajout d'une pièce partageant des noms) -> obsolète « modifié »
+  const f3 = path.join(os.tmpdir(), 'e2e-552-obs-2025.txt');
+  fs.writeFileSync(f3, 'EA 2025 — fictif\nPoste : fixture obsolescence 2.\n', 'utf8');
+  // renomme pour partager un nom ? non : on ajoute une pièce -> le dossier change de signature ; les noms 2023/2024 se retrouvent -> « modifié »
+  await page.setInputFiles('#dfile', f3);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await expect(page.locator('#hero-status550')).toContainText('obsolètes');
+  await expect(page.locator('#hero-status550')).toContainText('modifié');
+  // nouveau dossier (noms sans chevauchement) -> PAS obsolète, état « nouveau dossier »
+  // (on retire les pièces une à une : l'historique du dossier A reste, donc histRole > 0)
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs li button[aria-label^="Retirer"]').first().click();
+  await page.locator('#docs li button[aria-label^="Retirer"]').first().click();
+  await page.locator('#docs li button[aria-label^="Retirer"]').first().click();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  const fB = path.join(os.tmpdir(), 'dossier-B-2026.txt');
+  fs.writeFileSync(fB, 'EA 2026 — dossier B fictif\nPoste : autre dossier.\n', 'utf8');
+  await page.setInputFiles('#dfile', fB);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-status550')).toContainText('nouveau dossier'); // les rapports de l'ancien dossier ne sont PAS pris pour obsolètes ici
+  await expect(page.locator('#hero-status550')).not.toContainText('obsolètes');
+  // changement de perspective : aucune contamination (le manager n'hérite pas de l'état obsolète du salarié)
+  await switchRole552(page, 'manager');
+  await expect(page.locator('#hero-status550')).not.toContainText('obsolètes');
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l');
+});

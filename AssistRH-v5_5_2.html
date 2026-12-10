@@ -336,6 +336,7 @@ body:not(.adv-on520) .adv520{display:none!important}
     <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
     <button type="button" id="home551" class="home551" title="Retour à l’accueil (touche 1)">🏠</button>
   </div>
+  <label class="chk" id="kswitch551-wrap" title="Raccourcis clavier 1-5 (onglets) et H (accueil) — désactivables, inactifs si une fenêtre est ouverte"><input type="checkbox" id="kswitch551" checked><span><kbd>1-5</kbd>/<kbd>H</kbd> raccourcis</span></label>
   <label class="chk adv520-toggle" id="adv520-wrap" title="Afficher aussi les sections secondaires (snapshots, FAQ, outils avancés, tableau de bord…)"><input type="checkbox" id="adv-toggle520"><span>⚙ Options avancées</span></label>
 
   <div class="tabpane" data-tabpane="accueil">
@@ -351,6 +352,10 @@ body:not(.adv-on520) .adv520{display:none!important}
       <p id="hero-status550" class="note" role="status" aria-live="polite">…</p>
       <button type="button" id="hero-cta550" class="primary hero-cta550">📁 Constituer le dossier</button>
       <div id="hero-cards550" class="hero-cards550"></div>
+      <div class="mode-picker551" id="mode-picker551">
+        <h3>Profondeur d’analyse</h3>
+        <div class="mode-cards551" id="mode-cards551" role="group" aria-label="Choisir la profondeur d’analyse"></div>
+      </div>
       <p class="note hero550-links"><button type="button" id="hero-history550" class="linkbtn550">🗘 Analyses précédentes (historique local)</button></p>
     </div>
   </section>
@@ -513,6 +518,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <section>
     <h2>Préparer mon entretien</h2>
     <p class="note">« Tout analyser » produit tous les rapports d’un coup ; « Reprendre » ne rejoue que ce qui manque.</p>
+    <div class="row" style="gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><label class="note" for="modesel551" style="margin:0">Mode d’analyse :</label><select id="modesel551"><option value="express">⚡ Express</option><option value="standard" selected>▶ Standard (recommandé)</option><option value="approfondi">🔬 Approfondi</option></select><span class="note" id="mode-info551" role="status"></span></div>
     <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
     <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
     <button id="advletter" type="button" style="width:100%;margin-top:6px">✉️ Lettre d’avancement + échéancier</button>
@@ -2138,7 +2144,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.5.1';
+const APP_VERSION='5.5.2';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3976,21 +3982,22 @@ function applicableActions(){
  });
 }
 function renderBatch(){
- const batch=getBatch(),total=applicableActions().length;
+ const batch=getBatch(),total=(window.stepsForMode551?window.stepsForMode551():applicableActions()).length; // v5.5.2 : total du mode
  const n=batch?.completed?.length||0,failed=batch?.incomplete?.length||0;
  $('resumeall').hidden=!batch||!total||n>=total;
  $('resumeall').disabled=busy||batchRunning||indexing;
- $('batchstatus').textContent=batch?n+'/'+total+' chapitres prêts'+(failed?' · '+failed+' à reprendre':'')+(n<total&&!batchRunning?' · Traitement à reprendre.':''):'';
+ $('batchstatus').textContent=batch?n+'/'+total+' chapitres prêts'+(batch&&window.MODE_LABELS551&&batch.mode?' · mode '+window.MODE_LABELS551[batch.mode]:'')+(failed?' · '+failed+' à reprendre':'')+(n<total&&!batchRunning?' · Traitement à reprendre.':''):'';
  const bs=$('batchsummary');if(bs)bs.textContent=total+' analyse(s) prévue(s)'+(n?' · '+n+' réalisée(s)':'')+(failed?' · '+failed+' à reprendre':'');
 }
 async function runAll(resume=false) {
  if(busy||batchRunning||indexing||!pick().length)return;
- const steps=applicableActions();
+ const steps=(window.stepsForMode551?window.stepsForMode551():applicableActions()); // v5.5.2 : périmètre du mode Express/Standard/Approfondi
  evidenceDeferred431.clear();
  const total=steps.length,pause=Math.max(0,Math.min(120,+$('pause').value||0));
- let b=resume?getBatch():null;
- if(!b)b={signature:batchSignature(),completed:[],incomplete:[],total:total}; // v5.5.1 : total mémorisé pour détecter un lot obsolète
- if(!resume){
+ let b=getBatch(); // v5.5.2 : un lot de même signature est TOUJOURS réutilisé (montée en profondeur sans régénération)
+ const fresh=!b;
+ if(!b)b={signature:batchSignature(),completed:[],incomplete:[],total:total,mode:(window.MODE551||'standard')}; // v5.5.1+: total ; v5.5.2: mode
+ if(fresh){
   const dossier=dossierSignature();
   for(const node of $('thread').querySelectorAll('.msg[data-dossier]')){
    if(node.dataset.dossier===dossier&&node.dataset.perspective===currentRole)node.remove();
@@ -4000,7 +4007,9 @@ async function runAll(resume=false) {
   window.resetSummarySession435?.();
  }
  b.incomplete=Array.isArray(b.incomplete)?b.incomplete:[];
- if(resume){
+ // v5.5.2 audit : cohérence des identifiants de chapitres terminés (ids valides pour le mode, sans doublon)
+ b.completed=(Array.isArray(b.completed)?b.completed:[]).filter(x=>steps.indexOf(x)>=0).filter((v,i,a)=>a.indexOf(v)===i);
+ if(!fresh){
    const history=historyGet();
    for(const i of b.completed){
      const label=ACTIONS[i]?.[0];
@@ -4068,7 +4077,10 @@ async function runAll(resume=false) {
  const dossier=dossierSignature();
  const batchMessage=b.completed.length===total?addMsg('status',`Les ${total} analyses sont terminées pour la perspective ${currentRole==='employee'?'salarié':'manager'}.`):!aborted?addMsg('err',`Analyses interrompues : ${b.completed.length}/${total} terminées. Utilise « Reprendre les analyses interrompues » pour poursuivre sans refaire les analyses achevées.`):null;
  if(batchMessage){batchMessage.dataset.dossier=dossier;batchMessage.dataset.perspective=currentRole;}
- if(!aborted&&b.completed.length===total&&dossier===dossierSignature())await suggestNexus(true);
+ if(!aborted&&b.completed.length===total&&dossier===dossierSignature()){await suggestNexus(true);
+  try{const am=readLocal410('assistrh_ana551',{});const rl=currentRole;const arr=am[rl]||[];const sg=JSON.stringify(dossierSignature());const names=pick().map(x=>x.name);if(!arr.some(e=>e.sig===sg)){arr.push({sig:sg,names:names});am[rl]=arr;writeLocal410('assistrh_ana551',am);}}catch(e){} // v5.5.2 : dossiers analysés (détection « modifié » vs « nouveau »)
+  try{addMsg('assistant','— Analyse terminée · mode '+((window.MODE_LABELS551&&window.MODE_LABELS551[window.MODE551])||window.MODE551||'standard')+' · '+b.completed.length+'/'+total+' chapitres · périmètre : perspective '+(currentRole==='employee'?'salarié':'manager')+', dossier courant.');}catch(e){} // v5.5.2 : mode + périmètre affichés (inclus dans exports PDF/Word)
+ }
  if(!aborted&&b.completed.length>0){try{nextStepsCard438();}catch(e){}}
 }
 $('resumeall').addEventListener('click',()=>runAll(true));
@@ -4333,8 +4345,8 @@ function docSearch(){const q=$('docsearch').value.trim().toLowerCase(),out=$('se
 $('docsearch').addEventListener('input',docSearch);
 function historyGet(){try{return JSON.parse(localStorage.getItem(V31_HISTORY)||'[]');}catch(e){return [];}}
 function historySave(items){try{localStorage.setItem(V31_HISTORY,JSON.stringify(items.slice(0,40)));return true;}catch(e){console.warn('Historique non enregistré (stockage navigateur saturé)',e);return false;}}
-function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
-function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION});historySave(items);historyRender();}
+function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}${item.mode?' · mode '+item.mode:''}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
+function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION,mode:(window.MODE551||'')});historySave(items);historyRender();}
 function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Assist’RH — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AssistRH_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // V3.7 : export Word/PDF configurables installés ci-dessous.
 // Mise à jour non intrusive : ne modifie pas le texte produit par Gemini.
@@ -7494,6 +7506,15 @@ renderProgression510();renderSnap510();
 .hero-cards550{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
 .home551{border:1pt solid var(--line);border-radius:8px;background:var(--panel);padding:2px 9px;cursor:pointer;font-size:14px;line-height:1.6}
 .home551:hover{background:var(--line)}
+.mode-picker551{margin-top:10px}
+.mode-picker551 h3{font-size:13px;margin:0 0 6px;color:var(--muted,#64748b)}
+.mode-cards551{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.mode-card551{border:1pt solid var(--line);border-radius:10px;background:var(--panel);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mode-card551[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.mode-card551 b{display:block;font-size:13px}
+.mode-card551 small{display:block;color:var(--muted,#64748b);margin-top:2px;font-size:11px}
+.mode-card551 .charge551{display:block;margin-top:4px;font-size:11px}
+#kswitch551-wrap{margin-left:6px}
 .hero-card550{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1pt solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer}
 .hero-card550:hover,.hero-card550:focus{border-color:var(--primary);outline:none}
 .hero-ico550{font-size:18px}
@@ -7506,10 +7527,11 @@ renderProgression510();renderSnap510();
 </style>
 
 <script>
-/* ============ v5.5.1 : hero d'accueil, états affinés, navigation 5 espaces ============ */
+/* ============ v5.5.2 : hero + 3 modes d'analyse (Express/Standard/Approfondi) + audit ============ */
 (function(){
- function openCareer551(){try{const el=document.getElementById('visualdashboard');if(el&&el.hidden)document.getElementById('visualtoggle').click();}catch(e){}}
- function goSection551(sel){try{const t=document.getElementById(sel);if(t)t.scrollIntoView({block:'start'});}catch(e){}}
+ function $(id){return document.getElementById(id);}
+ function openCareer551(){try{const el=$('visualdashboard');if(el&&el.hidden)$('visualtoggle').click();}catch(e){}}
+ function goSection551(sel){try{const t=$(sel);if(t)t.scrollIntoView({block:'start'});}catch(e){}}
  var HERO_CARDS551={
   employee:[
    ['📁','Mon dossier professionnel','Documents, import, fermer / effacer de cet appareil',function(){switchTab('dossier');}],
@@ -7524,6 +7546,68 @@ renderProgression510();renderSnap510();
    ['🗺','Son parcours (NEXUS)','Frise documentaire et trajectoire du collaborateur',function(){openCareer551();}]
   ]
  };
+ /* ---- v5.5.2 : les 3 modes d'analyse (réorganisation des chapitres existants, aucun nouveau prompt) ---- */
+ var MODES551={
+  express:{label:'Express',ico:'⚡',charge:'●○○',chargeTxt:'charge faible',
+   objectif:'Un support opérationnel rapide pour l’entretien.',
+   livrables:'Fiche A4 synthétique · faits marquants · réalisations · points à aborder · contradictions à vérifier · actions prioritaires.',
+   steps:{employee:[0,7],manager:[0,4,7]}},
+  standard:{label:'Standard',ico:'▶',charge:'●●○',chargeTxt:'charge moyenne',defaut:true,
+   objectif:'Préparer un entretien annuel complet (recommandé).',
+   livrables:'Fiche A4 · bilan de la période · objectifs et résultats · réalisations · compétences · axes de progrès · besoins de formation · préparation du prochain entretien.',
+   steps:{employee:[0,1,2,3,7],manager:[0,1,2,3,4,7]}},
+  approfondi:{label:'Approfondi',ico:'🔬',charge:'●●●',chargeTxt:'charge élevée',
+   objectif:'Exploiter toute la richesse du dossier professionnel.',
+   livrables:'Toutes les analyses applicables : historique pluriannuel, évolution, trajectoire, contradictions détaillées, engagements CERNE/RPC, recommandations.',
+   steps:{employee:'all',manager:'all'}}
+ };
+ window.MODE_LABELS551={express:'Express',standard:'Standard',approfondi:'Approfondi'};
+ var MODE551=(function(){try{var m=readLocal410('assistrh_mode551','standard');return MODES551[m]?m:'standard';}catch(e){return 'standard';}})();
+ window.MODE551=MODE551;
+ window.stepsForMode551=function(){
+  var base=applicableActions();
+  var m=window.MODE551||'standard';
+  var def=MODES551[m]||MODES551.standard;
+  var want=def.steps[currentRole]||def.steps.employee;
+  if(want==='all')return base;
+  return base.filter(function(i){return want.indexOf(i)>=0;});
+ };
+ window.wipeBatch551=function(){try{localStorage.removeItem(BATCH_KEY+'-'+currentRole);}catch(e){}};
+ function setMode551(m){
+  if(!MODES551[m])m='standard';
+  MODE551=m;window.MODE551=m;
+  try{writeLocal410('assistrh_mode551',m);}catch(e){}
+  document.querySelectorAll('.mode-card551').forEach(function(c){c.setAttribute('aria-pressed',String(c.getAttribute('data-mode')===m));});
+  var sel=$('modesel551');if(sel)sel.value=m;
+  renderModeInfo551();
+  renderHero551(); // AUCUNE requête Gemini : simple réaffichage
+ }
+ window.setMode551=setMode551;
+ var lastModeKey551='';
+ function renderModePicker551(){
+  var wrap=$('mode-cards551');if(!wrap)return;
+  var total=window.stepsForMode551().length;
+  var key=window.MODE551+'|'+total;
+  if(lastModeKey551===key)return;
+  lastModeKey551=key;
+  wrap.replaceChildren();
+  Object.keys(MODES551).forEach(function(mk){
+   var def=MODES551[mk];
+   var c=document.createElement('button');c.type='button';c.className='mode-card551';c.setAttribute('data-mode',mk);c.setAttribute('aria-pressed',String(mk===window.MODE551));
+   var b=document.createElement('b');b.textContent=def.ico+' '+def.label+(def.defaut?' (recommandé)':'');
+   var ch=document.createElement('span');ch.className='charge551';ch.textContent=def.charge+' '+def.chargeTxt+' · '+total+' chapitre(s) pour ce mode';
+   var ob=document.createElement('small');ob.textContent=def.objectif;
+   var li=document.createElement('small');li.textContent=def.livrables;
+   c.append(b,ch,ob,li);
+   c.onclick=function(){setMode551(mk);};
+   wrap.append(c);
+  });
+ }
+ function renderModeInfo551(){
+  var el=$('mode-info551');if(!el)return;
+  var def=MODES551[window.MODE551]||MODES551.standard;
+  el.textContent=def.ico+' '+def.label+' · '+window.stepsForMode551().length+' chapitre(s) · '+def.chargeTxt;
+ }
  var TAB_LABELS551={
   accueil:['🏠 Accueil','🏠 Accueil'],
   dossier:['📁 Dossier','📁 Dossier du collaborateur'],
@@ -7539,59 +7623,84 @@ renderProgression510();renderSnap510();
    if(lab){b.textContent=lab[idx];b.setAttribute('aria-label',lab[idx]);}
   });
  }
+ function validCompleted551(b,steps){
+  if(!b||!Array.isArray(b.completed))return [];
+  var seen={},out=[];
+  for(var i=0;i<b.completed.length;i++){var x=b.completed[i];if(steps.indexOf(x)>=0&&!seen[x]){seen[x]=1;out.push(x);}}
+  return out;
+ }
  function heroState551(){
   var n=(typeof pick==='function')?pick().length:0;
   var running=(typeof busy!=='undefined'&&busy)||(typeof batchRunning!=='undefined'&&batchRunning)||(typeof indexing!=='undefined'&&indexing);
+  var steps=window.stepsForMode551();var total=steps.length;
   var b=(typeof getBatch==='function')?getBatch():null;
-  var total=(typeof applicableActions==='function')?applicableActions().length:0;
-  var done=(b&&Array.isArray(b.completed))?b.completed.length:0;
   var sig=(typeof batchSignature==='function')?batchSignature():null;
   var hist=(typeof historyGet==='function')?historyGet():[];
-  var hasHist=!!(sig&&hist.some(function(it){return it.signature===sig;}));
-  var histRole=hist.some(function(it){return it.perspective===currentRole;});
-  if(running)return {state:'en-cours',cta:['⏳ Analyse en cours…',function(){switchTab('analyser');}],status:n+' document(s) · analyse en cours…'};
+  var hasHistNow=!!(sig&&hist.some(function(it){return it.signature===sig;}));
+  var histRole=hist.filter(function(it){return it.perspective===currentRole;});
+  var modeLabel=(window.MODE_LABELS551&&window.MODE_LABELS551[window.MODE551])||'Standard';
+  if(running)return {state:'en-cours',cta:['⏳ Analyse en cours…',function(){switchTab('analyser');}],status:n+' document(s) · analyse en cours · mode '+modeLabel};
   if(!n)return {state:'vide',cta:['📁 Constituer le dossier',function(){switchTab('dossier');}],status:'Aucun document chargé — constitue d’abord le dossier.'};
-  if(b&&total>0&&done<total)return {state:'interrompue',cta:['↻ Reprendre l’analyse',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) · analyse interrompue : '+done+'/'+total+' chapitres prêts.'};
-  if(b&&done>=total&&hasHist&&(!b.total||b.total===total))return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée ('+done+'/'+total+') — résultats et historique disponibles.'};
-  if(b||histRole)return {state:'obsolete',cta:['▶ Relancer l’analyse',function(){switchTab('analyser');runAll(false);}],status:n+' document(s) · résultats obsolètes (dossier ou paramètres modifiés) — relance nécessaire.'};
-  return {state:'pret',cta:['▶ Lancer l’analyse',function(){switchTab('analyser');runAll(false);}],status:n+' document(s) chargé(s) · aucune analyse valide pour ce dossier.'};
+  if(b){
+   var done=validCompleted551(b,steps);
+   if(done.length<total)return {state:'interrompue',cta:['↻ Reprendre l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) · analyse interrompue : '+done.length+'/'+total+' chapitres prêts · mode '+modeLabel};
+   if(hasHistNow)return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée ('+done.length+'/'+total+') · mode '+modeLabel+' — résultats et historique disponibles.'};
+   return {state:'obsolete',cta:['▶ Relancer l’analyse ('+modeLabel+')',function(){try{window.wipeBatch551();}catch(e){}switchTab('analyser');runAll(true);}],status:n+' document(s) · lot incohérent (pas d’historique valide) — relance nécessaire.'};
+  }
+  if(hasHistNow)return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée · mode '+modeLabel+' — résultats et historique disponibles.'};
+  if(histRole.length){
+   // v5.5.2 audit : on ne considère PAS les rapports d'autres dossiers comme obsolètes ici ; on distingue « dossier modifié » vs « nouveau dossier »
+   var names=pick().map(function(x){return x.name;});
+   var modified=false;
+   try{var am=readLocal410('assistrh_ana551',{});var arr=am[currentRole]||[];for(var k=0;k<arr.length;k++){var an=arr[k].names||[];for(var q=0;q<an.length;q++){if(names.indexOf(an[q])>=0){modified=true;break;}}if(modified)break;}}catch(e){}
+   if(modified)return {state:'obsolete',cta:['▶ Relancer l’analyse ('+modeLabel+')',function(){try{window.wipeBatch551();}catch(e){}switchTab('analyser');runAll(true);}],status:n+' document(s) · résultats obsolètes (dossier modifié depuis la dernière analyse) · mode '+modeLabel};
+   return {state:'pret',cta:['▶ Lancer l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) chargé(s) · nouveau dossier (les rapports d’autres dossiers ne sont pas valables ici) · mode '+modeLabel};
+  }
+  return {state:'pret',cta:['▶ Lancer l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) chargé(s) · aucune analyse pour ce dossier · mode '+modeLabel};
  }
  var lastHeroKey551='';
  function renderHero551(){
   syncTabs551();
+  renderModePicker551();
+  renderModeInfo551();
   var mgr=(typeof currentRole!=='undefined'&&currentRole==='manager');
-  var badge=document.getElementById('persp-badge550');
+  var badge=$('persp-badge550');
   if(badge)badge.textContent=mgr?'👥 Vision manager':'👤 Vision salarié';
-  var be=document.getElementById('persp-employee550'),bm=document.getElementById('persp-manager550');
+  var be=$('persp-employee550'),bm=$('persp-manager550');
   if(be){be.setAttribute('aria-pressed',String(!mgr));be.classList.toggle('primary',!mgr);}
   if(bm){bm.setAttribute('aria-pressed',String(mgr));bm.classList.toggle('primary',mgr);}
   var st=heroState551();
-  var cta=document.getElementById('hero-cta550');
+  var cta=$('hero-cta550');
   if(cta){cta.textContent=st.cta[0];cta.onclick=st.cta[1];cta.disabled=(st.state==='en-cours');}
-  var hs=document.getElementById('hero-status550');if(hs)hs.textContent=st.status;
+  var hs=$('hero-status550');if(hs)hs.textContent=st.status;
   var key=mgr+'|'+st.state+'|'+st.status+'|'+st.cta[0];
-  var wrap=document.getElementById('hero-cards550');
+  var wrap=$('hero-cards550');
   if(wrap&&lastHeroKey551!==key){lastHeroKey551=key;wrap.replaceChildren();var list=HERO_CARDS551[mgr?'manager':'employee'];
    for(var i=0;i<list.length;i++){(function(card){var c=document.createElement('button');c.type='button';c.className='hero-card550';var ic=document.createElement('span');ic.className='hero-ico550';ic.textContent=card[0];var t=document.createElement('b');t.textContent=card[1];var sm=document.createElement('small');sm.textContent=card[2];c.append(ic,t,sm);c.onclick=function(){try{card[3]();}catch(e){}};wrap.append(c);})(list[i]);}}
  }
  window.renderHero551=renderHero551;
- window.renderHero550=renderHero551; // alias rétrocompatible
- function heroSetRole551(role){try{var rb=document.getElementById(role==='manager'?'role-manager':'role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
- try{var b1=document.getElementById('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole551('employee');renderHero551();});}catch(e){}
- try{var b2=document.getElementById('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole551('manager');renderHero551();});}catch(e){}
- try{['role-employee','role-manager'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){setTimeout(function(){try{renderHero551();}catch(e){}},0);});});}catch(e){}
- try{var h=document.getElementById('hero-history550');if(h)h.addEventListener('click',function(){try{gotoReglages433();}catch(e){}var p=document.getElementById('historypanel');if(p)p.open=true;});}catch(e){}
- try{var hb=document.getElementById('home551');if(hb)hb.addEventListener('click',function(){switchTab('accueil');window.scrollTo(0,0);});}catch(e){}
- // v5.5.1 : raccourcis clavier 1-5 = les 5 espaces, h = accueil
+ window.renderHero550=renderHero551;
+ function heroSetRole551(role){try{var rb=$('role-manager')&&role==='manager'?'role-manager':$('role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
+ try{var b1=$('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole551('employee');renderHero551();});}catch(e){}
+ try{var b2=$('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole551('manager');renderHero551();});}catch(e){}
+ try{['role-employee','role-manager'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',function(){setTimeout(function(){try{renderHero551();}catch(e){}},0);});});}catch(e){}
+ try{var h=$('hero-history550');if(h)h.addEventListener('click',function(){try{gotoReglages433();}catch(e){}var p=$('historypanel');if(p)p.open=true;});}catch(e){}
+ try{var hb=$('home551');if(hb)hb.addEventListener('click',function(){switchTab('accueil');window.scrollTo(0,0);});}catch(e){}
+ // v5.5.2 : case d'activation des raccourcis 1-5/H
+ try{var ks=$('kswitch551');if(ks){ks.checked=(function(){try{return readLocal410('eap_kswitch551','1')!=='0';}catch(e){return true;}})();ks.addEventListener('change',function(){try{writeLocal410('eap_kswitch551',ks.checked?'1':'0');}catch(e){}});}}catch(e){}
+ // v5.5.1+ : raccourcis 1-5 / h — v5.5.2 : désactivables + neutralisés si fenêtre modale ouverte
  window.addEventListener('keydown',function(e){
   if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+  var on=true;try{on=readLocal410('eap_kswitch551','1')!=='0';}catch(err){}
+  if(!on)return;
+  if(document.querySelector('dialog[open], #exportmodal:not([hidden]), #cmdk432:not([hidden]), #welcome420:not([hidden])'))return;
   var t=e.target;
   if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
   var order=['accueil','dossier','analyser','evopro','reglages'];
   if(e.key>='1'&&e.key<='5'){var k=order[+e.key-1];if(k){switchTab(k);e.preventDefault();}}
   else if(e.key==='h'||e.key==='H'){switchTab('accueil');}
  });
- // v5.5.1 : nouvelles commandes palette (accueil, fiche A4, mobilité) avec ciblage de section
+ // v5.5.1 : nouvelles commandes palette
  try{if(typeof CMDS432!=='undefined'&&Array.isArray(CMDS432)){
   CMDS432.unshift({label:'🏠 Aller à l’Accueil',hint:'touche 1',run:function(){switchTab('accueil');window.scrollTo(0,0);}});
   CMDS432.push(
@@ -7599,7 +7708,8 @@ renderProgression510();renderSnap510();
    {label:'🚀 Mobilité / accompagnement',hint:'outils',run:function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}}
   );
  }}catch(e){}
- // v5.5.1 : la modale de confirmation de perspective doit aussi rafraîchir le hero
+ // v5.5.2 : le sélecteur de mode dans l'espace Entretien
+ try{var sel=$('modesel551');if(sel){sel.value=window.MODE551;sel.addEventListener('change',function(){setMode551(sel.value);});}}catch(e){}
  try{var cep=window.confirmEapPerspective;if(typeof cep==='function'){window.confirmEapPerspective=function(next,cb){return cep(next,function(choice){try{if(cb)cb(choice);}finally{try{renderHero551();}catch(e){}}});};}}catch(e){}
  try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderHero551();}catch(e){}return out;};}catch(e){}
  renderHero551();
