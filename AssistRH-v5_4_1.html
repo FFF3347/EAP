@@ -6300,7 +6300,7 @@ async function restoreDocs435(){
 }
 function closeDossier435(){ // v5.4.1 « Fermer le dossier » : session fermée, copie appareil conservée
  if(!docs.length){toast432('Aucun dossier ouvert.','err');return;}
- writeLocal410(DOSSIER_FERME_KEY,1);
+ writeLocal410(DOSSIER_FERME_KEY,batchSignature()); // v5.4.1 : la signature du dossier fermé persiste (permet « Effacer » sans rouvrir)
  docs=[];docIndex.clear();evidenceDeferred431.clear();chapterGaps430.clear();window.resetSummarySession435?.();refresh();
  const b=$('docs-restore435');if(b)b.hidden=false;
  toast432('Dossier fermé pour cette session — la copie reste sur cet appareil (« ▶ Reprendre » à l’ouverture, « 🗑 Effacer de cet appareil » pour la supprimer).');
@@ -6311,23 +6311,27 @@ async function restoreDossier435(){ // v5.4.1 « Reprendre » explicite
  await restoreDocs435();
 }
 async function clearDocs435(){ // v5.4.1 « Effacer de cet appareil » : toast « Dossier vidé » APRÈS suppression confirmée
- const sig=batchSignature(),dos=dossierSignature();
+ const savedFerme=readLocal410(DOSSIER_FERME_KEY,0);
+ let sig=batchSignature(),dos=dossierSignature();
+ if(typeof savedFerme==='string'&&savedFerme.length>2){try{sig=savedFerme;dos=JSON.parse(savedFerme)[1];}catch(e){}} // v5.4.1 : dossier « fermé » -> signature persistée, effacement possible sans rouvrir
  if(!window.confirm('Effacer le dossier de CET APPAREIL ? Documents, relevés, snapshots, cache OCR, brouillon de fiche A4, rapports et lots de ce dossier seront supprimés (mémoire + IndexedDB + stockage local).'))return;
  writeLocal410(DOSSIER_FERME_KEY,0);
  const b=$('docs-restore435');if(b)b.hidden=true;
  docs=[];docIndex.clear();evidenceDeferred431.clear();chapterGaps430.clear();
+ const echecs=[];
  try{
-  await idbClearDocs435();
-  await idbClearStore435('records').catch(()=>{});
-  await idbClearStore435('snapshots').catch(()=>{});
-  await idbClearStore435('records',OCR_DB).catch(()=>{});
-  for(const role of ['employee','manager'])try{localStorage.removeItem(BATCH_KEY+'-'+role);}catch(e){}
-  try{const dr=readLocal410('moulinette-eap-v410-drafts',{});for(const k of Object.keys(dr)){let hit=(k===sig);try{hit=hit||JSON.parse(k)[1]===dos;}catch(e){hit=hit||k.includes(dos);}if(hit)delete dr[k];}writeLocal410('moulinette-eap-v410-drafts',dr);}catch(e){}
-  try{historySave(historyGet().filter(it=>{let keep=true;try{keep=JSON.parse(it.signature||'')[1]!==dos;}catch(e){keep=!String(it.signature||'').includes(dos);}return keep;}));}catch(e){}
-  for(const k of ['eap_alias_auto','eap_expected438','eap_facts_auto','eap_yrs_auto'])try{localStorage.removeItem(k);}catch(e){}
-  try{writeLocal410('moulinette-eap-v410-recent',readLocal410('moulinette-eap-v410-recent',[]).filter(it=>it.signature!==dos));}catch(e){}
-  try{for(const k of [...dossierInputs.keys()])if(k.includes(dos))dossierInputs.delete(k);}catch(e){}
+  await idbClearDocs435().catch(e=>{echecs.push('documents : '+(e&&e.message||e));});
+  await idbClearStore435('records').catch(e=>{echecs.push('relevés : '+(e&&e.message||e));});
+  await idbClearStore435('snapshots').catch(e=>{echecs.push('snapshots : '+(e&&e.message||e));});
+  await idbClearStore435('records',OCR_DB).catch(e=>{echecs.push('cache OCR : '+(e&&e.message||e));});
+  for(const role of ['employee','manager'])try{localStorage.removeItem(BATCH_KEY+'-'+role);}catch(e){echecs.push('lot : '+(e&&e.message||e));}
+  try{const dr=readLocal410('moulinette-eap-v410-drafts',{});for(const k of Object.keys(dr)){let hit=(k===sig);try{hit=hit||JSON.parse(k)[1]===dos;}catch(e){hit=hit||k.includes(dos);}if(hit)delete dr[k];}writeLocal410('moulinette-eap-v410-drafts',dr);}catch(e){echecs.push('brouillons : '+(e&&e.message||e));}
+  try{historySave(historyGet().filter(it=>{let keep=true;try{keep=JSON.parse(it.signature||'')[1]!==dos;}catch(e){keep=!String(it.signature||'').includes(dos);}return keep;}));}catch(e){echecs.push('historique : '+(e&&e.message||e));}
+  for(const k of ['eap_alias_auto','eap_expected438','eap_facts_auto','eap_yrs_auto'])try{localStorage.removeItem(k);}catch(e){echecs.push('réglages dossier : '+(e&&e.message||e));}
+  try{writeLocal410('moulinette-eap-v410-recent',readLocal410('moulinette-eap-v410-recent',[]).filter(it=>it.signature!==dos));}catch(e){echecs.push('récents : '+(e&&e.message||e));}
+  try{for(const k of [...dossierInputs.keys()])if(k.includes(dos))dossierInputs.delete(k);}catch(e){echecs.push('entrées dossier : '+(e&&e.message||e));}
   window.resetSummarySession435?.();refresh();
+  if(echecs.length)throw new Error(echecs.join(' ; ')); // v5.4.1 : échec partiel -> « Effacement incomplet », jamais « suppression confirmée »
   toast432('Dossier vidé — suppression confirmée sur cet appareil.');
  }catch(e){toast432('Effacement incomplet : '+e.message,'err');}
 }
