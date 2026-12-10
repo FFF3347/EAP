@@ -448,7 +448,6 @@ async function stubApi540(page, delayMs) {
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(delay);
       if (job === 'evidence') return { text: JSON.stringify(Array.from({ length: 8 }, (_, j) => ({ segment: 'S' + (j + 1), facts: ['Fait fictif [S' + (j + 1) + ':L1]'] }))), fin: 'STOP', model: 'm' };
       if (JSON.stringify(body || {}).includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['Realisation fictive [D1:L2]'], career: ['Projet fictif [D1:L3]'], actions: ['Decision fictive [D1:L4]'], checks: ['Point a confirmer [D1:L5]'] }), fin: 'STOP', model: 'm' };
@@ -456,7 +455,6 @@ async function stubApi540(page, delayMs) {
     };
     window.routeGemini = async (job, req, signal, prog) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531('call');
       await sleep(delay);
       return { result: { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP' } };
     };
@@ -610,7 +608,6 @@ test('v5.4.0 : chrono de la 1re fiche — JSON invalide non compté, relance val
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(10);
       if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
       if (JSON.stringify(body || {}).includes('fiche A4')) {
@@ -673,7 +670,6 @@ test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaqu
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(10);
       if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
       const s = JSON.stringify(body || {});
@@ -728,4 +724,552 @@ test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaqu
   expect(b.completed).toContain(1); // le chapitre réussi du lot est sauvegardé malgré l'arrêt
   expect(b.completed).not.toContain(0);
   await page.evaluate(() => { window.ask = window.__realAsk; });
+});
+
+test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appareil » ; aucune pièce/citation/fiche de A dans B, même après rechargement', async ({ page }) => {
+  test.setTimeout(180000);
+  page.on('dialog', d => d.accept()); // accepte la confirmation « Effacer de cet appareil »
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  // stub avec chapitres « riches » (réussissent -> historique enregistré sous la signature de A)
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      const s = JSON.stringify(body || {});
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['Realisation A [D1:L2]'], career: ['Projet A [D1:L3]'], actions: ['Decision A [D1:L4]'], checks: ['Point A [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: 'Bilan 2025 fictif : constat documenté et sourcé.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  // ---------- dossier A ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', [
+    mk('e2e-dossierA-2019.txt', 'EA 2019 — DOSSIER-A : fait ancien 2019, passage GF 4, projet Alpha.'),
+    mk('e2e-dossierA-2025.txt', 'EA 2025 — DOSSIER-A : bilan 2025, contradiction entre deux sources A.')
+  ]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  // fiche A4 (brouillon) + un lot complet (batch + relevés IndexedDB + historique)
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 1, 120000);
+  const sigA = await page.evaluate(() => batchSignature());
+  const dosA = await page.evaluate(() => dossierSignature());
+  const histBefore = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  console.log('ISO541 A: sigA?', sigA.length > 10, 'historyItems=', histBefore);
+  expect(histBefore).toBeGreaterThan(0); // des chapitres validés ont été historisés sous la signature de A
+  // ---------- « Fermer le dossier » : plus de restauration auto au rechargement ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs-close435')).toBeVisible({ timeout: 5000 }); // ABSENT avant correctif -> échec ici
+  await page.locator('#docs-close435').click();
+  await expect(page.locator('#toasts432')).toContainText('ferm');
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // avant : 2 documents A restaurés automatiquement
+  await expect(page.locator('#docs-restore435')).toBeVisible();
+  await page.locator('#docs-restore435').click(); // reprise EXPLICITE -> A revient
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  // ---------- « Effacer de cet appareil » : « Dossier vidé » seulement après suppression confirmée ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Dossier vidé');
+  const idbDocs = await page.evaluate(() => idbGetAll435().then(r => (r || []).length));
+  const idbRecs = await page.evaluate(() => openIndexDB().then(db => new Promise(res => { const tx = db.transaction('records', 'readonly'); const r = tx.objectStore('records').count(); r.onsuccess = () => { db.close(); res(r.result); }; })));
+  const lsA = await page.evaluate(() => JSON.stringify({ drafts: localStorage.getItem('moulinette-eap-v410-drafts'), hist: localStorage.getItem('moulinette-eap-v400-reports'), batch: localStorage.getItem('moulinette-eap-v400-batch-employee') }));
+  console.log('ISO541 after-wipe idbDocs=' + idbDocs + ' idbRecs=' + idbRecs + ' leakInLS=' + (lsA.includes('DOSSIER-A') || lsA.includes('e2e-dossierA') || lsA.includes(dosA.slice(2, 40))));
+  expect(idbDocs).toBe(0);
+  expect(idbRecs).toBe(0); // avant : les relevés de A restaient dans IndexedDB
+  expect(lsA.includes('DOSSIER-A') || lsA.includes('e2e-dossierA')).toBe(false); // avant : brouillon + historique de A restaient
+  // ---------- rechargement : rien ne revient ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  // ---------- dossier B : aucune trace de A ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', [
+    mk('e2e-dossierB-2020.txt', 'EA 2020 — DOSSIER-B : fait 2020.'),
+    mk('e2e-dossierB-2025.txt', 'EA 2025 — DOSSIER-B : bilan 2025.')
+  ]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await expect(page.locator('#docs')).toContainText('e2e-dossierB');
+  await expect(page.locator('#docs')).not.toContainText('e2e-dossierA');
+  const all = await page.evaluate(() => JSON.stringify({ ls: Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|'), body: document.body.innerText }));
+  console.log('ISO541 B: leakAinPage=' + (all.includes('DOSSIER-A') || all.includes('e2e-dossierA')));
+  expect(all).not.toContain('DOSSIER-A');
+  expect(all).not.toContain('e2e-dossierA');
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de fiche de A
+  // ---------- rechargement avec B : toujours aucun A ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await expect(page.locator('#docs')).not.toContainText('e2e-dossierA');
+  const all2 = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => localStorage.getItem(k)).join('')));
+  expect(all2).not.toContain('DOSSIER-A');
+});
+
+test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms séparée, comptage au point d’envoi (attribution exacte même en parallèle)', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  const NL = String.fromCharCode(10);
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const files = [
+    mk('e2e-chrono541-2023.txt', 'EA 2023 — Entretien annuel fictif' + NL + 'Poste : fixture. Réalisations : test chrono 541.'),
+    mk('e2e-chrono541-2024.txt', 'EA 2024 — Entretien annuel fictif' + NL + 'Poste : fixture. Réalisations : test chrono 541.'),
+    mk('e2e-chrono541-2025.txt', 'EA 2025 — Entretien annuel fictif' + NL + 'Poste : fixture. Réalisations : test chrono 541.')
+  ];
+  const stub541 = (delay, failFirst) => page.evaluate(([d, f]) => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0; window.__chap = 0; window.__chapCalls = 0; window.__nexus = 0;
+    window.__failFirstChap = !!f;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(d);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('"scenarios"')) { window.__nexus++; return { text: '[]', fin: 'STOP', model: 'm' }; }
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['Realisation fictive [D1:L2]'], career: ['Projet fictif [D1:L3]'], actions: ['Decision fictive [D1:L4]'], checks: ['Point a confirmer [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) {
+        window.__chap++; window.__chapCalls++;
+        if (window.__failFirstChap) { window.__failFirstChap = false; throw new Error('erreur dure simulée sur le premier chapitre du lot'); }
+        return { text: ['Bilan 2025 fictif : constat documenté et sourcé pour le test chrono 541.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(String.fromCharCode(10)), fin: 'STOP', model: 'm' };
+      }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  }, [delay, failFirst]);
+  const clearBatch = () => page.evaluate(() => {
+    localStorage.removeItem('moulinette-eap-v400-batch-employee');
+    localStorage.removeItem('moulinette-eap-v400-batch-manager');
+  });
+  const runsCount = () => page.evaluate(() => window.perfRuns531().length);
+
+  // ---------- (a) passage parallèle complet : statut terminé + attribution exacte des appels ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stub541(15, false);
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); });
+  await page.evaluate(() => window.runAll(false));
+  await waitIdle540(page, 1, 150000);
+  const r1 = await page.evaluate(() => window.perfRuns531()[0]);
+  const nexus1 = await page.evaluate(() => window.__nexus || 0);
+  const sumChap = r1.chapters.reduce((a, c) => a + c.calls, 0);
+  console.log('CHRONO541 r1', JSON.stringify({ status: r1.status, calls: r1.calls, indexCalls: r1.index.calls, sumChap, nexus: nexus1, chapters: r1.chapters.length, waitMs: r1.waitMs, idleMs: r1.idleMs, reportMs: r1.report.ms }));
+  expect(r1.status).toBe('terminé'); // AVANT correctif : undefined
+  const chapCalls = await page.evaluate(() => window.__chapCalls || 0);
+  console.log('CHRONO541 chapCalls côté stub =', chapCalls);
+  expect(sumChap).toBe(chapCalls); // chaque appel de rédaction est attribué à exactement UN chapitre (avant : diff de compteur global -> double comptage en parallèle)
+  expect(sumChap).toBeLessThanOrEqual(r1.calls - r1.index.calls); // comptage au point d’envoi : deux chapitres parallèles ne comptent pas le même appel
+  expect(typeof r1.waitMs).toBe('number'); // AVANT : undefined
+  expect(r1.idleMs).toBeGreaterThanOrEqual(0); // AVANT : undefined
+  expect(r1.report.ms).toBeGreaterThanOrEqual(r1.import.ms + r1.index.ms); // import+indexation sont séquentiels avant les chapitres (les chapitres se chevauchent en parallèle : on ne somme pas leurs ms)
+  await expect(page.locator('#perf531-list')).toContainText('terminé');
+  await expect(page.locator('#perf531-list')).toContainText('total clic→résultat');
+
+  // ---------- (b) attente entre 2 actions, mesurée en ms ----------
+  await page.evaluate(() => window.countdown(2, 'test attente 541'));
+  const w = await page.evaluate(() => (window.__perfCur541 ? window.__perfCur541().waitMs : -1));
+  console.log('CHRONO541 waitMs après countdown(2) =', w);
+  expect(w).toBeGreaterThanOrEqual(2000); // AVANT : waitMs n’existait pas
+
+  // ---------- (c) annulé : batch neuf, stub lent, arrêt demandé en cours de lot ----------
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await clearBatch();
+  await stub541(150, false);
+  let n = await runsCount();
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} });
+  await waitIdle540(page, n + 1, 120000);
+  const r2 = await page.evaluate(() => window.perfRuns531()[0]);
+  console.log('CHRONO541 r2', JSON.stringify({ status: r2.status, reportMs: r2.report.ms, chapters: r2.chapters.length }));
+  expect(r2.status).toBe('annulé'); // AVANT : undefined
+
+  // ---------- (d) partiel : 1er chapitre du lot en erreur dure ----------
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await clearBatch();
+  await stub541(15, true);
+  n = await runsCount();
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, n + 1, 150000);
+  const r3 = await page.evaluate(() => window.perfRuns531()[0]);
+  console.log('CHRONO541 r3', JSON.stringify({ status: r3.status, chapters: r3.chapters.length, calls: r3.calls }));
+  expect(r3.status).toBe('partiel'); // AVANT : undefined
+});
+
+// ---------- v5.4.1 point 3 : qualité du rapport (10 PDF fictifs) ----------
+function makePdf(lines) {
+  const BS = String.fromCharCode(92);
+  const esc = s => String(s).split(BS).join(BS + BS).split('(').join(BS + '(').split(')').join(BS + ')');
+  let content = 'BT /F1 11 Tf 40 800 Td 15 TL\n';
+  lines.forEach(l => { content += '(' + esc(l) + ') Tj T*\n'; });
+  content += 'ET';
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[5] = '<< /Length ' + Buffer.byteLength(content, 'latin1') + ' >>\nstream\n' + content + '\nendstream';
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (let i = 1; i <= 5; i++) { offsets[i] = Buffer.byteLength(pdf, 'latin1'); pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+  const xrefPos = Buffer.byteLength(pdf, 'latin1');
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  for (let i = 1; i <= 5; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+  return Buffer.from(pdf, 'latin1');
+}
+
+test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contradiction prime 2020, CV absent) ; citations conservées, contradiction « À VÉRIFIER », pas d’affirmation sans source, reprise après rechargement sans régénérer les chapitres validés', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.waitForFunction(() => !!window.pdfjsLib, null, { timeout: 45000 }); // pdf.js via CDN en CI (lib/ absent)
+  const NL = String.fromCharCode(10);
+  const linesFor = y => [
+    'EA ' + y + ' - Entretien annuel fictif (dossier qualite 541)',
+    'Date de l entretien : 12/03/' + y,
+    'Poste : fixture qualite 541. Realisations : projet ' + y + ' documente et trace.',
+    y === 2016 ? '2016 : certification securite niveau 2 obtenue et validee.' : 'Bilan ' + y + ' : objectifs atteints, constat documente et sourc\u00e9.',
+    y === 2020 ? 'Prime 2020 : vers\u00e9e en mars 2020 selon ce document.' : 'Objectifs ' + y + ' : cible 10, r\u00e9sultat 9 mesur\u00e9.',
+    y === 2021 ? 'Prime 2020 : jamais vers\u00e9e selon le relev\u00e9 RH de ce document.' : 'Comp\u00e9tence \u00e0 d\u00e9velopper : test qualit\u00e9.',
+    'Commentaire manager : conforme au poste fixture, bilan partage.'
+  ];
+  const files = [];
+  for (let y = 2016; y <= 2025; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-qual541-EA-' + y + '.pdf');
+    fs.writeFileSync(f, makePdf(linesFor(y)));
+    files.push(f);
+  }
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(10);
+  const types = await page.evaluate(() => docs.map(d => d.type + ':' + d.year).join(','));
+  console.log('QUAL541 docs=', types);
+  expect(types.split(',').filter(t => t.startsWith('EA:')).length).toBe(10); // 10 EA détectés, années 2016-2025
+  const total = await page.evaluate(() => applicableActions().length);
+  console.log('QUAL541 applicableActions=', total);
+  const stubQual541 = noRefFirst => page.evaluate(flag => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0; window.__chapCalls = 0; window.__chapBodies = [];
+    window.__noRefFirst = !!flag;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') {
+        // le relevé répond avec des refs [S{slot}:L{ligne}] valides pour CHAQUE segment demandé (comme l'API réelle)
+        const c0 = (body && body.contents && body.contents[0]) || {};
+        const p0 = (c0.parts && c0.parts[0]) || {};
+        const txt = p0.text || '';
+        const parts = txt.split(/SEGMENT S(\d+)/);
+        const out = [];
+        for (let i = 1; i < parts.length; i += 2) {
+          const slot = parts[i], chunk = parts[i + 1] || '';
+          const facts = [];
+          const lineRe = /^(\d+)\. (.+)$/gm;
+          let lm;
+          while ((lm = lineRe.exec(chunk))) facts.push('[S' + slot + ':L' + lm[1] + '] ' + lm[2]);
+          out.push({ segment: 'S' + slot, facts });
+        }
+        return { text: JSON.stringify(out), fin: 'STOP', model: 'm' };
+      }
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEV\u00c9S DES DOCUMENTS ORIGINAUX')) {
+        window.__chapCalls++; window.__chapBodies.push(s);
+        if (window.__noRefFirst && window.__chapCalls <= 3) return { text: 'Analyse fictive sans aucune citation de ligne valide.', fin: 'STOP', model: 'm' }; // 1er chapitre : 3 tentatives sans réf -> « À reprendre »
+        return { text: ['Bilan 2025 fictif : constat document\u00e9 et sourc\u00e9.', 'Prime 2020 : contradiction entre documents — \u00c0 V\u00c9RIFIER [D5:L5] [D6:L5].', '| Objectif X | 2025 | 100 | Cible 10 | R\u00e9sultat 9 |', 'Comp\u00e9tence \u00e0 d\u00e9velopper : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+      }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  }, noRefFirst);
+  await stubQual541(true);
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 1, 150000);
+  const b1 = await page.evaluate(() => getBatch());
+  const allBodies = await page.evaluate(() => window.__chapBodies.join(' '));
+  const chapCalls1 = await page.evaluate(() => window.__chapCalls);
+  console.log('QUAL541 run1 chapCalls=', chapCalls1, 'completed=', JSON.stringify(b1 && b1.completed), 'incomplete=', JSON.stringify(b1 && b1.incomplete));
+  // (1) le relevé réutilisé dans chaque appel contient le fait de la 1re année ET les deux versions contradictoires + l'inventaire
+  expect(allBodies).toContain('2016 : certification');
+  expect(allBodies).toContain('Prime 2020 : vers');
+  expect(allBodies).toContain('jamais vers');
+  expect(allBodies).toContain('e2e-qual541-EA-2016.pdf');
+  expect(allBodies).toContain('INVENTAIRE GLOBAL (10');
+  // (2) le rapport rendu cite une ligne valide et signale la contradiction
+  await expect(page.locator('#thread')).toContainText('l. 1]'); // citation [D1:L1] résolue et rendue « [EA 2016 · qual541 · l. 1] »
+  await expect(page.locator('#thread')).toContainText('\u00c0 V\u00c9RIFIER');
+  // (3) le chapitre sans référence valide est signalé « À reprendre » et non validé
+  await expect(page.locator('#thread')).toContainText('\u00c0 reprendre');
+  expect(b1.completed.length).toBe(total - 1);
+  expect((b1.incomplete || []).length).toBe(1);
+  // (4) aucune affirmation d'absence de CV (pièce manquante -> lacune, pas assertion)
+  const threadText = await page.locator('#thread').innerText();
+  expect(threadText).not.toMatch(/aucun CV|CV absent|sans CV/i);
+  const hist1 = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  console.log('QUAL541 historyItems=', hist1);
+  const histRaw = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).map(h => h.text).join(' '));
+  expect(histRaw).toContain('[D1:L1]'); // la citation brute [D1:L1] est conservée dans l'historique
+  expect(hist1).toBeGreaterThanOrEqual(total - 1); // chapitres validés historisés (validés = avec réf)
+  // (5) reprise après rechargement : chapitres validés restaurés depuis l'historique, NON régénérés
+  const nRuns = await page.evaluate(() => window.perfRuns531().length);
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(10); // pièces restaurées (IndexedDB)
+  await stubQual541(false); // la reprise du chapitre « À reprendre » répond maintenant avec réf
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); });
+  await waitIdle540(page, nRuns + 1, 150000);
+  const b2 = await page.evaluate(() => getBatch());
+  const chapCalls2 = await page.evaluate(() => window.__chapCalls);
+  console.log('QUAL541 resume chapCalls', chapCalls1, '->', chapCalls2, 'completed=', JSON.stringify(b2 && b2.completed));
+  expect(b2.completed.length).toBe(total); // tout est validé après reprise
+  expect(chapCalls2).toBe(1); // après rechargement le compteur repart à 0 : 1 seul appel = le chapitre « À reprendre » rejoué (les validés sont restaurés depuis l'historique)
+  await expect(page.locator('#thread')).toContainText('l. 1]'); // citation [D1:L1] résolue et rendue « [EA 2016 · qual541 · l. 1] »
+});
+
+test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger (pièces, brouillon, historique de A supprimés) + échec simulé → « Effacement incomplet », jamais « suppression confirmée »', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('dialog', d => d.accept());
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const stub541 = () => page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['Realisation A [D1:L2]'], career: ['Projet A [D1:L3]'], actions: ['Decision A [D1:L4]'], checks: ['Point A [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: 'Bilan 2025 fictif : constat documenté et sourcé.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  const idbRecs = () => page.evaluate(() => openIndexDB().then(db => new Promise(res => { const tx = db.transaction('records', 'readonly'); const r = tx.objectStore('records').count(); r.onsuccess = () => { db.close(); res(r.result); }; })));
+  const idbDocs = () => page.evaluate(() => idbGetAll435().then(r => (r || []).length));
+  const filesA = () => [
+    mk('e2e-fermeffA-2019.txt', 'EA 2019 — DOSSIER-A : fait ancien 2019, projet Alpha.'),
+    mk('e2e-fermeffA-2025.txt', 'EA 2025 — DOSSIER-A : bilan 2025, contradiction interne A.')
+  ];
+  // ---------- phase 1 : dossier A complet (pièces + brouillon fiche + historique) ----------
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', filesA());
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 1, 120000);
+  const histA = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  console.log('WIPE541 phase1 historyItems=', histA);
+  expect(histA).toBeGreaterThan(0);
+  // ---------- phase 2 : échec de suppression SIMULÉ (magasins records/snapshots/OCR en panne) ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.evaluate(() => {
+    window.__origStore = window.idbClearStore435;
+    window.idbClearStore435 = () => Promise.reject(new Error('défaillance simulée du magasin'));
+  });
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT correctif : toast « Dossier vidé — suppression confirmée » à la place
+  const toastTxt = await page.locator('#toasts432').innerText();
+  console.log('WIPE541 echec toast=', toastTxt.slice(0, 160));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(toastTxt).not.toContain('Dossier vid');
+  expect(await idbRecs()).toBeGreaterThan(0); // relevés non supprimés : effacement bien incomplet
+  await page.evaluate(() => { window.idbClearStore435 = window.__origStore; });
+  // ---------- phase 3 : on recrée A (mêmes noms -> même signature) ----------
+  await page.reload();
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', filesA());
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 2, 120000);
+  const dosA = await page.evaluate(() => dossierSignature());
+  const histA2 = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  expect(histA2).toBeGreaterThan(0);
+  // ---------- phase 4 : Fermer → recharger → Effacer SANS rouvrir → recharger ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-close435').click();
+  await expect(page.locator('#toasts432')).toContainText('ferm');
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // pas de restauration auto après « Fermer »
+  await expect(page.locator('#docs-restore435')).toBeVisible();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click(); // SANS cliquer « Reprendre »
+  await expect(page.locator('#toasts432')).toContainText('Dossier vid');
+  const d1 = await idbDocs(), r1 = await idbRecs();
+  const lsAfter = await page.evaluate(() => JSON.stringify({ drafts: localStorage.getItem('moulinette-eap-v410-drafts'), hist: localStorage.getItem('moulinette-eap-v400-reports'), batch: localStorage.getItem('moulinette-eap-v400-batch-employee'), recent: localStorage.getItem('moulinette-eap-v410-recent') }));
+  const leak = lsAfter.includes('DOSSIER-A') || lsAfter.includes('e2e-fermeffA') || lsAfter.includes(dosA.slice(2, 40));
+  console.log('WIPE541 sans-rouvrir idbDocs=' + d1 + ' idbRecs=' + r1 + ' leakInLS=' + leak);
+  expect(d1).toBe(0);
+  expect(r1).toBe(0);
+  expect(leak).toBe(false); // AVANT correctif : brouillon + historique de A restaient (signature calculée sur docs vide)
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // rien ne revient
+  await expect(page.locator('#docs-restore435')).toBeHidden();
+  const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  console.log('WIPE541 apres-reload leakAinPage=' + (all.includes('DOSSIER-A') || all.includes('e2e-fermeffA')));
+  expect(all).not.toContain('DOSSIER-A');
+  expect(all).not.toContain('e2e-fermeffA');
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de brouillon de A
+});
+
+test('v5.4.1 : effacement localStorage — panne brouillons puis panne historique → « Effacement incomplet » (jamais « suppression confirmée »), identifiant du dossier conservé tant que incomplet, relance sans rouvrir puis plus rien après rechargement', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('dialog', d => d.accept());
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  const FERME_KEY = 'assitrh_dossier_ferme541';
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const filesA = () => [
+    mk('e2e-lsA-2019.txt', 'EA 2019 — DOSSIER-LSA : fait ancien 2019, projet Alpha.'),
+    mk('e2e-lsA-2025.txt', 'EA 2025 — DOSSIER-LSA : bilan 2025, contradiction interne LSA.')
+  ];
+  const stub541 = () => page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['Realisation A [D1:L2]'], career: ['Projet A [D1:L3]'], actions: ['Decision A [D1:L4]'], checks: ['Point A [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: 'Bilan 2025 fictif : constat documenté et sourcé.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  const flagInfo = () => page.evaluate(k => { const raw = localStorage.getItem(k); let p = null; try { p = JSON.parse(raw); } catch (e) {} if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) {} } return { raw, sig: Array.isArray(p) ? p[1] : null }; }, FERME_KEY);
+  const draftsHave = dos => page.evaluate(d => { try { const dr = JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}'); return Object.keys(dr).some(k => { try { return JSON.parse(k)[1] === d; } catch (e) { return k.includes(d); } }); } catch (e) { return false; } }, dos);
+  const histHave = dos => page.evaluate(d => { try { return JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]').some(it => { try { return JSON.parse(it.signature || '')[1] === d; } catch (e) { return String(it.signature || '').includes(d); } }); } catch (e) { return false; } }, dos);
+  const failKey = key => page.evaluate(k => { if (!window.__origSetItem) window.__origSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (kk, v) { if (kk === k) throw new Error('quota simulé sur ' + kk); return window.__origSetItem.call(this, kk, v); }; }, key);
+  const buildA = async () => {
+    await page.locator('.tabs [data-tab="dossier"]').click();
+    await page.setInputFiles('#dfile', filesA());
+    await expect(page.locator('#docs li')).toHaveCount(2);
+    await page.evaluate(() => { if (window.refresh) window.refresh(); });
+    await page.locator('#fiche-generate531').click();
+    await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+    // attendre que la fiche soit finie (busy/batch/indexing à false) avant runAll, sinon retour immédiat
+    await page.waitForFunction(() => (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning) && (typeof indexing === 'undefined' || !indexing), null, { timeout: 30000 });
+    await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+    // attendre de VRAIS chapitres terminés (batch.completed > 0 et plus rien en cours)
+    await page.waitForFunction(() => { const b = typeof getBatch === 'function' ? getBatch() : null; return !!(b && b.completed && b.completed.length > 0 && (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning)); }, null, { timeout: 120000 });
+  };
+  const fermerRecharger = async () => {
+    await page.locator('.tabs [data-tab="dossier"]').click();
+    await page.locator('#docs-close435').click();
+    await expect(page.locator('#toasts432')).toContainText('ferm');
+    await page.reload();
+    await expect(page.locator('#docs li')).toHaveCount(0); // pas de restauration auto après « Fermer »
+    await expect(page.locator('#docs-restore435')).toBeVisible();
+    await page.locator('.tabs [data-tab="dossier"]').click();
+  };
+  // ---------- phase 1 : dossier A complet (pièces + brouillon + historique), puis Fermer + recharger ----------
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA();
+  const dosA = await page.evaluate(() => dossierSignature());
+  expect(await histHave(dosA)).toBe(true);
+  expect(await draftsHave(dosA)).toBe(true);
+  await fermerRecharger();
+  let fl = await flagInfo();
+  console.log('LSWIPE541 fermé: flag.sig===dosA ?', fl.sig === dosA);
+  expect(fl.sig).toBe(dosA); // la signature du dossier fermé est conservée dans le drapeau
+  // ---------- phase 2 : tentative 1 SANS rouvrir — panne d'écriture sur les BROUILLONS ----------
+  await failKey('moulinette-eap-v410-drafts');
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT correctif : « Dossier vidé — suppression confirmée »
+  let toastTxt = await page.locator('#toasts432').innerText();
+  console.log('LSWIPE541 panne-brouillons toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(toastTxt).not.toContain('Dossier vid');
+  expect(await draftsHave(dosA)).toBe(true); // le brouillon est toujours stocké
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // AVANT correctif : l'identifiant était remis à 0 AVANT la suppression -> perdu
+  // ---------- phase 3 : on recrée A, on referme, recharge ----------
+  await page.reload();
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await buildA();
+  const dosA2 = await page.evaluate(() => dossierSignature());
+  expect(dosA2).toBe(dosA); // mêmes noms -> même signature
+  expect(await histHave(dosA)).toBe(true);
+  await fermerRecharger();
+  // ---------- phase 4 : tentative 2 SANS rouvrir — panne d'écriture sur l'HISTORIQUE (historySave avale l'erreur) ----------
+  await failKey('moulinette-eap-v400-reports');
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT correctif : « suppression confirmée » malgré l'échec
+  toastTxt = await page.locator('#toasts432').innerText();
+  console.log('LSWIPE541 panne-historique toast=', toastTxt.slice(0, 140));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(await histHave(dosA)).toBe(true); // les rapports sont toujours stockés
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // identifiant conservé -> la relance ciblera le même dossier
+  // ---------- phase 5 : stockage rétabli (page rechargée sans panne), nouvelle tentative SANS rouvrir -> succès ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // toujours « fermé », pas rouvert : l'identifiant du dossier est conservé (bouton « Reprendre » caché car plus de copie IDB)
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Dossier vid');
+  fl = await flagInfo();
+  expect(fl.raw).toBe('0'); // l'identifiant n'est consommé qu'après un effacement confirmé
+  expect(await draftsHave(dosA)).toBe(false);
+  expect(await histHave(dosA)).toBe(false);
+  const lsAfter = await page.evaluate(() => JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  console.log('LSWIPE541 succes leakInLS=', lsAfter.includes('DOSSIER-LSA') || lsAfter.includes('e2e-lsA'));
+  expect(lsAfter).not.toContain('DOSSIER-LSA');
+  expect(lsAfter).not.toContain('e2e-lsA');
+  // ---------- phase 6 : après rechargement, plus aucune donnée de A ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await expect(page.locator('#docs-restore435')).toBeHidden();
+  const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  expect(all).not.toContain('DOSSIER-LSA');
+  expect(all).not.toContain('e2e-lsA');
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true);
 });
