@@ -1273,3 +1273,52 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   expect(all).not.toContain('e2e-lsA');
   expect(await page.locator('#fiche-preview531').isHidden()).toBe(true);
 });
+
+test('v5.4.2 : onglet Analyse — la carte « Prochaines étapes » n\u2019apparaît qu\u2019une seule fois (pas de doublon après plusieurs lancements ni via la palette)', async ({ page }) => {
+  test.setTimeout(180000);
+  page.on('pageerror', e => console.log('PAGEERROR542', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  const tmp = path.join(os.tmpdir(), 'e2e-carte-542.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel fictif\nPoste : fixture. Réalisations : test carte 542.\n', 'utf8');
+  // stub à chapitres « riches » (passent le contrôle de cohérence -> completed > 0 -> carte affichée)
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: ['Bilan 2025 fictif : constat documenté et sourcé.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', tmp);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  const countCards = () => page.evaluate(() => [...document.querySelectorAll('#thread .msg')].filter(m => m.innerHTML.includes('Prochaines étapes')).length);
+  const waitLotFini = () => page.waitForFunction(() => { const b = typeof getBatch === 'function' ? getBatch() : null; return !!(b && b.completed && b.completed.length > 0 && (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning)); }, null, { timeout: 120000 });
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); });
+  // 1er lancement via le VRAI bouton « Tout analyser » (#all -> runAll -> carte en fin de lot)
+  await page.locator('#all').click();
+  await waitLotFini();
+  console.log('CARTE542 après 1er #all:', await countCards());
+  // 2e lancement (bouton #all à nouveau) : runAll(false) nettoie les rapports du dossier mais pas la carte
+  await page.locator('#all').click();
+  await waitLotFini();
+  // + commande palette « Prochaines étapes » (nextStepsCard438 appelé directement)
+  await page.evaluate(() => { if (typeof nextStepsCard438 === 'function') nextStepsCard438(); });
+  await page.waitForTimeout(500);
+  const n = await countCards();
+  console.log('CARTE542 après 2e #all + palette:', n);
+  expect(n).toBe(1); // AVANT correctif : 2, 3… cartes identiques empilées (runAll + lanceur + palette)
+  const btns = await page.evaluate(() => { const c = [...document.querySelectorAll('#thread .msg')].find(m => m.innerHTML.includes('Prochaines étapes')); return c ? c.querySelectorAll('button').length : 0; });
+  expect(btns).toBe(4); // la carte unique contient bien les 4 boutons (fiche A4, lettre, simulation, export)
+});
