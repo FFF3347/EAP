@@ -1047,6 +1047,6 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
   const chapCalls2 = await page.evaluate(() => window.__chapCalls);
   console.log('QUAL541 resume chapCalls', chapCalls1, '->', chapCalls2, 'completed=', JSON.stringify(b2 && b2.completed));
   expect(b2.completed.length).toBe(total); // tout est validé après reprise
-  expect(chapCalls2 - chapCalls1).toBe(1); // seul le chapitre « À reprendre » a été rejoué (les 6 validés viennent de l'historique)
+  expect(chapCalls2).toBe(1); // après rechargement le compteur repart à 0 : 1 seul appel = le chapitre « À reprendre » rejoué (les validés sont restaurés depuis l'historique)
   await expect(page.locator('#thread')).toContainText('l. 1]'); // citation [D1:L1] résolue et rendue « [EA 2016 · qual541 · l. 1] »
 });
