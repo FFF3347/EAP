@@ -774,8 +774,8 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
   console.log('ISO541 A: sigA?', sigA.length > 10, 'historyItems=', histBefore);
   expect(histBefore).toBeGreaterThan(0); // des chapitres validés ont été historisés sous la signature de A
   // ---------- « Fermer le dossier » : plus de restauration auto au rechargement ----------
-  await expect(page.locator('#docs-close435')).toBeVisible({ timeout: 5000 }); // ABSENT avant correctif -> échec ici
   await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs-close435')).toBeVisible({ timeout: 5000 }); // ABSENT avant correctif -> échec ici
   await page.locator('#docs-close435').click();
   await expect(page.locator('#toasts432')).toContainText('ferm');
   await page.reload();
