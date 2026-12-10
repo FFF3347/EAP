@@ -1460,3 +1460,102 @@ test('v5.4.3 : « Effacer de cet appareil » avec le dossier OUVERT — identifi
   expect(all).not.toContain('e2e-effA');
   expect(all).toContain('AUTRE-DOSSIER-B'); // l'autre dossier est toujours là
 });
+
+test('v5.4.4 : mesures — délai jusqu\u2019à la fiche A4 puis jusqu\u2019au rapport complet sur 10 PDF fictifs (2016-2025), 1er passage vs relance avec cache après rechargement ; indexation / rédaction / attente API séparées ; parallélisme OFF', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR544', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.waitForFunction(() => !!window.pdfjsLib, null, { timeout: 45000 }); // pdf.js via CDN en CI
+  const linesFor = y => [
+    'EA ' + y + ' - Entretien annuel fictif (perf 544)',
+    'Date de l entretien : 12/03/' + y,
+    'Poste : fixture 544. Realisations : projet ' + y + ' documente et trace.',
+    'Bilan ' + y + ' : objectifs atteints, constat documente et source.',
+    'Objectifs ' + y + ' : cible 10, resultat 9 mesure.',
+    'Competence a developper : test perf 544.'
+  ];
+  const files = [];
+  for (let y = 2016; y <= 2025; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-perf544-EA-' + y + '.pdf');
+    fs.writeFileSync(f, makePdf(linesFor(y)));
+    files.push(f);
+  }
+  const stub544 = () => page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(20); // latence API simulée fixe
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') { // refs [S{slot}:L{l}] conformes à chaque segment, comme l'API réelle
+        const c0 = (body && body.contents && body.contents[0]) || {};
+        const p0 = (c0.parts && c0.parts[0]) || {};
+        const parts = String(p0.text || '').split(/SEGMENT S(\d+)/);
+        const out = [];
+        for (let i = 1; i < parts.length; i += 2) {
+          const slot = parts[i], chunk = parts[i + 1] || '';
+          const facts = [];
+          const lineRe = /^(\d+)\. (.+)$/gm;
+          let lm;
+          while ((lm = lineRe.exec(chunk))) facts.push('[S' + slot + ':L' + lm[1] + '] ' + lm[2]);
+          out.push({ segment: 'S' + slot, facts });
+        }
+        return { text: JSON.stringify(out), fin: 'STOP', model: 'm' };
+      }
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: ['Bilan 2025 fictif : constat documenté et sourcé.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  const waitLot = () => page.waitForFunction(() => { const b = typeof getBatch === 'function' ? getBatch() : null; return !!(b && b.completed && b.completed.length > 0 && (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning)); }, null, { timeout: 150000 });
+  await stub544();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(10);
+  expect(await page.evaluate(() => { const c = document.getElementById('par531'); return c ? c.checked : false; })).toBe(false); // parallélisme OFF : on mesure d'abord
+  // ---------- 1) fiche A4 au clic explicite : délai jusqu'à la 1re fiche ----------
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif');
+  const fiche = await page.evaluate(() => (window.perfRuns531()[0] || {}).fiche || null);
+  console.log('PERF544 fiche', JSON.stringify(fiche));
+  expect(fiche && fiche.done).toBe(true);
+  expect(fiche.firstMs).toBeGreaterThan(0);
+  expect(fiche.calls).toBeGreaterThan(0);
+  // ---------- 2) rapport complet, 1er passage ----------
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitLot();
+  const r1 = await page.evaluate(() => window.perfRuns531()[0]);
+  const sumChapMs = r1.chapters.reduce((a, c) => a + c.ms, 0);
+  const sumChapCalls = r1.chapters.reduce((a, c) => a + c.calls, 0);
+  console.log('PERF544 r1 1er passage', JSON.stringify({ status: r1.status, sim: r1.simulated, files: r1.import.files, importMs: Math.round(r1.import.ms), ocrMs: Math.round(r1.ocr.ms), indexMs: Math.round(r1.index.ms), indexCalls: r1.index.calls, cacheMiss: r1.index.cacheMiss, cacheHit: r1.index.cacheHit, chapN: r1.chapters.length, chapMs: Math.round(sumChapMs), chapCalls: sumChapCalls, waitMs: Math.round(r1.waitMs), idleMs: Math.round(r1.idleMs), calls: r1.calls, reportMs: Math.round(r1.report.ms) }));
+  expect(r1.simulated).toBe(true); // API simulée : les durées ne représentent pas Gemini en production
+  expect(r1.status).toBe('terminé');
+  expect(r1.import.files).toBe(10);
+  expect(r1.index.calls).toBeGreaterThan(0); // indexation faite au 1er passage
+  expect(r1.index.cacheMiss).toBeGreaterThan(0);
+  expect(sumChapCalls).toBeGreaterThan(0); // rédaction = appels des chapitres
+  expect(typeof r1.waitMs).toBe('number'); // attente API/quota séparée
+  expect(r1.report.ms).toBeGreaterThanOrEqual(r1.import.ms + r1.index.ms + r1.waitMs); // total clic->résultat >= import + indexation + attente
+  expect(JSON.stringify(r1)).not.toContain('e2e-perf544'); // aucune trace de nom de document dans les mesures
+  // ---------- 3) relance avec cache après rechargement ----------
+  await page.reload();
+  await stub544();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(10); // pièces restaurées (IndexedDB)
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitLot();
+  const r2 = await page.evaluate(() => window.perfRuns531()[0]);
+  console.log('PERF544 r2 relance cache', JSON.stringify({ status: r2.status, indexCalls: r2.index.calls, cacheHit: r2.index.cacheHit, cacheMiss: r2.index.cacheMiss, chapN: r2.chapters.length, calls: r2.calls, waitMs: Math.round(r2.waitMs), reportMs: Math.round(r2.report.ms) }));
+  expect(r2.index.calls).toBe(0); // 100 % cache : zéro requête d'indexation à la relance
+  expect(r2.index.cacheHit).toBeGreaterThan(0);
+  expect(r2.status).toBe('terminé');
+  console.log('PERF544 TABLEAU simule | 1re fiche (ms)=' + Math.round(fiche.firstMs) + ' | r1: import=' + Math.round(r1.import.ms) + ' index=' + Math.round(r1.index.ms) + ' (' + r1.index.calls + ' appels) redaction=' + Math.round(sumChapMs) + ' ms (' + sumChapCalls + ' appels) attente=' + Math.round(r1.waitMs) + ' ms total=' + Math.round(r1.report.ms) + ' ms | r2 cache: indexCalls=0 hit=' + r2.index.cacheHit + ' total=' + Math.round(r2.report.ms) + ' ms');
+});
