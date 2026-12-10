@@ -1621,11 +1621,22 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   await expect(page.locator('#historypanel')).toHaveAttribute('open', '');
   // aucune requête Gemini pendant toute l’ouverture / navigation
   expect(await page.evaluate(() => window.__calls)).toBe(0);
-  // --- analyse interrompue -> CTA « Reprendre l’analyse » ---
-  await stubApi540(page, 150); // API simulée lente : on interrompt après indexation (cf. test reprise v5.4.0) // API simulée lente pour pouvoir interrompre
+  // --- analyse interrompue (tous les chapitres en echec 503) -> CTA « Reprendre l’analyse » ---
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (JSON.stringify(body || {}).includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) { const e = new Error('503 simulée sur tous les chapitres'); e.status = 503; throw e; }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
-  await page.waitForTimeout(900); // indexation faite, 1-2 chapitres faits, le reste à reprendre
-  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
   await waitIdle540(page, 1, 90000);
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.evaluate(() => window.renderHero550());
@@ -1637,6 +1648,7 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   await page.locator('#hero-cta550').click();
   await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
   await waitIdle540(page, n0 + 1, 150000);
+  console.log('HERO550 batch after resume', await page.evaluate(() => JSON.stringify(getBatch())));
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.evaluate(() => window.renderHero550());
   await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
