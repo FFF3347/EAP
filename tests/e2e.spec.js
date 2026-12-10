@@ -1185,15 +1185,16 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   const draftsHave = dos => page.evaluate(d => { try { const dr = JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}'); return Object.keys(dr).some(k => { try { return JSON.parse(k)[1] === d; } catch (e) { return k.includes(d); } }); } catch (e) { return false; } }, dos);
   const histHave = dos => page.evaluate(d => { try { return JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]').some(it => { try { return JSON.parse(it.signature || '')[1] === d; } catch (e) { return String(it.signature || '').includes(d); } }); } catch (e) { return false; } }, dos);
   const failKey = key => page.evaluate(k => { if (!window.__origSetItem) window.__origSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (kk, v) { if (kk === k) throw new Error('quota simulé sur ' + kk); return window.__origSetItem.call(this, kk, v); }; }, key);
-  const buildA = async minRuns => {
+  const buildA = async () => {
     await page.locator('.tabs [data-tab="dossier"]').click();
     await page.setInputFiles('#dfile', filesA());
     await expect(page.locator('#docs li')).toHaveCount(2);
     await page.evaluate(() => { if (window.refresh) window.refresh(); });
     await page.locator('#fiche-generate531').click();
     await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+    const n0 = await page.evaluate(() => window.perfRuns531().length); // la fiche peut déjà avoir enregistré un run
     await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
-    await waitIdle540(page, minRuns, 120000);
+    await waitIdle540(page, n0 + 1, 120000); // attendre le run DU runAll, pas un run ancien
   };
   const fermerRecharger = async () => {
     await page.locator('.tabs [data-tab="dossier"]').click();
@@ -1207,7 +1208,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   // ---------- phase 1 : dossier A complet (pièces + brouillon + historique), puis Fermer + recharger ----------
   await stub541();
   await page.evaluate(() => { window.__perfSim531 = 1; });
-  await buildA(1);
+  await buildA();
   const dosA = await page.evaluate(() => dossierSignature());
   expect(await histHave(dosA)).toBe(true);
   expect(await draftsHave(dosA)).toBe(true);
@@ -1230,7 +1231,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   await page.reload();
   await stub541();
   await page.evaluate(() => { window.__perfSim531 = 1; });
-  await buildA(2);
+  await buildA();
   const dosA2 = await page.evaluate(() => dossierSignature());
   expect(dosA2).toBe(dosA); // mêmes noms -> même signature
   expect(await histHave(dosA)).toBe(true);
