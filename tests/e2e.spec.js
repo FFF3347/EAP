@@ -1622,9 +1622,9 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   // aucune requête Gemini pendant toute l’ouverture / navigation
   expect(await page.evaluate(() => window.__calls)).toBe(0);
   // --- analyse interrompue -> CTA « Reprendre l’analyse » ---
-  await stubApi540(page, 4000); // API simulée lente pour pouvoir interrompre
+  await stubApi540(page, 150); // API simulée lente : on interrompt après indexation (cf. test reprise v5.4.0) // API simulée lente pour pouvoir interrompre
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(900); // indexation faite, 1-2 chapitres faits, le reste à reprendre
   await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
   await waitIdle540(page, 1, 90000);
   await page.locator('.tabs [data-tab="accueil"]').click();

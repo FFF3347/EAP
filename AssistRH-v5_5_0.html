@@ -7547,8 +7547,9 @@ renderProgression510();renderSnap510();
    for(var i=0;i<list.length;i++){(function(card){var c=document.createElement('button');c.type='button';c.className='hero-card550';var ic=document.createElement('span');ic.className='hero-ico550';ic.textContent=card[0];var t=document.createElement('b');t.textContent=card[1];var sm=document.createElement('small');sm.textContent=card[2];c.append(ic,t,sm);c.onclick=function(){try{card[3]();}catch(e){}};wrap.append(c);})(list[i]);}}
  }
  window.renderHero550=renderHero550;
- try{var b1=$('persp-employee550');if(b1)b1.addEventListener('click',function(){setRole('employee');renderHero550();});}catch(e){}
- try{var b2=$('persp-manager550');if(b2)b2.addEventListener('click',function(){setRole('manager');renderHero550();});}catch(e){}
+ function heroSetRole550(role){try{var rb=$(role==='manager'?'role-manager':'role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
+ try{var b1=$('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole550('employee');renderHero550();});}catch(e){}
+ try{var b2=$('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole550('manager');renderHero550();});}catch(e){}
  try{var h=$('hero-history550');if(h)h.addEventListener('click',function(){try{gotoReglages433();}catch(e){}var p=$('historypanel');if(p)p.open=true;});}catch(e){}
  try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderHero550();}catch(e){}return out;};}catch(e){}
  renderHero550();
