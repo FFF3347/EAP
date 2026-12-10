@@ -1192,9 +1192,11 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
     await page.evaluate(() => { if (window.refresh) window.refresh(); });
     await page.locator('#fiche-generate531').click();
     await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
-    const n0 = await page.evaluate(() => window.perfRuns531().length); // la fiche peut déjà avoir enregistré un run
+    // attendre que la fiche soit finie (busy/batch/indexing à false) avant runAll, sinon retour immédiat
+    await page.waitForFunction(() => (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning) && (typeof indexing === 'undefined' || !indexing), null, { timeout: 30000 });
     await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
-    await waitIdle540(page, n0 + 1, 120000); // attendre le run DU runAll, pas un run ancien
+    // attendre de VRAIS chapitres terminés (batch.completed > 0 et plus rien en cours)
+    await page.waitForFunction(() => { const b = typeof getBatch === 'function' ? getBatch() : null; return !!(b && b.completed && b.completed.length > 0 && (typeof busy === 'undefined' || !busy) && (typeof batchRunning === 'undefined' || !batchRunning)); }, null, { timeout: 120000 });
   };
   const fermerRecharger = async () => {
     await page.locator('.tabs [data-tab="dossier"]').click();
