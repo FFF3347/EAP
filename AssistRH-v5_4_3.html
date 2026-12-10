@@ -6315,6 +6315,12 @@ async function clearDocs435(){ // v5.4.1 « Effacer de cet appareil » : toast �
  let sig=batchSignature(),dos=dossierSignature();
  if(typeof savedFerme==='string'&&savedFerme.length>2){try{sig=savedFerme;dos=JSON.parse(savedFerme)[1];}catch(e){}} // v5.4.1 : dossier « fermé » -> signature persistée, effacement possible sans rouvrir
  if(!window.confirm('Effacer le dossier de CET APPAREIL ? Documents, relevés, snapshots, cache OCR, brouillon de fiche A4, rapports et lots de ce dossier seront supprimés (mémoire + IndexedDB + stockage local).'))return;
+ // v5.4.3 : mémoriser ET VÉRIFIER l'identifiant du dossier AVANT toute suppression (dossier ouvert ou fermé) ;
+ // on le garde jusqu'à ce que toutes les suppressions soient confirmées ; sinon on n'entame rien et on affiche l'erreur
+ if(writeLocal410(DOSSIER_FERME_KEY,sig)===false||readLocal410(DOSSIER_FERME_KEY,'')!==sig){
+  toast432('Effacement incomplet : l\u2019identifiant du dossier n\u2019a pas pu être enregistré (stockage indisponible) — rien n\u2019a été supprimé.','err');
+  return;
+ }
  docs=[];docIndex.clear();evidenceDeferred431.clear();chapterGaps430.clear();
  const echecs=[];
  try{
