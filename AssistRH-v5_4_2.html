@@ -6503,7 +6503,9 @@ async function oneClick438(){
 }
 /* ---- Carte « Prochaines étapes » après un lot ---- */
 function nextStepsCard438(){
+ try{for(const old of $('thread').querySelectorAll('[data-next-steps438]'))old.remove();}catch(e){} // v5.4.2 : idempotent — une seule carte « Prochaines étapes » visible
  const el=addMsg('assistant','');
+ el.dataset.nextSteps438='1';
  el.innerHTML='<b>🧭 Prochaines \u00e9tapes possibles :</b><div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px"></div><p class="note">Chaque bouton lance l\u2019action correspondante (fiche A4, lettre d\u2019avancement, simulation d\u2019entretien, export).</p>';
  const row=el.querySelector('.row');
  const acts=[
