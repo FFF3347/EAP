@@ -913,3 +913,126 @@ test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms
   console.log('CHRONO541 r3', JSON.stringify({ status: r3.status, chapters: r3.chapters.length, calls: r3.calls }));
   expect(r3.status).toBe('partiel'); // AVANT : undefined
 });
+
+// ---------- v5.4.1 point 3 : qualité du rapport (10 PDF fictifs) ----------
+function makePdf(lines) {
+  const BS = String.fromCharCode(92);
+  const esc = s => String(s).split(BS).join(BS + BS).split('(').join(BS + '(').split(')').join(BS + ')');
+  let content = 'BT /F1 11 Tf 40 800 Td 15 TL\n';
+  lines.forEach(l => { content += '(' + esc(l) + ') Tj T*\n'; });
+  content += 'ET';
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[5] = '<< /Length ' + Buffer.byteLength(content, 'latin1') + ' >>\nstream\n' + content + '\nendstream';
+  let pdf = '%PDF-1.4\n';
+  const offsets = [0];
+  for (let i = 1; i <= 5; i++) { offsets[i] = Buffer.byteLength(pdf, 'latin1'); pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+  const xrefPos = Buffer.byteLength(pdf, 'latin1');
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  for (let i = 1; i <= 5; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
+  return Buffer.from(pdf, 'latin1');
+}
+
+test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contradiction prime 2020, CV absent) ; citations conservées, contradiction « À VÉRIFIER », pas d’affirmation sans source, reprise après rechargement sans régénérer les chapitres validés', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.waitForFunction(() => !!window.pdfjsLib, null, { timeout: 45000 }); // pdf.js via CDN en CI (lib/ absent)
+  const NL = String.fromCharCode(10);
+  const linesFor = y => [
+    'EA ' + y + ' - Entretien annuel fictif (dossier qualite 541)',
+    'Date de l entretien : 12/03/' + y,
+    'Poste : fixture qualite 541. Realisations : projet ' + y + ' documente et trace.',
+    y === 2016 ? '2016 : certification securite niveau 2 obtenue et validee.' : 'Bilan ' + y + ' : objectifs atteints, constat documente et sourc\u00e9.',
+    y === 2020 ? 'Prime 2020 : vers\u00e9e en mars 2020 selon ce document.' : 'Objectifs ' + y + ' : cible 10, r\u00e9sultat 9 mesur\u00e9.',
+    y === 2021 ? 'Prime 2020 : jamais vers\u00e9e selon le relev\u00e9 RH de ce document.' : 'Comp\u00e9tence \u00e0 d\u00e9velopper : test qualit\u00e9.',
+    'Commentaire manager : conforme au poste fixture, bilan partage.'
+  ];
+  const files = [];
+  for (let y = 2016; y <= 2025; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-qual541-EA-' + y + '.pdf');
+    fs.writeFileSync(f, makePdf(linesFor(y)));
+    files.push(f);
+  }
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(10);
+  const types = await page.evaluate(() => docs.map(d => d.type + ':' + d.year).join(','));
+  console.log('QUAL541 docs=', types);
+  expect(types.split(',').filter(t => t.startsWith('EA:')).length).toBe(10); // 10 EA détectés, années 2016-2025
+  const total = await page.evaluate(() => applicableActions().length);
+  console.log('QUAL541 applicableActions=', total);
+  const stubQual541 = noRefFirst => page.evaluate(flag => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0; window.__chapCalls = 0; window.__chapBodies = [];
+    window.__noRefFirst = !!flag;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') {
+        const facts = [];
+        docs.forEach((d, i) => { String(d.text || '').split(NL).forEach((l, j) => { if (l.trim()) facts.push(l.trim() + ' [D' + (i + 1) + ':L' + (j + 1) + ']'); }); });
+        return { text: JSON.stringify([{ segment: 'S1', facts: facts.slice(0, 80) }]), fin: 'STOP', model: 'm' };
+      }
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEV\u00c9S DES DOCUMENTS ORIGINAUX')) {
+        window.__chapCalls++; window.__chapBodies.push(s);
+        if (window.__noRefFirst && window.__chapCalls <= 3) return { text: 'Analyse fictive sans aucune citation de ligne valide.', fin: 'STOP', model: 'm' }; // 1er chapitre : 3 tentatives sans réf -> « À reprendre »
+        return { text: ['Bilan 2025 fictif : constat document\u00e9 et sourc\u00e9.', 'Prime 2020 : contradiction entre documents — \u00c0 V\u00c9RIFIER [D5:L5] [D6:L5].', '| Objectif X | 2025 | 100 | Cible 10 | R\u00e9sultat 9 |', 'Comp\u00e9tence \u00e0 d\u00e9velopper : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+      }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  }, noRefFirst);
+  await stubQual541(true);
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 1, 150000);
+  const b1 = await page.evaluate(() => getBatch());
+  const allBodies = await page.evaluate(() => window.__chapBodies.join(' '));
+  const chapCalls1 = await page.evaluate(() => window.__chapCalls);
+  console.log('QUAL541 run1 chapCalls=', chapCalls1, 'completed=', JSON.stringify(b1 && b1.completed), 'incomplete=', JSON.stringify(b1 && b1.incomplete));
+  // (1) le relevé réutilisé dans chaque appel contient le fait de la 1re année ET les deux versions contradictoires + l'inventaire
+  expect(allBodies).toContain('2016 : certification');
+  expect(allBodies).toContain('Prime 2020 : vers');
+  expect(allBodies).toContain('jamais vers');
+  expect(allBodies).toContain('e2e-qual541-EA-2016.pdf');
+  expect(allBodies).toContain('INVENTAIRE GLOBAL (10');
+  // (2) le rapport rendu cite une ligne valide et signale la contradiction
+  await expect(page.locator('#thread')).toContainText('[D1:L1]');
+  await expect(page.locator('#thread')).toContainText('\u00c0 V\u00c9RIFIER');
+  // (3) le chapitre sans référence valide est signalé « À reprendre » et non validé
+  await expect(page.locator('#thread')).toContainText('\u00c0 reprendre');
+  expect(b1.completed.length).toBe(total - 1);
+  expect((b1.incomplete || []).length).toBe(1);
+  // (4) aucune affirmation d'absence de CV (pièce manquante -> lacune, pas assertion)
+  const threadText = await page.locator('#thread').innerText();
+  expect(threadText).not.toMatch(/aucun CV|CV absent|sans CV/i);
+  const hist1 = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  console.log('QUAL541 historyItems=', hist1);
+  expect(hist1).toBeGreaterThanOrEqual(total - 1); // chapitres validés historisés (validés = avec réf)
+  // (5) reprise après rechargement : chapitres validés restaurés depuis l'historique, NON régénérés
+  const nRuns = await page.evaluate(() => window.perfRuns531().length);
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(10); // pièces restaurées (IndexedDB)
+  await stubQual541(false); // la reprise du chapitre « À reprendre » répond maintenant avec réf
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); });
+  await waitIdle540(page, nRuns + 1, 150000);
+  const b2 = await page.evaluate(() => getBatch());
+  const chapCalls2 = await page.evaluate(() => window.__chapCalls);
+  console.log('QUAL541 resume chapCalls', chapCalls1, '->', chapCalls2, 'completed=', JSON.stringify(b2 && b2.completed));
+  expect(b2.completed.length).toBe(total); // tout est validé après reprise
+  expect(chapCalls2 - chapCalls1).toBe(1); // seul le chapitre « À reprendre » a été rejoué (les 6 validés viennent de l'historique)
+  await expect(page.locator('#thread')).toContainText('[D1:L1]');
+});
