@@ -102,6 +102,7 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   await waitIdle551(page, 2);
   await goAccueil(); clicks = 0;
   const cta4 = await ctaText();
+  console.log('MESURE551 j4 cta=', JSON.stringify(cta4), 'pane=', await page.evaluate(() => (document.querySelector('.tabpane:not([hidden])')||{dataset:{}}).dataset.tabpane));
   if (/Reprendre/.test(cta4)) await click(page.locator('#hero-cta550'));
   else { await click(page.locator('.tabs [data-tab="analyser"]')); await click(page.locator('#resumeall')); }
   await waitIdle551(page, 3);
@@ -114,6 +115,7 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
     if (await card.count()) await click(card.first());
     else await click(page.locator('.tabs [data-tab="dossier"]')); // v5.5.0 : pas de carte fiche A4 -> onglet dossier
   } else await click(page.locator('.tabs [data-tab="dossier"]'));
+  console.log('MESURE551 j5 pane=', await page.evaluate(() => (document.querySelector('.tabpane:not([hidden])')||{dataset:{}}).dataset.tabpane), 'cardCount=', await page.locator('#hero-cards550 .hero-card550', { hasText: /fiche A4/i }).count());
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   await expect(page.locator('#sec-fiche531')).toBeVisible();
   J.acceder_fiche_A4 = clicks;
