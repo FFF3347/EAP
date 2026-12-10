@@ -241,7 +241,7 @@ test('v5.1.0 : progression GF/NR, échéances auto, snapshots, brief, outil mail
 test('v5.2.0 : interface simplifiée — onglets renommés, guide 3 étapes, bascule options avancées, bienvenue avec démo', async ({ page }) => {
   // onglets renommés (labels visibles)
   await expect(page.locator('.tabs [data-tab="accueil"]')).toContainText('Accueil');
-  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer mon entretien');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('entretien'); // v5.5.1 : libellés par perspective (Mon entretien)
   await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Ma carrière');
   // carte guide 3 étapes visible en haut de l'accueil + aide « ? » sur les titres
   await expect(page.locator('#sec-guide520')).toBeVisible();
@@ -1561,21 +1561,9 @@ test('v5.4.4 : mesures — délai jusqu\u2019à la fiche A4 puis jusqu\u2019au r
   console.log('PERF544 TABLEAU simule | 1re fiche (ms)=' + Math.round(fiche.firstMs) + ' | r1: import=' + Math.round(r1.import.ms) + ' index=' + Math.round(r1.index.ms) + ' (' + r1.index.calls + ' appels) redaction=' + Math.round(sumChapMs) + ' ms (' + sumChapCalls + ' appels) attente=' + Math.round(r1.waitMs) + ' ms total=' + Math.round(r1.report.ms) + ' ms | r2 cache: indexCalls=0 hit=' + r2.index.cacheHit + ' total=' + Math.round(r2.report.ms) + ' ms');
 });
 
-// ---------- v5.5.0 : accueil simplifié (hero 4 entrées par perspective + CTA contextuelle) ----------
-test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, CTA contextuelle par état du dossier, zéro requête Gemini à l’ouverture/navigation', async ({ page }) => {
-  test.setTimeout(180000);
-  page.on('pageerror', e => console.log('PAGEERROR550', e.message));
-  page.on('dialog', d => d.accept());
-  await page.addInitScript(() => {
-    window.__calls = 0;
-    window.ensureGeminiModel = async () => { window.__calls++; return 'modele-fictif'; };
-    window.geminiWithRetries = async () => { window.__calls++; return { text: '', fin: 'STOP', model: 'm' }; };
-    window.routeGemini = async () => { window.__calls++; return { result: { text: '', fin: 'STOP' } }; };
-  });
-  await page.reload(); // le stub de comptage est en place dès le chargement
-  await page.reload(); // le stub de comptage est en place dès le chargement
-  // stub API simulée avec chapitres « riches » (passent chapterIssue430, comme le test n°29)
-  const stubHero550 = (delay) => page.evaluate((dly) => {
+// ---------- v5.5.1 : navigation simplifiée (hero à états affinés, 5 espaces, raccourcis) ----------
+async function stubApiRich551(page, delayMs) {
+  await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
     const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
@@ -1585,98 +1573,159 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      await sleep(dly);
+      await sleep(delay);
       if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
       if (JSON.stringify(body || {}).includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
-      return { text: ['Bilan 2025 fictif : constat documenté et sourcé pour le test hero 550.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+      return { text: ['Bilan 2025 fictif : constat documenté et sourcé pour le test 551.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
     };
-    window.routeGemini = async () => { window.__calls++; await sleep(dly); return { result: { text: '[]', fin: 'STOP' } }; };
-  }, delay);
-  // accueil visible par défaut + hero
+    window.routeGemini = async () => { window.__calls++; await sleep(delay); return { result: { text: '[]', fin: 'STOP' } }; };
+  }, delayMs);
+}
+
+test('v5.5.1 : accueil salarié — états du hero AUTO-actualisés (sans render manuel), cartes métier, 5 espaces + raccourcis, zéro requête Gemini (compteur + interception réseau), anti double lancement, état obsolète', async ({ page }) => {
+  test.setTimeout(240000);
+  page.on('pageerror', e => console.log('PAGEERROR551', e.message));
+  page.on('dialog', d => d.accept());
+  const geminiCalls = [];
+  await page.route('**://generativelanguage.googleapis.com/**', r => { geminiCalls.push(r.url()); r.abort(); });
+  await page.addInitScript(() => {
+    window.__calls = 0;
+    window.ensureGeminiModel = async () => { window.__calls++; return 'modele-fictif'; };
+    window.geminiWithRetries = async () => { window.__calls++; return { text: '', fin: 'STOP', model: 'm' }; };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '', fin: 'STOP' } }; };
+  });
+  await page.reload();
+  // accueil + hero + onglets (libellés perspective salarié)
   await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
-  await expect(page.locator('#sec-hero550')).toBeVisible();
-  await expect(page.locator('body')).toHaveAttribute('data-perspective', 'employee');
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('carrière');
   await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
-  await expect(page.locator('#persp-employee550')).toHaveAttribute('aria-pressed', 'true');
-  // 4 grandes entrées (perspective salarié)
   const cards = page.locator('#hero-cards550 .hero-card550');
   await expect(cards).toHaveCount(4);
   await expect(cards.nth(0)).toContainText('Mon dossier professionnel');
-  await expect(cards.nth(1)).toContainText('Préparer mon entretien annuel');
-  await expect(cards.nth(2)).toContainText('Ma carrière');
-  await expect(cards.nth(3)).toContainText('Ma mobilité');
-  // état « aucun document » : CTA « Constituer le dossier »
+  await expect(cards.nth(1)).toContainText('Mon bilan et mes réalisations');
+  await expect(cards.nth(2)).toContainText('Ma fiche A4');
+  await expect(cards.nth(3)).toContainText('Ma mobilité et mes candidatures');
+  // état « dossier vide »
   await expect(page.locator('#hero-cta550')).toContainText('Constituer le dossier');
   await expect(page.locator('#hero-status550')).toContainText('Aucun document');
   await page.locator('#hero-cta550').click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
-  // import de 3 documents fictifs (comme le test « arrêt/reprise » v5.4.0, recette éprouvée)
-  const files550 = [];
+  // import de 3 documents fictifs -> le hero se met à jour TOUT SEUL (aucun renderHero550 manuel)
+  const files551 = [];
   for (let y = 2023; y <= 2025; y++) {
-    const f = path.join(os.tmpdir(), 'e2e-hero550-EA-' + y + '.txt');
-    fs.writeFileSync(f, 'EA ' + y + ' — Entretien annuel fictif\nDate de l’entretien : 12/03/' + y + '.\nPoste : fixture 550. Réalisations : test accueil v5.5.0.\n', 'utf8');
-    files550.push(f);
+    const f = path.join(os.tmpdir(), 'e2e-551-EA-' + y + '.txt');
+    fs.writeFileSync(f, 'EA ' + y + ' — Entretien annuel fictif\nDate de l’entretien : 12/03/' + y + '.\nPoste : fixture 551. Réalisations : test nav v5.5.1.\n', 'utf8');
+    files551.push(f);
   }
-  await page.setInputFiles('#dfile', files550);
+  await page.setInputFiles('#dfile', files551);
   await expect(page.locator('#docs li')).toHaveCount(3);
-  // retour accueil : CTA « Préparer l’entretien » + statut « 3 documents »
+  await expect(page.locator('#hero-status550')).toContainText('3 document'); // auto après import
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l'); // état « prêt »
+  // suppression d'un document -> hero actualisé tout seul
+  await page.locator('#docs li button[aria-label^="Retirer"]').first().click();
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await expect(page.locator('#hero-status550')).toContainText('2 document'); // auto après suppression
+  // changement de perspective -> badge + onglets + cartes actualisés tout seuls
   await page.locator('.tabs [data-tab="accueil"]').click();
-  await page.evaluate(() => window.renderHero550());
-  await expect(page.locator('#hero-cta550')).toContainText('Préparer l’ent');
-  await expect(page.locator('#hero-status550')).toContainText('3 document');
-  // navigation via les 4 cartes vers les fonctionnalités existantes (pas de duplication)
+  await page.locator('#persp-manager550').click();
+  await expect(page.locator('#persp-badge550')).toContainText('Vision manager'); // auto
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier du collaborateur');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Son entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Son parcours');
+  await expect(cards.nth(0)).toContainText('Dossier du collaborateur');
+  await expect(cards.nth(1)).toContainText('Bilan, objectifs et compétences');
+  await expect(cards.nth(2)).toContainText('Accompagnement et développement');
+  await expect(cards.nth(3)).toContainText('Son parcours');
+  await page.locator('#persp-employee550').click();
+  await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Mon entretien');
+  // navigation par les cartes (fonctionnalités existantes, pas de duplication)
   await page.locator('#hero-cards550 .hero-card550').nth(0).click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.locator('#hero-cards550 .hero-card550').nth(1).click();
   await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
   await page.locator('.tabs [data-tab="accueil"]').click();
-  await page.locator('#hero-cards550 .hero-card550').nth(2).click(); // Ma carrière -> visualisations
-  await expect(page.locator('#visualdashboard')).toBeVisible();
-  await page.locator('#visualclose').click();
-  await expect(page.locator('#visualdashboard')).toBeHidden();
-  await page.locator('#hero-cards550 .hero-card550').nth(3).click(); // Ma mobilité -> onglet evopro
-  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
-  // lien « Analyses précédentes » -> onglet réglages + panneau historique ouvert
+  await page.locator('#hero-cards550 .hero-card550').nth(2).click(); // « Ma fiche A4 » -> scroll auto sur la section
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  const ficheRect = await page.evaluate(() => { const r = document.getElementById('sec-fiche531').getBoundingClientRect(); return { top: r.top, vh: window.innerHeight }; });
+  expect(ficheRect.top).toBeGreaterThanOrEqual(-1);
+  expect(ficheRect.top).toBeLessThan(ficheRect.vh); // section positionnée dans le viewport
   await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-cards550 .hero-card550').nth(3).click(); // mobilité -> evopro
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+  // saisies préservées lors des changements d'onglet
+  await page.locator('#annonce440').fill('ANNONCE 551');
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('.tabs [data-tab="evopro"]').click();
+  await expect(page.locator('#annonce440')).toHaveValue('ANNONCE 551');
+  // raccourcis clavier 1-5 + bouton accueil depuis n'importe quel espace
+  await page.keyboard.press('2');
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
+  await page.keyboard.press('4');
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+  await page.locator('#home551').click();
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  // lien « Analyses précédentes » -> réglages + historique ouvert
   await page.locator('#hero-history550').click();
   await expect(page.locator('.tabpane[data-tabpane="reglages"]')).toBeVisible();
   await expect(page.locator('#historypanel')).toHaveAttribute('open', '');
-  // aucune requête Gemini pendant toute l’ouverture / navigation
+  // palette Ctrl+K : commande « Fiche A4 » -> onglet analyser + scroll automatique sur la section
+  await page.keyboard.press('Control+k');
+  await page.locator('#cmdk-input432').fill('fiche a4');
+  await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Fiche A4' }).first().click();
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  const ficheRect2 = await page.evaluate(() => { const r = document.getElementById('sec-fiche531').getBoundingClientRect(); return { top: r.top, vh: window.innerHeight }; });
+  expect(ficheRect2.top).toBeLessThan(ficheRect2.vh);
+  // AUCUNE requête Gemini pendant toute la navigation : compteur à 0 ET aucune requête réseau interceptée
   expect(await page.evaluate(() => window.__calls)).toBe(0);
-  // --- analyse interrompue : recette éprouvée du test « arrêt/reprise » v5.4.0 (stub 60 ms, arrêt à 400 ms) ---
-  await stubHero550(60);
-  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
-  await page.waitForTimeout(400); // laisse démarrer : indexation faite, quelques chapitres faits
-  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
-  await waitIdle540(page, 1, 90000);
+  expect(geminiCalls.length).toBe(0);
+  // --- états « analyse » : lancement en 1 clic via le CTA, anti double lancement, arrêt, reprise, terminée, obsolète ---
+  await stubApiRich551(page, 400); // API simulée lente pour observer l'état « en cours » et arrêter
   await page.locator('.tabs [data-tab="accueil"]').click();
-  await page.evaluate(() => window.renderHero550());
-  await expect(page.locator('#hero-cta550')).toContainText('Reprendre l’');
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l');
+  await page.locator('#hero-cta550').click(); // 1 clic -> onglet analyser + runAll(false)
+  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  await page.waitForTimeout(700);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toBeDisabled(); // état « en cours » : CTA désactivé
+  await expect(page.locator('#hero-cta550')).toContainText('en cours');
+  await expect(page.locator('#hero-status550')).toContainText('en cours'); // auto après lancement
+  await page.evaluate(() => window.runAll(false)); // double lancement : no-op pendant le traitement
+  // arrêt via le vrai bouton « Arrêter » -> hero actualisé tout seul (état interrompu)
+  await page.evaluate(() => { document.getElementById('stop').click(); });
+  await waitIdle540(page, 1, 90000);
+  await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre l'); // auto après arrêt
   await expect(page.locator('#hero-status550')).toContainText('interrompue');
-  // --- reprise au clic du CTA (action explicite) -> terminée -> CTA « Consulter les résultats » ---
-  await stubHero550(10); // API simulée rapide
+  // reprise au clic du CTA -> terminée
+  await stubApiRich551(page, 10);
   const n0 = await page.evaluate(() => window.perfRuns531().length);
   await page.locator('#hero-cta550').click();
-  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
   await waitIdle540(page, n0 + 1, 150000);
-  console.log('HERO550 batch after resume', await page.evaluate(() => JSON.stringify(getBatch())));
+  expect(await page.evaluate(() => window.perfRuns531().length)).toBe(n0 + 1); // le runAll(false) en double n'a rien lancé
   await page.locator('.tabs [data-tab="accueil"]').click();
-  await page.evaluate(() => window.renderHero550());
-  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats'); // auto après fin
   await expect(page.locator('#hero-status550')).toContainText('termin');
-  // les sections secondaires restent accessibles en « options avancées » ; le hero reste visible
-  await page.locator('#adv-toggle520').uncheck();
-  await expect(page.locator('#sec-guide520')).toBeHidden();
-  await expect(page.locator('#sec-identite500')).toBeHidden();
-  await expect(page.locator('#sec-hero550')).toBeVisible();
-  await page.locator('#adv-toggle520').check();
-  await expect(page.locator('#sec-identite500')).toBeVisible();
+  // dossier modifié -> résultats obsolètes (état affiché tout seul)
+  const f4 = path.join(os.tmpdir(), 'e2e-551-EA-2026.txt');
+  fs.writeFileSync(f4, 'EA 2026 — Entretien annuel fictif\nPoste : fixture 551.\n', 'utf8');
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', f4);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-status550')).toContainText('obsolètes'); // auto après modification du dossier
+  await expect(page.locator('#hero-cta550')).toContainText('Relancer l');
+  expect(geminiCalls.length).toBe(0); // toujours aucune requête réseau vers Gemini
 });
 
-test('v5.5.0 : accueil simplifié — perspective manager : badge, code couleur violet conservé, 4 entrées manager, CTA « Préparer son entretien », zéro requête Gemini', async ({ page }) => {
-  page.on('pageerror', e => console.log('PAGEERROR550', e.message));
+test('v5.5.1 : perspective manager — onglets et cartes métier manager, violet conservé, CTA, NEXUS, zéro requête Gemini', async ({ page }) => {
+  page.on('pageerror', e => console.log('PAGEERROR551', e.message));
   page.on('dialog', d => d.accept());
+  const geminiCalls = [];
+  await page.route('**://generativelanguage.googleapis.com/**', r => { geminiCalls.push(r.url()); r.abort(); });
   await page.addInitScript(() => {
     window.__calls = 0;
     window.ensureGeminiModel = async () => { window.__calls++; return 'modele-fictif'; };
@@ -1685,48 +1734,73 @@ test('v5.5.0 : accueil simplifié — perspective manager : badge, code couleur 
   });
   await page.reload();
   await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
-  await page.locator('#persp-manager550').click(); // aucun document ni rapport -> pas de modale de confirmation
+  await page.locator('#persp-manager550').click(); // aucun document -> pas de modale
   await expect(page.locator('#persp-badge550')).toContainText('Vision manager');
-  await expect(page.locator('#persp-manager550')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('body')).toHaveAttribute('data-perspective', 'manager');
-  // code couleur manager conservé (violet)
   const primary = await page.evaluate(() => getComputedStyle(document.body).getPropertyValue('--primary').trim());
-  console.log('HERO550 manager --primary =', primary);
+  console.log('HERO551 manager --primary =', primary);
   expect(primary).toBe('#7c3aed');
-  // 4 grandes entrées (perspective manager)
+  // onglets manager
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier du collaborateur');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Son entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Son parcours');
+  // 4 cartes manager
   const cards = page.locator('#hero-cards550 .hero-card550');
   await expect(cards).toHaveCount(4);
   await expect(cards.nth(0)).toContainText('Dossier du collaborateur');
-  await expect(cards.nth(1)).toContainText('Préparer son entretien annuel');
-  await expect(cards.nth(2)).toContainText('Son parcours');
-  await expect(cards.nth(3)).toContainText('Accompagnement et développement');
-  // CTA sans document : « Constituer le dossier »
+  await expect(cards.nth(1)).toContainText('Bilan, objectifs et compétences du collaborateur');
+  await expect(cards.nth(2)).toContainText('Accompagnement et développement');
+  await expect(cards.nth(3)).toContainText('Son parcours (NEXUS)');
+  // CTA état vide + navigation
   await expect(page.locator('#hero-cta550')).toContainText('Constituer le dossier');
   await page.locator('#hero-cta550').click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
-  // import d’un document fictif en perspective manager
-  const tmp = path.join(os.tmpdir(), 'e2e-hero550-mgr.txt');
-  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel fictif du collaborateur\nPoste : fixture 550 manager. Réalisations : test.\n', 'utf8');
+  const tmp = path.join(os.tmpdir(), 'e2e-551-mgr.txt');
+  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel fictif du collaborateur\nPoste : fixture 551 manager.\n', 'utf8');
   await page.setInputFiles('#dfile', tmp);
   await expect(page.locator('#docs li')).toHaveCount(1);
   await page.locator('.tabs [data-tab="accueil"]').click();
-  await page.evaluate(() => window.renderHero550());
-  // libellé métier manager : « Préparer son entretien »
-  await expect(page.locator('#hero-cta550')).toContainText('Préparer son entretien');
-  await expect(page.locator('#hero-status550')).toContainText('1 document');
-  // les cartes manager mènent aux mêmes fonctionnalités existantes
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l'); // auto après import
+  // cartes manager : dossier / bilan / accompagnement (evopro) / NEXUS
   await page.locator('#hero-cards550 .hero-card550').nth(0).click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.locator('#hero-cards550 .hero-card550').nth(1).click();
   await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
-  // zéro requête Gemini pendant toute la navigation
-  expect(await page.evaluate(() => window.__calls)).toBe(0);
-  // retour en perspective salarié : badge + cartes + CTA mis à jour
   await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-cards550 .hero-card550').nth(2).click();
+  await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.locator('#hero-cards550 .hero-card550').nth(3).click(); // NEXUS
+  await expect(page.locator('#visualdashboard')).toBeVisible();
+  await page.locator('#visualclose').click();
+  // zéro requête Gemini (compteur + réseau)
+  expect(await page.evaluate(() => window.__calls)).toBe(0);
+  expect(geminiCalls.length).toBe(0);
+  // retour salarié : onglets + cartes reviennent
   await page.locator('#persp-employee550').click();
   await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
-  await expect(page.locator('body')).toHaveAttribute('data-perspective', 'employee');
-  await expect(page.locator('#hero-cards550 .hero-card550').nth(0)).toContainText('Mon dossier professionnel');
-  await expect(page.locator('#hero-cta550')).toContainText('Préparer l’ent');
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Ma carrière');
+  await expect(cards.nth(0)).toContainText('Mon dossier professionnel');
+});
+
+test('v5.5.1 : mesures — temps de navigation entre les 5 écrans (< 200 ms, mesure in-page) + focus clavier', async ({ page }) => {
+  await page.reload();
+  const tabs = ['accueil', 'dossier', 'analyser', 'evopro', 'reglages'];
+  const times = {};
+  for (const t of tabs) {
+    times[t] = Math.round(await page.evaluate((tt) => new Promise(res => {
+      const t0 = performance.now();
+      switchTab(tt);
+      requestAnimationFrame(() => requestAnimationFrame(() => res(performance.now() - t0)));
+    }), t));
+  }
+  console.log('NAV551 ' + JSON.stringify({ version: await page.evaluate(() => (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?')), navMs: times }));
+  for (const t of tabs) expect(times[t]).toBeLessThan(200);
+  // focus clavier visible : Tab déplace le focus sur un élément focusable
+  await page.keyboard.press('Tab');
+  const focusInfo = await page.evaluate(() => { const el = document.activeElement; if (!el || el === document.body) return 'none'; const cs = getComputedStyle(el); return el.tagName + ' outline=' + cs.outlineStyle + ' ' + cs.outlineWidth + ' ' + cs.outlineColor; });
+  console.log('FOCUS551 ' + focusInfo);
+  expect(focusInfo).not.toBe('none');
 });

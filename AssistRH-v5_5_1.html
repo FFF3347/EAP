@@ -334,6 +334,7 @@ body:not(.adv-on520) .adv520{display:none!important}
     <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Préparer mon entretien</button>
     <button type="button" role="tab" data-tab="evopro" aria-pressed="false">🚀 Ma carrière</button>
     <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
+    <button type="button" id="home551" class="home551" title="Retour à l’accueil (touche 1)">🏠</button>
   </div>
   <label class="chk adv520-toggle" id="adv520-wrap" title="Afficher aussi les sections secondaires (snapshots, FAQ, outils avancés, tableau de bord…)"><input type="checkbox" id="adv-toggle520"><span>⚙ Options avancées</span></label>
 
@@ -836,7 +837,7 @@ Localisation / mobilité | 15
   </div>
   </div><!-- /reading-column -->
   <nav id="tocpanel" aria-label="Sommaire du rapport"><div class="toc-heading"><b>Sommaire du rapport</b><button id="toc-toggle" type="button" aria-label="Masquer le sommaire" title="Masquer le sommaire">×</button></div><div id="toclinks"></div></nav>
-  <div class="kbar439" aria-hidden="true"><span><kbd>Ctrl+K</kbd> palette</span><span><kbd>Ctrl+Entrée</kbd> analyser</span><span><kbd>Ctrl+I</kbd> indexer</span><span><kbd>Ctrl+E</kbd> exporter</span><span><kbd>?</kbd> FAQ</span><span><kbd>Échap</kbd> arrêter / fermer</span></div>
+  <div class="kbar439" aria-hidden="true"><span><kbd>Ctrl+K</kbd> palette</span><span><kbd>Ctrl+Entrée</kbd> analyser</span><span><kbd>Ctrl+I</kbd> indexer</span><span><kbd>Ctrl+E</kbd> exporter</span><span><kbd>1-5</kbd> onglets</span><span><kbd>?</kbd> FAQ</span><span><kbd>Échap</kbd> arrêter / fermer</span></div>
   <div class="prog" id="prog" hidden>
     <div class="ptop"><span id="ptext" role="status" aria-live="polite"></span><button id="stop" type="button">Arrêter</button></div>
     <div class="pb"><div class="pf" id="pfill"></div></div>
@@ -2137,7 +2138,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.5.0';
+const APP_VERSION='5.5.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3988,7 +3989,7 @@ async function runAll(resume=false) {
  evidenceDeferred431.clear();
  const total=steps.length,pause=Math.max(0,Math.min(120,+$('pause').value||0));
  let b=resume?getBatch():null;
- if(!b)b={signature:batchSignature(),completed:[],incomplete:[]};
+ if(!b)b={signature:batchSignature(),completed:[],incomplete:[],total:total}; // v5.5.1 : total mémorisé pour détecter un lot obsolète
  if(!resume){
   const dossier=dossierSignature();
   for(const node of $('thread').querySelectorAll('.msg[data-dossier]')){
@@ -6226,7 +6227,7 @@ function renderCmdk432(q){
  CMDS432.filter(c=>!needle||c.label.toLowerCase().includes(needle)).forEach(c=>{
   const b=document.createElement('button');b.type='button';b.className='cmdk-item';b.setAttribute('role','option');
   const l=document.createElement('span');l.textContent=c.label;const k=document.createElement('kbd');k.textContent=c.hint||'';
-  b.append(l,k);b.onclick=()=>{closeCmdk432();try{c.run();}catch(e){toast432('Commande impossible : '+(e.message||e),'err');}};
+  b.append(l,k);b.onclick=()=>{closeCmdk432();try{c.run();}catch(e){toast432('Commande impossible : '+(e.message||e),'err');}try{if(c.sel){const t=document.querySelector(c.sel);if(t)t.scrollIntoView({block:'start'});}else{const p=document.querySelector('.tabpane:not([hidden])');if(p)p.scrollIntoView({block:'start'});window.scrollTo(0,0);}}catch(e){}};
   list.appendChild(b);
  });
  if(!list.children.length){const p=document.createElement('p');p.className='note';p.style.cssText='padding:10px 12px';p.textContent='Aucune commande.';list.appendChild(p);}
@@ -7491,6 +7492,8 @@ renderProgression510();renderSnap510();
 .hero550-switch button{font-size:11px;padding:4px 10px}
 .hero-cta550{font-size:14px;font-weight:bold;padding:9px 18px;margin:10px 0 6px 0;width:100%}
 .hero-cards550{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+.home551{border:1pt solid var(--line);border-radius:8px;background:var(--panel);padding:2px 9px;cursor:pointer;font-size:14px;line-height:1.6}
+.home551:hover{background:var(--line)}
 .hero-card550{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1pt solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer}
 .hero-card550:hover,.hero-card550:focus{border-color:var(--primary);outline:none}
 .hero-ico550{font-size:18px}
@@ -7503,56 +7506,103 @@ renderProgression510();renderSnap510();
 </style>
 
 <script>
-/* ============ v5.5.0 : accueil simplifié — 4 grandes entrées par perspective + action principale contextuelle ============ */
+/* ============ v5.5.1 : hero d'accueil, états affinés, navigation 5 espaces ============ */
 (function(){
- function openCareer550(){try{const el=$('visualdashboard');if(el&&el.hidden)$('visualtoggle').click();}catch(e){}}
- var HERO_CARDS550={
+ function openCareer551(){try{const el=document.getElementById('visualdashboard');if(el&&el.hidden)document.getElementById('visualtoggle').click();}catch(e){}}
+ function goSection551(sel){try{const t=document.getElementById(sel);if(t)t.scrollIntoView({block:'start'});}catch(e){}}
+ var HERO_CARDS551={
   employee:[
    ['📁','Mon dossier professionnel','Documents, import, fermer / effacer de cet appareil',function(){switchTab('dossier');}],
-   ['▶','Préparer mon entretien annuel','Analyses, fiche A4, rapports, mesures',function(){switchTab('analyser');}],
-   ['📈','Ma carrière','Frise documentaire, flux temporel, trajectoire (NEXUS)',function(){openCareer550();}],
-   ['🚀','Ma mobilité','CV, lettre, annonces, boîte à outils',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}]
+   ['📊','Mon bilan et mes réalisations','Résultats, rapports, mesures',function(){switchTab('analyser');window.scrollTo(0,0);}],
+   ['📄','Ma fiche A4','Visible dès les pièces prêtes, génération au clic',function(){switchTab('analyser');goSection551('sec-fiche531');}],
+   ['🚀','Ma mobilité et mes candidatures','CV, lettre, comparaison d’annonces, boîte à outils',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}]
   ],
   manager:[
    ['📁','Dossier du collaborateur','Documents du collaborateur',function(){switchTab('dossier');}],
-   ['▶','Préparer son entretien annuel','Analyses (perspective manager), fiche A4',function(){switchTab('analyser');}],
-   ['📈','Son parcours','Frise documentaire et trajectoire du collaborateur',function(){openCareer550();}],
-   ['🤝','Accompagnement et développement','Simulation d’entretien, négociation, bilan, outils manager',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}]
+   ['📊','Bilan, objectifs et compétences du collaborateur','Résultats, fiche A4, rapports',function(){switchTab('analyser');window.scrollTo(0,0);}],
+   ['🤝','Accompagnement et développement','Simulation d’entretien, négociation, bilan, formation',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}],
+   ['🗺','Son parcours (NEXUS)','Frise documentaire et trajectoire du collaborateur',function(){openCareer551();}]
   ]
  };
- function heroState550(){
-  var n=pick().length;
+ var TAB_LABELS551={
+  accueil:['🏠 Accueil','🏠 Accueil'],
+  dossier:['📁 Dossier','📁 Dossier du collaborateur'],
+  analyser:['▶ Mon entretien','▶ Son entretien'],
+  evopro:['🚀 Ma carrière','🚀 Son parcours'],
+  reglages:['⚙ Réglages','⚙ Réglages']
+ };
+ function syncTabs551(){
+  var mgr=(typeof currentRole!=='undefined'&&currentRole==='manager');
+  var idx=mgr?1:0;
+  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){
+   var k=b.getAttribute('data-tab');var lab=TAB_LABELS551[k];
+   if(lab){b.textContent=lab[idx];b.setAttribute('aria-label',lab[idx]);}
+  });
+ }
+ function heroState551(){
+  var n=(typeof pick==='function')?pick().length:0;
+  var running=(typeof busy!=='undefined'&&busy)||(typeof batchRunning!=='undefined'&&batchRunning)||(typeof indexing!=='undefined'&&indexing);
   var b=(typeof getBatch==='function')?getBatch():null;
   var total=(typeof applicableActions==='function')?applicableActions().length:0;
   var done=(b&&Array.isArray(b.completed))?b.completed.length:0;
   var sig=(typeof batchSignature==='function')?batchSignature():null;
-  var hasHist=!!(sig&&typeof historyGet==='function'&&historyGet().some(function(it){return it.signature===sig;}));
-  if(!n)return {cta:['📁 Constituer le dossier',function(){switchTab('dossier');}],status:'Aucun document chargé — constitue d’abord le dossier.'};
-  if(b&&total>0&&done<total)return {cta:['↻ Reprendre l’analyse',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) · analyse interrompue : '+done+'/'+total+' chapitres prêts.'};
-  if(b&&total>0&&done>=total&&hasHist)return {cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée ('+done+'/'+total+') — résultats et historique disponibles.'};
-  return {cta:[(currentRole==='manager'?'▶ Préparer son entretien':'▶ Préparer l’entretien'),function(){switchTab('analyser');}],status:n+' document(s) chargé(s) · aucune analyse lancée pour cette perspective.'};
+  var hist=(typeof historyGet==='function')?historyGet():[];
+  var hasHist=!!(sig&&hist.some(function(it){return it.signature===sig;}));
+  var histRole=hist.some(function(it){return it.perspective===currentRole;});
+  if(running)return {state:'en-cours',cta:['⏳ Analyse en cours…',function(){switchTab('analyser');}],status:n+' document(s) · analyse en cours…'};
+  if(!n)return {state:'vide',cta:['📁 Constituer le dossier',function(){switchTab('dossier');}],status:'Aucun document chargé — constitue d’abord le dossier.'};
+  if(b&&total>0&&done<total)return {state:'interrompue',cta:['↻ Reprendre l’analyse',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) · analyse interrompue : '+done+'/'+total+' chapitres prêts.'};
+  if(b&&done>=total&&hasHist&&(!b.total||b.total===total))return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée ('+done+'/'+total+') — résultats et historique disponibles.'};
+  if(b||histRole)return {state:'obsolete',cta:['▶ Relancer l’analyse',function(){switchTab('analyser');runAll(false);}],status:n+' document(s) · résultats obsolètes (dossier ou paramètres modifiés) — relance nécessaire.'};
+  return {state:'pret',cta:['▶ Lancer l’analyse',function(){switchTab('analyser');runAll(false);}],status:n+' document(s) chargé(s) · aucune analyse valide pour ce dossier.'};
  }
- function renderHero550(){
-  var mgr=(currentRole==='manager');
-  var badge=$('persp-badge550');
-  if(badge){badge.textContent=mgr?'👥 Vision manager':'👤 Vision salarié';}
-  var be=$('persp-employee550'),bm=$('persp-manager550');
+ var lastHeroKey551='';
+ function renderHero551(){
+  syncTabs551();
+  var mgr=(typeof currentRole!=='undefined'&&currentRole==='manager');
+  var badge=document.getElementById('persp-badge550');
+  if(badge)badge.textContent=mgr?'👥 Vision manager':'👤 Vision salarié';
+  var be=document.getElementById('persp-employee550'),bm=document.getElementById('persp-manager550');
   if(be){be.setAttribute('aria-pressed',String(!mgr));be.classList.toggle('primary',!mgr);}
   if(bm){bm.setAttribute('aria-pressed',String(mgr));bm.classList.toggle('primary',mgr);}
-  var st=heroState550();
-  var cta=$('hero-cta550');if(cta){cta.textContent=st.cta[0];cta.onclick=st.cta[1];}
-  var hs=$('hero-status550');if(hs)hs.textContent=st.status;
-  var wrap=$('hero-cards550');
-  if(wrap){wrap.replaceChildren();var list=HERO_CARDS550[mgr?'manager':'employee'];
+  var st=heroState551();
+  var cta=document.getElementById('hero-cta550');
+  if(cta){cta.textContent=st.cta[0];cta.onclick=st.cta[1];cta.disabled=(st.state==='en-cours');}
+  var hs=document.getElementById('hero-status550');if(hs)hs.textContent=st.status;
+  var key=mgr+'|'+st.state+'|'+st.status+'|'+st.cta[0];
+  var wrap=document.getElementById('hero-cards550');
+  if(wrap&&lastHeroKey551!==key){lastHeroKey551=key;wrap.replaceChildren();var list=HERO_CARDS551[mgr?'manager':'employee'];
    for(var i=0;i<list.length;i++){(function(card){var c=document.createElement('button');c.type='button';c.className='hero-card550';var ic=document.createElement('span');ic.className='hero-ico550';ic.textContent=card[0];var t=document.createElement('b');t.textContent=card[1];var sm=document.createElement('small');sm.textContent=card[2];c.append(ic,t,sm);c.onclick=function(){try{card[3]();}catch(e){}};wrap.append(c);})(list[i]);}}
  }
- window.renderHero550=renderHero550;
- function heroSetRole550(role){try{var rb=$(role==='manager'?'role-manager':'role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
- try{var b1=$('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole550('employee');renderHero550();});}catch(e){}
- try{var b2=$('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole550('manager');renderHero550();});}catch(e){}
- try{var h=$('hero-history550');if(h)h.addEventListener('click',function(){try{gotoReglages433();}catch(e){}var p=$('historypanel');if(p)p.open=true;});}catch(e){}
- try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderHero550();}catch(e){}return out;};}catch(e){}
- renderHero550();
+ window.renderHero551=renderHero551;
+ window.renderHero550=renderHero551; // alias rétrocompatible
+ function heroSetRole551(role){try{var rb=document.getElementById(role==='manager'?'role-manager':'role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
+ try{var b1=document.getElementById('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole551('employee');renderHero551();});}catch(e){}
+ try{var b2=document.getElementById('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole551('manager');renderHero551();});}catch(e){}
+ try{['role-employee','role-manager'].forEach(function(id){var b=document.getElementById(id);if(b)b.addEventListener('click',function(){setTimeout(function(){try{renderHero551();}catch(e){}},0);});});}catch(e){}
+ try{var h=document.getElementById('hero-history550');if(h)h.addEventListener('click',function(){try{gotoReglages433();}catch(e){}var p=document.getElementById('historypanel');if(p)p.open=true;});}catch(e){}
+ try{var hb=document.getElementById('home551');if(hb)hb.addEventListener('click',function(){switchTab('accueil');window.scrollTo(0,0);});}catch(e){}
+ // v5.5.1 : raccourcis clavier 1-5 = les 5 espaces, h = accueil
+ window.addEventListener('keydown',function(e){
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  var order=['accueil','dossier','analyser','evopro','reglages'];
+  if(e.key>='1'&&e.key<='5'){var k=order[+e.key-1];if(k){switchTab(k);e.preventDefault();}}
+  else if(e.key==='h'||e.key==='H'){switchTab('accueil');}
+ });
+ // v5.5.1 : nouvelles commandes palette (accueil, fiche A4, mobilité) avec ciblage de section
+ try{if(typeof CMDS432!=='undefined'&&Array.isArray(CMDS432)){
+  CMDS432.unshift({label:'🏠 Aller à l’Accueil',hint:'touche 1',run:function(){switchTab('accueil');window.scrollTo(0,0);}});
+  CMDS432.push(
+   {label:'📄 Fiche A4',hint:'section',sel:'#sec-fiche531',run:function(){switchTab('analyser');}},
+   {label:'🚀 Mobilité / accompagnement',hint:'outils',run:function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}}
+  );
+ }}catch(e){}
+ // v5.5.1 : la modale de confirmation de perspective doit aussi rafraîchir le hero
+ try{var cep=window.confirmEapPerspective;if(typeof cep==='function'){window.confirmEapPerspective=function(next,cb){return cep(next,function(choice){try{if(cb)cb(choice);}finally{try{renderHero551();}catch(e){}}});};}}catch(e){}
+ try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderHero551();}catch(e){}return out;};}catch(e){}
+ renderHero551();
 })();
 </script>
 
