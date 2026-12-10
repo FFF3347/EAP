@@ -1591,16 +1591,20 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   await expect(page.locator('#hero-status550')).toContainText('Aucun document');
   await page.locator('#hero-cta550').click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
-  // import d’un document fictif
-  const tmp = path.join(os.tmpdir(), 'e2e-hero550-ea.txt');
-  fs.writeFileSync(tmp, 'EA 2025 — Entretien annuel fictif\nDate de l’entretien : 10/03/2025.\nPoste : fixture 550. Réalisations : test accueil v5.5.0.\n', 'utf8');
-  await page.setInputFiles('#dfile', tmp);
-  await expect(page.locator('#docs li')).toHaveCount(1);
-  // retour accueil : CTA « Préparer l’entretien » + statut « 1 document »
+  // import de 3 documents fictifs (comme le test « arrêt/reprise » v5.4.0, recette éprouvée)
+  const files550 = [];
+  for (let y = 2023; y <= 2025; y++) {
+    const f = path.join(os.tmpdir(), 'e2e-hero550-EA-' + y + '.txt');
+    fs.writeFileSync(f, 'EA ' + y + ' — Entretien annuel fictif\nDate de l’entretien : 12/03/' + y + '.\nPoste : fixture 550. Réalisations : test accueil v5.5.0.\n', 'utf8');
+    files550.push(f);
+  }
+  await page.setInputFiles('#dfile', files550);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  // retour accueil : CTA « Préparer l’entretien » + statut « 3 documents »
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.evaluate(() => window.renderHero550());
   await expect(page.locator('#hero-cta550')).toContainText('Préparer l’ent');
-  await expect(page.locator('#hero-status550')).toContainText('1 document');
+  await expect(page.locator('#hero-status550')).toContainText('3 document');
   // navigation via les 4 cartes vers les fonctionnalités existantes (pas de duplication)
   await page.locator('#hero-cards550 .hero-card550').nth(0).click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
@@ -1621,22 +1625,11 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   await expect(page.locator('#historypanel')).toHaveAttribute('open', '');
   // aucune requête Gemini pendant toute l’ouverture / navigation
   expect(await page.evaluate(() => window.__calls)).toBe(0);
-  // --- analyse interrompue (tous les chapitres en echec 503) -> CTA « Reprendre l’analyse » ---
-  await page.evaluate(() => {
-    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
-    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
-    window.__perfSim531 = 1; window.__calls = 0;
-    window.ensureGeminiModel = async () => 'modele-fictif';
-    window.geminiWithRetries = async (body, onText, job) => {
-      window.__calls++;
-      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
-      if (JSON.stringify(body || {}).includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) { const e = new Error('503 simulée sur tous les chapitres'); e.status = 503; throw e; }
-      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
-    };
-    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
-  });
+  // --- analyse interrompue : recette éprouvée du test « arrêt/reprise » v5.4.0 (stub 60 ms, arrêt à 400 ms) ---
+  await stubApi540(page, 60);
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await page.waitForTimeout(400); // laisse démarrer : indexation faite, quelques chapitres faits
+  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
   await waitIdle540(page, 1, 90000);
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.evaluate(() => window.renderHero550());
