@@ -111,11 +111,11 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   // --- 5) accéder à la fiche A4 (depuis l'accueil) ---
   await goAccueil(); clicks = 0;
   if (await hasHero()) {
-    const card = page.locator('#hero-cards550 .hero-card550', { hasText: /fiche A4/i });
+    const card = page.locator('#hero-cards550 .hero-card550', { hasText: /Ma fiche A4/ }); // titre exact (le sous-titre v5.5.0 contient « fiche A4 »)
     if (await card.count()) await click(card.first());
     else await click(page.locator('.tabs [data-tab="dossier"]')); // v5.5.0 : pas de carte fiche A4 -> onglet dossier
   } else await click(page.locator('.tabs [data-tab="dossier"]'));
-  console.log('MESURE551 j5 pane=', await page.evaluate(() => (document.querySelector('.tabpane:not([hidden])')||{dataset:{}}).dataset.tabpane), 'cardCount=', await page.locator('#hero-cards550 .hero-card550', { hasText: /fiche A4/i }).count());
+  console.log('MESURE551 j5 pane=', await page.evaluate(() => (document.querySelector('.tabpane:not([hidden])')||{dataset:{}}).dataset.tabpane), 'cardCount=', await page.locator('#hero-cards550 .hero-card550', { hasText: /Ma fiche A4/ }).count());
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   await expect(page.locator('#sec-fiche531')).toBeVisible();
   J.acceder_fiche_A4 = clicks;
@@ -124,7 +124,7 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   clicks = 0;
   await page.keyboard.press('Control+k'); clicks++;
   await page.locator('#cmdk-input432').fill('exporter');
-  await page.locator('#cmdk-list432 .cmdk-item', { hasText: /exporter/i }).first().click(); clicks++;
+  await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Word' }).first().click(); clicks++; // export Word = téléchargement, non bloquant en headless
   await page.keyboard.press('Escape');
   J.exporter_rapport = clicks;
 
