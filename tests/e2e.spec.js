@@ -981,9 +981,21 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
       await sleep(10);
       const s = JSON.stringify(body || {});
       if (job === 'evidence') {
-        const facts = [];
-        docs.forEach((d, i) => { String(d.text || '').split(NL).forEach((l, j) => { if (l.trim()) facts.push(l.trim() + ' [D' + (i + 1) + ':L' + (j + 1) + ']'); }); });
-        return { text: JSON.stringify([{ segment: 'S1', facts: facts.slice(0, 80) }]), fin: 'STOP', model: 'm' };
+        // le relevé répond avec des refs [S{slot}:L{ligne}] valides pour CHAQUE segment demandé (comme l'API réelle)
+        const c0 = (body && body.contents && body.contents[0]) || {};
+        const p0 = (c0.parts && c0.parts[0]) || {};
+        const txt = p0.text || '';
+        const parts = txt.split(/SEGMENT S(\d+)/);
+        const out = [];
+        for (let i = 1; i < parts.length; i += 2) {
+          const slot = parts[i], chunk = parts[i + 1] || '';
+          const facts = [];
+          const lineRe = /^(\d+)\. (.+)$/gm;
+          let lm;
+          while ((lm = lineRe.exec(chunk))) facts.push('[S' + slot + ':L' + lm[1] + '] ' + lm[2]);
+          out.push({ segment: 'S' + slot, facts });
+        }
+        return { text: JSON.stringify(out), fin: 'STOP', model: 'm' };
       }
       if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
       if (s.includes('RELEV\u00c9S DES DOCUMENTS ORIGINAUX')) {
