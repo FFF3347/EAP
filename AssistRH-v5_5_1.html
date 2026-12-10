@@ -7514,7 +7514,7 @@ renderProgression510();renderSnap510();
   employee:[
    ['📁','Mon dossier professionnel','Documents, import, fermer / effacer de cet appareil',function(){switchTab('dossier');}],
    ['📊','Mon bilan et mes réalisations','Résultats, rapports, mesures',function(){switchTab('analyser');window.scrollTo(0,0);}],
-   ['📄','Ma fiche A4','Visible dès les pièces prêtes, génération au clic',function(){switchTab('analyser');goSection551('sec-fiche531');}],
+   ['📄','Ma fiche A4','Visible dès les pièces prêtes, génération au clic',function(){switchTab('dossier');goSection551('sec-fiche531');}],
    ['🚀','Ma mobilité et mes candidatures','CV, lettre, comparaison d’annonces, boîte à outils',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}]
   ],
   manager:[
@@ -7595,7 +7595,7 @@ renderProgression510();renderSnap510();
  try{if(typeof CMDS432!=='undefined'&&Array.isArray(CMDS432)){
   CMDS432.unshift({label:'🏠 Aller à l’Accueil',hint:'touche 1',run:function(){switchTab('accueil');window.scrollTo(0,0);}});
   CMDS432.push(
-   {label:'📄 Fiche A4',hint:'section',sel:'#sec-fiche531',run:function(){switchTab('analyser');}},
+   {label:'📄 Fiche A4',hint:'section',sel:'#sec-fiche531',run:function(){switchTab('dossier');}},
    {label:'🚀 Mobilité / accompagnement',hint:'outils',run:function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}}
   );
  }}catch(e){}

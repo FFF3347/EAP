@@ -1648,8 +1648,8 @@ test('v5.5.1 : accueil salarié — états du hero AUTO-actualisés (sans render
   await page.locator('#hero-cards550 .hero-card550').nth(1).click();
   await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
   await page.locator('.tabs [data-tab="accueil"]').click();
-  await page.locator('#hero-cards550 .hero-card550').nth(2).click(); // « Ma fiche A4 » -> scroll auto sur la section
-  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  await page.locator('#hero-cards550 .hero-card550').nth(2).click(); // « Ma fiche A4 » -> onglet dossier + scroll auto
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   const ficheRect = await page.evaluate(() => { const r = document.getElementById('sec-fiche531').getBoundingClientRect(); return { top: r.top, vh: window.innerHeight }; });
   expect(ficheRect.top).toBeGreaterThanOrEqual(-1);
   expect(ficheRect.top).toBeLessThan(ficheRect.vh); // section positionnée dans le viewport
@@ -1675,8 +1675,8 @@ test('v5.5.1 : accueil salarié — états du hero AUTO-actualisés (sans render
   // palette Ctrl+K : commande « Fiche A4 » -> onglet analyser + scroll automatique sur la section
   await page.keyboard.press('Control+k');
   await page.locator('#cmdk-input432').fill('fiche a4');
-  await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Fiche A4' }).first().click();
-  await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
+  await page.locator('#cmdk-list432 .cmdk-item', { hasText: '📄 Fiche A4' }).first().click();
+  await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
   const ficheRect2 = await page.evaluate(() => { const r = document.getElementById('sec-fiche531').getBoundingClientRect(); return { top: r.top, vh: window.innerHeight }; });
   expect(ficheRect2.top).toBeLessThan(ficheRect2.vh);
   // AUCUNE requête Gemini pendant toute la navigation : compteur à 0 ET aucune requête réseau interceptée
