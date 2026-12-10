@@ -1573,6 +1573,25 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
     window.routeGemini = async () => { window.__calls++; return { result: { text: '', fin: 'STOP' } }; };
   });
   await page.reload(); // le stub de comptage est en place dès le chargement
+  await page.reload(); // le stub de comptage est en place dès le chargement
+  // stub API simulée avec chapitres « riches » (passent chapterIssue430, comme le test n°29)
+  const stubHero550 = (delay) => page.evaluate((dly) => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(dly);
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (JSON.stringify(body || {}).includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      return { text: ['Bilan 2025 fictif : constat documenté et sourcé pour le test hero 550.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(NL), fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; await sleep(dly); return { result: { text: '[]', fin: 'STOP' } }; };
+  }, delay);
   // accueil visible par défaut + hero
   await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
   await expect(page.locator('#sec-hero550')).toBeVisible();
@@ -1626,7 +1645,7 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   // aucune requête Gemini pendant toute l’ouverture / navigation
   expect(await page.evaluate(() => window.__calls)).toBe(0);
   // --- analyse interrompue : recette éprouvée du test « arrêt/reprise » v5.4.0 (stub 60 ms, arrêt à 400 ms) ---
-  await stubApi540(page, 60);
+  await stubHero550(60);
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
   await page.waitForTimeout(400); // laisse démarrer : indexation faite, quelques chapitres faits
   await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} }); // idem bouton ■ Arrêter
@@ -1636,7 +1655,7 @@ test('v5.5.0 : accueil simplifié — perspective salarié : badge, 4 entrées, 
   await expect(page.locator('#hero-cta550')).toContainText('Reprendre l’');
   await expect(page.locator('#hero-status550')).toContainText('interrompue');
   // --- reprise au clic du CTA (action explicite) -> terminée -> CTA « Consulter les résultats » ---
-  await stubApi540(page, 10); // API simulée rapide
+  await stubHero550(10); // API simulée rapide
   const n0 = await page.evaluate(() => window.perfRuns531().length);
   await page.locator('#hero-cta550').click();
   await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
