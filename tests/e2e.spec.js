@@ -1050,3 +1050,104 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
   expect(chapCalls2).toBe(1); // après rechargement le compteur repart à 0 : 1 seul appel = le chapitre « À reprendre » rejoué (les validés sont restaurés depuis l'historique)
   await expect(page.locator('#thread')).toContainText('l. 1]'); // citation [D1:L1] résolue et rendue « [EA 2016 · qual541 · l. 1] »
 });
+
+test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger (pièces, brouillon, historique de A supprimés) + échec simulé → « Effacement incomplet », jamais « suppression confirmée »', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('dialog', d => d.accept());
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const stub541 = () => page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(10);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['Realisation A [D1:L2]'], career: ['Projet A [D1:L3]'], actions: ['Decision A [D1:L4]'], checks: ['Point A [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: 'Bilan 2025 fictif : constat documenté et sourcé.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  const idbRecs = () => page.evaluate(() => openIndexDB().then(db => new Promise(res => { const tx = db.transaction('records', 'readonly'); const r = tx.objectStore('records').count(); r.onsuccess = () => { db.close(); res(r.result); }; })));
+  const idbDocs = () => page.evaluate(() => idbGetAll435().then(r => (r || []).length));
+  const filesA = () => [
+    mk('e2e-fermeffA-2019.txt', 'EA 2019 — DOSSIER-A : fait ancien 2019, projet Alpha.'),
+    mk('e2e-fermeffA-2025.txt', 'EA 2025 — DOSSIER-A : bilan 2025, contradiction interne A.')
+  ];
+  // ---------- phase 1 : dossier A complet (pièces + brouillon fiche + historique) ----------
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', filesA());
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 1, 120000);
+  const histA = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  console.log('WIPE541 phase1 historyItems=', histA);
+  expect(histA).toBeGreaterThan(0);
+  // ---------- phase 2 : échec de suppression SIMULÉ (magasins records/snapshots/OCR en panne) ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.evaluate(() => {
+    window.__origStore = window.idbClearStore435;
+    window.idbClearStore435 = () => Promise.reject(new Error('défaillance simulée du magasin'));
+  });
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Effacement incomplet'); // AVANT correctif : toast « Dossier vidé — suppression confirmée » à la place
+  const toastTxt = await page.locator('#toasts432').innerText();
+  console.log('WIPE541 echec toast=', toastTxt.slice(0, 160));
+  expect(toastTxt).not.toMatch(/suppression confirm/i);
+  expect(toastTxt).not.toContain('Dossier vid');
+  expect(await idbRecs()).toBeGreaterThan(0); // relevés non supprimés : effacement bien incomplet
+  await page.evaluate(() => { window.idbClearStore435 = window.__origStore; });
+  // ---------- phase 3 : on recrée A (mêmes noms -> même signature) ----------
+  await page.reload();
+  await stub541();
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', filesA());
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 2, 120000);
+  const dosA = await page.evaluate(() => dossierSignature());
+  const histA2 = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  expect(histA2).toBeGreaterThan(0);
+  // ---------- phase 4 : Fermer → recharger → Effacer SANS rouvrir → recharger ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-close435').click();
+  await expect(page.locator('#toasts432')).toContainText('ferm');
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // pas de restauration auto après « Fermer »
+  await expect(page.locator('#docs-restore435')).toBeVisible();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click(); // SANS cliquer « Reprendre »
+  await expect(page.locator('#toasts432')).toContainText('Dossier vid');
+  const d1 = await idbDocs(), r1 = await idbRecs();
+  const lsAfter = await page.evaluate(() => JSON.stringify({ drafts: localStorage.getItem('moulinette-eap-v410-drafts'), hist: localStorage.getItem('moulinette-eap-v400-reports'), batch: localStorage.getItem('moulinette-eap-v400-batch-employee'), recent: localStorage.getItem('moulinette-eap-v410-recent') }));
+  const leak = lsAfter.includes('DOSSIER-A') || lsAfter.includes('e2e-fermeffA') || lsAfter.includes(dosA.slice(2, 40));
+  console.log('WIPE541 sans-rouvrir idbDocs=' + d1 + ' idbRecs=' + r1 + ' leakInLS=' + leak);
+  expect(d1).toBe(0);
+  expect(r1).toBe(0);
+  expect(leak).toBe(false); // AVANT correctif : brouillon + historique de A restaient (signature calculée sur docs vide)
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // rien ne revient
+  await expect(page.locator('#docs-restore435')).toBeHidden();
+  const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
+  console.log('WIPE541 apres-reload leakAinPage=' + (all.includes('DOSSIER-A') || all.includes('e2e-fermeffA')));
+  expect(all).not.toContain('DOSSIER-A');
+  expect(all).not.toContain('e2e-fermeffA');
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de brouillon de A
+});
