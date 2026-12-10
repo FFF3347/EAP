@@ -138,7 +138,7 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   // --- 7) outils de mobilité / accompagnement (depuis l'accueil) ---
   await goAccueil(); clicks = 0;
   if (await hasHero()) {
-    const card = page.locator('#hero-cards550 .hero-card550', { hasText: /mobilit|accompagnement|carri/i });
+    const card = page.locator('#hero-cards550 .hero-card550', { hasText: /Ma mobilit|Accompagnement/i }); // v5.5.0: « Ma mobilité » ; v5.5.1: « Ma mobilité et mes candidatures »
     if (await card.count()) await click(card.first());
     else await click(page.locator('.tabs [data-tab="evopro"]'));
   } else await click(page.locator('.tabs [data-tab="evopro"]'));
