@@ -729,3 +729,92 @@ test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaqu
   expect(b.completed).not.toContain(0);
   await page.evaluate(() => { window.ask = window.__realAsk; });
 });
+
+test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appareil » ; aucune pièce/citation/fiche de A dans B, même après rechargement', async ({ page }) => {
+  test.setTimeout(180000);
+  page.on('dialog', d => d.accept()); // accepte la confirmation « Effacer de cet appareil »
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  // stub avec chapitres « riches » (réussissent -> historique enregistré sous la signature de A)
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
+      await sleep(10);
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      const s = JSON.stringify(body || {});
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif A [D1:L1]', results: ['Realisation A [D1:L2]'], career: ['Projet A [D1:L3]'], actions: ['Decision A [D1:L4]'], checks: ['Point A [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) return { text: 'Bilan 2025 fictif : constat documenté et sourcé.\n| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |\nCompétence à développer : test.\n- point [D1:L1]', fin: 'STOP', model: 'm' };
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  // ---------- dossier A ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', [
+    mk('e2e-dossierA-2019.txt', 'EA 2019 — DOSSIER-A : fait ancien 2019, passage GF 4, projet Alpha.'),
+    mk('e2e-dossierA-2025.txt', 'EA 2025 — DOSSIER-A : bilan 2025, contradiction entre deux sources A.')
+  ]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  // fiche A4 (brouillon) + un lot complet (batch + relevés IndexedDB + historique)
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif A');
+  await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, 1, 120000);
+  const sigA = await page.evaluate(() => batchSignature());
+  const dosA = await page.evaluate(() => dossierSignature());
+  const histBefore = await page.evaluate(() => (JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]')).length);
+  console.log('ISO541 A: sigA?', sigA.length > 10, 'historyItems=', histBefore);
+  expect(histBefore).toBeGreaterThan(0); // des chapitres validés ont été historisés sous la signature de A
+  // ---------- « Fermer le dossier » : plus de restauration auto au rechargement ----------
+  await expect(page.locator('#docs-close435')).toBeVisible({ timeout: 5000 }); // ABSENT avant correctif -> échec ici
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-close435').click();
+  await expect(page.locator('#toasts432')).toContainText('ferm');
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0); // avant : 2 documents A restaurés automatiquement
+  await expect(page.locator('#docs-restore435')).toBeVisible();
+  await page.locator('#docs-restore435').click(); // reprise EXPLICITE -> A revient
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  // ---------- « Effacer de cet appareil » : « Dossier vidé » seulement après suppression confirmée ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs-clear435').click();
+  await expect(page.locator('#toasts432')).toContainText('Dossier vidé');
+  const idbDocs = await page.evaluate(() => idbGetAll435().then(r => (r || []).length));
+  const idbRecs = await page.evaluate(() => openIndexDB().then(db => new Promise(res => { const tx = db.transaction('records', 'readonly'); const r = tx.objectStore('records').count(); r.onsuccess = () => { db.close(); res(r.result); }; })));
+  const lsA = await page.evaluate(() => JSON.stringify({ drafts: localStorage.getItem('moulinette-eap-v410-drafts'), hist: localStorage.getItem('moulinette-eap-v400-reports'), batch: localStorage.getItem('moulinette-eap-v400-batch-employee') }));
+  console.log('ISO541 after-wipe idbDocs=' + idbDocs + ' idbRecs=' + idbRecs + ' leakInLS=' + (lsA.includes('DOSSIER-A') || lsA.includes('e2e-dossierA') || lsA.includes(dosA.slice(2, 40))));
+  expect(idbDocs).toBe(0);
+  expect(idbRecs).toBe(0); // avant : les relevés de A restaient dans IndexedDB
+  expect(lsA.includes('DOSSIER-A') || lsA.includes('e2e-dossierA')).toBe(false); // avant : brouillon + historique de A restaient
+  // ---------- rechargement : rien ne revient ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  // ---------- dossier B : aucune trace de A ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', [
+    mk('e2e-dossierB-2020.txt', 'EA 2020 — DOSSIER-B : fait 2020.'),
+    mk('e2e-dossierB-2025.txt', 'EA 2025 — DOSSIER-B : bilan 2025.')
+  ]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await expect(page.locator('#docs')).toContainText('e2e-dossierB');
+  await expect(page.locator('#docs')).not.toContainText('e2e-dossierA');
+  const all = await page.evaluate(() => JSON.stringify({ ls: Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|'), body: document.body.innerText }));
+  console.log('ISO541 B: leakAinPage=' + (all.includes('DOSSIER-A') || all.includes('e2e-dossierA')));
+  expect(all).not.toContain('DOSSIER-A');
+  expect(all).not.toContain('e2e-dossierA');
+  expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de fiche de A
+  // ---------- rechargement avec B : toujours aucun A ----------
+  await page.reload();
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await expect(page.locator('#docs')).not.toContainText('e2e-dossierA');
+  const all2 = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => localStorage.getItem(k)).join('')));
+  expect(all2).not.toContain('DOSSIER-A');
+});
