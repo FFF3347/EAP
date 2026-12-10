@@ -448,7 +448,6 @@ async function stubApi540(page, delayMs) {
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(delay);
       if (job === 'evidence') return { text: JSON.stringify(Array.from({ length: 8 }, (_, j) => ({ segment: 'S' + (j + 1), facts: ['Fait fictif [S' + (j + 1) + ':L1]'] }))), fin: 'STOP', model: 'm' };
       if (JSON.stringify(body || {}).includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['Realisation fictive [D1:L2]'], career: ['Projet fictif [D1:L3]'], actions: ['Decision fictive [D1:L4]'], checks: ['Point a confirmer [D1:L5]'] }), fin: 'STOP', model: 'm' };
@@ -456,7 +455,6 @@ async function stubApi540(page, delayMs) {
     };
     window.routeGemini = async (job, req, signal, prog) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531('call');
       await sleep(delay);
       return { result: { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP' } };
     };
@@ -610,7 +608,6 @@ test('v5.4.0 : chrono de la 1re fiche — JSON invalide non compté, relance val
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(10);
       if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
       if (JSON.stringify(body || {}).includes('fiche A4')) {
@@ -673,7 +670,6 @@ test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaqu
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(10);
       if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
       const s = JSON.stringify(body || {});
@@ -745,7 +741,6 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => {
       window.__calls++;
-      if (window.__perfCount531) window.__perfCount531(job === 'evidence' ? 'evidenceCall' : 'call');
       await sleep(10);
       if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
       const s = JSON.stringify(body || {});
@@ -817,4 +812,101 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
   await expect(page.locator('#docs')).not.toContainText('e2e-dossierA');
   const all2 = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => localStorage.getItem(k)).join('')));
   expect(all2).not.toContain('DOSSIER-A');
+});
+
+test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms séparée, comptage au point d’envoi (attribution exacte même en parallèle)', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR541', e.message));
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.evaluate(() => { window.__perfSim531 = 1; });
+  const NL = String.fromCharCode(10);
+  const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
+  const files = [
+    mk('e2e-chrono541-2023.txt', 'EA 2023 — Entretien annuel fictif' + NL + 'Poste : fixture. Réalisations : test chrono 541.'),
+    mk('e2e-chrono541-2024.txt', 'EA 2024 — Entretien annuel fictif' + NL + 'Poste : fixture. Réalisations : test chrono 541.'),
+    mk('e2e-chrono541-2025.txt', 'EA 2025 — Entretien annuel fictif' + NL + 'Poste : fixture. Réalisations : test chrono 541.')
+  ];
+  const stub541 = (delay, failFirst) => page.evaluate(([d, f]) => {
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0; window.__chap = 0; window.__nexus = 0;
+    window.__failFirstChap = !!f;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    window.ensureGeminiModel = async () => 'modele-fictif';
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      await sleep(d);
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' };
+      if (s.includes('"scenarios"')) { window.__nexus++; return { text: '[]', fin: 'STOP', model: 'm' }; }
+      if (s.includes('fiche A4')) return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['Realisation fictive [D1:L2]'], career: ['Projet fictif [D1:L3]'], actions: ['Decision fictive [D1:L4]'], checks: ['Point a confirmer [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      if (s.includes('RELEVÉS DES DOCUMENTS ORIGINAUX')) {
+        window.__chap++;
+        if (window.__failFirstChap) { window.__failFirstChap = false; throw new Error('erreur dure simulée sur le premier chapitre du lot'); }
+        return { text: ['Bilan 2025 fictif : constat documenté et sourcé pour le test chrono 541.', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence à développer : test.', '- point [D1:L1]'].join(String.fromCharCode(10)), fin: 'STOP', model: 'm' };
+      }
+      return { text: 'Chapitre fictif - point [D1:L1]', fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  }, [delay, failFirst]);
+  const clearBatch = () => page.evaluate(() => {
+    localStorage.removeItem('moulinette-eap-v400-batch-employee');
+    localStorage.removeItem('moulinette-eap-v400-batch-manager');
+  });
+  const runsCount = () => page.evaluate(() => window.perfRuns531().length);
+
+  // ---------- (a) passage parallèle complet : statut terminé + attribution exacte des appels ----------
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.setInputFiles('#dfile', files);
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stub541(15, false);
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); });
+  await page.evaluate(() => window.runAll(false));
+  await waitIdle540(page, 1, 150000);
+  const r1 = await page.evaluate(() => window.perfRuns531()[0]);
+  const nexus1 = await page.evaluate(() => window.__nexus || 0);
+  const sumChap = r1.chapters.reduce((a, c) => a + c.calls, 0);
+  console.log('CHRONO541 r1', JSON.stringify({ status: r1.status, calls: r1.calls, indexCalls: r1.index.calls, sumChap, nexus: nexus1, chapters: r1.chapters.length, waitMs: r1.waitMs, idleMs: r1.idleMs, reportMs: r1.report.ms }));
+  expect(r1.status).toBe('terminé'); // AVANT correctif : undefined
+  expect(sumChap).toBe(r1.calls - r1.index.calls - nexus1); // comptage au point d’envoi : deux chapitres parallèles ne comptent pas le même appel
+  expect(typeof r1.waitMs).toBe('number'); // AVANT : undefined
+  expect(r1.idleMs).toBeGreaterThanOrEqual(0); // AVANT : undefined
+  expect(r1.report.ms).toBeGreaterThanOrEqual(r1.import.ms + r1.index.ms + r1.chapters.reduce((a, c) => a + c.ms, 0));
+  await expect(page.locator('#perf531-list')).toContainText('terminé');
+  await expect(page.locator('#perf531-list')).toContainText('total clic→résultat');
+
+  // ---------- (b) attente entre 2 actions, mesurée en ms ----------
+  await page.evaluate(() => window.countdown(2, 'test attente 541'));
+  const w = await page.evaluate(() => (window.__perfCur541 ? window.__perfCur541().waitMs : -1));
+  console.log('CHRONO541 waitMs après countdown(2) =', w);
+  expect(w).toBeGreaterThanOrEqual(2000); // AVANT : waitMs n’existait pas
+
+  // ---------- (c) annulé : batch neuf, stub lent, arrêt demandé en cours de lot ----------
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await clearBatch();
+  await stub541(150, false);
+  let n = await runsCount();
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { aborted = true; try { if (ctrl) ctrl.abort(); } catch (e) {} });
+  await waitIdle540(page, n + 1, 120000);
+  const r2 = await page.evaluate(() => window.perfRuns531()[0]);
+  console.log('CHRONO541 r2', JSON.stringify({ status: r2.status, reportMs: r2.report.ms, chapters: r2.chapters.length }));
+  expect(r2.status).toBe('annulé'); // AVANT : undefined
+
+  // ---------- (d) partiel : 1er chapitre du lot en erreur dure ----------
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await clearBatch();
+  await stub541(15, true);
+  n = await runsCount();
+  await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
+  await waitIdle540(page, n + 1, 150000);
+  const r3 = await page.evaluate(() => window.perfRuns531()[0]);
+  console.log('CHRONO541 r3', JSON.stringify({ status: r3.status, chapters: r3.chapters.length, calls: r3.calls }));
+  expect(r3.status).toBe('partiel'); // AVANT : undefined
 });
