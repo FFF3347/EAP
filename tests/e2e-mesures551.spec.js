@@ -129,6 +129,9 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Word' }).first().click(); clicks++; // export Word = téléchargement, non bloquant en headless
   console.log('MESURE551 j6 item cliqué');
   await page.keyboard.press('Escape');
+  // ferme l'éventuelle fenêtre d'export restée ouverte (sinon elle bloque les clics suivants)
+  await page.evaluate(() => { const m = document.getElementById('exportmodal'); if (m) m.hidden = true; });
+  await page.locator('#export-close').click({ timeout: 3000 }).catch(() => {});
   J.exporter_rapport = clicks;
   console.log('MESURE551 j6 ok clicks=', clicks);
 
