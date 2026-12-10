@@ -85,7 +85,7 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
   externe, métriques resserrées pour ne pas être tronqué à l'impression) pour accompagner un premier
   utilisateur : prise en main en 4 étapes (recto) + astuces,
   quotas, confidentialité et check-list dépannage (verso).
-- `docs/flyer-a4-recto-verso.pdf` : le même flyer en PDF prêt à imprimer/partager
+- `docs/flyer-a4-recto-verso.pdf` : le même flyer en PDF prêt à imprimer (à réimprimer depuis le HTML à chaque version : Ctrl+P → A4 recto-verso)/partager
   (2 pages A4, polices standard, aucun contenu externe).
 - `docs/creer-pat-github-models.md` : guide du token GitHub (PAT). Depuis le **30/07/2026**,
   GitHub Models (API d'inférence) est retiré : le PAT ne sert plus qu'à la **vérification

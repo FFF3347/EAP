@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Flyer A4 recto-verso — Assist’RH</title>
+<title>Flyer A4 recto-verso — Assist’RH v5.4.2</title>
 <style>
   @page { size: A4; margin: 0; }
   * { box-sizing: border-box; }
@@ -10,7 +10,7 @@
   body { font-family: Arial, Helvetica, sans-serif; color: #162b3d; background: #ffffff; font-size: 9pt; }
   .page {
     width: 210mm; height: 297mm;
-    padding: 9mm 12mm 7mm 12mm;
+    padding: 8mm 11mm 6mm 11mm;
     page-break-after: always;
     overflow: hidden;
     background: #ffffff;
@@ -18,32 +18,30 @@
   .page:last-child { page-break-after: auto; }
   .band {
     background: #12577b; color: #eaf6ff;
-    border-radius: 4mm; padding: 4.5mm 6mm; margin-bottom: 4mm;
+    border-radius: 4mm; padding: 4mm 6mm; margin-bottom: 3.6mm;
   }
-  .band h1 { margin: 0; font-size: 20pt; letter-spacing: .5pt; }
-  .band .tag { margin-top: 1.5mm; font-size: 9.3pt; color: #bfe6ff; line-height: 1.35; }
+  .band h1 { margin: 0; font-size: 19pt; letter-spacing: .5pt; }
+  .band .tag { margin-top: 1.5mm; font-size: 9.2pt; color: #bfe6ff; line-height: 1.35; }
   .band .ver { float: right; font-size: 9pt; background: #0d3f5c; border-radius: 3mm; padding: 1.5mm 3mm; color: #9fd8f5; }
-  h2 { color: #12577b; font-size: 12pt; margin: 3.2mm 0 1.8mm 0; border-bottom: 1.2pt solid #a8c5d8; padding-bottom: 1mm; }
+  h2 { color: #12577b; font-size: 11.5pt; margin: 3mm 0 1.6mm 0; border-bottom: 1.2pt solid #a8c5d8; padding-bottom: 1mm; }
   h2 .num { display: inline-block; background: #12577b; color: #fff; border-radius: 50%; width: 6mm; height: 6mm; line-height: 6mm; text-align: center; font-size: 9pt; margin-right: 2mm; }
   .cols { display: flex; gap: 6mm; }
   .col { flex: 1; }
-  .card { border: 1pt solid #c9dcea; border-left: 3pt solid #38bdf8; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; background: #f6fbfe; }
+  .card { border: 1pt solid #c9dcea; border-left: 3pt solid #38bdf8; border-radius: 2.5mm; padding: 2.2mm 3mm; margin-bottom: 2.4mm; background: #f6fbfe; }
   .card b.t { color: #0d4a6e; }
-  p, li { font-size: 9pt; line-height: 1.34; margin: 0 0 1.3mm 0; }
-  ul { margin: 0 0 1.3mm 0; padding-left: 4.5mm; }
-  code, .kbd { font-family: "Courier New", monospace; background: #eaf3f8; border: .5pt solid #b8d3e4; border-radius: 1.5mm; padding: 0 1.2mm; font-size: 8.2pt; }
-  .warn { background: #fff7e8; border: 1pt solid #f0d9a8; border-left: 3pt solid #e8a13c; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; }
+  p, li { font-size: 8.8pt; line-height: 1.32; margin: 0 0 1.2mm 0; }
+  ul { margin: 0 0 1.2mm 0; padding-left: 4.5mm; }
+  code, .kbd { font-family: "Courier New", monospace; background: #eaf3f8; border: .5pt solid #b8d3e4; border-radius: 1.5mm; padding: 0 1.2mm; font-size: 8pt; }
+  .warn { background: #fff7e8; border: 1pt solid #f0d9a8; border-left: 3pt solid #e8a13c; border-radius: 2.5mm; padding: 2.2mm 3mm; margin-bottom: 2.4mm; }
   .warn b { color: #8a5a10; }
-  .ok { background: #effaf2; border: 1pt solid #bfe6c8; border-left: 3pt solid #3fae5f; border-radius: 2.5mm; padding: 2.4mm 3.2mm; margin-bottom: 2.6mm; }
+  .ok { background: #effaf2; border: 1pt solid #bfe6c8; border-left: 3pt solid #3fae5f; border-radius: 2.5mm; padding: 2.2mm 3mm; margin-bottom: 2.4mm; }
   .ok b { color: #1e7a3c; }
-  .foot { margin-top: 3.5mm; border-top: 1pt solid #c9dcea; padding-top: 2mm; font-size: 7.6pt; color: #526779; }
+  .foot { margin-top: 3mm; border-top: 1pt solid #c9dcea; padding-top: 2mm; font-size: 7.6pt; color: #526779; }
   table.steps { width: 100%; border-collapse: collapse; margin-top: 1mm; }
-  table.steps td { border: 1pt solid #c9dcea; padding: 2mm 3mm; font-size: 8.8pt; vertical-align: top; line-height: 1.32; }
+  table.steps td { border: 1pt solid #c9dcea; padding: 1.8mm 3mm; font-size: 8.6pt; vertical-align: top; line-height: 1.3; }
   table.steps td.n { width: 8mm; background: #12577b; color: #fff; font-weight: bold; text-align: center; font-size: 11pt; }
-  .qr-note { font-size: 8.5pt; color: #526779; }
-  .grid2 { display: flex; flex-wrap: wrap; gap: 2.6mm; }
-  .grid2 .card { flex: 1 1 44%; margin-bottom: 0; font-size: 8.6pt; line-height: 1.3; }
-  .pagebreak-note { display: none; }
+  .grid2 { display: flex; flex-wrap: wrap; gap: 2.4mm; }
+  .grid2 .card { flex: 1 1 44%; margin-bottom: 0; font-size: 8.4pt; line-height: 1.28; }
   @media print {
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .page { box-shadow: none; }
@@ -55,70 +53,72 @@
 <!-- ================= RECTO ================= -->
 <div class="page">
   <div class="band">
-    <span class="ver">v4.3.31</span>
+    <span class="ver">v5.4.2</span>
     <h1>Assist’RH</h1>
-    <div class="tag">Prépare ton entretien annuel (EA / EP / EAP) à partir de <b>tes propres documents</b> — CV, entretiens, fiche C01, PIF, CERNE, historique RPC… Analyse assistée par Google Gemini, rapports structurés, fiche A4 et exports.</div>
+    <div class="tag">Prépare ton entretien annuel (EA / EP / EAP) et toute ta carrière (« vision 360° ») à partir de <b>tes propres documents</b> : CV, entretiens, fiche C01, PIF, CERNE, historique RPC, annonces… Analyses assistées par <b>Google Gemini</b> sur ton action explicite ; <b>stockage local</b> pour tout le reste.</div>
   </div>
 
-  <h2><span class="num">1</span>Ouvrir l'application — 10 secondes</h2>
-  <p>Un seul fichier HTML : <b>double-clique sur <code>AssistRH-v5_4_2.html</code></b> (il s'ouvre dans ton navigateur). Aucun serveur, aucune installation, fonctionne hors ligne pour la lecture des documents. L'application s'ouvre sur l'onglet <b>🏠 Accueil</b> (puis <b>📁 Dossier</b>, <b>▶ Préparer mon entretien</b>, <b>🚀 Ma carrière</b>, <b>⚙ Réglages</b>).</p>
-
+  <h2><span class="num">1</span>Ouvrir l’application — 10 secondes</h2>
+  <p>Un seul fichier HTML : <b>double-clique sur <code>AssistRH-v5_4_2.html</code></b> — il s’ouvre dans ton navigateur. Aucun serveur, aucune installation. Onglets : <b>🏠 Accueil</b> (vue 360°, échéances, passeport carrière PDF) · <b>📁 Dossier</b> (tes documents) · <b>▶ Préparer mon entretien</b> (analyses) · <b>🚀 Ma carrière</b> (CV, lettre, boîte à outils, simulation) · <b>⚙ Réglages</b> (clé API, outils, coffre, FAQ).</p>
 
   <h2><span class="num">2</span>Ta clé API Gemini (gratuite) — une fois</h2>
-  <p>Crée une clé gratuite sur <code>aistudio.google.com/apikey</code> (compte Google), puis colle-la dans <b>Réglages → « Clé API Gemini »</b>. La bannière « clé absente » disparaît immédiatement. Coche <b>« Mémoriser la clé dans ce navigateur »</b> pour la conserver d'une session à l'autre (elle reste sur cet appareil uniquement). Tu peux ajouter plusieurs clés (« Clés supplémentaires ») : elles tournent automatiquement en cas de quota atteint.</p>
+  <p>Crée une clé gratuite sur <code>aistudio.google.com/apikey</code> (compte Google), puis colle-la dans <b>⚙ Réglages → « Clé API Gemini »</b>. Par défaut la clé reste en <b>session</b> (effacée à la fermeture) ; coche <b>« Mémoriser la clé dans ce navigateur »</b> pour la garder sur cet appareil. Ajoute plusieurs clés (« Clés supplémentaires ») : <b>rotation automatique</b> si l’une atteint son quota. La bannière « clé absente » disparaît dès la saisie.</p>
 
-  <h2><span class="num">3</span>Déposer tes documents — tous d'un coup</h2>
+  <h2><span class="num">3</span>Déposer tes documents — tous d’un coup</h2>
   <table class="steps">
-    <tr><td class="n">→</td><td><b>Glisse tous tes fichiers en une fois</b> dans la zone pointillée (ou clique pour choisir dans l'explorateur). Formats lus : <code>.pdf</code> <code>.docx</code> <code>.xlsx</code> <code>.txt</code> <code>.csv</code> <code>.md</code>.</td></tr>
-    <tr><td class="n">→</td><td>PDF scanné → <b>OCR automatique</b> (progression page par page, résultat mis en cache). PDF protégé par mot de passe → renseigne-le une fois dans <b>Réglages → « Mot de passe des PDF protégés »</b>.</td></tr>
-    <tr><td class="n">→</td><td>Vérifie le statut : <code>36/36 importé(s)</code>. Si des fichiers échouent : <code>⚠ N non lu(s)</code> → <b>liste dépliable sous la zone de dépôt</b> avec la raison de chaque échec.</td></tr>
-    <tr><td class="n">→</td><td>Chaque document a un <b>type et une année</b> détectés automatiquement — clique sur le type (ou le nom) pour corriger, ou définir un <b>alias de citation</b> (ex. « CERNE 2024 »). Filtre par années possible.</td></tr>
+    <tr><td class="n">→</td><td><b>Glisse tous tes fichiers en une fois</b> dans la zone pointillée de l’onglet 📁 Dossier. Formats lus : <code>.pdf</code> <code>.docx</code> <code>.xlsx</code> <code>.txt</code> <code>.csv</code> <code>.md</code>.</td></tr>
+    <tr><td class="n">→</td><td>PDF scanné → <b>OCR automatique</b> (progression page par page, résultat en cache). PDF protégé → mot de passe une fois dans <b>⚙ Réglages → « Mot de passe des PDF protégés »</b>.</td></tr>
+    <tr><td class="n">→</td><td>Vérifie le statut : <code>10/10 importé(s)</code>. En cas d’échec : liste <code>⚠ N non lu(s)</code> dépliable sous la zone, avec la raison de chacun.</td></tr>
+    <tr><td class="n">→</td><td>Chaque pièce a un <b>type et une année</b> détectés automatiquement (EA, EP, C01, CV, PIF, CERNE, RPC…) — corrige en cliquant, ou définis un <b>alias de citation</b>. Filtre par années possible. Les pièces sont enregistrées localement (IndexedDB) : <b>✕ Fermer le dossier</b> (session suivante, sans restauration auto) ou <b>🗑 Effacer de cet appareil</b> (suppression confirmée, « Dossier vidé »).</td></tr>
   </table>
 
-  <h2><span class="num">4</span>Lancer l'analyse</h2>
-  <p>Onglet <b>Analyser</b> : choisis la perspective (<b>Salarié</b> ou <b>Manager</b>) puis lance chapitre par chapitre, ou <b>« Lancer tout »</b> (bouton ■ pour arrêter). Onglet <b>Résultats</b> : <b>fiche A4</b> (« Proposer la fiche avec Gemini »), rapports complets, <b>exports PDF / Word</b>, <b>simulation d'entretien</b> (mode jury + évaluation), <b>lecture vocale</b> du rapport (100 % locale). L'<b>historique</b> conserve tes analyses localement.</p>
+  <h2><span class="num">4</span>Lancer l’analyse</h2>
+  <p>Onglet <b>▶ Préparer mon entretien</b> : choisis la perspective (<b>👤 Salarié</b> / <b>👥 Manager</b>), puis <b>« ▶ Tout analyser »</b> (■ pour arrêter, « ↻ Reprendre » ne rejoue que ce qui manque) — ou chapitre par chapitre. Dès les pièces prêtes : <b>📄 « Générer la fiche A4 avec Gemini »</b> (au clic explicite uniquement), sourcée, éditable, exportable seule. La palette <b>Ctrl+K</b> donne toutes les commandes. Le panneau <b>⏱ Mesures</b> affiche les chronos locaux de chaque exécution (import, indexation, rédaction, attente quota, total, statut).</p>
 
-  <div class="ok"><b>100 % local par défaut.</b> Tes documents et ta clé restent dans le navigateur (stockage local). Seules les analyses sont envoyées à Gemini, avec ta clé, pour les produire. Avant de prêter ou partager l'appareil : décoche « Mémoriser » dans Réglages.</div>
+  <div class="ok"><b>Stockage local, Gemini sur action explicite.</b> Documents, clé, brouillons, historique et quotas restent dans le navigateur de cet appareil (rien n’est envoyé à Gemini sans un clic). « 🗑 Effacer de cet appareil » supprime le dossier de l’appareil (confirmé) ; le <b>coffre chiffré</b> (⚙ Réglages → Outils) permet de transférer un dossier vers un autre poste ; le <b>mode discret</b> (poste partagé) n’écrit rien du tout. Avant toute analyse de données professionnelles avec une IA externe, recueille l’<b>autorisation écrite de ton employeur</b> (journal des consentements dans l’app).</div>
 
-  <div class="foot">Assist’RH v5.0.0 · fichier unique, sans serveur · dépôt privé : github.com/FFF3347/EAP · page suivante : astuces, quotas et dépannage →</div>
+  <div class="foot">Assist’RH v5.4.2 · fichier unique, sans serveur · dépôt privé : github.com/FFF3347/EAP · page suivante : fonctionnalités, astuces, quotas et dépannage →</div>
 </div>
 
 <!-- ================= VERSO ================= -->
 <div class="page">
   <div class="band">
-    <h1>Astuces, quotas &amp; dépannage</h1>
-    <div class="tag">Assist’RH côté pratique — ce qui marche, ce qui coince, et comment reprendre.</div>
+    <h1>Fonctionnalités, astuces &amp; dépannage</h1>
+    <div class="tag">Assist’RH côté pratique — ce que l’outil fait, ce qui coince, comment reprendre.</div>
   </div>
 
-  <h2>Quota Gemini atteint ou erreurs 503 / 429 ?</h2>
-  <ul>
-    <li>Le mode <b>Auto</b> (coché par défaut) relaie automatiquement sur un autre modèle en cas de surcharge — laisse-le activé.</li>
-    <li>Plusieurs clés dans « Clés supplémentaires » = <b>rotation automatique</b> ; une clé invalide est écartée 10 min.</li>
-    <li>Le <b>tableau de bord quota</b> (Réglages) compte tes appels du jour, les req/min, les tokens estimés et l'historique 7 jours — 100 % local.</li>
-    <li>Les 503 le soir (≈ 19–20 h) viennent de la <b>surcharge des serveurs Google</b>, pas de ton quota : attends un peu, ou programme le lot à heure fixe, puis <b>« Reprendre les analyses interrompues »</b> (les lots faits sont réutilisés).</li>
-    <li>Pour aller plus vite : filtre les années, indexe une seule fois (cache), analyse chapitre par chapitre plutôt que « Lancer tout ».</li>
-  </ul>
-
-  <h2>Avant l'entretien</h2>
+  <h2>Ce que produit l’analyse</h2>
   <div class="grid2">
-    <div class="card"><b class="t">Fiche A4</b><br>Générée par Gemini à partir du dossier, relis et ajuste chaque ligne avant usage. Citations traçables : chaque fait est relié à un repère <code>[type année · l. n]</code> → « Passages cités » en fin de rapport.</div>
-    <div class="card"><b class="t">Synthèse exécutive</b><br>1ʳᵉ page du rapport : GF/NR (fiche C01), années sans EA/EP, et la ligne « à compléter » (poste, projet, 3 actions avec responsable + échéance).</div>
-    <div class="card"><b class="t">Simulation d'entretien</b><br>Mode jury : 5 questions posées par Gemini, réponses évaluées sur une grille (clarté / preuves / pertinence / honnêteté), progression enregistrée entre simulations.</div>
-    <div class="card"><b class="t">Lecture vocale</b><br>Bouton 🔊 « Lire le dernier rapport » — synthèse vocale du navigateur, aucune donnée envoyée.</div>
+    <div class="card"><b class="t">📄 Fiche A4 en premier</b><br>Générée au clic, sourcée, éditable, exportable seule — sans lancer « Tout analyser ».</div>
+    <div class="card"><b class="t">📑 Rapports structurés</b><br>Chapitres dédiés (bilans datés, objectifs vs résultats, demandes, axes de progrès, management, trajectoire, prochain EAP). Chaque fait est cité <code>[D1:L12]</code> et traçable dans les « Passages cités » ; les contradictions entre pièces sont signalées <b>« À VÉRIFIER »</b>, jamais arbitrées sans preuve.</div>
+    <div class="card"><b class="t">↻ Reprise fiable</b><br>« Reprendre » rejoue uniquement les chapitres manquants ; après rechargement, les chapitres validés sont conservés (historique local).</div>
+    <div class="card"><b class="t">⚡ Cache + mesures</b><br>Le relevé factuel est mis en cache : une relance ne réindexe pas (0 appel d’indexation). Panneau « ⏱ Mesures » : statut par exécution (terminé / partiel / annulé / échoué), attente entre actions en ms, total clic→résultat.</div>
+    <div class="card"><b class="t">🏠 Vision 360°</b><br>Accueil : échéances (avec notifications navigateur optionnelles), passeport carrière PDF, frise documentaire, flux temporel « Trajectoire » (Temporal Nexus : pistes sourcées proposées par Gemini).</div>
+    <div class="card"><b class="t">🚀 Mobilité &amp; vitrine</b><br>CV et lettre de motivation générés depuis une annonce collée, boîte à 11 outils (écart de poste, simulation d’entretien mode jury avec grille, négociation, pitch, bilan GPEC auto-évaluation, comparateur multi-annonces, e-mail RH…), progression GF/NR.</div>
+    <div class="card"><b class="t">📤 Exports &amp; confort</b><br>Rapport en PDF ou Word (avec inventaire des sources), lecture vocale 100 % locale (TTS), palette Ctrl+K, raccourcis clavier, démo 100 % fictive intégrée, brouillon hors-ligne.</div>
+    <div class="card"><b class="t">🔒 Confidentialité</b><br>Anonymisation des extraits envoyés à Gemini, coffre chiffré AES-GCM (les clés n’y sont jamais), mode discret, « Effacer de cet appareil », consentement employeur journalisé.</div>
   </div>
+
+  <h2>Quota Gemini atteint, erreurs 429 / 503 ?</h2>
+  <ul>
+    <li>Plusieurs clés = <b>rotation automatique</b> ; le <b>tableau de bord quota</b> (⚙ Réglages) suit appels/jour, req/min, tokens estimés, historique 7 jours — 100 % local.</li>
+    <li>Les 503 le soir (≈ 19–20 h) viennent de la <b>surcharge des serveurs Google</b>, pas de ton quota : la <b>pause anti-quota s’adapte</b> toute seule ; programme le lot à heure fixe, puis « ↻ Reprendre ».</li>
+    <li>Pour aller plus vite : filtre les années, laisse le cache travailler (relance = 0 appel d’indexation), chapitre par chapitre plutôt que « Tout analyser ».</li>
+  </ul>
 
   <h2>Check-list « ça ne marche pas »</h2>
   <table class="steps">
-    <tr><td class="n">✓</td><td><b>« Clé API absente »</b> → colle la clé dans Réglages (la bannière disparaît aussitôt) ; coche « Mémoriser » pour la garder. Le tag en haut doit afficher <b>v4.3.31</b> (sinon vieille copie).</td></tr>
-    <tr><td class="n">✓</td><td><b>Un fichier n'apparaît pas</b> → statut sous la zone de dépôt (<code>X/Y importé(s)</code>) + liste <code>⚠ non lu(s)</code> dépliable : mot de passe PDF (Réglages), OCR indisponible (connexion), ou délai 180 s dépassé.</td></tr>
-    <tr><td class="n">✓</td><td><b>PDF illisible</b> → .docx lus proprement ; PDF scanné → laisser l'OCR finir page par page ; re-déposer si interrompu.</td></tr>
-    <tr><td class="n">✓</td><td><b>Rapport partiel</b> → onglet Analyser : « Reprendre les analyses interrompues » rejoue ce qui manque.</td></tr>
-    <tr><td class="n">✓</td><td><b>Fiche A4 en erreur</b> → Regénère (« Proposer la fiche avec Gemini ») ; vérifie qu'une clé valide est renseignée.</td></tr>
+    <tr><td class="n">✓</td><td><b>« Clé API absente »</b> → colle la clé dans ⚙ Réglages (bannière qui disparaît aussitôt) ; le tag de version en haut de l’app doit afficher <b>v5.4.2</b> (sinon vieille copie du fichier).</td></tr>
+    <tr><td class="n">✓</td><td><b>Un fichier n’apparaît pas</b> → statut sous la zone de dépôt (<code>X/Y importé(s)</code>) + liste <code>⚠ non lu(s)</code> dépliable : mot de passe PDF (⚙ Réglages), OCR indisponible (connexion requise), ou délai dépassé.</td></tr>
+    <tr><td class="n">✓</td><td><b>PDF scanné illisible</b> → laisse l’OCR finir page par page ; re-dépôt possible (le cache OCR évite de relire).</td></tr>
+    <tr><td class="n">✓</td><td><b>Rapport partiel / interrompu</b> → « ↻ Reprendre les analyses interrompues » (les chapitres faits sont conservés, même après rechargement).</td></tr>
+    <tr><td class="n">✓</td><td><b>Repartir à zéro sur ce poste</b> → 📁 Dossier : <b>✕ Fermer le dossier</b> (garde une copie sur l’appareil, reprise explicite « ▶ Reprendre ») ou <b>🗑 Effacer de cet appareil</b> (suppression confirmée de tout le dossier : pièces, relevés, brouillon, historique). En cas de doute : « Effacement incomplet » s’affiche si une étape échoue.</td></tr>
+    <tr><td class="n">✓</td><td><b>Changer de poste</b> → ⚙ Réglages → Outils → <b>coffre chiffré</b> (export chiffré, jamais les clés) ; sur le nouveau poste, double-clic sur le fichier et importe le coffre.</td></tr>
   </table>
 
-  <div class="warn"><b>Confidentialité.</b> Documents, clé, quotas, historique restent dans le navigateur de cet appareil (localStorage seulement si « Mémoriser » est coché). Les analyses partent vers Gemini uniquement quand tu les lances. Avant de partager le poste : décoche « Mémoriser » et vide l'historique (« Effacer »).</div>
+  <div class="warn"><b>Confidentialité &amp; cadre pro.</b> « Stockage local, Gemini sur action explicite » : documents, clé, brouillons, historique restent sur cet appareil ; seules les analyses partent vers Gemini quand tu les lances (extraits anonymisés). Sur un poste professionnel, l’usage d’une IA externe sur des données RH nécessite l’<b>autorisation écrite de l’employeur</b> (RSSI/DPO) — consignée dans le journal des consentements de l’app. Avant de partager le poste : <b>🗑 Effacer de cet appareil</b> ou décoche « Mémoriser ».</div>
 
-  <div class="foot">Besoin d'aide ou d'une évolution ? → dépôt privé <code>github.com/FFF3347/EAP</code> (README : fonctionnement file:// vs localhost, changelog des versions, CI). Retours et captures d'écran appréciés. — Assist’RH v5.0.0 · recto-verso A4 · imprimer en « A4, marges par défaut, recto-verso ».</div>
+  <div class="foot">Besoin d’aide ou d’une évolution ? → dépôt privé <code>github.com/FFF3347/EAP</code> (README : file:// vs localhost, changelog, CI). — Assist’RH v5.4.2 · recto-verso A4 · imprimer en « A4, marges par défaut, recto-verso » (le PDF du dépôt se régénère en imprimant ce HTML).</div>
 </div>
 
 </body>
