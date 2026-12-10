@@ -436,7 +436,7 @@ body:not(.adv-on520) .adv520{display:none!important}
     <button id="addtext" style="margin-top:6px">Ajouter le texte</button>
     <p class="note" id="dstat"></p><details id="dstat-errors" hidden style="margin-top:4px"><summary id="dstat-errors-summary"></summary><ul id="dstat-errors-list" style="margin:6px 0 0;padding-left:18px;font-size:12px"></ul></details><div id="docdashboard" aria-live="polite">Aucun document chargé.</div>
     <ul class="docs" id="docs"></ul>
-    <div class="row" style="margin-top:6px;align-items:center"><button id="docs-clear435" type="button" title="Efface le dossier en mémoire ET la copie automatique IndexedDB">🗑️ Vider le dossier</button><span class="note">Les documents importés sont conservés automatiquement (IndexedDB) et restaurés à l’ouverture.</span></div>
+    <div class="row" style="margin-top:6px;align-items:center;flex-wrap:wrap;gap:6px"><button id="docs-close435" type="button" title="Ferme le dossier pour cette session ; la copie reste sur cet appareil (reprise explicite à l’ouverture)">✕ Fermer le dossier</button><button id="docs-clear435" type="button" title="Efface le dossier de CET appareil : mémoire + IndexedDB (documents, relevés, snapshots, cache OCR) + brouillon de fiche + historique du dossier">🗑 Effacer de cet appareil</button><button id="docs-restore435" type="button" hidden>▶ Reprendre le dossier enregistré sur cet appareil</button><span class="note">Les documents importés sont conservés automatiquement (IndexedDB) et restaurés à l’ouverture — sauf après « Fermer le dossier ».</span></div>
     <details id="expected-docs438" class="adv520" style="margin-top:8px"><summary>📋 Pièces attendues pour l’EAP <span class="note" id="expected-count438"></span></summary><ul id="expected-list438" style="list-style:none;padding-left:0;margin:6px 0;font-size:13px"></ul><p class="note">Les types détectés automatiquement sont cochés tout seuls ; coche à la main ce que tu as en papier. Glisse tes fichiers ici, ou bouton <b>📁 Dossier…</b> en haut pour tout importer d’un coup.</p></details>
     <section id="sec-fiche531">
       <h2>📄 Fiche A4 (résultat utile en premier)</h2>
@@ -620,7 +620,7 @@ body:not(.adv-on520) .adv520{display:none!important}
       <summary>❓ Aide &amp; dépannage (FAQ cherchable)</summary>
       <input id="faq-search" placeholder="Rechercher dans la FAQ… (ex. 503, mot de passe, CORS, quota)" aria-label="Rechercher dans la FAQ">
       <div id="faq-list">
-        <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour repartir à zéro : bouton <b>« 🗑️ Vider le dossier »</b> (onglet Dossier). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
+        <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour fermer sans supprimer : <b>✕ Fermer le dossier</b> ; pour repartir à zéro sur cet appareil : <b>🗑 Effacer de cet appareil</b> (onglet Dossier, confirmation puis « Dossier vidé »). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
         <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
         <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
         <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : mot de passe PDF manquant (champ Réglages), OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
@@ -6162,7 +6162,8 @@ const CMDS432=[
  {label:'🗑 Effacer l’historique',hint:'',run:()=>$('clear').click()},
  {label:'🔎 Diagnostiquer (rapport copiable)',hint:'réseau/stockage',run:()=>runDiagnose435()},
  {label:'📁 Importer un dossier entier (récap avant import)',hint:'',run:()=>$('quickfolder').click()},
- {label:'🗑️ Vider le dossier restauré (IndexedDB)',hint:'',run:()=>clearDocs435()},
+ {label:'✕ Fermer le dossier (session, copie conservée)',hint:'',run:()=>closeDossier435()},
+ {label:'🗑 Effacer le dossier de cet appareil (confirmé)',hint:'',run:()=>{clearDocs435().catch(()=>{});}},
  {label:'🔐 Exporter le coffre chiffré (AES-GCM, sans les clés)',hint:'',run:()=>vaultExport435()},
  {label:'🔓 Importer un coffre chiffré',hint:'',run:()=>$('vault-file435').click()},
  {label:'📄 Brouillon hors-ligne (cache local, sans IA)',hint:'',run:()=>{const m=addMsg('assistant',offlineReport435());m.dataset.dossier=dossierSignature();m.dataset.perspective=currentRole;}},
@@ -6280,19 +6281,47 @@ function idbDelDoc435(id){return openIndexDB().then(db=>new Promise((res,rej)=>{
 function idbClearDocs435(){return openIndexDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction('docs','readwrite');tx.objectStore('docs').clear();tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)};}));}
 function docRecord435(d){const r={id:d.id,name:d.name,type:d.type,year:d.year,alias:d.alias||'',text:d.text||'',short:!!d.short,unsure:!!d.unsure};try{if(d.pdfFile)r.pdfFile=d.pdfFile;}catch(e){}return r;}
 async function saveDocToIdb435(d){try{await idbPutDoc435(docRecord435(d));}catch(e){try{const r=docRecord435(d);delete r.pdfFile;await idbPutDoc435(r);}catch(e2){}}}
+const DOSSIER_FERME_KEY='assitrh_dossier_ferme541';
+function idbClearStore435(store,name){return openIndexDB(name).then(db=>new Promise((res,rej)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).clear();tx.oncomplete=()=>{db.close();res()};tx.onerror=()=>{db.close();rej(tx.error)};}));}
 async function restoreDocs435(){
  try{
   const all=await idbGetAll435();
   if(!all||!all.length)return;
+  if(readLocal410(DOSSIER_FERME_KEY,0)){const b=$('docs-restore435');if(b)b.hidden=false;return;} // v5.4.1 : dossier « fermé » -> PAS de restauration auto, reprise explicite
   let n=0;
   for(const r of all){if(!docs.some(d=>String(d.id)===String(r.id))){docs.push(r);n++;}}
-  if(n){refresh();toast432(n+' document(s) restaur\u00e9(s) depuis cet appareil (IndexedDB) \u2014 \u00ab Vider le dossier \u00bb pour repartir \u00e0 z\u00e9ro.');}
+  if(n){refresh();toast432(n+' document(s) restauré(s) depuis cet appareil (IndexedDB).');}
  }catch(e){}
 }
-function clearDocs435(){
- if(!window.confirm('Vider le dossier charg\u00e9 (m\u00e9moire + copie automatique IndexedDB) ?'))return;
- docs=[];docIndex.clear();idbClearDocs435().catch(()=>{});refresh();
- toast432('Dossier vid\u00e9 (m\u00e9moire + IndexedDB).');
+function closeDossier435(){ // v5.4.1 « Fermer le dossier » : session fermée, copie appareil conservée
+ if(!docs.length){toast432('Aucun dossier ouvert.','err');return;}
+ writeLocal410(DOSSIER_FERME_KEY,1);
+ docs=[];docIndex.clear();evidenceDeferred431.clear();chapterGaps430.clear();window.resetSummarySession435?.();refresh();
+ const b=$('docs-restore435');if(b)b.hidden=false;
+ toast432('Dossier fermé pour cette session — la copie reste sur cet appareil (« ▶ Reprendre » à l’ouverture, « 🗑 Effacer de cet appareil » pour la supprimer).');
+}
+async function restoreDossier435(){ // v5.4.1 « Reprendre » explicite
+ writeLocal410(DOSSIER_FERME_KEY,0);
+ const b=$('docs-restore435');if(b)b.hidden=true;
+ await restoreDocs435();
+}
+async function clearDocs435(){ // v5.4.1 « Effacer de cet appareil » : toast « Dossier vidé » APRÈS suppression confirmée
+ const sig=batchSignature(),dos=dossierSignature();
+ if(!window.confirm('Effacer le dossier de CET APPAREIL ? Documents, relevés, snapshots, cache OCR, brouillon de fiche A4, rapports et lots de ce dossier seront supprimés (mémoire + IndexedDB + stockage local).'))return;
+ writeLocal410(DOSSIER_FERME_KEY,0);
+ const b=$('docs-restore435');if(b)b.hidden=true;
+ docs=[];docIndex.clear();evidenceDeferred431.clear();chapterGaps430.clear();
+ try{
+  await idbClearDocs435();
+  await idbClearStore435('records').catch(()=>{});
+  await idbClearStore435('snapshots').catch(()=>{});
+  await idbClearStore435('records',OCR_DB).catch(()=>{});
+  for(const role of ['employee','manager'])try{localStorage.removeItem(BATCH_KEY+'-'+role);}catch(e){}
+  try{const dr=readLocal410('moulinette-eap-v410-drafts',{});delete dr[sig];writeLocal410('moulinette-eap-v410-drafts',dr);}catch(e){}
+  try{historySave(historyGet().filter(it=>!String(it.signature||'').includes(dos)));}catch(e){}
+  window.resetSummarySession435?.();refresh();
+  toast432('Dossier vidé — suppression confirmée sur cet appareil.');
+ }catch(e){toast432('Effacement incomplet : '+e.message,'err');}
 }
 /* ---------- #19 : panneau Diagnostiquer ---------- */
 function fmtSize435(n){n=+n||0;if(n>1e9)return (n/1e9).toFixed(1)+' Go';if(n>1e6)return (n/1e6).toFixed(1)+' Mo';if(n>1e3)return Math.round(n/1e3)+' Ko';return n+' o';}
@@ -6429,7 +6458,9 @@ try{$('diagnose435').addEventListener('click',()=>{runDiagnose435().catch(e=>toa
 try{$('vault-export435').addEventListener('click',()=>{vaultExport435().catch(e=>toast432('Export impossible : '+e.message,'err'));});}catch(e){}
 try{$('vault-import435').addEventListener('click',()=>$('vault-file435').click());}catch(e){}
 try{$('vault-file435').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)vaultImport435(f).catch(err=>toast432('Import impossible : '+err.message,'err'));});}catch(e){}
-try{$('docs-clear435').addEventListener('click',clearDocs435);}catch(e){}
+try{$('docs-clear435').addEventListener('click',()=>{clearDocs435().catch(()=>{});});}catch(e){}
+try{$('docs-close435').addEventListener('click',closeDossier435);}catch(e){}
+try{$('docs-restore435').addEventListener('click',()=>{restoreDossier435().catch(()=>{});});}catch(e){}
 try{$('quickfolder').addEventListener('click',()=>$('dfolder').click());}catch(e){}
 try{$('dfolder').addEventListener('change',e=>{const files=[...e.target.files];e.target.value='';if(files.length)recapFolder435(files);});}catch(e){}
 restoreDocs435();
