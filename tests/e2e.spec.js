@@ -1251,7 +1251,8 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   // ---------- phase 5 : stockage rétabli (page rechargée sans panne), nouvelle tentative SANS rouvrir -> succès ----------
   await page.reload();
   await expect(page.locator('#docs li')).toHaveCount(0);
-  await expect(page.locator('#docs-restore435')).toBeVisible(); // toujours « fermé », pas rouvert
+  fl = await flagInfo();
+  expect(fl.sig).toBe(dosA); // toujours « fermé », pas rouvert : l'identifiant du dossier est conservé (bouton « Reprendre » caché car plus de copie IDB)
   await page.locator('.tabs [data-tab="dossier"]').click();
   await page.locator('#docs-clear435').click();
   await expect(page.locator('#toasts432')).toContainText('Dossier vid');
