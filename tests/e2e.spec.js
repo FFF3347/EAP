@@ -1181,7 +1181,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
     };
     window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
   });
-  const flagInfo = () => page.evaluate(k => { const raw = localStorage.getItem(k); try { const p = JSON.parse(raw); return { raw, sig: Array.isArray(p) ? p[1] : null }; } catch (e) { return { raw, sig: null }; } }, FERME_KEY);
+  const flagInfo = () => page.evaluate(k => { const raw = localStorage.getItem(k); let p = null; try { p = JSON.parse(raw); } catch (e) {} if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) {} } return { raw, sig: Array.isArray(p) ? p[1] : null }; }, FERME_KEY);
   const draftsHave = dos => page.evaluate(d => { try { const dr = JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}'); return Object.keys(dr).some(k => { try { return JSON.parse(k)[1] === d; } catch (e) { return k.includes(d); } }); } catch (e) { return false; } }, dos);
   const histHave = dos => page.evaluate(d => { try { return JSON.parse(localStorage.getItem('moulinette-eap-v400-reports') || '[]').some(it => { try { return JSON.parse(it.signature || '')[1] === d; } catch (e) { return String(it.signature || '').includes(d); } }); } catch (e) { return false; } }, dos);
   const failKey = key => page.evaluate(k => { if (!window.__origSetItem) window.__origSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function (kk, v) { if (kk === k) throw new Error('quota simulé sur ' + kk); return window.__origSetItem.call(this, kk, v); }; }, key);
