@@ -37,7 +37,7 @@ async function waitIdle551(page, minRuns) {
 // Mesures ergonomiques v5.5.1 — version-agnostique : tourne aussi sur v5.5.0 (PR #57) pour le comparatif avant/après.
 // Compte les clics réels de chaque parcours (depuis l'accueil) et mesure le temps de navigation entre écrans.
 test('mesures : clics par parcours + temps de navigation entre écrans', async ({ page }) => {
-  test.setTimeout(300000);
+  test.setTimeout(150000);
   page.on('dialog', d => d.accept());
   await page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
@@ -122,11 +122,15 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
 
   // --- 6) exporter un rapport (palette Ctrl+K, depuis n'importe où) ---
   clicks = 0;
+  console.log('MESURE551 j6 start');
   await page.keyboard.press('Control+k'); clicks++;
   await page.locator('#cmdk-input432').fill('exporter');
+  console.log('MESURE551 j6 palette ouverte, items=', await page.locator('#cmdk-list432 .cmdk-item').count());
   await page.locator('#cmdk-list432 .cmdk-item', { hasText: 'Word' }).first().click(); clicks++; // export Word = téléchargement, non bloquant en headless
+  console.log('MESURE551 j6 item cliqué');
   await page.keyboard.press('Escape');
   J.exporter_rapport = clicks;
+  console.log('MESURE551 j6 ok clicks=', clicks);
 
   // --- 7) outils de mobilité / accompagnement (depuis l'accueil) ---
   await goAccueil(); clicks = 0;
@@ -137,6 +141,7 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
   } else await click(page.locator('.tabs [data-tab="evopro"]'));
   await expect(page.locator('.tabpane[data-tabpane="evopro"]')).toBeVisible();
   J.outils_mobilite = clicks;
+  console.log('MESURE551 j7 ok clicks=', clicks);
 
   // --- temps de navigation entre les 5 écrans (mesure in-page, 2 rAF après switchTab) ---
   const times = {};
