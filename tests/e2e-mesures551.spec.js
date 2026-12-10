@@ -55,6 +55,7 @@ test('mesures : clics par parcours + temps de navigation entre écrans', async (
     };
     window.routeGemini = async () => { window.__calls++; await sleep(100); return { result: { text: '[]', fin: 'STOP' } }; };
   });
+  await page.evaluate(() => { if (window.setMode551) window.setMode551('approfondi'); }); // v5.5.2+ : 7 chapitres -> l'arrêt à 500 ms tombe en cours de lot (déterministe) ; no-op sur v5.5.0/5.5.1
   const ver = await page.evaluate(() => (typeof APP_VERSION !== 'undefined' ? APP_VERSION : '?'));
   const J = {};
   let clicks = 0;

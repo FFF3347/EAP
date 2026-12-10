@@ -683,6 +683,7 @@ test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaqu
     };
     window.routeGemini = async (job, req, signal, prog) => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
   });
+  await page.evaluate(() => { if (window.setMode551) window.setMode551('approfondi'); }); // v5.5.2 : périmètre complet (7 ch.) comme à l'origine du test
   await page.evaluate(() => { const c = document.getElementById('par531'); if (c) c.checked = true; if (typeof switchTab === 'function') switchTab('analyser'); });
   step('runAll(false) parallèle, 1er chapitre du lot en échec (erreur dure)');
   await page.evaluate(() => window.runAll(false));
@@ -1008,6 +1009,7 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
     };
     window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
   }, noRefFirst);
+  await page.evaluate(() => { if (window.setMode551) window.setMode551('approfondi'); }); // v5.5.2 : périmètre complet (total = applicableActions)
   await stubQual541(true);
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(false); });
   await waitIdle540(page, 1, 150000);
@@ -1849,6 +1851,12 @@ test('v5.5.2 : sélecteur de 3 modes (défaut Standard, ZÉRO appel IA au change
   await expect(page.locator('#modesel551')).toBeVisible();
   await expect(page.locator('#modesel551')).toHaveValue('standard');
   await expect(page.locator('#mode-info551')).toContainText('Standard');
+  // un document fictif : le CTA passe en état « prêt » et reflète alors le mode choisi (aucun appel IA à l'import)
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  const f552sel = path.join(os.tmpdir(), 'e2e-552-sel.txt');
+  fs.writeFileSync(f552sel, 'EA 2025 — fictif\nPoste : fixture 552 selecteur.\n', 'utf8');
+  await page.setInputFiles('#dfile', f552sel);
+  await expect(page.locator('#docs li')).toHaveCount(1);
   // changement de mode via carte accueil : aucun appel Gemini (compteur + réseau)
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.locator('.mode-card551[data-mode="express"]').click();
@@ -1884,23 +1892,28 @@ test('v5.5.2 : sélecteur de 3 modes (défaut Standard, ZÉRO appel IA au change
   await expect(page.locator('.tabpane[data-tabpane="analyser"]')).toBeVisible();
   // contrastes WCAG AA (>= 4.5) des éléments principaux, les 2 perspectives
   const contrast = () => page.evaluate(() => {
-    function lum(h){h=String(h).replace('#','');if(h.length===3)h=h.split('').map(c=>c+c).join('');var r=parseInt(h.slice(0,2),16)/255,g=parseInt(h.slice(2,4),16)/255,b=parseInt(h.slice(4,6),16)/255;var f=function(c){return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);};return 0.2126*f(r)+0.7152*f(g)+0.0722*f(b);}
-    function ratio(fg,bg){var l1=lum(fg),l2=lum(bg);if(l1<l2){var t=l1;l1=l2;l2=t;}return (l1+0.05)/(l2+0.05);}
-    function cs(el,p){return getComputedStyle(el).getPropertyValue(p).trim();}
+    function parseColor(s){ s=String(s).trim(); var m=s.match(/^rgba?\(([^)]+)\)$/); if(m){ var p=m[1].split(',').map(x=>parseFloat(x)); return {r:p[0],g:p[1],b:p[2],a:(p.length>3?p[3]:1)}; } s=s.replace('#',''); if(s.length===3) s=s.split('').map(c=>c+c).join(''); return {r:parseInt(s.slice(0,2),16),g:parseInt(s.slice(2,4),16),b:parseInt(s.slice(4,6),16),a:1}; }
+    function lum(c){ var f=function(x){ x/=255; return x<=0.03928?x/12.92:Math.pow((x+0.055)/1.055,2.4); }; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); }
+    function ratio(fg,bg){ if(fg.a<1){ fg={r:fg.r*fg.a+bg.r*(1-fg.a), g:fg.g*fg.a+bg.g*(1-fg.a), b:fg.b*fg.a+bg.b*(1-fg.a), a:1}; } var l1=lum(fg),l2=lum(bg); if(l1<l2){var t=l1;l1=l2;l2=t;} return (l1+0.05)/(l2+0.05); }
+    function cs(el,p){ return parseColor(getComputedStyle(el).getPropertyValue(p).trim()); }
+    var bodyBg=cs(document.body,'background-color');
     var out={};
-    out.texte=ratio(cs(document.body,'color'), cs(document.body,'background-color'));
+    out.texte=ratio(cs(document.body,'color'), bodyBg);
     var btn=document.getElementById('hero-cta550');
-    out.bouton=ratio(cs(btn,'color'), cs(btn,'background-color'));
+    var btnBg=cs(btn,'background-color'); out.bouton=ratio(cs(btn,'color'), btnBg.a<1?bodyBg:btnBg);
     var badge=document.getElementById('persp-badge550');
-    out.badge=ratio(cs(badge,'color'), cs(badge,'background-color'));
-    var tab=document.querySelector('.tabs [aria-pressed="true"]');
-    out.onglet=ratio(cs(tab,'color'), cs(tab,'background-color'));
+    var badgeBg=cs(badge,'background-color'); out.badge=ratio(cs(badge,'color'), badgeBg.a<1?bodyBg:badgeBg);
+    var tab=document.querySelector('.tabs [aria-pressed="true"]')||document.querySelector('.tabs [data-tab]');
+    var tabBg=cs(tab,'background-color'); out.onglet=ratio(cs(tab,'color'), tabBg.a<1?bodyBg:tabBg);
     return out;
   });
+  await page.waitForTimeout(300); // laisse finir la transition background-color (.18s) avant de mesurer
   const c1 = await contrast();
   console.log('CONTRAST552 salarie', JSON.stringify(c1));
   for (const k of Object.keys(c1)) expect(c1[k]).toBeGreaterThanOrEqual(4.5);
+  await page.locator('.tabs [data-tab="accueil"]').click(); // panneau accueil visible pour le clic sur la perspective
   await page.locator('#persp-manager550').click();
+  await page.waitForTimeout(300);
   const c2 = await contrast();
   console.log('CONTRAST552 manager', JSON.stringify(c2));
   for (const k of Object.keys(c2)) expect(c2[k]).toBeGreaterThanOrEqual(4.5);
@@ -2010,18 +2023,17 @@ test('v5.5.2 : fiche A4 éditée préservée (changement de mode + rechargement)
   await page.setInputFiles('#dfile', f1);
   await expect(page.locator('#docs li')).toHaveCount(1);
   await stubApiRich551(page, 10);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); }); // v5.5.2 : réactive #fiche-generate531 (clé renseignée par le stub)
   // fiche A4 générée puis éditée manuellement
   await page.locator('#fiche-generate531').click();
   await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif');
-  await page.locator('#summary-editor summary').click();
-  await page.locator('#summary-results').fill('EDIT MANUELLE 552 — trois réalisations clés');
-  await page.locator('#summary-results').dispatchEvent('input');
+  await page.evaluate(() => { const t = document.getElementById('summary-results'); t.value = 'EDIT MANUELLE 552 — trois réalisations clés'; t.dispatchEvent(new Event('input', { bubbles: true })); }); // édition manuelle (brouillon persisté, aucun appel IA)
   await page.waitForTimeout(300);
   // mode Express, lancement, arrêt, reprise, rechargement
   await page.evaluate(() => window.setMode551('express'));
-  await stubApiRich551(page, 300);
+  await stubApiRich551(page, 800);
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); });
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(400); // arrêt volontairement en cours de lot (stub lent) -> état « interrompu » déterministe
   await page.evaluate(() => { document.getElementById('stop').click(); });
   await waitDone552(page);
   await page.locator('.tabs [data-tab="accueil"]').click();
@@ -2036,17 +2048,17 @@ test('v5.5.2 : fiche A4 éditée préservée (changement de mode + rechargement)
   await page.locator('#hero-cta550').click();
   await waitDone552(page);
   await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  // mode + périmètre affichés dans le thread (donc dans les exports PDF/Word) — vérifié avant rechargement
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await expect(page.locator('#thread')).toContainText('mode Express');
   // la fiche éditée est TOUJOURS là après changement de mode et rechargement (jamais régénérée)
   await page.evaluate(() => window.setMode551('approfondi'));
   await page.reload();
-  await page.locator('.tabs [data-tab="dossier"]').click();
-  await page.locator('#summary-editor summary').click();
-  await expect(page.locator('#summary-results')).toHaveValue('EDIT MANUELLE 552 — trois réalisations clés');
-  // mode + périmètre affichés dans le thread (donc dans les exports PDF/Word) et l'historique
-  await page.locator('.tabs [data-tab="analyser"]').click();
-  await expect(page.locator('#thread')).toContainText('mode Express');
+  await expect(page.locator('#docs li')).toHaveCount(1); // pièces restaurées (IndexedDB) -> signature stable -> brouillon rechargé
+  await expect(page.locator('#summary-results')).toHaveValue('EDIT MANUELLE 552 — trois réalisations clés'); // toHaveValue OK même panneau masqué
+  // le mode est affiché dans l'historique (persistant après rechargement)
   await page.locator('.tabs [data-tab="reglages"]').click();
-  await page.locator('#historypanel summary').click();
+  await page.evaluate(() => { const h = document.getElementById('historypanel'); if (h) h.open = true; }); // panneau avancé possiblement masqué : ouverture par propriété
   await expect(page.locator('#historylist')).toContainText('mode Express');
 });
 

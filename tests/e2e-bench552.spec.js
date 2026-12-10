@@ -20,12 +20,12 @@ function makePdf(lines) {
   objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
   objs[5] = '<< /Length ' + Buffer.byteLength(content, 'latin1') + ' >>\nstream\n' + content + '\nendstream';
   let pdf = '%PDF-1.4\n';
-  const offs = [];
-  objs.forEach((o, i) => { offs[i + 1] = Buffer.byteLength(pdf, 'latin1'); pdf += (i + 1) + ' 0 obj\n' + o + '\nendobj\n'; });
-  const xref = Buffer.byteLength(pdf, 'latin1');
-  pdf += 'xref\n0 ' + (objs.length + 1) + '\n0000000000 65535 f \n';
-  for (let i = 1; i <= objs.length; i++) pdf += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
-  pdf += 'trailer\n<< /Size ' + (objs.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  const offsets = [0];
+  for (let i = 1; i <= 5; i++) { offsets[i] = Buffer.byteLength(pdf, 'latin1'); pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+  const xrefPos = Buffer.byteLength(pdf, 'latin1');
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  for (let i = 1; i <= 5; i++) pdf += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF';
   return Buffer.from(pdf, 'latin1');
 }
 
@@ -100,7 +100,7 @@ async function runMode552(page, mode) {
   await page.evaluate((m) => { window.setMode551(m); if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); }, mode);
   await waitDone552(page);
   return page.evaluate(() => {
-    const r = window.perfRuns531()[window.perfRuns531().length - 1];
+    const r = window.perfRuns531()[0]; // le plus récent (newRun unshift)
     const b = getBatch();
     return {
       mode: window.MODE551, chapters: r.chapters.length, chapCalls: r.chapters.reduce((a, c) => a + c.calls, 0),
@@ -133,12 +133,16 @@ test('bench552 salarié : Express -> Standard -> Approfondi (montée en profonde
   await stubBench552(page, 15);
   await page.locator('.tabs [data-tab="dossier"]').click();
   await expect(page.locator('#docs li')).toHaveCount(10);
+  out.relanceComplete = await runMode552(page, 'approfondi'); // lot complet : repris tel quel, RIEN n'est régénéré
+  await page.evaluate(() => { if (window.wipeBatch551) window.wipeBatch551(); }); // lot neuf -> mesure de l'indexation seule
   out.relanceCache = await runMode552(page, 'approfondi');
   console.log('BENCH552 ' + JSON.stringify(out));
   expect(out.express.chapters).toBe(2);
   expect(out.standard.chapters).toBe(3);   // incrémental : seulement les 3 manquants
   expect(out.approfondi.chapters).toBe(2); // incrémental : seulement [4,5]
-  expect(out.relanceCache.indexCalls).toBe(0); // 100 % cache
+  expect(out.relanceComplete.chapters).toBe(0);   // lot complet après rechargement : 0 chapitre régénéré
+  expect(out.relanceComplete.chapCalls).toBe(0);
+  expect(out.relanceCache.indexCalls).toBe(0);    // 100 % cache
   expect(out.relanceCache.cacheHit).toBeGreaterThan(0);
 });
 

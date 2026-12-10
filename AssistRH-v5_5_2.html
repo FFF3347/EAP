@@ -3994,9 +3994,10 @@ async function runAll(resume=false) {
  const steps=(window.stepsForMode551?window.stepsForMode551():applicableActions()); // v5.5.2 : périmètre du mode Express/Standard/Approfondi
  evidenceDeferred431.clear();
  const total=steps.length,pause=Math.max(0,Math.min(120,+$('pause').value||0));
- let b=getBatch(); // v5.5.2 : un lot de même signature est TOUJOURS réutilisé (montée en profondeur sans régénération)
+ let b=resume?getBatch():null; // v5.5.2 : en reprise (CTA « Reprendre/Lancer » = runAll(true)) un lot de même signature est TOUJOURS réutilisé -> montée en profondeur sans régénération ; runAll(false) = lot neuf (comportement d'origine)
  const fresh=!b;
  if(!b)b={signature:batchSignature(),completed:[],incomplete:[],total:total,mode:(window.MODE551||'standard')}; // v5.5.1+: total ; v5.5.2: mode
+ b.mode=(window.MODE551||'standard');b.total=total; // v5.5.2 : le lot reflète le mode courant (montée en profondeur)
  if(fresh){
   const dossier=dossierSignature();
   for(const node of $('thread').querySelectorAll('.msg[data-dossier]')){
@@ -4078,7 +4079,7 @@ async function runAll(resume=false) {
  const batchMessage=b.completed.length===total?addMsg('status',`Les ${total} analyses sont terminées pour la perspective ${currentRole==='employee'?'salarié':'manager'}.`):!aborted?addMsg('err',`Analyses interrompues : ${b.completed.length}/${total} terminées. Utilise « Reprendre les analyses interrompues » pour poursuivre sans refaire les analyses achevées.`):null;
  if(batchMessage){batchMessage.dataset.dossier=dossier;batchMessage.dataset.perspective=currentRole;}
  if(!aborted&&b.completed.length===total&&dossier===dossierSignature()){await suggestNexus(true);
-  try{const am=readLocal410('assistrh_ana551',{});const rl=currentRole;const arr=am[rl]||[];const sg=JSON.stringify(dossierSignature());const names=pick().map(x=>x.name);if(!arr.some(e=>e.sig===sg)){arr.push({sig:sg,names:names});am[rl]=arr;writeLocal410('assistrh_ana551',am);}}catch(e){} // v5.5.2 : dossiers analysés (détection « modifié » vs « nouveau »)
+  try{if(!window.nameHash551)window.nameHash551=function(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(36);};const am=readLocal410('assistrh_ana551',{});const rl=currentRole;const arr=am[rl]||[];const sg=JSON.stringify(dossierSignature());const nhs=pick().map(x=>window.nameHash551(x.name));if(!arr.some(e=>e.sig===sg)){arr.push({sig:sg,nh:nhs});am[rl]=arr;writeLocal410('assistrh_ana551',am);}}catch(e){} // v5.5.2 : dossiers analysés (détection « modifié » vs « nouveau »)
   try{addMsg('assistant','— Analyse terminée · mode '+((window.MODE_LABELS551&&window.MODE_LABELS551[window.MODE551])||window.MODE551||'standard')+' · '+b.completed.length+'/'+total+' chapitres · périmètre : perspective '+(currentRole==='employee'?'salarié':'manager')+', dossier courant.');}catch(e){} // v5.5.2 : mode + périmètre affichés (inclus dans exports PDF/Word)
  }
  if(!aborted&&b.completed.length>0){try{nextStepsCard438();}catch(e){}}
@@ -4346,7 +4347,7 @@ $('docsearch').addEventListener('input',docSearch);
 function historyGet(){try{return JSON.parse(localStorage.getItem(V31_HISTORY)||'[]');}catch(e){return [];}}
 function historySave(items){try{localStorage.setItem(V31_HISTORY,JSON.stringify(items.slice(0,40)));return true;}catch(e){console.warn('Historique non enregistré (stockage navigateur saturé)',e);return false;}}
 function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}${item.mode?' · mode '+item.mode:''}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
-function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION,mode:(window.MODE551||'')});historySave(items);historyRender();}
+function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION,mode:((window.MODE_LABELS551&&window.MODE_LABELS551[window.MODE551])||window.MODE551||'')});historySave(items);historyRender();} // v5.5.2 : libellé du mode (Express/Standard/Approfondi)
 function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Assist’RH — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AssistRH_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // V3.7 : export Word/PDF configurables installés ci-dessous.
 // Mise à jour non intrusive : ne modifie pas le texte produit par Gemini.
@@ -4855,7 +4856,7 @@ function summaryValue(value){
  return String(value||'').split('\n').map(line=>line.trim()).filter(Boolean).join('\n');
 }
 function syncSummary(){
- const draft=summaryDrafts.get(summaryKey())||{};
+ const draft=summaryDrafts.get(summaryKey())||readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()]||{}; // v5.5.2 : brouillon rechargé depuis le stockage local après rechargement
  const saved=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];
  $('summary-restore435').hidden=!(pick().length&&Object.values(saved||{}).some(Boolean)&&!Object.values(draft).some(Boolean));
  for(const [id] of summaryFields){const field=$('summary-'+id);if(field)field.value=draft[id]||'';}
@@ -6231,7 +6232,7 @@ function openCmdk432(){
  }
  ov.hidden=false;cmdkOpen432=true;const inp=$('cmdk-input432');inp.value='';renderCmdk432('');setTimeout(()=>inp.focus(),30);
 }
-function closeCmdk432(){const ov=$('cmdk432');if(ov)ov.hidden=true;cmdkOpen432=false;}
+function closeCmdk432(){const ov=$('cmdk432');if(ov)ov.hidden=true;cmdkOpen432=false;try{const a=document.activeElement;if(a&&a.id==='cmdk-input432')a.blur();}catch(e){}}
 function renderCmdk432(q){
  const list=$('cmdk-list432');if(!list)return;
  const needle=q.trim().toLowerCase();
@@ -6357,6 +6358,7 @@ async function clearDocs435(){ // v5.4.1 « Effacer de cet appareil » : toast �
   await idbClearStore435('snapshots').catch(e=>{echecs.push('snapshots : '+(e&&e.message||e));});
   await idbClearStore435('records',OCR_DB).catch(e=>{echecs.push('cache OCR : '+(e&&e.message||e));});
   for(const role of ['employee','manager'])try{localStorage.removeItem(BATCH_KEY+'-'+role);}catch(e){echecs.push('lot : '+(e&&e.message||e));}
+  try{const am=readLocal410('assistrh_ana551',{});const sgA=JSON.stringify(dos);let touched=false;for(const role of ['employee','manager']){if(am[role]&&am[role].length){const keep=am[role].filter(function(e){return e.sig!==sgA;});if(keep.length!==am[role].length){am[role]=keep;touched=true;}}}if(touched&&writeLocal410('assistrh_ana551',am)===false)echecs.push('dossiers analyses : ecriture refusee par le navigateur');}catch(e){echecs.push('dossiers analyses : '+(e&&e.message||e));}
   try{const dr=readLocal410('moulinette-eap-v410-drafts',{});const match=kk=>{let hit=(kk===sig);try{hit=hit||JSON.parse(kk)[1]===dos;}catch(e){hit=hit||kk.includes(dos);}return hit;};for(const k of Object.keys(dr))if(match(k))delete dr[k];if(writeLocal410('moulinette-eap-v410-drafts',dr)===false)echecs.push('brouillons : écriture refusée par le navigateur');const reste=Object.keys(readLocal410('moulinette-eap-v410-drafts',{})).filter(match);if(reste.length)echecs.push('brouillons : '+reste.length+' brouillon(s) encore stocké(s) après écriture');}catch(e){echecs.push('brouillons : '+(e&&e.message||e));}
   try{const matchH=it=>{let hit=false;try{hit=JSON.parse(it.signature||'')[1]===dos;}catch(e){hit=String(it.signature||'').includes(dos);}return hit;};if(historySave(historyGet().filter(it=>!matchH(it)))===false)echecs.push('historique : écriture refusée par le navigateur');const resteH=historyGet().filter(matchH);if(resteH.length)echecs.push('historique : '+resteH.length+' rapport(s) encore stocké(s) après écriture');}catch(e){echecs.push('historique : '+(e&&e.message||e));}
   for(const k of ['eap_alias_auto','eap_expected438','eap_facts_auto','eap_yrs_auto'])try{localStorage.removeItem(k);}catch(e){echecs.push('réglages dossier : '+(e&&e.message||e));}
@@ -7650,9 +7652,9 @@ renderProgression510();renderSnap510();
   if(hasHistNow)return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée · mode '+modeLabel+' — résultats et historique disponibles.'};
   if(histRole.length){
    // v5.5.2 audit : on ne considère PAS les rapports d'autres dossiers comme obsolètes ici ; on distingue « dossier modifié » vs « nouveau dossier »
-   var names=pick().map(function(x){return x.name;});
+   var names=pick().map(function(x){return window.nameHash551?window.nameHash551(x.name):x.name;});
    var modified=false;
-   try{var am=readLocal410('assistrh_ana551',{});var arr=am[currentRole]||[];for(var k=0;k<arr.length;k++){var an=arr[k].names||[];for(var q=0;q<an.length;q++){if(names.indexOf(an[q])>=0){modified=true;break;}}if(modified)break;}}catch(e){}
+   try{var am=readLocal410('assistrh_ana551',{});var arr=am[currentRole]||[];for(var k=0;k<arr.length;k++){var an=arr[k].nh||arr[k].names||[];for(var q=0;q<an.length;q++){if(names.indexOf(an[q])>=0){modified=true;break;}}if(modified)break;}}catch(e){}
    if(modified)return {state:'obsolete',cta:['▶ Relancer l’analyse ('+modeLabel+')',function(){try{window.wipeBatch551();}catch(e){}switchTab('analyser');runAll(true);}],status:n+' document(s) · résultats obsolètes (dossier modifié depuis la dernière analyse) · mode '+modeLabel};
    return {state:'pret',cta:['▶ Lancer l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) chargé(s) · nouveau dossier (les rapports d’autres dossiers ne sont pas valables ici) · mode '+modeLabel};
   }
@@ -7680,7 +7682,7 @@ renderProgression510();renderSnap510();
  }
  window.renderHero551=renderHero551;
  window.renderHero550=renderHero551;
- function heroSetRole551(role){try{var rb=$('role-manager')&&role==='manager'?'role-manager':$('role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
+ function heroSetRole551(role){try{var rb=$(role==='manager'?'role-manager':'role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
  try{var b1=$('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole551('employee');renderHero551();});}catch(e){}
  try{var b2=$('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole551('manager');renderHero551();});}catch(e){}
  try{['role-employee','role-manager'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',function(){setTimeout(function(){try{renderHero551();}catch(e){}},0);});});}catch(e){}
@@ -7695,7 +7697,7 @@ renderProgression510();renderSnap510();
   if(!on)return;
   if(document.querySelector('dialog[open], #exportmodal:not([hidden]), #cmdk432:not([hidden]), #welcome420:not([hidden])'))return;
   var t=e.target;
-  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable))return;
+  if(t&&t.offsetParent!==null&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable||(t.tagName==='INPUT'&&['text','search','email','password','number','tel','url'].indexOf(t.type||'text')>=0)))return; // v5.5.2 : cases à cocher/boutons ne bloquent pas les raccourcis
   var order=['accueil','dossier','analyser','evopro','reglages'];
   if(e.key>='1'&&e.key<='5'){var k=order[+e.key-1];if(k){switchTab(k);e.preventDefault();}}
   else if(e.key==='h'||e.key==='H'){switchTab('accueil');}
