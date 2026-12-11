@@ -40,6 +40,11 @@ for (const m of src.matchAll(/getElementById\('([^']+)'\)/g)) used.add(m[1]);
 const missing = [...used].filter(u => !idsDefined.has(u) && !dynamic.has(u));
 ok(missing.length === 0, 'ids JS tous présents dans le HTML' + (missing.length ? ' -> manquants: ' + missing.join(',') : ''));
 
+// --- 2b. v5.5.3 : bandeau « RAPPORT PARTIEL » câblé dans les deux chemins d'export (Word + rapport PDF/HTML) ---
+const bannerCalls=(src.match(/window\.exportBanner553\(\)/g)||[]).length;
+ok(src.includes('window.exportBanner553=function')&&bannerCalls>=2,'v5.5.3 : bandeau RAPPORT PARTIEL défini et injecté dans wordExport ET le heading du rapport (appels: '+bannerCalls+')');
+ok(src.includes('sec-progress553')&&src.includes('chaplist553')&&src.includes('prog553-head'),'v5.5.3 : zone de résultats progressifs présente (sec-progress553/chaplist553/prog553-head)');
+
 // --- 3. régression logique du routeur ---
 function extract(name, text) {
   const re = new RegExp('(?:^|\\n)([ \\t]*(?:async )?function ' + name + '\\()');

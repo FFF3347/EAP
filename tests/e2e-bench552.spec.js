@@ -61,6 +61,7 @@ async function stubBench552(page, delay) {
     const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0; window.__idx = 0; window.__chap = 0;
+    window.__chapAsk = 0; const oa = window.ask; window.ask = async function (...a) { window.__chapAsk++; return oa.apply(this, a); }; // compte UNIQUEMENT les ask() (chapitres), pas NEXUS
     const sleep = ms => new Promise(r => setTimeout(r, ms));
     const NL = String.fromCharCode(10);
     window.ensureGeminiModel = async () => 'modele-fictif';
@@ -97,18 +98,19 @@ async function import10Pdf(page) {
 }
 
 async function runMode552(page, mode) {
+  const before = await page.evaluate(() => ({ c: getBatch() ? getBatch().completed.length : 0, chap: window.__chapAsk || 0 }));
   await page.evaluate((m) => { window.setMode551(m); if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(true); }, mode);
   await waitDone552(page);
-  return page.evaluate(() => {
+  return page.evaluate((b4) => {
     const r = window.perfRuns531()[0]; // le plus récent (newRun unshift)
     const b = getBatch();
     return {
-      mode: window.MODE551, chapters: r.chapters.length, chapCalls: r.chapters.reduce((a, c) => a + c.calls, 0),
+      mode: window.MODE551, chapters: (b ? b.completed.length : 0) - b4.c, chapCalls: (window.__chapAsk || 0) - b4.chap, // deltas : chapitres produits pendant CE run (ask() uniquement)
       indexCalls: r.index.calls, cacheHit: r.index.cacheHit, cacheMiss: r.index.cacheMiss,
       totalCalls: r.calls, waitMs: Math.round(r.waitMs), reportMs: Math.round(r.report.ms),
       completed: b.completed.length, status: r.status, sim: r.simulated
     };
-  });
+  }, before);
 }
 
 // Benchmark 3 modes x 2 perspectives sur le même dossier de 10 PDF fictifs (API simulée : durées indicatives, pas des perfs Gemini réelles)

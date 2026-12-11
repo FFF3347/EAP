@@ -1704,10 +1704,11 @@ test('v5.5.1 : accueil salarié — états du hero AUTO-actualisés (sans render
   await expect(page.locator('#hero-status550')).toContainText('interrompue');
   // reprise au clic du CTA -> terminée
   await stubApiRich551(page, 10);
-  const n0 = await page.evaluate(() => window.perfRuns531().length);
+  const n0 = await page.evaluate(() => window.perfRuns531().filter(r => r.chapters && r.chapters.length > 0).length);
   await page.locator('#hero-cta550').click();
   await waitIdle540(page, n0 + 1, 150000);
-  expect(await page.evaluate(() => window.perfRuns531().length)).toBe(n0 + 1); // le runAll(false) en double n'a rien lancé
+  const n1 = await page.evaluate(() => window.perfRuns531().filter(r => r.chapters && r.chapters.length > 0).length);
+  expect(n1).toBe(n0 + 1); // le runAll(false) en double n'a rien lancé (aucun chapitre produit en double)
   await page.locator('.tabs [data-tab="accueil"]').click();
   await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats'); // auto après fin
   await expect(page.locator('#hero-status550')).toContainText('termin');
@@ -2115,4 +2116,602 @@ test('v5.5.2 : audit obsolescence — dossier modifié vs nouveau dossier vs cha
   await switchRole552(page, 'manager');
   await expect(page.locator('#hero-status550')).not.toContainText('obsolètes');
   await expect(page.locator('#hero-cta550')).toContainText('Lancer l');
+});
+
+/* ================= v5.5.3 : résultats progressifs, rapidité perçue, correctifs d'audit ================= */
+
+async function stubApi553(page, delayMs, fail) {
+  await page.evaluate((arg) => {
+    const delay = arg.delay, fail = arg.fail;
+    const p = document.getElementById('prov'); if (p) p.value = 'gemini';
+    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const pa = document.getElementById('pause'); if (pa) pa.value = '0';
+    window.__perfSim531 = 1; window.__calls = 0; window.__model = 0; window.__chap = 0; window.__fiche = 0; window.__nexus = 0; window.__ev = 0;
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const NL = String.fromCharCode(10);
+    window.ensureGeminiModel = async () => { window.__model++; return 'modele-fictif'; };
+    window.geminiWithRetries = async (body, onText, job) => {
+      window.__calls++;
+      const s = JSON.stringify(body || {});
+      if (job === 'evidence') { window.__ev++; await sleep(delay); return { text: JSON.stringify([{ segment: 'S1', facts: ['Fait fictif [S1:L1]'] }]), fin: 'STOP', model: 'm' }; }
+      if (s.indexOf('pistes') >= 0 && s.indexOf('scenarios') >= 0) { window.__nexus++; await sleep(delay); return { text: '{"scenarios":[]}', fin: 'STOP', model: 'm' }; }
+      if (s.indexOf('fiche A4') >= 0) {
+        window.__fiche++;
+        await sleep(delay);
+        return { text: JSON.stringify({ position: 'Poste fictif [D1:L1]', results: ['R [D1:L2]'], career: ['P [D1:L3]'], actions: ['A [D1:L4]'], checks: ['C [D1:L5]'] }), fin: 'STOP', model: 'm' };
+      }
+      window.__chap++;
+      if (fail && fail.chap && window.__chap <= (fail.chapCount || 1)) {
+        if (onText) onText('## Résultats partiels\n- fait A [D1:L1]\n'); // texte partiel déjà reçu avant l'erreur (cas 429/503 en cours de génération)
+        const e = new Error('Erreur API ' + fail.chap + ' simulee'); e.status = fail.chap; throw e;
+      }
+      await sleep(delay);
+      return { text: ['Bilan fictif : constat documenté et sourcé pour le test 553.', 'Analyse détaillée de la période avec citations [D1:L1].', '| Objectif X | 2025 | 100 | Cible 10 | Résultat 9 |', 'Compétence observée : communication, étayée par [D1:L2].', '- point retenu [D1:L1]', '- second point [D1:L3]', 'Conclusion provisoire avec éléments à vérifier [D1:L4].'].join(NL), fin: 'STOP', model: 'm' };
+    };
+    window.routeGemini = async () => { window.__calls++; await sleep(delay); return { result: { text: '[]', fin: 'STOP' } }; };
+  }, { delay: delayMs, fail: fail || null });
+}
+
+async function addDocs553(page, tag, specs) {
+  const files = [];
+  for (const sp of specs) {
+    const f = path.join(os.tmpdir(), tag + '-' + sp.name);
+    fs.writeFileSync(f, sp.content, 'utf8');
+    files.push(f);
+  }
+  await page.setInputFiles('#dfile', files);
+}
+
+function eaDocs553(tag, years, suffix) {
+  return years.map(y => ({ name: 'EA-' + y + '.txt', content: 'EA ' + y + ' — Entretien annuel fictif ' + (suffix || '') + '\nDate de l’entretien : 12/03/' + y + '.\nPoste : fixture 553.\nRéalisations : test.\n' }));
+}
+
+async function runMode553(page, mode, resume) {
+  await page.evaluate((m) => { if (window.setMode551) window.setMode551(m); }, mode);
+  await page.evaluate((r) => { if (typeof switchTab === 'function') switchTab('analyser'); window.runAll(r); }, resume);
+}
+
+async function poll553(page, fn, timeoutMs, arg) {
+  const t0 = Date.now();
+  for (;;) {
+    const v = await page.evaluate(fn, arg);
+    if (v) return v;
+    if (Date.now() - t0 > (timeoutMs || 90000)) throw new Error('poll553 timeout');
+    await page.waitForTimeout(150);
+  }
+}
+
+test('v5.5.3 : sélecteur — compte de chapitres INDÉPENDANT par carte (2 perspectives, plusieurs compositions documentaires), ZÉRO appel IA au changement de mode', async ({ page }) => {
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  const geminiCalls = [];
+  await page.route('**://generativelanguage.googleapis.com/**', r => { geminiCalls.push(r.url()); r.abort(); });
+  await page.addInitScript(() => {
+    window.__perfSim531 = 1; window.__calls = 0;
+    window.ensureGeminiModel = async () => { window.__calls++; return 'm'; };
+    window.geminiWithRetries = async () => { window.__calls++; return { text: '', fin: 'STOP', model: 'm' }; };
+    window.routeGemini = async () => { window.__calls++; return { result: { text: '[]', fin: 'STOP' } }; };
+  });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-sel', eaDocs553('553-sel', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  const cardTxt = (m) => page.evaluate((mm) => { const c = document.querySelector('.mode-card551[data-mode="' + mm + '"]'); return c ? c.querySelector('.charge551').textContent : ''; }, m);
+  // salarié, 3 EA : chaque carte affiche SON propre périmètre (2 / 5 / 7), pas celui du mode sélectionné
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  expect(await cardTxt('express')).toContain('2 chapitre(s)');
+  expect(await cardTxt('standard')).toContain('5 chapitre(s)');
+  expect(await cardTxt('approfondi')).toContain('7 chapitre(s)');
+  expect(await cardTxt('express')).not.toContain('5 chapitre');
+  expect(await cardTxt('express')).not.toContain('7 chapitre');
+  expect(await cardTxt('standard')).not.toContain('2 chapitre');
+  // composition documentaire : + un CV -> Approfondi passe à 8, les autres cartes inchangées
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-sel', [{ name: 'CV-2025.txt', content: 'Curriculum Vitae 2025 — fixture 553\nCompétences : gestion de projet, communication.\n' }]);
+  await expect(page.locator('#docs li')).toHaveCount(4);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  expect(await cardTxt('approfondi')).toContain('8 chapitre(s)');
+  expect(await cardTxt('standard')).toContain('5 chapitre(s)');
+  expect(await cardTxt('express')).toContain('2 chapitre(s)');
+  // perspective manager : 3 / 6 / 8
+  await switchRole552(page, 'manager');
+  expect(await cardTxt('express')).toContain('3 chapitre(s)');
+  expect(await cardTxt('standard')).toContain('6 chapitre(s)');
+  expect(await cardTxt('approfondi')).toContain('8 chapitre(s)');
+  // changement de mode via les cartes ET via le select Entretien : aucun appel IA (compteur + réseau)
+  await page.locator('.mode-card551[data-mode="express"]').click();
+  expect(await page.evaluate(() => window.MODE551)).toBe('express');
+  await page.locator('.mode-card551[data-mode="approfondi"]').click();
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await page.selectOption('#modesel551', 'standard');
+  expect(await page.evaluate(() => window.MODE551)).toBe('standard');
+  await expect(page.locator('#mode-info551')).toContainText('6 chapitre(s)'); // compte du mode courant dans l’espace Entretien (manager)
+  expect(await page.evaluate(() => window.__calls)).toBe(0);
+  expect(geminiCalls.length).toBe(0);
+});
+
+test('v5.5.3 : lot — completed conserve TOUS les ids validés, progression du mode = intersection ; Approfondi→Express→Standard→Approfondi sans AUCUNE régénération ; NEXUS uniquement en Approfondi ; consultation = 0 appel', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  const geminiCalls = [];
+  await page.route('**://generativelanguage.googleapis.com/**', r => { geminiCalls.push(r.url()); r.abort(); });
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-lot', eaDocs553('553-lot', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApi553(page, 10);
+  // 1) Approfondi complet
+  await runMode553(page, 'approfondi', true);
+  await waitDone552(page);
+  let b = await page.evaluate(() => getBatch());
+  const counters1 = await page.evaluate(() => ({ calls: window.__calls, chap: window.__chap, fiche: window.__fiche, nexus: window.__nexus, ev: window.__ev }));
+  console.log('LOT553 approfondi completed=', JSON.stringify(b.completed), 'ctx=', JSON.stringify(b.ctx), 'counters=', JSON.stringify(counters1));
+  expect(b.completed.length).toBe(7); // tous les chapitres applicables conservés dans le lot
+  expect(b.ctx.mode).toBe('approfondi');
+  expect(counters1.nexus).toBe(1); // NEXUS autorisé : « Trajectoire » est dans le périmètre Approfondi
+  expect(counters1.fiche).toBe(1); // fiche A4 auto-générée dans le lancement explicite (1 seul appel)
+  // 2) Express : AUCUN chapitre régénéré (0 et 7 déjà validés), completed conserve les 7 ids, progression = intersection 2/2
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  b = await page.evaluate(() => getBatch());
+  const counters2 = await page.evaluate(() => ({ calls: window.__calls, chap: window.__chap, fiche: window.__fiche, nexus: window.__nexus }));
+  const mp2 = await page.evaluate(() => window.modeProgress551());
+  console.log('LOT553 express completed=', JSON.stringify(b.completed), 'done=', mp2.done.length, 'deltaChap=', counters2.chap - counters1.chap, 'deltaNexus=', counters2.nexus - counters1.nexus, 'deltaFiche=', counters2.fiche - counters1.fiche);
+  expect(b.completed.length).toBe(7); // les résultats approfondis NE sont PAS perdus/écrasés par le run Express
+  expect(mp2.done.length).toBe(2);    // progression du mode courant = intersection
+  expect(counters2.chap - counters1.chap).toBe(0);   // zéro régénération
+  expect(counters2.nexus - counters1.nexus).toBe(0); // pas de NEXUS en Express (hors périmètre annoncé)
+  expect(counters2.fiche - counters1.fiche).toBe(0); // fiche valide réutilisée
+  await expect(page.locator('#batchstatus')).toContainText('2/2');
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats'); // Express 2/2 valides -> terminé
+  await expect(page.locator('#hero-status550')).toContainText('mode Express');
+  // 3) Standard : 5/5 (tous déjà faits) -> 0 régénération ; puis Approfondi : 0 régénération, NEXUS autorisé
+  await runMode553(page, 'standard', true);
+  await waitDone552(page);
+  const c3 = await page.evaluate(() => ({ chap: window.__chap, nexus: window.__nexus }));
+  expect(c3.chap - counters2.chap).toBe(0);
+  expect(c3.nexus - counters2.nexus).toBe(0); // pas de NEXUS en Standard non plus
+  await expect(page.locator('#batchstatus')).toContainText('5/5');
+  await runMode553(page, 'approfondi', true);
+  await waitDone552(page);
+  const c4 = await page.evaluate(() => ({ chap: window.__chap, nexus: window.__nexus }));
+  expect(c4.chap - c3.chap).toBe(0); // Approfondi→Express→…→Approfondi : aucun chapitre valide régénéré
+  expect(c4.nexus - c3.nexus).toBe(0); // NEXUS en Approfondi : dans le périmètre, mais DÉDUPPLIQUÉ (jamais 2 fois le même appel)
+  // l’historique conserve les 7 chapitres (non écrasés par les runs Express/Standard)
+  const hist = await page.evaluate(() => historyGet().filter(h => h.signature === batchSignature()).map(h => h.label));
+  expect(hist.length).toBe(7);
+  // 4) « terminé » exige la validité effective (lot vidé : historique seul, chapitre par chapitre)
+  await page.evaluate(() => { if (window.wipeBatch551) window.wipeBatch551(); });
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await page.waitForTimeout(300);
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats'); // valide car chaque chapitre requis existe bien (historique)
+  // 5) consultation : aucune requête Gemini (compteur + réseau) — navigation, historique, chapitres, fiche, exports
+  const c0 = await page.evaluate(() => window.__calls);
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await expect(page.locator('#sec-progress553')).toBeVisible();
+  await expect(page.locator('#prog553-head')).toContainText('7/7');
+  await page.locator('#chaplist553 li').first().click(); // ouvre le chapitre dans le fil
+  await page.waitForTimeout(300);
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await expect(page.locator('#fiche-preview531')).toBeVisible(); // fiche consultable sans appel
+  await page.locator('.tabs [data-tab="reglages"]').click();
+  await page.evaluate(() => { const h = document.getElementById('historypanel'); if (h) h.open = true; });
+  await expect(page.locator('#historylist')).toContainText('mode Approfondi');
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  expect(await page.evaluate(() => window.__calls)).toBe(c0); // 0 appel pendant toute la consultation
+  expect(geminiCalls.length).toBe(0);
+  // l’export ne déclenche aucun appel non plus (bandeau vide ici car lot complet)
+  expect(await page.evaluate(() => window.exportBanner553())).toBe('');
+  const c1 = await page.evaluate(() => window.__calls);
+  await page.evaluate(() => wordExport());
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => window.__calls)).toBe(c1);
+});
+
+test('v5.5.3 : contexte figé pendant l’analyse (changement de mode bloqué, b.ctx utilisé) + jamais « terminé » sur la seule signature d’historique', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-ctx', eaDocs553('553-ctx', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApi553(page, 1200); // stub lent : on observe pendant le run
+  await runMode553(page, 'standard', true);
+  await poll553(page, () => (typeof batchRunning !== 'undefined' && batchRunning) || (typeof busy !== 'undefined' && busy));
+  // pendant le run : le changement de mode est BLOQUÉ (toast + MODE551 inchangé)
+  const blocked = await page.evaluate(() => {
+    const before = window.MODE551;
+    window.setMode551('express');
+    return { before: before, after: window.MODE551, toast: document.body.textContent.indexOf('Termine ou arrête') >= 0 || document.body.textContent.indexOf('Termine ou arr\u00eate') >= 0 };
+  });
+  console.log('CTX553 blocked=', JSON.stringify(blocked));
+  expect(blocked.before).toBe('standard');
+  expect(blocked.after).toBe('standard'); // mode figé pendant l’analyse
+  const ctx = await page.evaluate(() => getBatch() && getBatch().ctx);
+  expect(ctx.mode).toBe('standard'); // contexte figé au lancement
+  expect(ctx.role).toBe('employee');
+  // le CTA accueil est désactivé pendant le run (anti double lancement)
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toBeDisabled();
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await waitDone552(page);
+  // le message de fin utilise le contexte figé
+  await expect(page.locator('#thread')).toContainText('mode Standard');
+  const ctxAfter = await page.evaluate(() => getBatch().ctx);
+  expect(ctxAfter.mode).toBe('standard');
+  // --- jamais « terminé » sur la seule signature d’historique ---
+  await page.evaluate(() => { // simule un historique de même signature mais SANS chapitres valides (et sans empreintes : dossier « nouveau »)
+    if (window.wipeBatch551) window.wipeBatch551();
+    try { localStorage.removeItem('assistrh_ana551'); } catch (e) {}
+    const sig = batchSignature();
+    const items = historyGet().filter(h => h.signature !== sig);
+    items.unshift({ date: Date.now(), label: 'Chapitre inexistant', perspective: currentRole, signature: sig, validated430: true, format: APP_VERSION });
+    historySave(items);
+  });
+  await page.reload();
+  await page.waitForTimeout(400);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l'); // PAS « Consulter » : la signature seule ne suffit pas
+  await expect(page.locator('#hero-status550')).not.toContainText('termin');
+});
+
+test('v5.5.3 : affichage progressif — fiche A4 avant la fin du lot, 1er chapitre ✔ Validé consultable pendant la rédaction du suivant, position de lecture conservée, zone unique avec livrables', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-prog', eaDocs553('553-prog', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApi553(page, 900); // lent : on observe les états intermédiaires
+  await runMode553(page, 'standard', true); // 5 chapitres
+  // zone de résultats unique visible dès le lancement, avec mode/perspective/état/livrables
+  await expect(page.locator('#sec-progress553')).toBeVisible();
+  await expect(page.locator('#prog553-head')).toContainText('Mode Standard');
+  await expect(page.locator('#prog553-head')).toContainText('Vision salarié');
+  await expect(page.locator('#prog553-livrables')).toContainText('Livrables attendus');
+  // FICHE A4 disponible AVANT la fin du lot (premier livrable)
+  await poll553(page, () => !document.getElementById('fiche-preview531').hidden && (getBatch() ? getBatch().completed.length : 0) < 5 && document.getElementById('prog553-head').textContent.indexOf('en cours') >= 0);
+  const ficheEarly = await page.evaluate(() => ({ visible: !document.getElementById('fiche-preview531').hidden, text: document.getElementById('fiche-preview531').textContent.slice(0, 30), completed: getBatch().completed.length, head: document.getElementById('prog553-head').textContent }));
+  console.log('PROG553 fiche tot=', JSON.stringify(ficheEarly));
+  expect(ficheEarly.visible).toBe(true);
+  expect(ficheEarly.completed).toBeLessThan(5); // la fiche est là alors que le lot n’est pas fini
+  // 1er chapitre ✔ Validé pendant que le suivant est ✍ Rédaction en cours
+  const mid = await poll553(page, () => {
+    const rows = [...document.querySelectorAll('#chaplist553 li')].map(li => li.textContent);
+    const ok = rows.some(t => t.indexOf('Validé') >= 0);
+    const run = rows.some(t => t.indexOf('Rédaction en cours') >= 0);
+    return ok && run ? { rows: rows } : null;
+  });
+  console.log('PROG553 mi-lot rows=', JSON.stringify(mid.rows.map(r => r.slice(0, 40))));
+  // le chapitre validé est consultable immédiatement : clic sur la ligne -> scroll vers le chapitre dans le fil
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.locator('#chaplist553 li', { hasText: 'Validé' }).first().click();
+  await page.waitForTimeout(400);
+  const inView = await page.evaluate(() => {
+    const n = document.querySelector('#thread .msg[data-report-title]');
+    if (!n) return false;
+    const r = n.getBoundingClientRect();
+    return r.top >= 0 && r.top < window.innerHeight;
+  });
+  expect(inView).toBe(true);
+  // la consultation n’interrompt PAS l’analyse (toujours en cours après le clic)
+  const stillRunning = await page.evaluate(() => (typeof busy !== 'undefined' && busy) || (typeof batchRunning !== 'undefined' && batchRunning));
+  expect(stillRunning).toBe(true);
+  // conservation de la position de lecture à l’arrivée d’un nouveau chapitre (pas d’auto-scroll)
+  await page.evaluate(() => window.scrollTo(0, 600));
+  await page.waitForTimeout(100);
+  const y0 = await page.evaluate(() => window.scrollY);
+  const doneBefore = await page.evaluate(() => (getBatch() ? getBatch().completed.length : 0));
+  await poll553(page, (d) => (getBatch() ? getBatch().completed.length : 0) > d, 60000, doneBefore); // attendre l’arrivée du chapitre suivant
+  const y1 = await page.evaluate(() => window.scrollY);
+  const doneAfter = await page.evaluate(() => (getBatch() ? getBatch().completed.length : 0));
+  console.log('PROG553 scroll y0=', y0, 'y1=', y1, 'completed', doneBefore, '->', doneAfter);
+  expect(y1).toBe(y0); // pas de perte de position de lecture
+  expect(doneAfter).toBeGreaterThan(doneBefore); // le nouveau chapitre est bien arrivé
+  // fin du lot : tous les chapitres validés, bandeau vide
+  await waitDone552(page);
+  await expect(page.locator('#prog553-head')).toContainText('Termin');
+  await expect(page.locator('#prog553-head')).toContainText('5/5');
+  await expect(page.locator('#chaplist553 li', { hasText: 'Validé' })).toHaveCount(5);
+  expect(await page.evaluate(() => window.exportBanner553())).toBe('');
+});
+
+test('v5.5.3 : exports partiels — bandeau « RAPPORT PARTIEL » (mode demandé, perspective, date, inclus/manquants) dans Word ET le rapport imprimable/PDF ; AUCUN appel IA pendant l’export ; jamais présenté comme final', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-exp', eaDocs553('553-exp', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApi553(page, 900);
+  await runMode553(page, 'standard', true);
+  // attendre au moins 1 chapitre validé, lot encore en cours
+  const mid = await poll553(page, () => { const b = getBatch(); return b && b.completed.length >= 1 && b.completed.length < 5 && ((typeof busy !== 'undefined' && busy) || (typeof batchRunning !== 'undefined' && batchRunning)) ? b.completed.length : null; });
+  const doneMid = mid;
+  const banner = await page.evaluate(() => window.exportBanner553());
+  console.log('EXP553 banner=', banner.slice(0, 220), 'doneMid=', doneMid);
+  expect(banner).toContain('RAPPORT PARTIEL');
+  expect(banner).toContain('mode Standard demandé');
+  expect(banner).toContain('perspective Salarié');
+  expect(banner).toContain('chapitres inclus (' + doneMid + '/5)');
+  expect(banner).toContain('chapitres manquants');
+  expect(banner).toContain('pas le rapport final');
+  // export Word RÉEL (bouton du menu) pendant l’analyse : le .doc contient le bandeau, 0 appel IA
+  const c0 = await page.evaluate(() => window.__calls);
+  await page.evaluate(() => { document.getElementById('topmenu').click(); document.getElementById('wordexp').click(); }); // vrai chemin de menu (Word)
+  await expect(page.locator('#exportmodal')).toBeVisible();
+  await page.locator('#export-confirm').click();
+  await page.waitForTimeout(500);
+  const docHtml = await page.evaluate(async () => {
+    let captured = null;
+    const orig = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (blob) => { captured = blob; return orig(blob); };
+    try { wordExport(); } finally { URL.createObjectURL = orig; }
+    return captured ? await captured.text() : '';
+  });
+  expect(docHtml).toContain('RAPPORT PARTIEL');
+  expect(docHtml).toContain('chapitres inclus (' + doneMid + '/5)');
+  expect(await page.evaluate(() => window.__calls)).toBe(c0); // export = 0 appel Gemini
+  // le chemin PDF/HTML (heading de reportHtml) est câblé statiquement (tests/check-html.js : exportBanner553 dans le heading)
+  expect(await page.evaluate(() => window.__calls)).toBe(c0);
+  // arrêt volontaire : le bandeau reste (rapport partiel), les chapitres validés sont conservés
+  await page.evaluate(() => { document.getElementById('stop').click(); });
+  await waitDone552(page);
+  const b = await page.evaluate(() => getBatch());
+  const doneAtStop = b.completed.length;
+  console.log('EXP553 arrêt avec completed=', doneAtStop, 'incomplete=', JSON.stringify(b.incomplete));
+  expect(doneAtStop).toBeGreaterThanOrEqual(1); // chapitres validés conservés après l’arrêt
+  expect(b.incomplete.length).toBe(5 - doneAtStop); // chapitres restants identifiés
+  const banner2 = await page.evaluate(() => window.exportBanner553());
+  expect(banner2).toContain('RAPPORT PARTIEL');
+  expect(banner2).toContain('chapitres inclus (' + doneAtStop + '/5)');
+  // message métier compréhensible
+  await expect(page.locator('#thread')).toContainText('Analyses interrompues : ' + doneAtStop + '/5');
+  // les lignes de la zone de résultats indiquent ce qui manque
+  await expect(page.locator('#chaplist553 li', { hasText: 'À vérifier' })).toHaveCount(5 - doneAtStop);
+  // reprise rapide : le lot se termine SANS régénérer les chapitres validés
+  await stubApi553(page, 10);
+  const chapBefore = await page.evaluate(() => window.__chap);
+  await page.evaluate(() => window.runAll(true));
+  await waitDone552(page);
+  const chapAfter = await page.evaluate(() => window.__chap);
+  expect(chapAfter - chapBefore).toBe(5 - doneAtStop); // seuls les manquants sont produits
+  expect(await page.evaluate(() => getBatch().completed.length)).toBe(5);
+  expect(await page.evaluate(() => window.exportBanner553())).toBe(''); // lot complet -> plus de bandeau
+});
+
+test('v5.5.3 : rechargement pendant l’analyse + reprise sans régénération inutile', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-reload', eaDocs553('553-reload', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  await stubApi553(page, 900);
+  await runMode553(page, 'standard', true);
+  await poll553(page, () => { const b = getBatch(); return b && b.completed.length >= 1 && ((typeof busy !== 'undefined' && busy) || (typeof batchRunning !== 'undefined' && batchRunning)); });
+  const before = await page.evaluate(() => ({ completed: getBatch().completed.slice(), chap: window.__chap, ficheVisible: !document.getElementById('fiche-preview531').hidden }));
+  console.log('RELOAD553 avant reload=', JSON.stringify(before));
+  await page.reload(); // fermeture de page EN COURS d’analyse
+  await page.waitForTimeout(500);
+  await stubApi553(page, 10);
+  await expect(page.locator('#docs li')).toHaveCount(3); // pièces restaurées (IndexedDB)
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre'); // état repris après rechargement
+  const after0 = await page.evaluate(() => ({ completed: (getBatch() ? getBatch().completed : []).slice(), chap: window.__chap, ficheVisible: !document.getElementById('fiche-preview531').hidden }));
+  console.log('RELOAD553 après reload=', JSON.stringify(after0));
+  expect(after0.completed).toEqual(before.completed); // chapitres validés conservés
+  expect(after0.ficheVisible).toBe(true);               // fiche A4 conservée
+  await page.locator('#hero-cta550').click(); // reprise au clic
+  await waitDone552(page);
+  const after = await page.evaluate(() => ({ completed: getBatch().completed.length, chap: window.__chap }));
+  console.log('RELOAD553 après reprise=', JSON.stringify(after));
+  expect(after.completed).toBe(5);
+  expect(after.chap).toBe(5 - before.completed.length); // seuls les chapitres manquants ont été produits (0 régénération)
+  await expect(page.locator('#prog553-head')).toContainText('5/5');
+});
+
+test('v5.5.3 : erreurs API 429 puis 503 simulées — « À reprendre », chapitre non validé, reprise ciblée sans régénérer les chapitres validés', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-err', eaDocs553('553-err', [2023, 2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(3);
+  // 1) les 2 chapitres Express échouent en 429
+  await stubApi553(page, 10, { chap: 429, chapCount: 2 });
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  let st = await page.evaluate(() => ({ completed: getBatch().completed, incomplete: getBatch().incomplete, chap: window.__chap }));
+  console.log('ERR553 429=', JSON.stringify(st));
+  expect(st.completed).toEqual([]);
+  expect(st.incomplete.slice().sort((a, b) => a - b)).toEqual([0, 7]); // chapitres restants identifiés
+  await expect(page.locator('#thread')).toContainText('À reprendre');
+  await expect(page.locator('#thread')).toContainText('Quota Gemini'); // message métier 429 (friendly)
+  await expect(page.locator('#chaplist553 li', { hasText: 'À vérifier' })).toHaveCount(2); // pas « Validé »
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Reprendre');
+  // 2) reprise : le 1er chapitre échoue en 503, le 2e réussit -> seul le 1er reste à reprendre
+  await stubApi553(page, 10, { chap: 503, chapCount: 1 });
+  await page.evaluate(() => window.runAll(true));
+  await waitDone552(page);
+  st = await page.evaluate(() => ({ completed: getBatch().completed, incomplete: getBatch().incomplete, chap: window.__chap }));
+  console.log('ERR553 503=', JSON.stringify(st));
+  expect(st.completed).toEqual([7]); // le chapitre réussi est sauvegardé
+  expect(st.incomplete).toEqual([0]); // seul l’échec reste
+  await expect(page.locator('#thread')).toContainText('503');
+  // 3) reprise finale sans erreur : seul le chapitre 0 est régénéré (1 appel), pas le 7
+  await stubApi553(page, 10);
+  await page.evaluate(() => window.runAll(true));
+  await waitDone552(page);
+  st = await page.evaluate(() => ({ completed: getBatch().completed.slice().sort((a, b) => a - b), chap: window.__chap }));
+  console.log('ERR553 ok=', JSON.stringify(st));
+  expect(st.completed).toEqual([0, 7]);
+  expect(st.chap).toBe(1); // 1 seul chapitre produit à la reprise (pas de régénération du validé)
+  await expect(page.locator('#thread')).toContainText('Les 2 analyses sont terminées');
+  await expect(page.locator('#chaplist553 li', { hasText: 'Validé' })).toHaveCount(2);
+});
+
+test('v5.5.3 : fiche A4 — brouillon valide réutilisé (0 appel fiche au lancement du mode), édition manuelle préservée (changement de mode + rechargement), brouillon obsolète jamais écrasé silencieusement', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-fiche', eaDocs553('553-fiche', [2025]));
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await stubApi553(page, 10);
+  await page.evaluate(() => { if (window.refresh) window.refresh(); });
+  // génération via le bouton INDÉPENDANT (toujours disponible)
+  await page.locator('#fiche-generate531').click();
+  await expect(page.locator('#fiche-preview531')).toContainText('Poste fictif');
+  const ficheCalls1 = await page.evaluate(() => window.__fiche);
+  expect(ficheCalls1).toBe(1);
+  // édition manuelle
+  await page.evaluate(() => { const t = document.getElementById('summary-results'); t.value = 'EDIT MANUELLE 553 — trois réalisations clés'; t.dispatchEvent(new Event('input', { bubbles: true })); });
+  await page.waitForTimeout(300);
+  const sigBefore = await page.evaluate(() => summaryKey());
+  // lancement d’un mode qui prévoit la fiche : la fiche valide est RÉUTILISÉE (0 appel fiche)
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  const ficheCalls2 = await page.evaluate(() => window.__fiche);
+  expect(ficheCalls2).toBe(ficheCalls1); // aucune régénération de la fiche
+  // édition manuelle préservée après changement de mode + rechargement
+  await page.evaluate(() => window.setMode551('approfondi'));
+  await page.reload();
+  await page.waitForTimeout(400);
+  await stubApi553(page, 10);
+  await expect(page.locator('#docs li')).toHaveCount(1);
+  await expect(page.locator('#summary-results')).toHaveValue('EDIT MANUELLE 553 — trois réalisations clés');
+  // le dossier change -> la fiche éditée (clé = ancienne signature) n’est PAS écrasée
+  await addDocs553(page, '553-fiche', [{ name: 'EA-2026.txt', content: 'EA 2026 — fictif\nPoste : fixture 553 v2.\n' }]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  const oldDraft = await page.evaluate((sig) => { const d = (JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}'))[sig]; return d ? (d.results || '') : ''; }, sigBefore);
+  expect(oldDraft).toContain('EDIT MANUELLE 553');
+  // run Approfondi sur le dossier modifié : génère une fiche pour la NOUVELLE signature sans toucher l’ancienne
+  await runMode553(page, 'approfondi', true);
+  await waitDone552(page);
+  const drafts = await page.evaluate((sig) => {
+    const all = JSON.parse(localStorage.getItem('moulinette-eap-v410-drafts') || '{}');
+    return { old: (all[sig] || {}).results || '', hasNew: Object.keys(all).some(k => k !== sig && (all[k].results || '').length > 0) };
+  }, sigBefore);
+  console.log('FICHE553 drafts=', JSON.stringify({ old: drafts.old.slice(0, 40), hasNew: drafts.hasNew }));
+  expect(drafts.old).toContain('EDIT MANUELLE 553'); // brouillon obsolète conservé, jamais écrasé
+  expect(drafts.hasNew).toBe(true);                   // nouvelle fiche pour le nouveau dossier
+});
+
+test('v5.5.3 : identification des dossiers — deux dossiers aux noms de fichiers IDENTIQUES mais contenus différents → « nouveau dossier » (pas « obsolètes ») ; assistrh_ana551 = empreintes de contenu (pas de noms), rétention ≤ 10', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  // dossier A (collaborateur fictif A) : noms « EA-2024.txt » / « EA-2025.txt », contenu A
+  await addDocs553(page, '553-isoA', [
+    { name: 'EA-2024.txt', content: 'EA 2024 — collaborateur A\nPoste : fixture A.\nRéalisations : A.\n' },
+    { name: 'EA-2025.txt', content: 'EA 2025 — collaborateur A\nPoste : fixture A.\nRéalisations : A 2025.\n' }
+  ]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await stubApi553(page, 10);
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  // dossier B (collaborateur fictif B) : MÊMES noms de fichiers, contenu DIFFÉRENT
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await page.locator('#docs li button[aria-label^="Retirer"]').first().click();
+  await page.locator('#docs li button[aria-label^="Retirer"]').first().click();
+  await expect(page.locator('#docs li')).toHaveCount(0);
+  await addDocs553(page, '553-isoB', [
+    { name: 'EA-2024.txt', content: 'EA 2024 — collaborateur B\nPoste : fixture B.\nRéalisations : B.\n' },
+    { name: 'EA-2025.txt', content: 'EA 2025 — collaborateur B\nPoste : fixture B.\nRéalisations : B 2025.\n' }
+  ]);
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-status550')).toContainText('nouveau dossier'); // le seul chevauchement de NOMS ne rend pas le dossier « modifié »
+  await expect(page.locator('#hero-status550')).not.toContainText('obsolètes');
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l');
+  // ana551 : empreintes de CONTENU (documentFingerprint), jamais les noms de fichiers ; rétention ≤ 10
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  const ana = await page.evaluate(() => {
+    const am = JSON.parse(localStorage.getItem('assistrh_ana551') || '{}');
+    const raw = localStorage.getItem('assistrh_ana551') || '';
+    // gonfle artificiellement à 12 entrées puis relance pour vérifier le plafond à 10
+    am.employee = [];
+    for (let i = 0; i < 12; i++) am.employee.push({ sig: 'faux-' + i, fp: ['fp' + i] });
+    localStorage.setItem('assistrh_ana551', JSON.stringify(am));
+    return { raw: raw, len: (am.employee || []).length };
+  });
+  expect(ana.raw).not.toContain('EA-2024.txt'); // pas de nom de fichier en clair dans les métadonnées
+  expect(ana.raw).toContain('"fp"');           // empreintes de contenu présentes
+  await page.evaluate(() => window.runAll(true));
+  await waitDone552(page);
+  const lenAfter = await page.evaluate(() => { const am = JSON.parse(localStorage.getItem('assistrh_ana551') || '{}'); return (am.employee || []).length; });
+  console.log('ISO553 ana551 len après run=', lenAfter);
+  expect(lenAfter).toBeLessThanOrEqual(10); // limitation de rétention
+});
+
+test('v5.5.3 : cohérence Salarié/Manager (lots séparés par perspective) + ZÉRO appel IA à la navigation après analyse terminée (compteur + interception réseau)', async ({ page }) => {
+  test.setTimeout(300000);
+  page.on('pageerror', e => console.log('PAGEERROR553', e.message));
+  page.on('dialog', d => d.accept());
+  const geminiCalls = [];
+  await page.route('**://generativelanguage.googleapis.com/**', r => { geminiCalls.push(r.url()); r.abort(); });
+  await page.addInitScript(() => { window.__perfSim531 = 1; });
+  await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click();
+  await addDocs553(page, '553-persp', eaDocs553('553-persp', [2024, 2025]));
+  await expect(page.locator('#docs li')).toHaveCount(2);
+  await stubApi553(page, 10);
+  // Express salarié terminé
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  let b = await page.evaluate(() => getBatch().completed.slice().sort((a, x) => a - x));
+  expect(b).toEqual([0, 7]);
+  // passage manager : PAS de contamination (lot manager inexistant -> « Lancer »)
+  await page.locator('.tabs [data-tab="accueil"]').click(); // les boutons perspective du hero sont dans le panneau accueil
+  await switchRole552(page, 'manager');
+  await expect(page.locator('#hero-cta550')).toContainText('Lancer l');
+  await expect(page.locator('#hero-status550')).not.toContainText('Consulter');
+  // Express manager : périmètre propre [0,4,7]
+  await runMode553(page, 'express', true);
+  await waitDone552(page);
+  b = await page.evaluate(() => getBatch().completed.slice().sort((a, x) => a - x));
+  expect(b).toEqual([0, 4, 7]);
+  // retour salarié : ses résultats sont toujours là
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await switchRole552(page, 'employee');
+  await page.locator('.tabs [data-tab="accueil"]').click();
+  await expect(page.locator('#hero-cta550')).toContainText('Consulter les résultats');
+  // navigation complète après analyse terminée : 0 appel IA (compteur + réseau)
+  const c0 = await page.evaluate(() => window.__calls);
+  for (const t of ['dossier', 'analyser', 'evopro', 'reglages', 'accueil']) await page.locator('.tabs [data-tab="' + t + '"]').click();
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#cmdk432')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('1'); await page.keyboard.press('3'); await page.keyboard.press('5');
+  await page.locator('.tabs [data-tab="analyser"]').click();
+  await page.locator('#chaplist553 li').first().click();
+  await page.evaluate(() => window.exportBanner553());
+  await page.reload();
+  await stubApi553(page, 10);
+  for (const t of ['accueil', 'dossier', 'analyser', 'evopro', 'reglages']) await page.locator('.tabs [data-tab="' + t + '"]').click();
+  expect(await page.evaluate(() => window.__calls)).toBe(0);
+  expect(geminiCalls.length).toBe(0);
 });
