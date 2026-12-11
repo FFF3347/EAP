@@ -101,6 +101,8 @@ test('captures v5.5.3 résultats progressifs — en cours (fiche A4 + 1er chapit
   };
   await page.setViewportSize({ width: 1366, height: 768 });
   for (const persp of ['salarie', 'manager']) {
+    // v5.6.0 : chaque itération part d'un dossier vide (sinon le 2e import s'ajoute aux 3 premiers -> count non déterministe)
+    await page.evaluate(() => { docs = []; docIndex.clear(); if (typeof docKeyMemo560 !== 'undefined') docKeyMemo560.clear(); refresh(); });
     if (persp === 'manager') {
       await page.locator('.tabs [data-tab="accueil"]').click();
       await page.locator('#persp-manager550').click();
