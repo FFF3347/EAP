@@ -334,11 +334,32 @@ body:not(.adv-on520) .adv520{display:none!important}
     <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Préparer mon entretien</button>
     <button type="button" role="tab" data-tab="evopro" aria-pressed="false">🚀 Ma carrière</button>
     <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
+    <button type="button" id="home551" class="home551" title="Retour à l’accueil (touche 1)">🏠</button>
   </div>
+  <label class="chk" id="kswitch551-wrap" title="Raccourcis clavier 1-5 (onglets) et H (accueil) — désactivables, inactifs si une fenêtre est ouverte"><input type="checkbox" id="kswitch551" checked><span><kbd>1-5</kbd>/<kbd>H</kbd> raccourcis</span></label>
   <label class="chk adv520-toggle" id="adv520-wrap" title="Afficher aussi les sections secondaires (snapshots, FAQ, outils avancés, tableau de bord…)"><input type="checkbox" id="adv-toggle520"><span>⚙ Options avancées</span></label>
 
   <div class="tabpane" data-tabpane="accueil">
-  <section id="sec-guide520">
+  <section id="sec-hero550">
+    <div class="hero550">
+      <div class="hero550-top">
+        <span id="persp-badge550" class="persp-badge550">👤 Vision salarié</span>
+        <div class="hero550-switch" role="group" aria-label="Choisir la perspective">
+          <button type="button" id="persp-employee550" aria-pressed="true">👤 Salarié</button>
+          <button type="button" id="persp-manager550" aria-pressed="false">👥 Manager</button>
+        </div>
+      </div>
+      <p id="hero-status550" class="note" role="status" aria-live="polite">…</p>
+      <button type="button" id="hero-cta550" class="primary hero-cta550">📁 Constituer le dossier</button>
+      <div id="hero-cards550" class="hero-cards550"></div>
+      <div class="mode-picker551" id="mode-picker551">
+        <h3>Profondeur d’analyse</h3>
+        <div class="mode-cards551" id="mode-cards551" role="group" aria-label="Choisir la profondeur d’analyse"></div>
+      </div>
+      <p class="note hero550-links"><button type="button" id="hero-history550" class="linkbtn550">🗘 Analyses précédentes (historique local)</button></p>
+    </div>
+  </section>
+  <section id="sec-guide520" class="adv520">
     <h2>🚦 Par où commencer ?</h2>
     <ol class="guide" id="guide-list520">
       <li id="g520-key"><span>1. Renseigne ta clé API Gemini — ou essaie d’abord la démo fictive</span> <button type="button" data-g520="reglages">⚙ Ouvrir les réglages</button> <button type="button" data-g520="demo">🎭 Démo fictive</button></li>
@@ -347,11 +368,11 @@ body:not(.adv-on520) .adv520{display:none!important}
     </ol>
     <p class="note" id="guide-status520" role="status" aria-live="polite"></p>
   </section>
-  <section>
+  <section class="adv520">
     <h2>🏠 Accueil — ta carrière en un coup d’œil</h2>
     <p class="note"><b>Assist’RH</b> : ton assistant carrière personnel — stockage local, sans compte, sans serveur (Gemini uniquement sur action explicite). Cinq piliers : EAP, poste actuel, mobilité, formation, vitrine pro. Aucune donnée ne quitte ton appareil, sauf vers Gemini avec ta clé.</p>
   </section>
-  <section id="sec-identite500">
+  <section id="sec-identite500" class="adv520">
     <h2>🪪 Carte d’identité pro</h2>
     <div class="row" style="flex-wrap:wrap">
       <div><label for="id-poste500">Poste</label><input id="id-poste500" type="text" placeholder="Poste actuel"></div>
@@ -387,7 +408,7 @@ body:not(.adv-on520) .adv520{display:none!important}
     <p class="note" id="snap-status510" role="status" aria-live="polite"></p>
   </section>
 
-  <section id="sec-piliers500">
+  <section id="sec-piliers500" class="adv520">
     <h2>🧭 Les piliers</h2>
     <div class="row" style="flex-wrap:wrap">
       <button id="pilier-eap500" type="button">📋 Mon EAP (dossier & analyses)</button>
@@ -398,7 +419,7 @@ body:not(.adv-on520) .adv520{display:none!important}
       <button id="pilier-coffre500" type="button">🗂️ Coffre chiffré & réglages</button>
     </div>
   </section>
-  <section id="sec-echeances500">
+  <section id="sec-echeances500" class="adv520">
     <h2>⏰ Mes échéances</h2>
     <div class="row" style="flex-wrap:wrap">
       <div><label for="ech-libelle500">Libellé</label><input id="ech-libelle500" type="text" placeholder="ex. Entretien annuel 2026"></div>
@@ -497,6 +518,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <section>
     <h2>Préparer mon entretien</h2>
     <p class="note">« Tout analyser » produit tous les rapports d’un coup ; « Reprendre » ne rejoue que ce qui manque.</p>
+    <div class="row" style="gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><label class="note" for="modesel551" style="margin:0">Mode d’analyse :</label><select id="modesel551"><option value="express">⚡ Express</option><option value="standard" selected>▶ Standard (recommandé)</option><option value="approfondi">🔬 Approfondi</option></select><span class="note" id="mode-info551" role="status"></span></div>
     <button class="primary act" id="all" style="width:100%">▶ Tout analyser</button>
     <button id="resumeall" type="button" style="width:100%;margin-top:6px" hidden>↻ Reprendre les analyses interrompues</button>
     <button id="advletter" type="button" style="width:100%;margin-top:6px">✉️ Lettre d’avancement + échéancier</button>
@@ -514,6 +536,11 @@ body:not(.adv-on520) .adv520{display:none!important}
 
     <p id="analysis-state" class="note" role="status" aria-live="polite"></p>
     <p class="note" id="batchsummary"></p>
+    <section id="sec-progress553" hidden>
+      <h2>Résultats <span class="note" id="prog553-head" role="status" aria-live="polite"></span></h2>
+      <p class="note" id="prog553-livrables"></p>
+      <ul id="chaplist553" class="chaplist553"></ul>
+    </section>
     <details id="acts-details" class="adv520"><summary>Choisir les analyses individuellement</summary>
     <div class="acts" id="acts" style="margin-top:8px"></div></details>
   </section>
@@ -821,7 +848,7 @@ Localisation / mobilité | 15
   </div>
   </div><!-- /reading-column -->
   <nav id="tocpanel" aria-label="Sommaire du rapport"><div class="toc-heading"><b>Sommaire du rapport</b><button id="toc-toggle" type="button" aria-label="Masquer le sommaire" title="Masquer le sommaire">×</button></div><div id="toclinks"></div></nav>
-  <div class="kbar439" aria-hidden="true"><span><kbd>Ctrl+K</kbd> palette</span><span><kbd>Ctrl+Entrée</kbd> analyser</span><span><kbd>Ctrl+I</kbd> indexer</span><span><kbd>Ctrl+E</kbd> exporter</span><span><kbd>?</kbd> FAQ</span><span><kbd>Échap</kbd> arrêter / fermer</span></div>
+  <div class="kbar439" aria-hidden="true"><span><kbd>Ctrl+K</kbd> palette</span><span><kbd>Ctrl+Entrée</kbd> analyser</span><span><kbd>Ctrl+I</kbd> indexer</span><span><kbd>Ctrl+E</kbd> exporter</span><span><kbd>1-5</kbd> onglets</span><span><kbd>?</kbd> FAQ</span><span><kbd>Échap</kbd> arrêter / fermer</span></div>
   <div class="prog" id="prog" hidden>
     <div class="ptop"><span id="ptext" role="status" aria-live="polite"></span><button id="stop" type="button">Arrêter</button></div>
     <div class="pb"><div class="pf" id="pfill"></div></div>
@@ -2122,7 +2149,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.4.2';
+const APP_VERSION='5.5.3';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3916,6 +3943,9 @@ function documentFingerprint(doc){
 function dossierSignature(){
  return JSON.stringify(pick().map(d=>JSON.stringify([d.name,d.type,d.year||'',documentFingerprint(d)])).sort());
 }
+function sigHash553(s){let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);a=Math.imul(a^ch,16777619);b=Math.imul(b,33)^ch;}return s.length+':'+(a>>>0).toString(16)+':'+(b>>>0).toString(16);} // v5.5.3 : empreinte de signature (aucun nom de fichier en clair dans les métadonnées)
+function nexusDone553(signature){try{const m=JSON.parse(localStorage.getItem('assistrh_nexus551')||'{}');return !!m[sigHash553(String(signature))];}catch(e){return false;}} // v5.5.3 : marqueur NEXUS persisté (dédupliqué même après rechargement)
+function markNexus553(signature){try{const k='assistrh_nexus551';const m=JSON.parse(localStorage.getItem(k)||'{}');m[sigHash553(String(signature))]=1;const ks=Object.keys(m);if(ks.length>40)delete m[ks[0]];localStorage.setItem(k,JSON.stringify(m));}catch(e){}}
 function batchSignature(){return JSON.stringify([currentRole,dossierSignature()]);}
 const dossierInputs=new Map();
 let lastDossier=null;
@@ -3960,21 +3990,26 @@ function applicableActions(){
  });
 }
 function renderBatch(){
- const batch=getBatch(),total=applicableActions().length;
- const n=batch?.completed?.length||0,failed=batch?.incomplete?.length||0;
+ const batch=getBatch(),total=(window.stepsForMode551?window.stepsForMode551():applicableActions()).length; // v5.5.2 : total du mode
+ const stepsNow=(window.stepsForMode551?window.stepsForMode551():applicableActions());
+ const n=batch?(batch.completed||[]).filter(function(s){return stepsNow.indexOf(s)>=0;}).length:0,failed=batch?.incomplete?.length||0; // v5.5.3 : progression = intersection lot ∩ périmètre du mode
  $('resumeall').hidden=!batch||!total||n>=total;
  $('resumeall').disabled=busy||batchRunning||indexing;
- $('batchstatus').textContent=batch?n+'/'+total+' chapitres prêts'+(failed?' · '+failed+' à reprendre':'')+(n<total&&!batchRunning?' · Traitement à reprendre.':''):'';
+ $('batchstatus').textContent=batch?n+'/'+total+' chapitres prêts'+(batch&&window.MODE_LABELS551&&batch.mode?' · mode '+window.MODE_LABELS551[batch.mode]:'')+(failed?' · '+failed+' à reprendre':'')+(n<total&&!batchRunning?' · Traitement à reprendre.':''):'';
  const bs=$('batchsummary');if(bs)bs.textContent=total+' analyse(s) prévue(s)'+(n?' · '+n+' réalisée(s)':'')+(failed?' · '+failed+' à reprendre':'');
 }
 async function runAll(resume=false) {
  if(busy||batchRunning||indexing||!pick().length)return;
- const steps=applicableActions();
+ aborted=false; // v5.5.3 : un arrêt de la run précédente ne bloque pas la reprise (reset ici, avant la fiche)
+ const steps=(window.stepsForMode551?window.stepsForMode551():applicableActions()); // v5.5.2 : périmètre du mode Express/Standard/Approfondi
  evidenceDeferred431.clear();
  const total=steps.length,pause=Math.max(0,Math.min(120,+$('pause').value||0));
- let b=resume?getBatch():null;
- if(!b)b={signature:batchSignature(),completed:[],incomplete:[]};
- if(!resume){
+ let b=resume?getBatch():null; // v5.5.2 : en reprise (CTA « Reprendre/Lancer » = runAll(true)) un lot de même signature est TOUJOURS réutilisé -> montée en profondeur sans régénération ; runAll(false) = lot neuf (comportement d'origine)
+ const fresh=!b;
+ if(!b)b={signature:batchSignature(),completed:[],incomplete:[],total:total,mode:(window.MODE551||'standard')}; // v5.5.1+: total ; v5.5.2: mode
+ b.mode=(window.MODE551||'standard');b.total=total; // v5.5.2 : le lot reflète le mode courant (montée en profondeur)
+ b.ctx={mode:(window.MODE551||'standard'),role:currentRole,sig:b.signature}; // v5.5.3 : contexte figé au lancement (résultats, historique, mesures, exports)
+ if(fresh){
   const dossier=dossierSignature();
   for(const node of $('thread').querySelectorAll('.msg[data-dossier]')){
    if(node.dataset.dossier===dossier&&node.dataset.perspective===currentRole)node.remove();
@@ -3984,18 +4019,27 @@ async function runAll(resume=false) {
   window.resetSummarySession435?.();
  }
  b.incomplete=Array.isArray(b.incomplete)?b.incomplete:[];
- if(resume){
+ // v5.5.3 : on conserve TOUS les ids de chapitres validés, indépendamment du mode (progression du mode = intersection, voir renderBatch/renderProgress553)
+ b.completed=(Array.isArray(b.completed)?b.completed:[]).filter(x=>Number.isInteger(x)&&x>=0&&x<ACTIONS.length).filter((v,i,a)=>a.indexOf(v)===i);
+ const skip553=new Set(b.completed);
+ if(!fresh){ // validité effective de chaque chapitre validé, SANS retirer l'id de la liste globale
    const history=historyGet();
    for(const i of b.completed){
      const label=ACTIONS[i]?.[0];
-     if(!label||reportEntries(currentRole).some(n=>n.dataset.reportTitle===label))continue;
-     const item=history.find(item=>item.label===label&&item.signature===b.signature);
-     if(item)restoreReport(item);
-     if(!reportEntries(currentRole).some(n=>n.dataset.reportTitle===label))b.completed=b.completed.filter(step=>step!==i);
+     if(!label){skip553.delete(i);continue;}
+     if(!reportEntries(currentRole).some(n=>n.dataset.reportTitle===label)){
+       const item=history.find(item=>item.label===label&&item.signature===b.signature);
+       if(item)restoreReport(item);
+       if(!reportEntries(currentRole).some(n=>n.dataset.reportTitle===label)&&!history.some(item=>item.label===label&&item.signature===b.signature))skip553.delete(i);
+     }
    }
  }
  saveBatch(b);
- aborted=false;batchRunning=true;
+ // v5.5.3 : fiche A4 prioritaire dans un lancement explicite — réutilisée si valide, jamais écrasée, jamais déclenchée en navigation
+ try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const hasFiche553=!!(saved553&&Object.values(saved553).some(v=>String(v||'').trim()));if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary();}}catch(e){}
+ if(aborted){saveBatch(b);refresh();renderBatch();return;} // v5.5.3 : arrêt demandé pendant la fiche -> on ne lance pas les chapitres
+
+batchRunning=true;
  try{
   refresh();
   // v4.3.30 : lecture intégrale par défaut des fiches C01 PDF sélectionnées
@@ -4020,20 +4064,26 @@ async function runAll(resume=false) {
   let pi=0,stopLoop=false;
   while(!stopLoop&&pi<total&&!aborted){
    const group=[];
-   while(group.length<(par?2:1)&&pi<total){const a=steps[pi];pi++;if(!b.completed.includes(a))group.push(a);}
+   while(group.length<(par?2:1)&&pi<total){const a=steps[pi];pi++;if(!skip553.has(a))group.push(a);}
+   window.__runningSteps553=group.slice();try{if(window.renderProgress553)window.renderProgress553();}catch(e){}
    const oks=await Promise.all(group.map((action,k)=>{const idx=pi-group.length+k;return ask(ACTIONS[action][1],ACTIONS[action][0],{isolated:true,batch:true,step:idx,total,parallel:par});}));
+   window.__runningSteps553=[];
    for(let k=0;k<group.length;k++){ // v5.4.0 : on dépouille TOUT le lot, même après arrêt demandé : chaque chapitre réussi est sauvegardé avant de stopper
     const action=group[k],ok=oks[k];
     if(!ok){
+     if(!b.incomplete.includes(action))b.incomplete.push(action); // v5.5.3 : chapitre en échec TOUJOURS identifié comme à reprendre (reprise ciblée)
      if(!chapterGaps430.has(b.signature+'|'+action)||aborted)stopLoop=true; // arrêt : on continue quand même le dépouillement du lot
-     else if(!b.incomplete.includes(action))b.incomplete.push(action);
      saveBatch(b);continue;
     }
     b.incomplete=b.incomplete.filter(index=>index!==action);
+    skip553.add(action);
     if(!b.completed.includes(action))b.completed.push(action);
     saveBatch(b);renderBatch();
    }
-   if(b.completed.length<total&&!aborted)await countdown(window.pauseEffective530?window.pauseEffective530():pause,`Analyse ${pi}/${total} terminée, pause anti-quota`,pi/total);
+   if(steps.filter(function(s){return skip553.has(s);}).length<total&&!aborted)await countdown(window.pauseEffective530?window.pauseEffective530():pause,`Analyse ${pi}/${total} terminée, pause anti-quota`,pi/total);
+  // v5.5.3 : apres arret/erreur, les chapitres non produits sont marques "a reprendre" (identifies, repris sans regeneration)
+  for(const s of steps){if(!skip553.has(s)&&b.completed.indexOf(s)<0&&b.incomplete.indexOf(s)<0)b.incomplete.push(s);}
+  saveBatch(b);
   }
  }catch(error){
   window.__perfStatus541=aborted?'annulé':'échoué'; // v5.4.1 (statut; accents en 	chappement dans le fichier)
@@ -4048,12 +4098,17 @@ async function runAll(resume=false) {
  }finally{
   hideProg();batchRunning=false;refresh();renderBatch();
  }
- if(!window.__perfStatus541)window.__perfStatus541=aborted?'annulé':(b.completed.length===total?'terminé':'partiel'); // v5.4.1 : statut de l'execution
+ const done553=steps.filter(function(s){return b.completed.indexOf(s)>=0;}).length; // v5.5.3 : progression réelle du mode = intersection
+ if(!window.__perfStatus541)window.__perfStatus541=aborted?'annulé':(done553===total?'terminé':'partiel'); // v5.4.1 : statut de l'execution
  const dossier=dossierSignature();
- const batchMessage=b.completed.length===total?addMsg('status',`Les ${total} analyses sont terminées pour la perspective ${currentRole==='employee'?'salarié':'manager'}.`):!aborted?addMsg('err',`Analyses interrompues : ${b.completed.length}/${total} terminées. Utilise « Reprendre les analyses interrompues » pour poursuivre sans refaire les analyses achevées.`):null;
+ const batchMessage=done553===total?addMsg('status',`Les ${total} analyses sont terminées pour la perspective ${currentRole==='employee'?'salarié':'manager'}.`):addMsg('err',`Analyses interrompues : ${done553}/${total} terminées. Utilise « Reprendre les analyses interrompues » pour poursuivre sans refaire les analyses achevées.`);
  if(batchMessage){batchMessage.dataset.dossier=dossier;batchMessage.dataset.perspective=currentRole;}
- if(!aborted&&b.completed.length===total&&dossier===dossierSignature())await suggestNexus(true);
- if(!aborted&&b.completed.length>0){try{nextStepsCard438();}catch(e){}}
+ if(!aborted&&done553===total&&dossier===dossierSignature()){
+  if(steps.indexOf(5)>=0){try{await suggestNexus(true);}catch(e){}} // v5.5.3 : NEXUS auto UNIQUEMENT si « Trajectoire » est dans le périmètre du mode (Approfondi)
+  try{const am=readLocal410('assistrh_ana551',{});const rl=currentRole;const arr=am[rl]||[];const sg=sigHash553(JSON.stringify(dossierSignature()));const fps=pick().map(d=>documentFingerprint(d));if(!arr.some(e=>e.sig===sg)){arr.push({sig:sg,fp:fps});}am[rl]=arr.slice(-10);writeLocal410('assistrh_ana551',am);}catch(e){} // v5.5.3 : sig = empreinte (hash), jamais la signature en clair // v5.5.3 : empreintes de CONTENU (jamais le seul nom de fichier) + rétention ≤ 10 dossiers/rôle ; purgé par « Effacer de cet appareil »
+  try{const cm=(b.ctx&&b.ctx.mode)||window.MODE551||'standard';const cr=(b.ctx&&b.ctx.role)||currentRole;addMsg('assistant','— Analyse terminée · mode '+((window.MODE_LABELS551&&window.MODE_LABELS551[cm])||cm)+' · '+done553+'/'+total+' chapitres · périmètre : perspective '+(cr==='employee'?'salarié':'manager')+', dossier courant (contexte figé au lancement).');}catch(e){} // v5.5.3 : contexte figé b.ctx dans le fil (et donc les exports)
+ }
+ if(!aborted&&done553>0){try{nextStepsCard438();}catch(e){}}
 }
 $('resumeall').addEventListener('click',()=>runAll(true));
 function sendQ() {
@@ -4317,9 +4372,9 @@ function docSearch(){const q=$('docsearch').value.trim().toLowerCase(),out=$('se
 $('docsearch').addEventListener('input',docSearch);
 function historyGet(){try{return JSON.parse(localStorage.getItem(V31_HISTORY)||'[]');}catch(e){return [];}}
 function historySave(items){try{localStorage.setItem(V31_HISTORY,JSON.stringify(items.slice(0,40)));return true;}catch(e){console.warn('Historique non enregistré (stockage navigateur saturé)',e);return false;}}
-function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
-function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION});historySave(items);historyRender();}
-function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Assist’RH — Rapports</h1>${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AssistRH_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+function historyRender(){const root=$('historylist');root.replaceChildren();if(!pick().length){root.textContent='Charge un dossier pour retrouver ses analyses enregistrées avec cette version.';return;}for(const item of historyGet().filter(item=>item.signature===batchSignature())){const row=document.createElement('div');row.className='hist-row';const b=document.createElement('button');b.textContent=`${new Date(item.date).toLocaleString('fr-FR')} — ${item.label}${item.mode?' · mode '+item.mode:''}`;b.onclick=()=>restoreReport(item);const c=document.createElement('button');c.type='button';c.textContent='⇄';c.title='Sélectionner pour comparaison';c._item=item;c.onclick=()=>window.eapCompareToggle?.(item,c);row.append(b,c);root.appendChild(row);}const cmp=document.createElement('button');cmp.type='button';cmp.id='compare-go';cmp.textContent='Comparer la sélection (2)';cmp.hidden=true;cmp.onclick=()=>window.eapCompareRun?.();root.appendChild(cmp);}
+function historyRecord(label,text,perspective,signature){const items=historyGet().filter(item=>item.signature!==signature||item.label!==label);items.unshift({date:Date.now(),label,text,perspective,signature,validated430:true,format:APP_VERSION,mode:((window.MODE_LABELS551&&window.MODE_LABELS551[window.MODE551])||window.MODE551||'')});historySave(items);historyRender();} // v5.5.2 : libellé du mode (Express/Standard/Approfondi)
+function wordExport(){const body=[...$('thread').querySelectorAll('.msg')].map(x=>x.outerHTML).join('\n');const css='body{font-family:Arial,sans-serif;color:#222;font-size:11pt}h3{color:#047857}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:5px}.msg{margin-bottom:18px}';const html=`<!doctype html><html><head><meta charset="utf-8"><style>${css}</style></head><body><h1>Assist’RH — Rapports</h1>${(window.exportBanner553?window.exportBanner553():'')}${body}</body></html>`;const blob=new Blob(['\ufeff',html],{type:'application/msword;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='AssistRH_rapport.doc';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
 // V3.7 : export Word/PDF configurables installés ci-dessous.
 // Mise à jour non intrusive : ne modifie pas le texte produit par Gemini.
 const observer=new MutationObserver(()=>{updateToc();for(const n of $('thread').querySelectorAll('[data-report-ready="1"]:not([data-sources-done])')){visibleReferences(n);decorateSources(n);}});
@@ -4440,7 +4495,7 @@ function readNexusResponse(text,evidence){
 async function suggestNexus(automatic=false){
  if(busy||batchRunning||indexing||!pick().length||!anyKeyConfigured427()||$('prov').value!=='gemini')return;
  const signature=dossierSignature();
- if(automatic&&dossierOptions(signature).suggestions)return;
+ if(automatic&&(dossierOptions(signature).suggestions||nexusDone553(signature)))return; // v5.5.3 : pas de NEXUS auto en double (mémoire + marqueur persisté)
  const previous=dossierOptions(signature);
  const {evidence,latestYear}=nexusEvidence(pick());
  if(!evidence.length)return;
@@ -4456,7 +4511,7 @@ async function suggestNexus(automatic=false){
   if(aborted)return;
   const suggestions=readNexusResponse(response.text,evidence.map(s=>({...s,text:anon(s.text)})));
   if(aborted)return;
-  dossierInputs.set(signature,{...dossierOptions(signature),suggestions});
+  dossierInputs.set(signature,{...dossierOptions(signature),suggestions}); markNexus553(signature); // v5.5.3
   $('nexus-status').textContent=suggestions.length?'Pistes mises à jour.':'Aucune piste suffisamment étayée dans les extraits analysés.';
  }catch(error){
   $('nexus-status').textContent=aborted?'Recherche arrêtée.':'Pistes indisponibles pour cet appel Gemini. Réessaie depuis cette vue.';
@@ -4827,7 +4882,7 @@ function summaryValue(value){
  return String(value||'').split('\n').map(line=>line.trim()).filter(Boolean).join('\n');
 }
 function syncSummary(){
- const draft=summaryDrafts.get(summaryKey())||{};
+ const draft=summaryDrafts.get(summaryKey())||readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()]||{}; // v5.5.2 : brouillon rechargé depuis le stockage local après rechargement
  const saved=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];
  $('summary-restore435').hidden=!(pick().length&&Object.values(saved||{}).some(Boolean)&&!Object.values(draft).some(Boolean));
  for(const [id] of summaryFields){const field=$('summary-'+id);if(field)field.value=draft[id]||'';}
@@ -5096,7 +5151,7 @@ function reportHtml(filename,only=false,draft={}){
   $v('visualdashboard').hidden=prevHidden;
  }
  const css='@page{size:A4;margin:15mm}body{font:10.5pt Arial,sans-serif;color:#162b3d;background:white}h1{color:#12577b;font-size:23pt;margin-bottom:8px}h2{color:#12577b;border-bottom:2px solid #a8c5d8;padding-bottom:4px}h3,h4,h5{color:#17688e}h4,h5{font-size:inherit}table{width:100%;border-collapse:collapse;font-size:9pt}td,th{border:1px solid #b8c9d7;padding:5px;text-align:left;vertical-align:top;overflow-wrap:break-word}td:first-child,th:first-child{min-width:45px}th{background:#e7f2f8}thead{display:table-header-group}.report-section{margin:0 0 18px}.message{padding:6px 0;border-bottom:1px solid #ddd;overflow-wrap:anywhere}.caption{font-size:9pt;color:#526779}.report-alert{display:block;color:#873514;font-weight:bold;margin-top:3px}.report-contents{margin-bottom:10px}.report-contents a{display:block;color:#12577b}.print-control{padding:5px 0}svg{display:block;width:100%;max-height:315px}ul{padding-left:22px}p{line-height:1.35}@media print{.print-control{display:none}tr,svg{break-inside:avoid}h1,h2,h3,h4,h5{break-after:avoid}p{orphans:2;widows:2}}';
- const heading='<h1>Assist’RH V'+APP_VERSION+' · Vision '+role+'</h1><p>Édité le '+new Date().toLocaleString('fr-FR')+' · '+pick().length+' document(s) sélectionné(s)</p><p class="caption">Aide à la préparation de l’entretien. Les décisions RH relèvent des personnes habilitées.</p>';
+ const heading='<h1>Assist’RH V'+APP_VERSION+' · Vision '+role+'</h1><p>Édité le '+new Date().toLocaleString('fr-FR')+' · '+pick().length+' document(s) sélectionné(s)</p>'+(window.exportBanner553?window.exportBanner553():'')+'<p class="caption">Aide à la préparation de l’entretien. Les décisions RH relèvent des personnes habilitées.</p>'; // v5.5.3 : bandeau « RAPPORT PARTIEL » si chapitres manquants
  const summaryCss='.summary-sheet p{margin:4px 0;line-height:1.24}.summary-sheet h1{margin:0 0 6px}.summary-sheet h2{font-size:12pt;margin:10px 0 4px;color:#12577b}.summary-sheet .caption{font-size:8.5pt;overflow-wrap:anywhere}@media print{.summary-sheet:not(:last-child){break-after:page}}';
  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+escHtml(filename)+'</title><style>'+css+summaryCss+'</style></head><body>'+cover+(only?'':heading+sections.join(''))+'</body></html>';
 }
@@ -6203,7 +6258,7 @@ function openCmdk432(){
  }
  ov.hidden=false;cmdkOpen432=true;const inp=$('cmdk-input432');inp.value='';renderCmdk432('');setTimeout(()=>inp.focus(),30);
 }
-function closeCmdk432(){const ov=$('cmdk432');if(ov)ov.hidden=true;cmdkOpen432=false;}
+function closeCmdk432(){const ov=$('cmdk432');if(ov)ov.hidden=true;cmdkOpen432=false;try{const a=document.activeElement;if(a&&a.id==='cmdk-input432')a.blur();}catch(e){}}
 function renderCmdk432(q){
  const list=$('cmdk-list432');if(!list)return;
  const needle=q.trim().toLowerCase();
@@ -6211,7 +6266,7 @@ function renderCmdk432(q){
  CMDS432.filter(c=>!needle||c.label.toLowerCase().includes(needle)).forEach(c=>{
   const b=document.createElement('button');b.type='button';b.className='cmdk-item';b.setAttribute('role','option');
   const l=document.createElement('span');l.textContent=c.label;const k=document.createElement('kbd');k.textContent=c.hint||'';
-  b.append(l,k);b.onclick=()=>{closeCmdk432();try{c.run();}catch(e){toast432('Commande impossible : '+(e.message||e),'err');}};
+  b.append(l,k);b.onclick=()=>{closeCmdk432();try{c.run();}catch(e){toast432('Commande impossible : '+(e.message||e),'err');}try{if(c.sel){const t=document.querySelector(c.sel);if(t)t.scrollIntoView({block:'start'});}else{const p=document.querySelector('.tabpane:not([hidden])');if(p)p.scrollIntoView({block:'start'});window.scrollTo(0,0);}}catch(e){}};
   list.appendChild(b);
  });
  if(!list.children.length){const p=document.createElement('p');p.className='note';p.style.cssText='padding:10px 12px';p.textContent='Aucune commande.';list.appendChild(p);}
@@ -6315,6 +6370,12 @@ async function clearDocs435(){ // v5.4.1 « Effacer de cet appareil » : toast �
  let sig=batchSignature(),dos=dossierSignature();
  if(typeof savedFerme==='string'&&savedFerme.length>2){try{sig=savedFerme;dos=JSON.parse(savedFerme)[1];}catch(e){}} // v5.4.1 : dossier « fermé » -> signature persistée, effacement possible sans rouvrir
  if(!window.confirm('Effacer le dossier de CET APPAREIL ? Documents, relevés, snapshots, cache OCR, brouillon de fiche A4, rapports et lots de ce dossier seront supprimés (mémoire + IndexedDB + stockage local).'))return;
+ // v5.4.3 : mémoriser ET VÉRIFIER l'identifiant du dossier AVANT toute suppression (dossier ouvert ou fermé) ;
+ // on le garde jusqu'à ce que toutes les suppressions soient confirmées ; sinon on n'entame rien et on affiche l'erreur
+ if(writeLocal410(DOSSIER_FERME_KEY,sig)===false||readLocal410(DOSSIER_FERME_KEY,'')!==sig){
+  toast432('Effacement incomplet : l\u2019identifiant du dossier n\u2019a pas pu être enregistré (stockage indisponible) — rien n\u2019a été supprimé.','err');
+  return;
+ }
  docs=[];docIndex.clear();evidenceDeferred431.clear();chapterGaps430.clear();
  const echecs=[];
  try{
@@ -6323,6 +6384,8 @@ async function clearDocs435(){ // v5.4.1 « Effacer de cet appareil » : toast �
   await idbClearStore435('snapshots').catch(e=>{echecs.push('snapshots : '+(e&&e.message||e));});
   await idbClearStore435('records',OCR_DB).catch(e=>{echecs.push('cache OCR : '+(e&&e.message||e));});
   for(const role of ['employee','manager'])try{localStorage.removeItem(BATCH_KEY+'-'+role);}catch(e){echecs.push('lot : '+(e&&e.message||e));}
+  try{const am=readLocal410('assistrh_ana551',{});const sgA=sigHash553(JSON.stringify(dos));let touched=false;for(const role of ['employee','manager']){if(am[role]&&am[role].length){const keep=am[role].filter(function(e){return e.sig!==sgA;});if(keep.length!==am[role].length){am[role]=keep;touched=true;}}}if(touched&&writeLocal410('assistrh_ana551',am)===false)echecs.push('dossiers analyses : ecriture refusee par le navigateur');}catch(e){echecs.push('dossiers analyses : '+(e&&e.message||e));} // v5.5.3 : comparaison par empreinte (hash), jamais par noms en clair
+  try{const nk='assistrh_nexus551';const nm=JSON.parse(localStorage.getItem(nk)||'{}');delete nm[sigHash553(String(dos))];localStorage.setItem(nk,JSON.stringify(nm));}catch(e){} // v5.5.3 : purge du marqueur NEXUS à l'effacement du dossier
   try{const dr=readLocal410('moulinette-eap-v410-drafts',{});const match=kk=>{let hit=(kk===sig);try{hit=hit||JSON.parse(kk)[1]===dos;}catch(e){hit=hit||kk.includes(dos);}return hit;};for(const k of Object.keys(dr))if(match(k))delete dr[k];if(writeLocal410('moulinette-eap-v410-drafts',dr)===false)echecs.push('brouillons : écriture refusée par le navigateur');const reste=Object.keys(readLocal410('moulinette-eap-v410-drafts',{})).filter(match);if(reste.length)echecs.push('brouillons : '+reste.length+' brouillon(s) encore stocké(s) après écriture');}catch(e){echecs.push('brouillons : '+(e&&e.message||e));}
   try{const matchH=it=>{let hit=false;try{hit=JSON.parse(it.signature||'')[1]===dos;}catch(e){hit=String(it.signature||'').includes(dos);}return hit;};if(historySave(historyGet().filter(it=>!matchH(it)))===false)echecs.push('historique : écriture refusée par le navigateur');const resteH=historyGet().filter(matchH);if(resteH.length)echecs.push('historique : '+resteH.length+' rapport(s) encore stocké(s) après écriture');}catch(e){echecs.push('historique : '+(e&&e.message||e));}
   for(const k of ['eap_alias_auto','eap_expected438','eap_facts_auto','eap_yrs_auto'])try{localStorage.removeItem(k);}catch(e){echecs.push('réglages dossier : '+(e&&e.message||e));}
@@ -7458,6 +7521,331 @@ renderProgression510();renderSnap510();
  }
  try{const d=$('perf531-panel');if(d)d.addEventListener('toggle',renderPerf531);}catch(e){}
  renderFiche531();renderPerf531();
+})();
+</script>
+
+<style>
+/* ============ v5.5.0 : accueil simplifié (hero 4 entrées + CTA contextuelle) ============ */
+#sec-hero550 .hero550{border:1pt solid var(--line);border-radius:12px;padding:10px 14px;background:var(--panel);box-shadow:var(--shadow)}
+.hero550-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.persp-badge550{background:var(--primary);color:var(--on);border-radius:999px;padding:3px 10px;font-size:11px;font-weight:bold}
+.chaplist553{list-style:none;padding:0;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+.chaplist553 li{display:flex;gap:8px;align-items:baseline;padding:4px 8px;border:1px solid var(--line);border-radius:8px;font-size:12px;background:var(--panel)}
+.chap-chip{font-weight:700;white-space:nowrap}
+.st-ok{color:#047857}.st-run{color:#0284c7}.st-wait{color:var(--mute)}.st-warn{color:#b45309}.st-err{color:#b91c1c}.st-old{color:#6d28d9}
+.hero550-switch{display:flex;gap:6px}
+.hero550-switch button{font-size:11px;padding:4px 10px}
+.hero-cta550{font-size:14px;font-weight:bold;padding:9px 18px;margin:10px 0 6px 0;width:100%}
+.hero-cards550{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:8px}
+.home551{border:1pt solid var(--line);border-radius:8px;background:var(--panel);padding:2px 9px;cursor:pointer;font-size:14px;line-height:1.6}
+.home551:hover{background:var(--line)}
+.mode-picker551{margin-top:10px}
+.mode-picker551 h3{font-size:13px;margin:0 0 6px;color:var(--muted,#64748b)}
+.mode-cards551{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+.mode-card551{border:1pt solid var(--line);border-radius:10px;background:var(--panel);padding:8px 10px;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.mode-card551[aria-pressed="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.mode-card551 b{display:block;font-size:13px}
+.mode-card551 small{display:block;color:var(--muted,#64748b);margin-top:2px;font-size:11px}
+.mode-card551 .charge551{display:block;margin-top:4px;font-size:11px}
+#kswitch551-wrap{margin-left:6px}
+.hero-card550{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1pt solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);cursor:pointer}
+.hero-card550:hover,.hero-card550:focus{border-color:var(--primary);outline:none}
+.hero-ico550{font-size:18px}
+.hero-card550 b{font-size:13px;color:var(--ink)}
+.hero-card550 small{color:var(--mute);font-size:10.5px;line-height:1.3}
+.hero550-links{margin:8px 0 0 0}
+.linkbtn550{background:none;border:none;color:var(--primary);text-decoration:underline;cursor:pointer;font-size:11px;padding:0}
+@media(max-width:820px){.hero-cards550{grid-template-columns:1fr 1fr}.hero-cta550{font-size:13px}}
+@media(max-width:520px){.hero-cards550{grid-template-columns:1fr}}
+</style>
+
+<script>
+/* ============ v5.5.2 : hero + 3 modes d'analyse (Express/Standard/Approfondi) + audit ============ */
+(function(){
+ function $(id){return document.getElementById(id);}
+ function openCareer551(){try{const el=$('visualdashboard');if(el&&el.hidden)$('visualtoggle').click();}catch(e){}}
+ function goSection551(sel){try{const t=$(sel);if(t)t.scrollIntoView({block:'start'});}catch(e){}}
+ var HERO_CARDS551={
+  employee:[
+   ['📁','Mon dossier professionnel','Documents, import, fermer / effacer de cet appareil',function(){switchTab('dossier');}],
+   ['📊','Mon bilan et mes réalisations','Résultats, rapports, mesures',function(){switchTab('analyser');window.scrollTo(0,0);}],
+   ['📄','Ma fiche A4','Visible dès les pièces prêtes, génération au clic',function(){switchTab('dossier');goSection551('sec-fiche531');}],
+   ['🚀','Ma mobilité et mes candidatures','CV, lettre, comparaison d’annonces, boîte à outils',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}]
+  ],
+  manager:[
+   ['📁','Dossier du collaborateur','Documents du collaborateur',function(){switchTab('dossier');}],
+   ['📊','Bilan, objectifs et compétences du collaborateur','Résultats, fiche A4, rapports',function(){switchTab('analyser');window.scrollTo(0,0);}],
+   ['🤝','Accompagnement et développement','Simulation d’entretien, négociation, bilan, formation',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}],
+   ['🗺','Son parcours (NEXUS)','Frise documentaire et trajectoire du collaborateur',function(){openCareer551();}]
+  ]
+ };
+ /* ---- v5.5.2 : les 3 modes d'analyse (réorganisation des chapitres existants, aucun nouveau prompt) ---- */
+ var MODES551={
+  express:{label:'Express',ico:'⚡',charge:'●○○',chargeTxt:'charge faible',
+   objectif:'Un support opérationnel rapide pour l’entretien.',
+   livrables:'Fiche A4 synthétique · faits marquants · réalisations · points à aborder · contradictions à vérifier · actions prioritaires.',
+   steps:{employee:[0,7],manager:[0,4,7]}},
+  standard:{label:'Standard',ico:'▶',charge:'●●○',chargeTxt:'charge moyenne',defaut:true,
+   objectif:'Préparer un entretien annuel complet (recommandé).',
+   livrables:'Fiche A4 · bilan de la période · objectifs et résultats · réalisations · compétences · axes de progrès · besoins de formation · préparation du prochain entretien.',
+   steps:{employee:[0,1,2,3,7],manager:[0,1,2,3,4,7]}},
+  approfondi:{label:'Approfondi',ico:'🔬',charge:'●●●',chargeTxt:'charge élevée',
+   objectif:'Exploiter toute la richesse du dossier professionnel.',
+   livrables:'Toutes les analyses applicables : historique pluriannuel, évolution, trajectoire, contradictions détaillées, engagements CERNE/RPC, recommandations.',
+   steps:{employee:'all',manager:'all'}}
+ };
+ window.MODE_LABELS551={express:'Express',standard:'Standard',approfondi:'Approfondi'};
+ window.MODES551DEF=MODES551; // v5.5.3 : livrables par mode pour la zone de résultats
+ var MODE551=(function(){try{var m=readLocal410('assistrh_mode551','standard');return MODES551[m]?m:'standard';}catch(e){return 'standard';}})();
+ window.MODE551=MODE551;
+ window.stepsForMode551=function(m){
+  var base=applicableActions();
+  m=m||window.MODE551||'standard'; // v5.5.3 : mode paramétrable (chaque carte calcule SON périmètre)
+  var def=MODES551[m]||MODES551.standard;
+  var want=def.steps[currentRole]||def.steps.employee;
+  if(want==='all')return base;
+  return base.filter(function(i){return want.indexOf(i)>=0;});
+ };
+ window.wipeBatch551=function(){try{localStorage.removeItem(BATCH_KEY+'-'+currentRole);}catch(e){}};
+ function setMode551(m){
+  if((typeof busy!=='undefined'&&busy)||(typeof batchRunning!=='undefined'&&batchRunning)){try{toast432('Termine ou arrête l’analyse en cours avant de changer de mode.','err');}catch(e){}return;} // v5.5.3 : mode figé pendant une analyse
+  if(!MODES551[m])m='standard';
+  MODE551=m;window.MODE551=m;
+  try{writeLocal410('assistrh_mode551',m);}catch(e){}
+  document.querySelectorAll('.mode-card551').forEach(function(c){c.setAttribute('aria-pressed',String(c.getAttribute('data-mode')===m));});
+  var sel=$('modesel551');if(sel)sel.value=m;
+  renderModeInfo551();
+  renderHero551(); // AUCUNE requête Gemini : simple réaffichage
+ }
+ window.setMode551=setMode551;
+ var lastModeKey551='';
+ function renderModePicker551(){
+  var wrap=$('mode-cards551');if(!wrap)return;
+  var key=(typeof currentRole!=='undefined'?currentRole:'employee')+'|'+window.MODE551+'|'+(typeof pick==='function'?pick().length:0)+'|'+applicableActions().length; // v5.5.3 : re-rendu si perspective, mode ou composition documentaire change
+  if(lastModeKey551===key)return;
+  lastModeKey551=key;
+  wrap.replaceChildren();
+  Object.keys(MODES551).forEach(function(mk){
+   var def=MODES551[mk];
+   var c=document.createElement('button');c.type='button';c.className='mode-card551';c.setAttribute('data-mode',mk);c.setAttribute('aria-pressed',String(mk===window.MODE551));
+   var b=document.createElement('b');b.textContent=def.ico+' '+def.label+(def.defaut?' (recommandé)':'');
+   var totalMk=window.stepsForMode551(mk).length; // v5.5.3 : périmètre propre à chaque carte
+   var ch=document.createElement('span');ch.className='charge551';ch.textContent=def.charge+' '+def.chargeTxt+' · '+totalMk+' chapitre(s)';
+   var ob=document.createElement('small');ob.textContent=def.objectif;
+   var li=document.createElement('small');li.textContent=def.livrables;
+   c.append(b,ch,ob,li);
+   c.onclick=function(){setMode551(mk);};
+   wrap.append(c);
+  });
+ }
+ function renderModeInfo551(){
+  var el=$('mode-info551');if(!el)return;
+  var def=MODES551[window.MODE551]||MODES551.standard;
+  el.textContent=def.ico+' '+def.label+' · '+window.stepsForMode551().length+' chapitre(s) · '+def.chargeTxt;
+ }
+ var TAB_LABELS551={
+  accueil:['🏠 Accueil','🏠 Accueil'],
+  dossier:['📁 Dossier','📁 Dossier du collaborateur'],
+  analyser:['▶ Mon entretien','▶ Son entretien'],
+  evopro:['🚀 Ma carrière','🚀 Son parcours'],
+  reglages:['⚙ Réglages','⚙ Réglages']
+ };
+ function syncTabs551(){
+  var mgr=(typeof currentRole!=='undefined'&&currentRole==='manager');
+  var idx=mgr?1:0;
+  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){
+   var k=b.getAttribute('data-tab');var lab=TAB_LABELS551[k];
+   if(lab){b.textContent=lab[idx];b.setAttribute('aria-label',lab[idx]);}
+  });
+ }
+ function validCompleted551(b,steps){
+  if(!b||!Array.isArray(b.completed))return [];
+  var seen={},out=[];
+  for(var i=0;i<b.completed.length;i++){var x=b.completed[i];if(steps.indexOf(x)>=0&&!seen[x]){seen[x]=1;out.push(x);}}
+  return out;
+ }
+ function chapterValid551(b,s){var label=ACTIONS[s]?ACTIONS[s][0]:null;if(!label)return false;var ok=false;try{ok=reportEntries(currentRole).some(function(n){return n.dataset.reportTitle===label;});}catch(e){}if(!ok){try{ok=historyGet().some(function(it){return it.label===label&&it.signature===b.signature;});}catch(e){}}return ok;} // v5.5.3 : validité effective d'un chapitre (DOM ou historique), jamais la seule signature
+ function heroState551(){
+  var n=(typeof pick==='function')?pick().length:0;
+  var running=(typeof busy!=='undefined'&&busy)||(typeof batchRunning!=='undefined'&&batchRunning)||(typeof indexing!=='undefined'&&indexing);
+  var steps=window.stepsForMode551();var total=steps.length;
+  var b=(typeof getBatch==='function')?getBatch():null;
+  var sig=(typeof batchSignature==='function')?batchSignature():null;
+  var hist=(typeof historyGet==='function')?historyGet():[];
+  var hasHistNow=!!(sig&&hist.some(function(it){return it.signature===sig;}));
+  var histRole=hist.filter(function(it){return it.perspective===currentRole;});
+  var modeLabel=(window.MODE_LABELS551&&window.MODE_LABELS551[window.MODE551])||'Standard';
+  if(running)return {state:'en-cours',cta:['⏳ Analyse en cours…',function(){switchTab('analyser');}],status:n+' document(s) · analyse en cours · mode '+modeLabel};
+  if(!n)return {state:'vide',cta:['📁 Constituer le dossier',function(){switchTab('dossier');}],status:'Aucun document chargé — constitue d’abord le dossier.'};
+  if(b){
+   var done=steps.filter(function(s){return (b.completed||[]).indexOf(s)>=0;}); // v5.5.3 : progression = intersection lot ∩ mode
+   if(done.length<total)return {state:'interrompue',cta:['↻ Reprendre l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) · analyse interrompue : '+done.length+'/'+total+' chapitres prêts · mode '+modeLabel};
+   if(done.length===total&&steps.every(function(s){return chapterValid551(b,s);}))return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée ('+done.length+'/'+total+') · mode '+modeLabel+' — résultats et historique disponibles.'}; // v5.5.3 : « terminée » exige la validité effective de CHAQUE chapitre requis
+   return {state:'obsolete',cta:['▶ Relancer l’analyse ('+modeLabel+')',function(){try{window.wipeBatch551();}catch(e){}switchTab('analyser');runAll(true);}],status:n+' document(s) · lot incohérent (pas d’historique valide) — relance nécessaire.'};
+  }
+  if(hasHistNow&&steps.every(function(s){return chapterValid551({signature:sig},s);}))return {state:'terminee',cta:['📑 Consulter les résultats',function(){switchTab('analyser');}],status:n+' document(s) · analyse terminée · mode '+modeLabel+' — résultats et historique disponibles.'}; // v5.5.3 : idem sans lot
+  if(histRole.length){
+   // v5.5.2 audit : on ne considère PAS les rapports d'autres dossiers comme obsolètes ici ; on distingue « dossier modifié » vs « nouveau dossier »
+   var fps=pick().map(function(d){return documentFingerprint(d);}); // v5.5.3 : empreintes de contenu
+   var modified=false;
+   try{var am=readLocal410('assistrh_ana551',{});var arr=am[currentRole]||[];for(var k=0;k<arr.length;k++){var af=arr[k].fp||[];for(var q=0;q<af.length;q++){if(fps.indexOf(af[q])>=0){modified=true;break;}}if(modified)break;}}catch(e){} // v5.5.3 : « modifié » = empreinte de contenu commune (deux dossiers aux mêmes noms mais contenus différents => « nouveau dossier »)
+   if(modified)return {state:'obsolete',cta:['▶ Relancer l’analyse ('+modeLabel+')',function(){try{window.wipeBatch551();}catch(e){}switchTab('analyser');runAll(true);}],status:n+' document(s) · résultats obsolètes (dossier modifié depuis la dernière analyse) · mode '+modeLabel};
+   return {state:'pret',cta:['▶ Lancer l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) chargé(s) · nouveau dossier (les rapports d’autres dossiers ne sont pas valables ici) · mode '+modeLabel};
+  }
+  return {state:'pret',cta:['▶ Lancer l’analyse ('+modeLabel+')',function(){switchTab('analyser');runAll(true);}],status:n+' document(s) chargé(s) · aucune analyse pour ce dossier · mode '+modeLabel};
+ }
+ var lastHeroKey551='';
+ function renderHero551(){
+  syncTabs551();
+  renderModePicker551();
+  renderModeInfo551();
+  var mgr=(typeof currentRole!=='undefined'&&currentRole==='manager');
+  var badge=$('persp-badge550');
+  if(badge)badge.textContent=mgr?'👥 Vision manager':'👤 Vision salarié';
+  var be=$('persp-employee550'),bm=$('persp-manager550');
+  if(be){be.setAttribute('aria-pressed',String(!mgr));be.classList.toggle('primary',!mgr);}
+  if(bm){bm.setAttribute('aria-pressed',String(mgr));bm.classList.toggle('primary',mgr);}
+  var st=heroState551();
+  var cta=$('hero-cta550');
+  if(cta){cta.textContent=st.cta[0];cta.onclick=st.cta[1];cta.disabled=(st.state==='en-cours');}
+  var hs=$('hero-status550');if(hs)hs.textContent=st.status;
+  var key=mgr+'|'+st.state+'|'+st.status+'|'+st.cta[0];
+  var wrap=$('hero-cards550');
+  if(wrap&&lastHeroKey551!==key){lastHeroKey551=key;wrap.replaceChildren();var list=HERO_CARDS551[mgr?'manager':'employee'];
+   for(var i=0;i<list.length;i++){(function(card){var c=document.createElement('button');c.type='button';c.className='hero-card550';var ic=document.createElement('span');ic.className='hero-ico550';ic.textContent=card[0];var t=document.createElement('b');t.textContent=card[1];var sm=document.createElement('small');sm.textContent=card[2];c.append(ic,t,sm);c.onclick=function(){try{card[3]();}catch(e){}};wrap.append(c);})(list[i]);}}
+ }
+ window.renderHero551=renderHero551;
+ window.renderHero550=renderHero551;
+ function heroSetRole551(role){try{var rb=$(role==='manager'?'role-manager':'role-employee');if(rb){rb.click();return;}}catch(e){}try{if(typeof window.setRole==='function')window.setRole(role);}catch(e){}}
+ try{var b1=$('persp-employee550');if(b1)b1.addEventListener('click',function(){heroSetRole551('employee');renderHero551();});}catch(e){}
+ try{var b2=$('persp-manager550');if(b2)b2.addEventListener('click',function(){heroSetRole551('manager');renderHero551();});}catch(e){}
+ try{['role-employee','role-manager'].forEach(function(id){var b=$(id);if(b)b.addEventListener('click',function(){setTimeout(function(){try{renderHero551();}catch(e){}},0);});});}catch(e){}
+ try{var h=$('hero-history550');if(h)h.addEventListener('click',function(){try{gotoReglages433();}catch(e){}var p=$('historypanel');if(p)p.open=true;});}catch(e){}
+ try{var hb=$('home551');if(hb)hb.addEventListener('click',function(){switchTab('accueil');window.scrollTo(0,0);});}catch(e){}
+ // v5.5.2 : case d'activation des raccourcis 1-5/H
+ try{var ks=$('kswitch551');if(ks){ks.checked=(function(){try{return readLocal410('eap_kswitch551','1')!=='0';}catch(e){return true;}})();ks.addEventListener('change',function(){try{writeLocal410('eap_kswitch551',ks.checked?'1':'0');}catch(e){}});}}catch(e){}
+ // v5.5.1+ : raccourcis 1-5 / h — v5.5.2 : désactivables + neutralisés si fenêtre modale ouverte
+ window.addEventListener('keydown',function(e){
+  if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey)return;
+  var on=true;try{on=readLocal410('eap_kswitch551','1')!=='0';}catch(err){}
+  if(!on)return;
+  if(document.querySelector('dialog[open], #exportmodal:not([hidden]), #cmdk432:not([hidden]), #welcome420:not([hidden])'))return;
+  var t=e.target;
+  if(t&&t.offsetParent!==null&&(t.tagName==='TEXTAREA'||t.tagName==='SELECT'||t.isContentEditable||(t.tagName==='INPUT'&&['text','search','email','password','number','tel','url'].indexOf(t.type||'text')>=0)))return; // v5.5.2 : cases à cocher/boutons ne bloquent pas les raccourcis
+  var order=['accueil','dossier','analyser','evopro','reglages'];
+  if(e.key>='1'&&e.key<='5'){var k=order[+e.key-1];if(k){switchTab(k);e.preventDefault();}}
+  else if(e.key==='h'||e.key==='H'){switchTab('accueil');}
+ });
+ // v5.5.1 : nouvelles commandes palette
+ try{if(typeof CMDS432!=='undefined'&&Array.isArray(CMDS432)){
+  CMDS432.unshift({label:'🏠 Aller à l’Accueil',hint:'touche 1',run:function(){switchTab('accueil');window.scrollTo(0,0);}});
+  CMDS432.push(
+   {label:'📄 Fiche A4',hint:'section',sel:'#sec-fiche531',run:function(){switchTab('dossier');}},
+   {label:'🚀 Mobilité / accompagnement',hint:'outils',run:function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}}
+  );
+ }}catch(e){}
+ // v5.5.2 : le sélecteur de mode dans l'espace Entretien
+ try{var sel=$('modesel551');if(sel){sel.value=window.MODE551;sel.addEventListener('change',function(){setMode551(sel.value);});}}catch(e){}
+ try{var cep=window.confirmEapPerspective;if(typeof cep==='function'){window.confirmEapPerspective=function(next,cb){return cep(next,function(choice){try{if(cb)cb(choice);}finally{try{renderHero551();}catch(e){}}});};}}catch(e){}
+ try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderHero551();}catch(e){}return out;};}catch(e){}
+ renderHero551();
+})();
+</script>
+
+<script>
+/* ============ v5.5.3 : résultats progressifs + exports partiels (aucun appel IA) ============ */
+(function(){
+ function $(id){return document.getElementById(id);}
+ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+ function modeLabel(m){return (window.MODE_LABELS551&&window.MODE_LABELS551[m])||m||'Standard';}
+ function batchNow(){try{return typeof getBatch==='function'?getBatch():null;}catch(e){return null;}}
+ function chapterValid(s,b){var label=(typeof ACTIONS!=='undefined'&&ACTIONS[s])?ACTIONS[s][0]:null;if(!label)return false;var ok=false;try{ok=reportEntries(currentRole).some(function(n){return n.dataset.reportTitle===label;});}catch(e){}if(!ok){try{ok=historyGet().some(function(it){return it.label===label&&it.signature===b.signature;});}catch(e){}}return ok;}
+ window.chapterValid551=chapterValid;
+ function modeProgress(){
+  var b=batchNow();
+  var steps=window.stepsForMode551?window.stepsForMode551():[];
+  var completed=(b&&Array.isArray(b.completed))?b.completed:[];
+  var histSig=null;try{histSig=batchSignature();}catch(e){}
+  var done=steps.filter(function(s){return completed.indexOf(s)>=0||chapterValid(s,{signature:histSig});}); // v5.5.3 : un chapitre est « fait » s'il est dans le lot OU validé (DOM/historique de la signature courante)
+  return {batch:b,steps:steps,completed:completed,done:done,histSig:histSig};
+ }
+ window.modeProgress551=modeProgress;
+ function renderProgress553(){
+  var sec=$('sec-progress553');if(!sec)return;
+  var mp=modeProgress();
+  var b=mp.batch;
+  var histSig=null;try{histSig=batchSignature();}catch(e){}
+  var hasHist=false;try{hasHist=historyGet().some(function(it){return it.signature===histSig;});}catch(e){}
+  if(!b&&!hasHist){sec.hidden=true;return;}
+  sec.hidden=false;
+  var steps=mp.steps;
+  var mode=(b&&b.ctx&&b.ctx.mode)||(b&&b.mode)||window.MODE551||'standard';
+  var role=(b&&b.ctx&&b.ctx.role)||currentRole;
+  var completed=mp.completed;
+  var done=mp.done;
+  var running=(typeof busy!=='undefined'&&busy)||(typeof batchRunning!=='undefined'&&batchRunning)||(typeof indexing!=='undefined'&&indexing);
+  var runningSteps=window.__runningSteps553||[];
+  var incomplete=(b&&Array.isArray(b.incomplete))?b.incomplete:[];
+  var gaps=[];try{for(const k of chapterGaps430.keys()){if(b&&String(k).indexOf(b.signature+'|')===0)gaps.push(+String(k).split('|')[1]);}}catch(e){}
+  var total=steps.length||1;
+  var stateTxt=running?'Analyse en cours…':(done.length>=total?'Terminée':'Interrompue / à reprendre');
+  var head=$('prog553-head');
+  if(head)head.textContent='Mode '+modeLabel(mode)+' · Vision '+(role==='manager'?'manager':'salarié')+' · '+stateTxt+' · '+done.length+'/'+total+' validé(s)';
+  var def=(window.MODES551DEF&&window.MODES551DEF[mode])||null;
+  var liv=$('prog553-livrables');
+  if(liv)liv.textContent=def?('Livrables attendus : '+def.livrables):'';
+  var ul=$('chaplist553');if(!ul)return;
+  var key=mode+'|'+steps.join(',')+'|'+completed.slice().sort(function(a,b){return a-b;}).join(',')+'|'+incomplete.join(',')+'|'+runningSteps.join(',')+'|'+String(running);
+  if(window.__lastProg553===key)return;
+  window.__lastProg553=key;
+  ul.replaceChildren();
+  steps.forEach(function(s){
+   var label=(typeof ACTIONS!=='undefined'&&ACTIONS[s])?ACTIONS[s][0]:('Chapitre '+s);
+   var li=document.createElement('li');
+   var chip=document.createElement('span');chip.className='chap-chip';
+   var st,cls;
+   if(done.indexOf(s)>=0){st='✔ Validé';cls='st-ok';} // v5.5.3 : ✔ = validité effective (lot ∪ historique/DOM)
+   else if(runningSteps.indexOf(s)>=0){st='✍ Rédaction en cours';cls='st-run';}
+   else if(incomplete.indexOf(s)>=0||gaps.indexOf(s)>=0){st='⚠ À vérifier / à reprendre';cls='st-warn';}
+   else{st='… En attente';cls='st-wait';}
+   chip.textContent=st;chip.classList.add(cls);
+   var tx=document.createElement('span');tx.textContent=label;
+   li.append(chip,tx);
+   li.style.cursor='pointer';li.title='Ouvrir ce chapitre dans le fil';
+   li.addEventListener('click',function(){try{var n=document.querySelector('.msg[data-report-title="'+label.replace(/"/g,'')+'"]');if(n)n.scrollIntoView({block:'start'});}catch(e){}});
+   ul.append(li);
+  });
+  completed.forEach(function(s){
+   if(steps.indexOf(s)>=0)return;
+   var li=document.createElement('li');
+   var chip=document.createElement('span');chip.className='chap-chip st-old';
+   chip.textContent='✔ Validé (hors périmètre '+modeLabel(mode)+')';
+   var tx=document.createElement('span');tx.textContent=(typeof ACTIONS!=='undefined'&&ACTIONS[s])?ACTIONS[s][0]:('Chapitre '+s);
+   li.append(chip,tx);ul.append(li);
+  });
+ }
+ window.renderProgress553=renderProgress553;
+ try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderProgress553();}catch(e){}return out;};}catch(e){}
+ try{var rb0=window.renderBatch;window.renderBatch=function(){var out=rb0.apply(this,arguments);try{renderProgress553();}catch(e){}return out;};}catch(e){}
+ /* ---- bandeau « RAPPORT PARTIEL » pour exports PDF/Word : mode, perspective, date, chapitres inclus/manquants — AUCUN appel IA ---- */
+ window.exportBanner553=function(){
+  try{
+   var b=batchNow();
+   var steps=window.stepsForMode551?window.stepsForMode551():[];
+   if(!steps.length)return '';
+   var completed=(b&&Array.isArray(b.completed))?b.completed:[];
+   var histSig=null;try{histSig=batchSignature();}catch(e){}
+   var done=steps.filter(function(s){return completed.indexOf(s)>=0||chapterValid(s,{signature:histSig});}); // v5.5.3 : inclus = lot OU validé (historique/DOM)
+   var missing=steps.filter(function(s){return done.indexOf(s)<0;});
+   if(!missing.length)return '';
+   var mode=(b&&b.ctx&&b.ctx.mode)||(b&&b.mode)||window.MODE551||'standard';
+   var role=(b&&b.ctx&&b.ctx.role)||currentRole;
+   var inc=done.map(function(s){return (typeof ACTIONS!=='undefined'&&ACTIONS[s])?ACTIONS[s][0]:String(s);}).join(', ');
+   var man=missing.map(function(s){return (typeof ACTIONS!=='undefined'&&ACTIONS[s])?ACTIONS[s][0]:String(s);}).join(', ');
+   return '<p style="color:#873514;font-weight:bold;border:1px solid #873514;padding:6px;margin:6px 0">RAPPORT PARTIEL — mode '+esc(modeLabel(mode))+' demandé · perspective '+(role==='manager'?'Manager':'Salarié')+' · généré le '+new Date().toLocaleString('fr-FR')+' · chapitres inclus ('+done.length+'/'+steps.length+') : '+esc(inc)+' · chapitres manquants : '+esc(man)+'. Ce document n’est pas le rapport final.</p>';
+  }catch(e){return '';}
+ };
+ renderProgress553();
 })();
 </script>
 
