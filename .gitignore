@@ -1,0 +1,11 @@
+# Captures et résultats de tests (locaux, jamais publiés)
+shots/
+test-results/
+playwright-report/
+node_modules/
+*.log
+.DS_Store
+
+# Libs téléchargées localement par tools/fetch-libs.sh (le dépôt public retombe sur le CDN)
+lib/*.min.js
+lib/web-llm-*.mjs
