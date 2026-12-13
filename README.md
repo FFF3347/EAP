@@ -1,30 +1,44 @@
-# Assist’RH (ex-Moulinette EAP)
+# 🪄 Assist’RH (ex-« Moulinette EAP »)
 
-Application web **mono-fichier** (HTML autonome) pour préparer l'entretien annuel
-(EA/EP) à partir d'un dossier documentaire : CV, entretiens, fiche C01, PIF,
-contrat CERNE, historique RPC… Analyse par **Google Gemini**, rapports structurés,
-visualisations de carrière, fiche A4, exports HTML/Word/PDF.
+**Prépare ton entretien annuel (EA / EP / EAP) et ta vision 360° de carrière dans un seul fichier HTML, 100 % local.**
+
+`v5.7.0` · `mono-fichier HTML autonome` · `100 % local (IndexedDB/localStorage)` · `Gemini sur action explicite OU IA locale navigateur (WebLLM/WebGPU, sans cloud)` · `licence CC BY-NC-SA 4.0`
 
 > **v5.0.0 — Assist’RH** : la vision 360° de ta carrière (EAP, poste actuel, mobilité, formation, vitrine pro), toujours en stockage local, sans compte — Gemini uniquement sur action explicite.
 
+## 🚀 Démarrage rapide (2 minutes)
+
+1. **Ouvre** `AssistRH-v5_7_0.html` (double-clic, `file://`) — aucune installation, aucun serveur.
+2. **Clé API** gratuite (`aistudio.google.com/apikey`) collée dans **Réglages** (elle reste sur cet appareil) — **ou** mode **« IA dans le navigateur »** (WebGPU) : zéro clé, zéro envoi vers le cloud.
+3. **Dépose tes documents** d’un coup (`.pdf .docx .xlsx .txt…`, OCR auto sur les PDF scannés), vérifie `36/36 importé(s)`, puis **lance l’analyse**.
+
+📄 [Flyer A4 recto-verso (PDF)](docs/flyer-a4-recto-verso.pdf) · 🌐 [Page publique](https://FFF3347.github.io/EAP/) · 🔒 [PRIVACY.md](PRIVACY.md) (RGPD) · 🛡 [SECURITY.md](SECURITY.md) · 🧪 CI verte sur chaque PR
+
+## ✨ Fonctionnalités
+
+- **Rapport structuré par chapitre**, chaque fait **cité et traçable** vers la pièce (`[type · l. n]`), avec relevés factuels communs mis en cache.
+- **Fiche A4** générée puis éditable (jamais écrasée), **exports PDF / Word / HTML** complets ou partiels (bandeau « RAPPORT PARTIEL »).
+- **3 modes d’analyse** — ⚡ Express / ⚖ Standard (défaut) / 🔬 Approfondi — avec reprise sans rien refaire et résultats progressifs (chaque chapitre validé lisible immédiatement).
+- **Simulation d’entretien** (mode jury + grille), **vision 360° carrière** (trajectoire Nexus, passeport, mobilité, formation), **historique local**.
+- **Cache incrémental par empreinte de contenu** (v5.6.x) : relancer, renommer, ajouter une pièce = 0 réindexation inutile ; appels Gemini économisés (liste des modèles en cache 1 h, fiche A4 en cache L3).
+- **Mode 100 % local WebLLM/WebGPU** (v5.7.0) : zéro cloud, hors-ligne après le 1ᵉʳ chargement, miroir de poids interne — pour la résilience et l’usage interne.
+- **Pensé pour tous** : contrastes WCAG AA vérifiés en E2E, raccourcis clavier (`Ctrl+K`, `1-5`, `h`), panneau « Diagnostiquer » en 1 clic.
+
 ## Lancer
 
-- **Ouvrir directement le fichier** `AssistRH-*.html` dans un navigateur (double-clic,
-  `file://`) : aucune installation, aucun serveur local requis (le moteur est Gemini,
-  en ligne, avec ta clé API).
+- **Ouvrir directement le fichier** `AssistRH-*.html` dans un navigateur (double-clic, `file://`) : aucune installation, aucun serveur local requis (le moteur est Gemini, en ligne, avec ta clé API). Pour profiter de `lib/` (libs locales dont web-llm) et du mode local 100 % hors-ligne : servir en local, ex. `python -m http.server` (les modules ESM locaux sont bloqués en `file://`).
 
 ## Confidentialité
 
-- La **clé API reste dans l'onglet** (jamais écrite dans le fichier).
+- La **clé API reste dans l’onglet** (jamais écrite dans le fichier).
 - Cache OCR / relevés / réglages : **IndexedDB + localStorage locaux** uniquement.
-- Option « masquer e-mails, téléphones et matricules avant envoi » (cochée par défaut).
-  Les noms propres ne sont pas masqués : anonymise tes documents avant envoi.
+- Option « masquer e-mails, téléphones et matricules avant envoi » (cochée par défaut). Les noms propres ne sont pas masqués : anonymise tes documents avant envoi.
 - Palier gratuit Google : contenus potentiellement relus — **ne rien envoyer de sensible**.
 
 ## 🌐 Site public (GitHub Pages)
 
 Le dépôt est public ; le site statique est servi par **GitHub Pages** : **https://FFF3347.github.io/EAP/**
-(`index.html` redirige vers le fichier application courant — à mettre à jour à chaque version).
+(`index.html` = page d'accueil avec bouton vers le fichier application courant — à mettre à jour à chaque version).
 
 Mise en place (une fois le dépôt passé en public, plan gratuit suffisant) :
 
@@ -81,10 +95,9 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 
 - `LH82SdlM-Moulinette_EAP_vX_Y_Z.html` : l'application (version dans `APP_VERSION`).
 - `lib/` : librairies locales optionnelles (voir `lib/README.md`, remplir via `tools/fetch-libs.sh`) ; sinon secours automatique sur le CDN.
-- `docs/flyer-a4-recto-verso.html` : flyer A4 recto-verso imprimable (2 pages A4 exactes, sans ressource
-  externe, métriques resserrées pour ne pas être tronqué à l'impression) pour accompagner un premier
-  utilisateur : prise en main en 4 étapes (recto) + astuces,
-  quotas, confidentialité et check-list dépannage (verso).
+- `docs/flyer-a4-recto-verso.html` : flyer A4 recto-verso imprimable, 100 % autonome (aucune ressource externe,
+  QR vers la page publique) : recto = démarrage en 3 étapes + 3 modes d'analyse + mode 100 % local + confidentialité ;
+  verso = livrables, astuces & quotas, dépannage express, accessibilité. 2 pages A4 exactes, contrastes AA, tailles lisibles.
 - `docs/flyer-a4-recto-verso.pdf` : le même flyer en PDF prêt à imprimer/partager
   (2 pages A4, polices standard, aucun contenu externe).
 - `docs/creer-pat-github-models.md` : guide du token GitHub (PAT). Depuis le **30/07/2026**,
@@ -100,6 +113,7 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 - **v5.6.0 — livrée** (PR #63) : cache et indexation incrémentale par empreinte de contenu (L1 extraction, L2 index/relevés, scénarios A–K).
 - **v5.6.1 — livrée** (PR #64) : optimisation des requêtes Gemini — cache local de la liste des modèles (TTL 1 h) + cache L3 de la fiche A4 (0 appel en relance).
 - **v5.7.0 — en cours** (ce PR) : mode IA 100 % local renforcé — web-llm vendangé dans `lib/` (`tools/fetch-libs.sh`), chargement `lib/` d'abord puis CDN, **miroir interne de poids** (champ « Miroir de poids »), poids en cache IndexedDB = **hors-ligne ensuite** ; doc usage interne (WebGPU requis). Alternative à Gemini pour la résilience et l'usage interne (cloud proscrit).
+- **Docs** : page d'accueil `index.html` (landing accessible) et flyer A4 retravaillés — lisibilité, accessibilité WCAG, QR vers la page publique, version à jour.
 - **À venir** : poursuivre la réduction du nombre d'appels Gemini (prompts et parallélisme inchangés), puis audit accessibilité / performance approfondi.
 - **Contraintes permanentes** : mono-fichier HTML autonome, 100 % local (IndexedDB/localStorage), aucune clé API exportée, aucun appel IA sans action explicite, aucune nouvelle dépendance, tests uniquement sur documents fictifs.
 
