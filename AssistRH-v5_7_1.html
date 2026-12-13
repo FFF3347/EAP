@@ -4,14 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Assist’RH — assistant carrière personnel</title>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- v5.7.1 : aucune police distante — pile de polices système uniquement (compatible hors ligne strict) -->
 <script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
-<script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
+<script>
+/* v5.7.1 : garde réseau du mode « hors ligne strict », installée AVANT tout autre chargement.
+   Tant que le mode strict est actif, toute requête vers un hôte externe (non local) est bloquée et comptée. */
+window.__EAP_NET571={blocked:0,urls:[]};
+function strictOffline571(){try{return localStorage.getItem('eap_strict_offline571')==='1'||sessionStorage.getItem('eap_strict_offline571')==='1';}catch(e){return false;}}
+function eap571LocalUrl(u){try{const x=new URL(u,location.href);if(x.protocol==='blob:'||x.protocol==='data:'||x.protocol==='about:'||x.protocol==='file:')return true;if(x.protocol!=='http:'&&x.protocol!=='https:')return true;if(location.origin!=='null'&&x.origin===location.origin)return true;const h=x.hostname.toLowerCase();return h==='localhost'||h==='127.0.0.1'||h==='[::1]'||h==='::1';}catch(e){return true;}}
+function eap571Block571(u){window.__EAP_NET571.blocked++;if(window.__EAP_NET571.urls.length<50)window.__EAP_NET571.urls.push(String(u).slice(0,120));}
+(function(){
+ const of=window.fetch?window.fetch.bind(window):null;
+ if(of)window.fetch=function(u,o){if(strictOffline571()&&!eap571LocalUrl(u)){eap571Block571(u);return Promise.reject(new TypeError('hors ligne strict : requête externe bloquée ('+String(u).slice(0,80)+')')); }return of(u,o);};
+ try{const oo=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(m,u){if(strictOffline571()&&!eap571LocalUrl(u)){eap571Block571(u);throw new TypeError('hors ligne strict : XHR externe bloquée');}return oo.apply(this,arguments);};}catch(e){}
+ try{if(navigator.sendBeacon){const ob=navigator.sendBeacon.bind(navigator);navigator.sendBeacon=function(u){if(strictOffline571()&&!eap571LocalUrl(u)){eap571Block571(u);return false;}return ob(u);};}}catch(e){}
+})();
+</script>
+<script>if(!window.pdfjsLib){if(strictOffline571()){eap571Block571('cdnjs.cloudflare.com pdf.min.js');}else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}}</script>
 <script>try{fetch('lib/web-llm-0.2.79.mjs',{method:'HEAD'}).then(r=>{if(r.ok)window.__EAP_LIB_WEBLLM=1;}).catch(()=>{});}catch(e){}</script>
+<script src="lib/ocr/tesseract.min.js" onload="window.__EAP_LIB_OCR=1"></script>
 <script src="lib/xlsx.full.min.js"></script>
-<script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
+<script>if(!window.XLSX){if(strictOffline571()){eap571Block571('cdnjs.cloudflare.com xlsx.full.min.js');}else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}}</script>
 <script src="lib/jszip.min.js"></script>
-<script>if(!window.JSZip){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';document.head.appendChild(s);}</script>
+<script>if(!window.JSZip){if(strictOffline571()){eap571Block571('cdnjs.cloudflare.com jszip.min.js');}else{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';document.head.appendChild(s);}}</script>
 <style>
 .nexus-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}
 #nexus-detail[hidden]{display:none}
@@ -66,7 +81,7 @@ button{border-radius:var(--r-m)}
 .toolbar-extra .tbtn{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;font-size:13px}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
 [hidden]{display:none!important}
 .app{display:grid;grid-template-columns:var(--side-width,340px) 7px minmax(0,1fr);height:100vh;overflow:hidden}
 aside{min-width:0;background:var(--panel);border-right:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;box-shadow:var(--shadow);z-index:2}
@@ -371,7 +386,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   </section>
   <section class="adv520">
     <h2>🏠 Accueil — ta carrière en un coup d’œil</h2>
-    <p class="note"><b>Assist’RH</b> : ton assistant carrière personnel — stockage local, sans compte, sans serveur (Gemini uniquement sur action explicite). Cinq piliers : EAP, poste actuel, mobilité, formation, vitrine pro. Aucune donnée ne quitte ton appareil, sauf vers Gemini avec ta clé.</p>
+    <p class="note"><b>Assist’RH — Stockage local · Sans compte · IA au choix</b> : Gemini en ligne ou intelligence artificielle exécutée dans ton navigateur. Cinq piliers : EAP, poste actuel, mobilité, formation, vitrine pro. Documents et résultats restent sur ton appareil ; seuls les contenus traités par Gemini sont transmis à Google (voir FAQ), jamais en mode hors ligne strict.</p>
   </section>
   <section id="sec-identite500" class="adv520">
     <h2>🪪 Carte d’identité pro</h2>
@@ -497,7 +512,8 @@ body:not(.adv-on520) .adv520{display:none!important}
     <label for="yrs">Années à inclure dans l’analyse</label>
     <input id="yrs" placeholder="Toutes les années">
     <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
-    <p class="note">Les noms propres ne sont pas masqués : vérifie la politique SI/RGPD avant d’envoyer des données RH.</p>
+    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés à Gemini (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH.</p>
+    <label class="chk"><input type="checkbox" id="strict571"><span>Mode <b>hors ligne strict</b> : aucune communication externe (Gemini, CDN, GitHub — même la liste des modèles est désactivée ; aucun basculement automatique vers le cloud). Ne l’active que si les ressources locales sont prêtes — voir « État hors ligne » ci-dessous.</span></label>
   </section>
 
     </div>
@@ -569,7 +585,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <p class="note" id="consent-status521" role="status" aria-live="polite"></p>
 </section>
 <section>
-    <h2>Google Gemini</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div style="display:none">
+    <h2>Google Gemini</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div>
     <label for="prov">Fournisseur</label>
     <select id="prov">
       <option value="local">IA dans le navigateur (WebGPU, sans installation)</option>
@@ -593,7 +609,13 @@ body:not(.adv-on520) .adv520{display:none!important}
       <button id="lload" class="primary" style="margin-top:8px;width:100%">Charger le modèle</button>
       <p class="note" id="lstat"></p>
       <p class="note" id="gpuinfo"></p>
-      <p class="note">Premier chargement : téléchargement de l’ordre de 1 à 2 Go, puis mis en cache (IndexedDB) : ensuite <b>100 % hors-ligne</b>. Aucune donnée ne quitte ton PC. Le contexte est court : les documents longs sont tronqués, ajoute-les un par un pour une analyse complète. « Miroir de poids » : en usage interne, pointe vers un miroir Hugging Face interne (les poids ne passent plus par Internet). Si <code>lib/web-llm-0.2.79.mjs</code> est présent (voir <code>tools/fetch-libs.sh</code>), le module est chargé localement, sans CDN.</p>
+      <p class="note">Deux phases : <b>préparation</b> (une fois, en ligne ou via miroir interne : <code>tools/fetch-libs.sh</code> puis premier clic sur « Charger le modèle », ~1 à 2 Go, ou miroir Hugging Face interne) puis <b>utilisation hors ligne</b> (poids en cache IndexedDB : aucun appel externe). En <code>file://</code>, les modules ESM/worker/OCR locaux sont bloqués par le navigateur : sers le dossier en local (<code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code>). Le mode <b>hors ligne strict</b> (case ci-dessus) bloque toute communication externe et n’utilise que les ressources locales. Limites des modèles locaux : qualité inférieure à Gemini, vitesse selon la carte graphique (VRAM), contexte court (4 096–16 384 tokens) — les documents longs sont tronqués, ajoute-les un par un. Voir « État hors ligne » pour le diagnostic.</p>
+    </div>
+    <div id="sec-offline571">
+      <h3>État hors ligne</h3>
+      <p class="note">Deux phases distinctes : <b>préparation</b> (une fois, en ligne ou via miroir interne : <code>tools/fetch-libs.sh</code> puis premier « Charger le modèle ») puis <b>utilisation hors ligne</b> (aucun appel externe). Le verdict « hors ligne opérationnel » n’est affiché que si tous les prérequis sont réunis : serveur local + WebGPU + libs <code>lib/</code> + poids du modèle en cache.</p>
+      <button id="offline-check571" type="button">Vérifier la capacité hors ligne</button>
+      <pre id="offline-result571" class="note" style="white-space:pre-wrap"></pre>
     </div>
 
     <div id="gem">
@@ -641,7 +663,7 @@ body:not(.adv-on520) .adv520{display:none!important}
     <div id="quota-body" class="note" role="status" aria-live="polite">Aucun appel suivi pour aujourd’hui.</div>
     <p class="note">Compteur 100 % local (appels + tokens estimés à ~3,5 caractères/token), aucune API consultée. Limites indicatives du palier gratuit : ~10–15 requêtes/min et quelques centaines de milliers de tokens/min selon le modèle ; le quota journalier est réinitialisé vers 8 h (heure de Paris).</p>
   </details>
-    <div class="warn">Palier gratuit Google : les contenus envoyés peuvent être utilisés pour améliorer ses produits et relus par des humains. N’envoie pas de données sensibles ; anonymise tes documents (noms, matricules) avant de les ajouter. Les analyses passent uniquement par Google Gemini (GitHub Models a été retiré par GitHub le 30/07/2026), uniquement quand tu lances une analyse.</div>
+    <div class="warn">Ce que Google voit (Gemini) : documents et résultats sont stockés localement, mais une analyse / indexation / lecture C01 en mode Gemini <b>transmet le contenu documentaire à l’API Google</b> avec ta clé (textes et passages extraits ; pour C01, le PDF intégral ou les images des pages, non masqués). Appels techniques (liste des modèles, vérification de version) distincts des contenus. Palier gratuit <b>hors EEE</b> : contenus utilisables pour améliorer les produits et relus par des humains ; <b>en France/EEE</b>, même gratuit, aucun usage pour l’entraînement ni relecture du contenu (conditions officielles : ai.google.dev/gemini-api/terms, en vigueur 23/03/2026) ; palier payant = traitement sous DPA. Le masquage e-mails/téléphones/matricules n’est pas une anonymisation complète (noms visibles). Aucune conformité RGPD automatique : respecte la politique SI/RSSI/DPO de ton employeur. Aucun appel Gemini n’est fait en mode « hors ligne strict ».</div>
     </div>
   </section>
 
@@ -660,11 +682,12 @@ body:not(.adv-on520) .adv520{display:none!important}
         <details class="faq-item"><summary>Quota Gemini atteint (429)</summary><p>Ajoute une clé API Gemini supplémentaire (« Clés supplémentaires ») : le routeur répartit les appels entre tes clés. En Auto, il relaie aussi d’un modèle à l’autre (Flash-Lite pour l’indexation, Flash pour les analyses).</p></details>
         <details class="faq-item"><summary>Rapport partiel / analyse interrompue</summary><p>Onglet Analyser → « ↻ Reprendre les analyses interrompues » : seuls les chapitres manquants sont rejoués. Depuis la v5.1.1, si la réponse atteint la limite de longueur, elle est automatiquement continuée (jusqu’à 3 passes) ; si le chapitre reste incomplet, le texte partiel est conservé et marqué « À reprendre ».</p></details>
         <details class="faq-item"><summary>La fiche A4 est en erreur</summary><p>Regénère-la (« Proposer la fiche avec Gemini ») et vérifie qu’un identifiant valide est renseigné. Tu peux aussi la remplir à la main (dépliable « Modifier la fiche A4 »).</p></details>
-        <details class="faq-item"><summary>Rien ne répond / erreur réseau depuis le fichier ouvert en double-clic (file://)</summary><p>Certains navigateurs bloquent les appels cross-origin en <code>file://</code>. Solution : lance un petit serveur local dans le dossier de l’app (<code>python -m http.server 8000</code>) puis ouvre <code>http://localhost:8000/…</code>. Sinon, vérifie la connexion.</p></details>
+        <details class="faq-item"><summary>Deux façons de lancer l’application</summary><p><b>1) Ouverture directe</b> : double-clic sur le fichier HTML (<code>file://</code>) — lecture PDF/Word/Excel et Gemini en ligne fonctionnent, mais les modules ESM locaux (web-llm), le worker OCR local et certaines sondes sont bloqués par le navigateur en <code>file://</code> : le mode IA locale / hors ligne strict n’y fonctionne qu’avec le réseau (CDN). <b>2) Recommandée pour le mode local / hors ligne</b> : depuis le dossier complet de l’application, lance <code>python -m http.server 8000 --bind 127.0.0.1</code> puis ouvre <code>http://localhost:8000/</code> — avec <code>tools/fetch-libs.sh</code> exécuté une fois, tout fonctionne en local, y compris hors ligne ensuite.</p></details>
         <details class="faq-item"><summary>J'ouvre l'app par l'IP du réseau (http://192.168…) : indexation, analyses, coffre ou OCR bloqués</summary><p>Ces fonctions exigent un <b>contexte sécurisé</b> (WebCrypto). Depuis la même machine, ouvre plutôt <code>http://localhost:8000/…</code> (ou <code>https://…</code>) après <code>python -m http.server 8000</code>. Le diagnostic (Réglages → Diagnostiquer) affiche alors « WebCrypto : oui » ; sinon « NON (contexte non sécurisé ?) ». Depuis v4.3.43, l'indexation et les relevés continuent avec un hash local de secours, mais le coffre chiffré reste indisponible hors contexte sécurisé.</p></details>
         <details class="faq-item"><summary>Plusieurs clés / plusieurs fournisseurs</summary><p>Clés Gemini supplémentaires = rotation round-robin, les clés invalides sont ignorées 10 min. Le tableau de bord quota (Réglages) récapitule tous les appels, 100 % local.</p></details>
         <details class="faq-item"><summary>Où sont stockées mes données ?</summary><p>Uniquement dans ce navigateur : documents en mémoire (cache d’index/OCR en IndexedDB), réglages et historique en localStorage/sessionStorage. Rien n’est envoyé ailleurs que vers le fournisseur d’IA choisi, et uniquement quand tu lances une analyse. « Mémoriser » est opt-in ; « Effacer » vide l’historique.</p></details>
-        <details class="faq-item"><summary>Utilisation au travail / employeur &amp; RGPD</summary><p>Assist’RH n’envoie rien à personne, sauf vers l’API Gemini avec <b>ta</b> clé, quand tu lances une analyse. Avant d’analyser des données RH professionnelles, vérifie la politique SI de ton employeur (certains interdisent d’envoyer des données RH à un service externe). L’anonymisation (e-mails, téléphones, matricules) est activée par défaut ; les noms propres restent visibles. Détails : <code>PRIVACY.md</code> dans le dépôt. Voir aussi « 🕶 Mode discret » et « ✅ Consentements » dans Réglages.</p></details>
+        <details class="faq-item"><summary>Qu’est-ce qui est envoyé à Google (Gemini) ? Confidentialité</summary><p>Stockage : documents, résultats, historique et réglages restent dans ce navigateur (IndexedDB/localStorage). <b>Transmissions</b> : uniquement vers l’API Gemini, avec ta clé, quand tu lances une analyse, une indexation ou une lecture C01 — le <b>contenu documentaire</b> est alors transmis (textes extraits et passages ; pour C01, PDF intégral ou images de pages avec mise en page). La clé ne dure que la session, sauf « Mémoriser » (opt-in, stockage local de cet appareil, jamais exportée par le coffre chiffré). Le masquage e-mails/téléphones/matricules n’est <b>pas une anonymisation complète</b> (noms et texte libre visibles ; PDF/images non masqués). Conditions officielles : <a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">ai.google.dev/gemini-api/terms</a> — en France/EEE, même palier gratuit, les contenus ne servent pas à améliorer les produits Google (pas de relecture humaine du contenu) ; hors EEE, le palier gratuit peut les utiliser et les faire relire par des humains ; palier payant = DPA. Aucune conformité RGPD automatique : politique SI/RSSI/DPO de l’employeur requise. Détails : <code>PRIVACY.md</code>. Voir aussi « Mode discret » et « Consentements ».</p></details>
+        <details class="faq-item"><summary>Mode « hors ligne strict » et fonctionnement hors ligne</summary><p>Le mode hors ligne strict (case dans Réglages) bloque <b>toute</b> requête externe : aucun appel Gemini (même la liste des modèles), aucun CDN, aucune vérification de version GitHub ; aucune donnée RH ne peut partir. Seules les ressources locales sont utilisées (<code>lib/</code> via <code>tools/fetch-libs.sh</code>, poids du modèle en cache IndexedDB, OCR local). Préparation (une fois, en ligne ou via miroir interne) distincte de l’utilisation hors ligne. Le bouton « Vérifier la capacité hors ligne » liste les prérequis manquants et n’affiche « hors ligne opérationnel » que s’ils sont tous réunis. Limites des modèles locaux : qualité inférieure aux modèles cloud, vitesse dépendante du GPU (VRAM), contexte court (documents tronqués au-delà).</p></details>
         <details class="faq-item"><summary>Une nouvelle version existe ?</summary><p>Clique sur le tag de version (vX.Y.Z) en haut à gauche pour ouvrir le changelog, ou sur 🔄 pour vérifier en ligne la dernière version du dépôt (utilise automatiquement un éventuel token GitHub déjà enregistré sur cet appareil ; plus de champ dédié dans les réglages).</p></details>
         <details class="faq-item"><summary>Alias de citation d’un document</summary><p>Clique sur le nom d’un document dans la liste : l’alias est réutilisé dans les citations (ex. « CERNE 2024 ») et mémorisé d’une session à l’autre.</p></details>
       </div>
@@ -853,7 +876,7 @@ Localisation / mobilité | 15
       <div class="role-expanded"><p class="note" id="role-description">Analyse des réalisations, compétences, engagements et perspectives.</p><div id="role-cards" class="role-cards"></div></div>
    </details>
   <div class="thread" id="thread">
-    <div class="welcome" id="empty"><h3>Prêt à analyser tes entretiens</h3><p>Ajoute tes documents (type et année détectés automatiquement), puis lance une analyse Gemini ou pose une question. Chaque constat est rattaché à un document et à une année.</p></div>
+    <div class="welcome" id="empty"><h3>Prêt à analyser tes entretiens</h3><p>Ajoute tes documents (type et année détectés automatiquement), puis lance une analyse (Gemini en ligne ou IA locale dans le navigateur) ou pose une question. Chaque constat est rattaché à un document et à une année.</p></div>
   </div>
   </div><!-- /reading-column -->
   <nav id="tocpanel" aria-label="Sommaire du rapport"><div class="toc-heading"><b>Sommaire du rapport</b><button id="toc-toggle" type="button" aria-label="Masquer le sommaire" title="Masquer le sommaire">×</button></div><div id="toclinks"></div></nav>
@@ -1612,12 +1635,15 @@ function openC01Review435(onAnalysis=null){
  const dialog=document.createElement('dialog');
  dialog.className='c01-review435';
  dialog.setAttribute('aria-labelledby','c01-title436');
- dialog.innerHTML='<h2 id="c01-title436"></h2><fieldset data-files><legend>Fiches C01 à lire</legend></fieldset><label data-scope>Périmètre <select name="scope"><option value="pages">Pages du tableau de carrière</option><option value="full" selected>PDF intégral (par défaut)</option></select></label><label data-pages>Pages à envoyer <input name="pages" placeholder="Ex. 2–4, 6"></label><p>Gemini reçoit les documents sélectionnés avec leur mise en page. Le masquage du texte extrait ne s’applique pas à cet envoi.</p><p role="status" aria-live="polite"></p><div class="c01-actions436"><button type="button" data-send></button> <button type="button" data-close>Fermer</button> <button type="button" data-analyze hidden class="primary">Lancer l’analyse EAP</button></div><ul data-summary></ul><div data-differences></div>';
+ dialog.innerHTML='<h2 id="c01-title436"></h2><fieldset data-files><legend>Fiches C01 à lire</legend></fieldset><label data-scope>Périmètre <select name="scope"><option value="pages">Pages du tableau de carrière</option><option value="full" selected>PDF intégral (par défaut)</option></select></label><label data-pages>Pages à envoyer <input name="pages" placeholder="Ex. 2–4, 6"></label><p class="warn">⚠ Envoi à Google Gemini : le PDF intégral (ou les images des pages choisies) part tel quel, avec la mise en page — le masquage e-mails/téléphones/matricules ne s’applique PAS à cet envoi (noms et contenus lisibles côté Google).</p><label class="chk"><input type="checkbox" name="ack-c01">J’ai compris : j’envoie ce document à Google Gemini sans masquage du PDF/des images.</label><p role="status" aria-live="polite"></p><div class="c01-actions436"><button type="button" data-send></button> <button type="button" data-close>Fermer</button> <button type="button" data-analyze hidden class="primary">Lancer l’analyse EAP</button></div><ul data-summary></ul><div data-differences></div>';
  document.body.append(dialog);
  const field=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
  const action=(label,fn)=>{const el=field('button',label);el.type='button';el.onclick=fn;return el;};
  const source=dialog.querySelector('[data-files]'),scope=dialog.querySelector('[name=scope]'),pages=dialog.querySelector('[name=pages]'),pageField=dialog.querySelector('[data-pages]');
  const status=dialog.querySelector('[role=status]'),send=dialog.querySelector('[data-send]'),close=dialog.querySelector('[data-close]'),list=dialog.querySelector('[data-differences]');
+ const ack=dialog.querySelector('[name=ack-c01]');
+ const updateSend571=()=>{if(send)send.disabled=!ack.checked;};
+ if(ack){ack.addEventListener('change',updateSend571);updateSend571();}
  const summary=dialog.querySelector('[data-summary]'),analyze=dialog.querySelector('[data-analyze]');
  dialog.querySelector('h2').textContent=grouped?'Analyser avec les C01 complètes':'Vérifier la C01 avec Gemini';
  send.textContent=grouped?'Lire les C01 sélectionnées':'Lancer la vérification';
@@ -1747,8 +1773,11 @@ function openC01Review435(onAnalysis=null){
   list.prepend(field('p',count?count+' ligne(s) à comparer. Le GF, le NR et l’échelon se valident séparément.':'Les valeurs relevées concordent sur les mouvements rapprochés.'));
  }
  send.onclick=async()=>{
+  if(typeof strictOffline571==='function'&&strictOffline571()){status.textContent='Mode hors ligne strict : lecture C01 désactivée (aucun appel externe, Gemini inclus).';return;}
+  if($('prov').value!=='gemini'){status.textContent='Lecture C01 = Gemini uniquement (envoi de PDF/images en ligne) : indisponible en mode IA locale.';return;}
+  if(!anyKeyConfigured427()){status.textContent='Renseigne ta clé API Gemini dans les réglages.';return;}
+  if(ack&&!ack.checked){status.textContent='Coche la case de confirmation avant l’envoi (PDF/images envoyés à Google sans masquage).';return;}
   if(busy||batchRunning||indexing||bulkImport)return;
-  if(!anyKeyConfigured427()||$('prov').value!=='gemini'){status.textContent='Renseigne ta clé API Gemini dans les réglages.';return;}
   const selected=[...source.querySelectorAll('input:checked')].map(input=>docs[+input.value]);
   if(!selected.length){status.textContent='Sélectionne au moins une fiche.';return;}
   if(scope.value==='pages'&&!pages.value.trim()){status.textContent='Indique les pages du tableau, par exemple 2–4.';return;}
@@ -1777,7 +1806,7 @@ function openC01Review435(onAnalysis=null){
    status.textContent=results.length?results.length+' fiche(s) sur '+selected.length+' exploitable(s).':'Aucune fiche exploitable.';
    if(results.length)display();
    analyze.hidden=!grouped;
-  }finally{request=null;ctrl=null;busy=false;close.textContent='Fermer';send.disabled=source.disabled=scope.disabled=pages.disabled=false;refresh();}
+  }finally{request=null;ctrl=null;busy=false;close.textContent='Fermer';const a2=dialog.querySelector('[name=ack-c01]');send.disabled=!(a2&&a2.checked);source.disabled=scope.disabled=pages.disabled=false;refresh();}
  };
 }
 
@@ -2158,7 +2187,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.7.0';
+const APP_VERSION='5.7.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2354,6 +2383,7 @@ function versionParse428(v){const m=String(v||'').match(/(\d+)\.(\d+)\.(\d+)/);r
 function versionCmp428(a,b){const A=versionParse428(a),B=versionParse428(b);if(!A||!B)return 0;for(let i=0;i<3;i++){if(A[i]!==B[i])return A[i]<B[i]?-1:1;}return 0;}
 async function checkVersion428(manual){
  const out=$('verstat');if(!out)return;
+ if(typeof strictOffline571==='function'&&strictOffline571()){out.textContent='Mode hors ligne strict : vérification de version en ligne désactivée (aucun appel externe).';return;}
  const pat=ghPat427();
  if(!pat){ if(manual) out.textContent='Vérification en ligne : ouvre le changelog : github.com/FFF3347/EAP#versions (un éventuel token GitHub déjà enregistré sur cet appareil est utilisé automatiquement)'; return; }
  let cached=null;try{cached=JSON.parse(localStorage.getItem('eap_vercheck')||'null')}catch(e){}
@@ -2389,7 +2419,7 @@ async function checkVersion428(manual){
 /* ---------- IA locale (WebLLM) ---------- */
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
 const WEBLLM_LIB570 = "lib/web-llm-0.2.79.mjs"; // v5.7.0 : bundle ESM vendangé par tools/fetch-libs.sh (100 % hors-ligne si servi en http)
-function webllmCandidates570(){const c=[];if(location.protocol.indexOf('http')===0&&window.__EAP_LIB_WEBLLM)c.push(WEBLLM_LIB570);c.push(WEBLLM);return [...new Set(c)];} // v5.7.0 : lib/ d'abord, CDN ensuite
+function webllmCandidates570(){const c=[];const strict=typeof strictOffline571==="function"&&strictOffline571();if(location.protocol.indexOf("http")===0&&window.__EAP_LIB_WEBLLM)c.push(WEBLLM_LIB570);if(!strict)c.push(WEBLLM);return [...new Set(c)];} // v5.7.0 : lib/ d’abord, CDN ensuite ; v5.7.1 : en mode hors ligne strict, AUCUN repli CDN
 async function importWebLLM570(){let lastErr=null;for(const u of webllmCandidates570()){try{return await import(u);}catch(e){lastErr=e;}}throw lastErr||new Error('web-llm introuvable');}
 function mirrorModelList570(list,mirror){ // v5.7.0 : miroir interne de poids (usage interne) — remplace l'hôte Hugging Face, liste d'origine non modifiée
  if(!mirror)return list;
@@ -2418,6 +2448,7 @@ $("lstat").textContent = navigator.gpu ? "WebGPU détecté : l’IA locale devra
 $("lload").addEventListener("click", async () => {
   const id = $("lmodel").value;
   if (!navigator.gpu) { $("lstat").textContent = "WebGPU indisponible sur ce navigateur ou ce poste."; return; }
+  if (typeof strictOffline571==='function'&&strictOffline571()&&webllmCandidates570().length===0){ $("lstat").textContent="Mode hors ligne strict : aucun bundle web-llm local (lib/web-llm-0.2.79.mjs) — exécute tools/fetch-libs.sh et sers le dossier en local (python -m http.server). Aucun appel externe n’est tenté."; return; }
   $("lload").disabled = true; engine = null; refresh();
   try {
     $("lstat").textContent = "Chargement du module…" + (webllmCandidates570().length>1 ? " (lib/ locale d'abord, puis CDN)" : "");
@@ -2528,14 +2559,23 @@ async function ocrPdf(pdf, name, signal=null, onProgress=null) {
   $("dstat").textContent = "🔴 OCR en cours : " + name;
   let w; let ws = [];
   try {
-    if (!window.Tesseract) await new Promise((ok, ko) => {
-      const sc = document.createElement("script");
-      sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
-      sc.onload = ok; sc.onerror = () => ko(new Error("OCR indisponible (connexion requise)"));
-      document.head.appendChild(sc);
-    });
+    { // v5.7.1 : garde strict AVANT toute chose (même si Tesseract est déjà chargé)
+      const strictOn=typeof strictOffline571==='function'&&strictOffline571();
+      const httpLocal=location.protocol.indexOf('http')===0;
+      if(strictOn&&(!window.__EAP_LIB_OCR||!httpLocal))throw new Error('Mode hors ligne strict : OCR local indisponible — exécute tools/fetch-libs.sh (lib/ocr/) et sers le dossier en local (python -m http.server 8000 --bind 127.0.0.1).');
+    }
+    if (!window.Tesseract){
+      if(!window.__EAP_LIB_OCR) await new Promise((ok, ko) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";
+        sc.onload = ok; sc.onerror = () => ko(new Error("OCR indisponible (connexion requise)"));
+        document.head.appendChild(sc);
+      });
+    }
     const OCR_POOL = Math.min(3, Math.max(2, (navigator.hardwareConcurrency || 4) - 1)); // v5.3.0 : OCR parallèle
-    ws = []; for (let k = 0; k < OCR_POOL; k++) ws.push(await Tesseract.createWorker("fra"));
+    const ocrLocal571=!!window.__EAP_LIB_OCR&&location.protocol.indexOf('http')===0;
+    const ocrOpts571=ocrLocal571?{workerPath:'lib/ocr/tesseract-worker.min.js',corePath:'lib/ocr/core',langPath:'lib/ocr/lang/4.0.0_best_int',gzip:true,cacheMethod:'write'}:{};
+    ws = []; for (let k = 0; k < OCR_POOL; k++) ws.push(await Tesseract.createWorker("fra",ocrOpts571));
     w = ws[0];
     const texts = new Array(pdf.numPages);
     let next = 1;
@@ -2814,7 +2854,7 @@ function refresh() {
   $("facts").disabled=busy||batchRunning||indexing||!pick().length;
   $("factsreset").disabled=$("facts").disabled;
   for(const id of ["yrs","dfile","addtext"])$(id).disabled=busy||batchRunning||indexing;
-  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || !anyKeyConfigured427();
+  $("buildindex").disabled = indexing || busy || batchRunning || !docs.length || !(anyKeyConfigured427()||pv==='local'); // v5.7.1 : mode local autorisé sans clé Gemini
 }
 
 /* ---------- Affichage ---------- */
@@ -3018,13 +3058,15 @@ async function geminiIndexOnce(messages, maxOut, model, signal){
 function indexDailyQuota(e){const message=e?.message||'';const details=e?.data?.error?.details||[];return /requests per day|per.day|daily limit|perday/i.test(message)||details.some(x=>(x.violations||[]).some(v=>/perday|daily/i.test((v.quotaId||'')+' '+(v.quotaMetric||''))));}
 async function indexNote(messages){
  const body=[{role:'system',content:messages[0].content},{role:'user',content:messages[1].content}];
- const call=await routeGemini('index',(model,signal)=>trackReq439(model,'index',body,geminiIndexOnce(messages,850,model,signal)),ctrl?.signal); // v5.6.0 : bug — 'signal' global inexistant (ReferenceError à chaque indexation)
+ const call=($("prov").value==="local")?null:await routeGemini('index',(model,signal)=>trackReq439(model,'index',body,geminiIndexOnce(messages,850,model,signal)),ctrl?.signal); // v5.7.1 : en mode local, PAS de routeGemini (aucun appel cloud)
+ if($("prov").value==="local"){ if(!engine)throw new Error("Mode IA locale : charge d’abord le modèle local (« Charger le modèle ») — aucun appel cloud n’est tenté."); const r=await engine.chat.completions.create({messages,max_tokens:850,temperature:0.1}); return {note:(r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.content)||'',model:$("lmodel").value,provider:"local"}; }
  return {note:call.result,model:call.model,provider:modelProvider427(call.model)};
 }
 async function buildIndex(){
  try{window.__perfNew531&&window.__perfNew531();}catch(e){} // v5.4.0 : début de mesure
  if(indexing||busy||batchRunning)return;
- if(!anyKeyConfigured427()){addMsg('err','Renseigne ta clé API Gemini dans Réglages.');return;}
+ if(!anyKeyConfigured427()&&$("prov").value!=='local'){addMsg('err','Renseigne ta clé API Gemini dans Réglages.');return;} // v5.7.1 : en mode local, la clé Gemini n’est pas requise
+ if($("prov").value==='local'&&!engine)addMsg('assistant','Mode IA locale : charge d’abord le modèle local (« Charger le modèle ») — l’indexation passera alors 100 % en local, sans aucun appel cloud.');
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0,putFails560=0,reused560=0; // v5.6.0 : compteurs cache (r r\u00e9utilis\u00e9s / \u00e9critures refus\u00e9es)
  try{
   for(const d of docs){
@@ -3055,7 +3097,7 @@ async function buildIndex(){
  finally{try{window.__perfIndexEnd531&&window.__perfIndexEnd531();}catch(e){}indexing=false;ctrl=null;refresh();}
 }
 function anonIndex(t){
- if(!$('anon').checked)return t;
+ if(!$('anon').checked||$('prov').value!=='gemini')return t; // v5.7.1 : masquage réservé à Gemini, comme anon()
  return t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[e-mail]')
  .replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,'[téléphone]')
  .replace(/\b(?:NNI|matricule|n° ?agent)\s*:?\s*\w+/gi,'[identifiant]');
@@ -3374,6 +3416,7 @@ function geminiCooldown439(kind,failures,delay){
  return Math.max(delay,[120000,300000,900000,1800000][Math.min(failures-1,3)]);
 }
 async function routeGemini(job,request,signal=ctrl?.signal,progress){
+ if(typeof strictOffline571==='function'&&strictOffline571())throw new Error('Mode hors ligne strict : aucun appel à Gemini n’est autorisé (même la liste des modèles). Utilise l’IA locale (WebLLM) ou désactive le mode strict.');
  const notify=(message,kind)=>{geminiNotice(message,kind);progress?.(message);};
  signal?.throwIfAborted();
  quotaContext();
@@ -4204,6 +4247,7 @@ function fillModels(ids, keep) {
   $("gmanual").hidden = sel.value !== "__manual";
 }
 async function loadModels(force561=false) {
+ if(typeof strictOffline571==='function'&&strictOffline571()){const g=$('gmstat');if(g)g.textContent='Mode hors ligne strict : aucun appel à Gemini — la liste des modèles n’est pas rechargée (cache local seul).';return;}
  const cached561=force561?null:readModelsCache561(); // v5.6.1 : liste en cache local (TTL 1 h) = 0 appel réseau
  if(cached561){
   verifiedGeminiModels=cached561.ids;
@@ -4322,14 +4366,11 @@ $("stop").addEventListener("click", () => { aborted = true; try { if (ctrl) ctrl
     $("gpuinfo").textContent = t;
   } catch (e) {}
 })();
-$("prov").value="gemini";
+try{const sp=localStorage.getItem('eap_prov571');$("prov").value=(sp==='local'||sp==='gemini')?sp:'gemini';}catch(e){$("prov").value='gemini';} // v5.7.1 : mode IA choisi persistant et VISIBLE (plus de forçage gemini)
 setProv();
-$("prov").style.display="none";
-document.querySelector('label[for="prov"]').style.display="none";
-$("loc").style.display="none";
-$("gem").hidden=false;
+try{$("prov").addEventListener('change',()=>{try{localStorage.setItem('eap_prov571',$("prov").value);}catch(e){}});}catch(e){}
+try{const an=localStorage.getItem('eap_anon571');$("anon").checked=an==='0'?false:true;$("anon").addEventListener('change',()=>{try{localStorage.setItem('eap_anon571',$("anon").checked?'1':'0');}catch(e){}});}catch(e){} // v5.7.1 : masquage activé par défaut (cohérent avec la FAQ), persisté
 $("gcap").value="0";
-$("anon").checked=false;
 refresh();
 </script>
 <script>
@@ -5374,7 +5415,7 @@ window.moulinetteAuditExport=()=>{const a=alerts(),facts=sourceFacts();return '<
 </script>
 
 <style>
-body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182d27;--text:#182d27;--muted:#536962;--line:#d9e4db;--primary:#17634c;overflow:auto;height:auto;background:var(--bg);color:var(--text);font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182d27;--text:#182d27;--muted:#536962;--line:#d9e4db;--primary:#17634c;overflow:auto;height:auto;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .eap410 .app,.eap410 .app>main{display:block!important;height:auto!important;overflow:visible!important}
 .eap410 .app>aside,.eap410 #resizer,.eap410 main>.top,.eap410 main>.reading-column,.eap410 main>.bar{display:none!important}
 .eap410 [hidden]{display:none!important}
@@ -6145,7 +6186,7 @@ $('key-banner-go').addEventListener('click',()=>{
  let t='accueil';try{t=localStorage.getItem(EAP_TAB_KEY)||'accueil';}catch(e){}
  switchTab(['accueil','dossier','analyser','evopro','reglages'].includes(t)?t:'accueil');
  window.updateKeyBanner();
- if(geminiKeys439().length&&!modelLoadPromise)modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null);
+ if(geminiKeys439().length&&$("prov").value!=='local'&&!modelLoadPromise)modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); // v5.7.1 : aucun appel au catalogue Gemini au démarrage en mode local (ni en mode strict : garde dans loadModels)
  const tm=$('topmenu'),tl=$('topmenu-list');
  tm.addEventListener('click',e=>{e.stopPropagation();tl.hidden=!tl.hidden;tm.setAttribute('aria-expanded',String(!tl.hidden));});
  document.addEventListener('click',e=>{if(!tl.hidden&&!tl.contains(e.target)&&e.target!==tm){tl.hidden=true;tm.setAttribute('aria-expanded','false');}});
@@ -6385,7 +6426,7 @@ function renderHero432(){
   '<div class="kpi"><b>'+(hist?new Date(hist.date).toLocaleDateString('fr-FR'):'—')+'</b><span>dernière analyse enregistrée</span></div>'+
   '</div>'+
   '<h3>Prêt à analyser tes entretiens</h3>'+
-  '<p>Ajoute tes documents (type et année détectés automatiquement), puis lance « Tout analyser » ou pose une question. Chaque constat est rattaché à un document et une année.</p>'+
+  '<p>Ajoute tes documents (type et année détectés automatiquement), puis lance « Tout analyser » (Gemini en ligne ou IA locale dans le navigateur, au choix dans Réglages) ou pose une question. Chaque constat est rattaché à un document et une année.</p>'+
   '<p><button class="primary hero-cta" id="hero-oneclick438" type="button">✨ Préparer mon entretien en 1 clic</button> <button class="hero-cta" id="hero-go432" type="button">▶ Tout analyser</button> <button type="button" id="hero-faq432">❓ Aide &amp; dépannage</button> <button type="button" id="hero-demo439">🎬 Démo (données fictives)</button></p>'+
   '<p class="note">Astuce : <kbd>Ctrl+K</kbd> ouvre la palette de commandes.</p>';
  const go=$('hero-go432');if(go)go.onclick=()=>$('all').click();
@@ -6510,6 +6551,12 @@ async function runDiagnose435(){
  try{await idbGetAll435();add('IndexedDB','ok (store docs pr\u00e9sent)');}catch(e){add('IndexedDB','BLOQU\u00c9 ('+e.message+')');}
  add('WebCrypto AES-GCM',(crypto&&crypto.subtle)?'oui':'NON (contexte non s\u00e9curis\u00e9 ?)');
  add('WebGPU',navigator.gpu?'oui':'non');
+ add('Mode hors ligne strict',(typeof strictOffline571==='function'&&strictOffline571())?'ACTIVÉ':'désactivé');
+ add('Lib pdf.js locale',window.__EAP_LIB_PDF?'oui (lib/pdf.min.js)':'non (repli CDN)');
+ add('Lib web-llm locale',window.__EAP_LIB_WEBLLM?'oui (lib/web-llm-0.2.79.mjs)':'non (repli CDN)');
+ add('Lib OCR locale',window.__EAP_LIB_OCR?'oui (lib/ocr/)':'non (repli CDN)');
+ try{const dbs=await indexedDB.databases();add('Cache modèles web-llm (IndexedDB)',dbs.some(d=>(d.name||'').toLowerCase().includes('webllm'))?'présent':'absent');}catch(e){add('Cache modèles web-llm','indisponible');}
+ add('Requêtes externes bloquées (mode strict)',String((window.__EAP_NET571||{blocked:0}).blocked));
  add('Worker pdf.js',(window.pdfjsLib&&pdfjsLib.PDFWorker&&pdfjsLib.PDFWorker.src)?pdfjsLib.PDFWorker.src:'pdf.js non charg\u00e9 / worker non configur\u00e9');
  for(const [label,url] of [['API Gemini (generativelanguage.googleapis.com)','https://generativelanguage.googleapis.com/'],['API REST GitHub (api.github.com)','https://api.github.com/'],['CDN jsdelivr (web-llm/tesseract)','https://cdn.jsdelivr.net/npm/'],['CDN cdnjs (pdf.js, xlsx, jszip)','https://cdnjs.cloudflare.com/ajax/libs/']]){
   try{const r=await fetch(url,{mode:'cors',signal:sigTimeout443(8000)});add('R\u00e9seau '+label,'atteignable (HTTP '+r.status+')');}
@@ -7976,6 +8023,41 @@ renderProgression510();renderSnap510();
  try{var r0=window.refresh;window.refresh=function(){var out=r0.apply(this,arguments);try{renderCacheStats560();}catch(e){}return out;};}catch(e){}
  renderCacheStats560();
 })();
+</script>
+<script>
+/* v5.7.1 : diagnostic de capacité hors ligne — « hors ligne opérationnel » UNIQUEMENT si tous les prérequis sont réunis */
+function offlineVerdict571(s){ // s={isHttpLocal,gpu,libWebllm,libOcr,libPdf,modelCached}
+ const missing=[];
+ if(!s.isHttpLocal)missing.push('servir le dossier en local (python -m http.server 8000 --bind 127.0.0.1) — en file:// les modules ESM/worker/OCR locaux sont bloqués');
+ if(!s.gpu)missing.push('WebGPU avec adaptateur exploitable (Chrome/Edge récent, accélération matérielle active)');
+ if(!s.libWebllm)missing.push('bundle web-llm local (tools/fetch-libs.sh → lib/web-llm-0.2.79.mjs)');
+ if(!s.libOcr)missing.push('composants OCR locaux (tools/fetch-libs.sh → lib/ocr/)');
+ if(!s.modelCached)missing.push('poids du modèle en cache IndexedDB (premier « Charger le modèle » fait en ligne, ou via miroir interne)');
+ if(!s.libPdf)missing.push('pdf.js local (tools/fetch-libs.sh → lib/pdf.min.js) — sinon repli CDN (réseau)');
+ return {ok:missing.length===0,missing};
+}
+async function offlineDiag571(){
+ const out=$('offline-result571');if(!out)return;
+ out.textContent='Vérification en cours…';
+ let gpu=false;try{const ad=navigator.gpu&&await navigator.gpu.requestAdapter();gpu=!!ad;}catch(e){}
+ let modelCached=false;try{const dbs=await indexedDB.databases();modelCached=dbs.some(d=>(d.name||'').toLowerCase().includes('webllm'));}catch(e){}
+ const s={isHttpLocal:location.protocol.indexOf('http')===0&&/^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(location.hostname),gpu:gpu,libWebllm:!!window.__EAP_LIB_WEBLLM,libOcr:!!window.__EAP_LIB_OCR,libPdf:!!window.__EAP_LIB_PDF,modelCached:modelCached};
+ const v=offlineVerdict571(s);
+ const strictOn=typeof strictOffline571==='function'&&strictOffline571();
+ const lines=['Protocole : '+location.protocol+'//'+(location.host||'(fichier local)'),
+  'WebGPU : '+(s.gpu?'adaptateur OK':'NON'),
+  'lib/ web-llm : '+(s.libWebllm?'oui':'non'),
+  'lib/ OCR : '+(s.libOcr?'oui':'non'),
+  'pdf.js local : '+(s.libPdf?'oui':'non'),
+  'Modèle en cache IndexedDB : '+(s.modelCached?'oui':'non'),
+  'Mode hors ligne strict : '+(strictOn?'ACTIVÉ':'désactivé'),
+  'Requêtes externes bloquées (strict) : '+String((window.__EAP_NET571||{blocked:0}).blocked)];
+ lines.push(v.ok?'✅ HORS LIGNE OPÉRATIONNEL : tous les prérequis sont réunis (utilisation sans aucune communication externe).':'❌ NON hors ligne opérationnel — prérequis manquants : '+v.missing.join(' ; '));
+ out.textContent=lines.join('\n');
+}
+try{const cb=$('strict571');cb.addEventListener('change',e=>{const on=e.target.checked;try{localStorage.setItem('eap_strict_offline571',on?'1':'0');sessionStorage.setItem('eap_strict_offline571',on?'1':'0');}catch(e2){}if(typeof toast432==='function')toast432(on?'Mode hors ligne strict ACTIVÉ : toute requête externe est bloquée (Gemini, CDN, GitHub).':'Mode hors ligne strict désactivé.');});}catch(e){}
+try{const cb=$('strict571');let saved=null;try{saved=localStorage.getItem('eap_strict_offline571')||sessionStorage.getItem('eap_strict_offline571');}catch(e){}if(cb&&saved!==null)cb.checked=saved==='1';}catch(e){}
+try{$('offline-check571').addEventListener('click',()=>{offlineDiag571().catch(e=>{const o=$('offline-result571');if(o)o.textContent='Diagnostic impossible : '+e.message;});});}catch(e){}
 </script>
 </body>
 </html>

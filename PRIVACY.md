@@ -1,6 +1,6 @@
 # Confidentialité & RGPD — Assist’RH
 
-Dernière mise à jour : v5.2.1 (préparation au passage du dépôt en public).
+Dernière mise à jour : v5.7.1 (mode hors ligne strict, confidentialité Gemini corrigée, ressources locales).
 
 ## 1. Principe général
 
@@ -25,37 +25,46 @@ et réglages **sans les clés API**.
 
 ## 3. Quels transferts vers l’extérieur ?
 
-Un seul : **vers l’API Google Gemini** (`generativelanguage.googleapis.com`), et uniquement quand **tu** lances
-une indexation ou une analyse, avec **ta** clé API personnelle. Le contenu envoyé est celui des documents
-sélectionnés. L’**anonymisation** (e-mails, téléphones, matricules) est **activée par défaut** ; les noms propres
-ne sont pas masqués — relis-toi avant envoi.
+**Stockage local.** Documents, résultats, caches (index, OCR, modèles), réglages, historique : uniquement dans **ton navigateur** (IndexedDB/localStorage), sur cet appareil. Rien n’est envoyé ailleurs que ce qui est décrit ci-dessous.
 
-Le bouton « 🔍 Vérifier la version » peut appeler l’API REST GitHub (`api.github.com`) si un token GitHub (PAT)
-optionnel est enregistré sur l’appareil ; aucun document n’est transmis dans ce cas.
+**Transmissions de contenu documentaire vers Google (Gemini).** Un seul flux de *contenu* sortant : vers l’API **Google Gemini** (`generativelanguage.googleapis.com`), avec **ta** clé API personnelle, et uniquement quand **tu** lances une action IA en mode Gemini (analyse, indexation, relevés, lecture C01). Sont alors transmis :
 
-## 4. Ressources externes : téléchargements vs envois de contenu
+- les **textes extraits** de tes documents (passages originaux, fiches d’indexation, relevés factuels) — masqués si l’option est cochée (voir ci-dessous) ;
+- pour la **lecture C01** : le **PDF intégral** (`inlineData application/pdf`) ou les **images PNG des pages choisies** — avec leur mise en page, **non masquées** : l’appli affiche un avertissement et exige une case de confirmation avant chaque envoi ;
+- les **noms de fichiers** figurent dans certains prompts (indexation).
+
+**Appels techniques** (distincts des contenus) : liste des modèles Gemini (`GET /v1beta/models`, au démarrage si une clé est mémorisée et mode Gemini, ou au clic sur ↻), vérification de version en ligne (`api.github.com`, uniquement si un PAT GitHub optionnel est enregistré), téléchargement de ressources (voir §4). Aucun contenu de document n’y est transmis.
+
+**Clé API.** Par défaut, la clé ne vit que dans l’onglet (sessionStorage) et n’est jamais écrite dans un fichier. La case **« Mémoriser »** (opt-in) la conserve dans le localStorage **de cet appareil uniquement** ; elle est **jamais exportée** (le coffre chiffré AES-GCM exclut les clés) et supprimable via « Effacer de cet appareil » / les données de site du navigateur.
+
+**Masquage ≠ anonymisation complète.** L’option « masquer e-mails, téléphones et matricules » (cochée par défaut, **Gemini uniquement**) remplace ces motifs dans les textes envoyés. Elle ne couvre **pas** : les noms propres, le texte libre, les montants, ni surtout les **PDF/images envoyés en intégral** (C01), où rien n’est masqué. Ce n’est donc pas une anonymisation au sens RGPD.
+
+**Conditions officielles de l’API Gemini** ([ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms), Additional Terms en vigueur au 23/03/2026) :
+
+- **En France / EEA / Suisse / UK** : même le **palier gratuit** est traité selon les termes « Paid Services » — Google **n’utilise pas** tes contenus envoyés (prompts, fichiers, PDF, images) pour améliorer ses produits et il n’y a **pas de relecture humaine du contenu** ; un traitement selon le DPA (sous-traitant) s’applique, avec une journalisation limitée à la détection d’abus.
+- **Hors EEA** : le **palier gratuit** (« Unpaid Services ») peut utiliser les contenus envoyés **et les réponses** pour améliorer les produits Google, avec **relecture/annotation humaine possible** (contenu déconnecté de ta clé/compte avant relecture) — « do not submit sensitive, confidential, or personal information ».
+- **Palier payant** (compte Cloud avec facturation) : contenus non utilisés pour l’entraînement, traitement sous DPA, journalisation limitée.
+
+**Aucune conformité RGPD n’est revendiquée automatiquement** par Assist’RH : l’éditeur de l’API est responsable de ses propres bases légales ; **toi**, tu dois respecter la politique SI/RSSI/DPO de ton employeur avant d’analyser des données RH professionnelles (voir §6).
+
+## 4. Ressources externes : téléchargements (jamais de contenu documentaire) vs mode hors ligne strict
 
 Deux flux **distincts** :
 
-- **Contenu de tes documents** : envoyé **uniquement** à l’API Google Gemini, avec **ta** clé, lors d’une
-  indexation/analyse (cf. §3). Aucune donnée de document n’est envoyée ailleurs.
-- **Téléchargements de ressources** (bibliothèques, police, modèles) : aucun contenu de document n’y est
-  transmis (seule l’IP de la requête est visible du CDN) :
-  - au **démarrage** : la police Plus Jakarta Sans (`fonts.googleapis.com`) ;
-  - si `lib/` est absent : `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) — `tools/fetch-libs.sh`
-    les « vendange » dans `lib/` pour supprimer ces appels au démarrage ;
-  - **à la demande** : `tesseract.js` (OCR des PDF scannés) depuis `cdn.jsdelivr.net` ;
-  - **mode IA 100 % local (v5.7.0)** : `web-llm` est **vendangé dans `lib/web-llm-0.2.79.mjs`** par
-    `tools/fetch-libs.sh` et chargé localement d'abord (CDN uniquement en secours) ; les **poids du modèle**
-    proviennent de Hugging Face **ou d'un miroir interne** (champ « Miroir de poids »), puis sont mis en cache
-    (IndexedDB) : ensuite le mode local fonctionne **hors-ligne**. Aucun contenu de document n'est transmis
-    à ces ressources (seule l'IP de la requête est visible). En `file://`, les modules ESM locaux étant bloqués
-    par le navigateur, servez l'app en local (`python -m http.server`) pour profiter de `lib/`.
+- **Contenu de tes documents** : voir §3 — uniquement vers l’API Gemini, sur action explicite, jamais en mode hors ligne strict.
+- **Téléchargements de ressources** (bibliothèques, cœur wasm, poids de modèles, langue OCR) : aucun contenu de document n’y est transmis (seule l’IP de la requête est visible du serveur) :
+  - **au démarrage** : plus **aucune police distante** depuis v5.7.1 (pile de polices système) ; si `lib/` est absent, repli CDN pour `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) ;
+  - **à la demande** : `tesseract.js` + worker + cœurs wasm + langue `fra` depuis `cdn.jsdelivr.net` — **vendangés dans `lib/ocr/`** par `tools/fetch-libs.sh` depuis v5.7.1 (OCR 100 % local une fois `lib/` servi en local) ;
+  - **mode IA 100 % local (v5.7.0/v5.7.1)** : `web-llm` est **vendangé dans `lib/web-llm-0.2.79.mjs`** par `tools/fetch-libs.sh` et chargé localement d’abord (CDN uniquement en secours) ; les **poids du modèle** viennent de Hugging Face **ou d’un miroir interne** (champ « Miroir de poids »), puis sont mis en cache (IndexedDB, `useIndexedDBCache`) : ensuite le mode local fonctionne **hors-ligne** ;
+  - **vérification de version** : `api.github.com` uniquement si un PAT optionnel est enregistré (jamais de contenu).
 
-**Promesse « 100 % sans CDN / hors ligne »** : elle n’est tenue que si, **réseau externe bloqué** (hors localhost) :
-le démarrage de l’app, l’OCR d’un PDF scanné et le chargement du modèle local fonctionnent tous. À ce jour ce
-n’est **pas** le cas (la police, tesseract.js et web-llm restent externes) : ne pas présenter l’application comme
-« 100 % sans CDN » tant que ces trois ressources ne sont pas vendangées et testées dans ces conditions.
+**Deux méthodes de démarrage** : (1) **double-clic** sur le fichier HTML (`file://`) — lecture des documents et Gemini en ligne fonctionnent, mais les modules ESM locaux (web-llm), le worker OCR local et certaines sondes sont bloqués par le navigateur en `file://` ; (2) **recommandé pour le local/hors ligne** : depuis le dossier complet, `python -m http.server 8000 --bind 127.0.0.1` puis `http://localhost:8000/` — avec `tools/fetch-libs.sh` exécuté une fois (machine en ligne, ou miroir interne), `lib/` rend l’appli autonome.
+
+**Mode « hors ligne strict » (v5.7.1, case dans Réglages).** Une garde réseau (installée avant tout chargement, sur `fetch`, `XMLHttpRequest`, `sendBeacon`) bloque et compte **toute requête vers un hôte externe** (tout ce qui n’est pas localhost/127.0.0.1 ou same-origin) : **0 appel Gemini** — y compris le catalogue des modèles, même avec une clé mémorisée — 0 appel CDN, 0 appel GitHub, et **aucun basculement automatique vers une IA cloud** (en mode IA locale sans modèle chargé, l’appli affiche une erreur explicite au lieu d’appeler Gemini). Les fonctionnalités incompatibles sont désactivées avec un message explicatif (lecture C01, liste des modèles, vérification de version, repli CDN de web-llm/OCR). La **préparation** (téléchargement initial : `tools/fetch-libs.sh` + premier « Charger le modèle », éventuellement via le miroir interne) reste distincte de la **phase d’utilisation hors ligne**.
+
+**Diagnostic « État hors ligne »** (Réglages → bouton « Vérifier la capacité hors ligne ») : liste WebGPU/adaptateur, présence des libs `lib/`, poids du modèle en cache IndexedDB, protocole — et n’affiche **« HORS LIGNE OPÉRATIONNEL » que si tous les prérequis sont réunis** ; sinon « NON hors ligne opérationnel » + la liste des prérequis manquants.
+
+**Limites réelles des modèles locaux (WebLLM/WebGPU)** : qualité inférieure aux modèles cloud de pointe, vitesse très dépendante du GPU (VRAM ; adaptateur « fallback » = calcul logiciel très lent), **contexte court** (4 096–16 384 tokens selon le réglage — les documents longs sont tronqués, à ajouter un par un), et chargement initial de ~1 à 2 Go de poids. Le mode hors ligne strict **ne s’affiche jamais comme opérationnel** si l’un de ces prérequis manque.
 
 ## 5. Hébergement du site (GitHub Pages)
 
@@ -77,6 +86,8 @@ Avant d’analyser des documents RH professionnels :
   de ton employeur sur les données stockées localement et sur l’usage d’outils personnels au travail.
 
 L’auteur du projet n’est pas responsable de l’usage fait des données de tiers.
+
+**Aucune conformité RGPD automatique** : Assist’RH est un outil local sans certification ; c’est à l’employeur (DPO/RSSI) et à toi de définir la base légale et les mesures appropriées (voir §3 pour les conditions Google applicables selon le palier et la zone EEE/hors-EEE).
 
 ## 7. Contact
 

@@ -9,3 +9,4 @@ node_modules/
 # Libs téléchargées localement par tools/fetch-libs.sh (le dépôt public retombe sur le CDN)
 lib/*.min.js
 lib/web-llm-*.mjs
+lib/ocr/
