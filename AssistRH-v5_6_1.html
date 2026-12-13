@@ -2155,7 +2155,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.6.0';
+const APP_VERSION='5.6.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3252,6 +3252,12 @@ function quotaHot439(){
 function pauseEffective530(){const p=Math.max(0,Math.min(120,+$('pause').value||0));return quotaHot439()?p:0;}
 window.pauseEffective530=pauseEffective530;
 restoreGeminiState439();
+// v5.6.1 : cache local de la liste des modèles Gemini (TTL 1 h, empreinte des clés — jamais les clés en clair)
+const MODELS_CACHE561='eap_models561';
+function modelsCacheFingerprint561(){try{return fpText560(geminiKeys439().join('\u0001')+'\u0001'+ghPat427());}catch(e){return '';}}
+function readModelsCache561(){try{const s=JSON.parse(localStorage.getItem(MODELS_CACHE561)||'null');if(!s||!Array.isArray(s.ids)||!s.ids.length)return null;if(s.fp!==modelsCacheFingerprint561())return null;if(Date.now()-(s.at||0)>3600000)return null;return s;}catch(e){return null;}}
+function writeModelsCache561(ids,model){try{localStorage.setItem(MODELS_CACHE561,JSON.stringify({at:Date.now(),fp:modelsCacheFingerprint561(),ids:ids,model:model||''}));}catch(e){}}
+window.__perf561={modelsCacheHit:0,modelsLive:0,ficheCacheHit:0};
 function geminiRecord439(model,kind,status,until=0,description=''){
   geminiObservations439.set(model,{kind,status,until,description,at:Date.now()});
   renderGeminiHealth439();
@@ -3276,7 +3282,7 @@ function quotaContext(){
  const key=geminiKeys439().join('|')+'|'+ghPat427();
  if(key===quotaKeyFingerprint)return;
  quotaKeyFingerprint=key;
- geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';geminiPaceBoost439=0;geminiGlobalPauseUntil439=0;try{localStorage.removeItem('eap_gemini_state439')}catch(e){}renderGeminiHealth439();
+ geminiAvailability.clear();geminiWorkingModel.clear();geminiFailures430.clear();geminiObservations439.clear();lastGeminiCall=0;manualGemini430='';geminiPaceBoost439=0;geminiGlobalPauseUntil439=0;try{localStorage.removeItem('eap_gemini_state439');localStorage.removeItem(MODELS_CACHE561);}catch(e){}renderGeminiHealth439(); // v5.6.1 : purge du cache de liste des modèles au changement de clés
 }
 function geminiNotice(message,job){
  $('gmstat').textContent=message;
@@ -4075,7 +4081,7 @@ async function runAll(resume=false) {
  saveBatch(b);
  runStarting560=true;refresh(); // v5.6.0 : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
  // v5.5.3 : fiche A4 prioritaire dans un lancement explicite — réutilisée si valide, jamais écrasée, jamais déclenchée en navigation
- try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary();}}catch(e){} // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
+ try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary(true);}}catch(e){} // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
  if(aborted){runStarting560=false;saveBatch(b);refresh();renderBatch();return;} // v5.5.3+v5.6.0 : arr\u00eat pendant la fiche -> on d\u00e9verrouille et on ne lance pas les chapitres
 
  batchRunning=true; // v5.6.0 : le flag runStarting560 couvre la fenêtre fiche ; batchRunning verrouille le lot de chapitres
@@ -4174,7 +4180,18 @@ function fillModels(ids, keep) {
   if(cur && !list.includes(cur) && cur!=="__manual") $("gmanual").value=cur;
   $("gmanual").hidden = sel.value !== "__manual";
 }
-async function loadModels() {
+async function loadModels(force561=false) {
+ const cached561=force561?null:readModelsCache561(); // v5.6.1 : liste en cache local (TTL 1 h) = 0 appel réseau
+ if(cached561){
+  verifiedGeminiModels=cached561.ids;
+  for(const id of cached561.ids){if(geminiAvailability.get(id)?.kind==='unavailable')geminiAvailability.delete(id);}
+  fillModels(cached561.ids, cached561.model||modelId()||savedModel);
+  if(cached561.model){try{localStorage.setItem("eap_model",cached561.model);}catch(e){}}
+  renderGeminiHealth439();
+  $("gmstat").textContent=cached561.ids.length+" modèle(s) Gemini en cache local (TTL 1 h — bouton \u21bb pour actualiser en direct).";
+  try{window.__perf561.modelsCacheHit++;window.__perfCount531&&window.__perfCount531('modelsCacheHit');}catch(e){}
+  return;
+ }
   const key = geminiKey439();
   if (!key) { $("gmstat").textContent = "Saisis ta clé pour charger la liste en direct (liste de secours affichée)."; return; }
   $("gmstat").textContent = "Chargement de la liste…";
@@ -4192,6 +4209,8 @@ async function loadModels() {
     }
     ids.sort((a, b) => (/flash/.test(b) - /flash/.test(a)) || b.localeCompare(a));
     verifiedGeminiModels = ids;
+    try{window.__perf561.modelsLive++;}catch(e){}
+    writeModelsCache561(ids, modelId() || savedModel); // v5.6.1 : mémoïsation locale de la liste (empreinte des clés, TTL 1 h)
     // Une actualisation explicite autorise à reconsidérer les modèles 404 réellement répertoriés.
     for(const id of ids){if(geminiAvailability.get(id)?.kind==='unavailable')geminiAvailability.delete(id);}
     fillModels(ids, modelId() || savedModel);
@@ -4264,7 +4283,7 @@ $("gem-probe439").addEventListener("click",async()=>{
   }else result.textContent='Test impossible : '+e.message;
  }finally{btn.disabled=false;}
 });
-$("grefresh").addEventListener("click", loadModels);
+$("grefresh").addEventListener("click", ()=>loadModels(true)); // v5.6.1 : actualisation explicite = chargement en direct (ignore le cache)
 $("key").addEventListener("change", () => { quotaContext(); modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); });
 $("all").addEventListener("click", () => runAll(false));
 $("stop").addEventListener("click", () => { aborted = true; try { if (ctrl) ctrl.abort(); if (engine) engine.interruptGenerate(); } catch (e) {} });
@@ -4971,16 +4990,26 @@ async function generateAdvanceLetter428(){
  finally{ busy=false; refresh(); }
 }
 $('advletter').addEventListener('click',generateAdvanceLetter428);
-async function generateSummary(){
+function applySummaryData431(data){ // v5.6.1 : remplissage des champs de la fiche (chemin génération ET cache L3)
+  for(const [id] of summaryFields){
+   let lines=Array.isArray(data[id])?data[id].filter(item=>typeof item==='string').join('\n'):typeof data[id]==='string'?data[id]:'';
+   if(id==='career')lines=prioritizeWish431(lines);
+   lines=alignPerformance431(lines,dossierSignature());
+   $('summary-'+id).value=summaryValue(validateClaims430(lines).split('\n').map(line=>line.trim()&&!/\[(?:D\d+:L\d+|Source à confirmer)/i.test(line)&&['position','results','career'].includes(id)?line+' [Source à confirmer]':line).join('\n'));
+  }
+}
+async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = restauration depuis le cache L3 autorisée (chemin automatique de runAll uniquement)
  if(busy||batchRunning||indexing||!pick().length)return false; // v5.4.0 : false = aucune fiche sauvegardée
  if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return false;}
  const key=summaryKey();
+ const ficheKey561='eap-fiche-v1-'+fpText560(currentRole+'\u0001'+sigHash553(JSON.stringify(dossierSignature()))); // v5.6.1 : clé L3 = perspective + empreinte du dossier (les analyses en dérivent ; inchangées = fiche identique)
  const ficheCalls541={n:0};window.__perfFicheCtx541=ficheCalls541; // v5.4.1
  busy=true;aborted=false;ctrl=new AbortController();
  const generate=$('summary-generate');generate.disabled=true;
  $('summary-status').textContent='Lecture des analyses et des pièces…';
  try{
   refresh();
+  if(useCache561){try{const hit561=await dbGet(ficheKey561).catch(()=>null);if(hit561&&hit561.data&&typeof hit561.data==='object'){applySummaryData431(hit561.data);captureSummary();$('summary-status').textContent='Fiche A4 restaurée du cache local — aucun appel Gemini.';try{window.__perf561.ficheCacheHit++;window.__perfCount531&&window.__perfCount531('ficheCacheHit');}catch(e2){}return true;}}catch(e){}} // v5.6.1 : 0 appel si mêmes entrées — DANS le try, après busy=true (pas de fenêtre « idle » ; finally nettoie)
   const question=rolePrompt('Prépare la fiche A4 pour l’entretien. Recherche notamment les projets d’évolution répétés dans les entretiens de différentes années et leurs suites. Conserve chaque année attestée, y compris pour les projets encore ouverts.');
   const analyses=summaryAnalysis431();
   const evidence=analyses?directChecks430(question):await deepEvidence(question,progress=>{$('summary-status').textContent=progress;});
@@ -4991,12 +5020,8 @@ async function generateSummary(){
   const data=JSON.parse(result.text.trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,''));
   if(!data||typeof data!=='object')throw new Error('Format de fiche inattendu.');
   if(!summaryFields.some(([id])=>typeof data[id]==='string'&&data[id].trim()||Array.isArray(data[id])&&data[id].some(item=>typeof item==='string'&&item.trim())))throw new Error('Fiche vide. Relance la génération.');
-  for(const [id] of summaryFields){
-   let lines=Array.isArray(data[id])?data[id].filter(item=>typeof item==='string').join('\n'):typeof data[id]==='string'?data[id]:'';
-   if(id==='career')lines=prioritizeWish431(lines);
-   lines=alignPerformance431(lines,dossierSignature());
-   $('summary-'+id).value=summaryValue(validateClaims430(lines).split('\n').map(line=>line.trim()&&!/\[(?:D\d+:L\d+|Source à confirmer)/i.test(line)&&['position','results','career'].includes(id)?line+' [Source à confirmer]':line).join('\n'));
-  }
+    applySummaryData431(data);
+  try{dbPut(ficheKey561,{data:data,at:Date.now(),model:result.model||''}).catch(()=>{});}catch(e){} // v5.6.1 : cache L3 de la fiche (empreinte dossier+analyses), purgé avec « Effacer de cet appareil »
   captureSummary();
   $('summary-status').textContent='Fiche générée. Relis et ajuste les éléments avant l’export.';
   return true; // v5.4.0 : fiche A4 sauvegardée et exploitable
@@ -7917,6 +7942,7 @@ renderProgression510();renderSnap510();
    }else{
     lines.push('Aucune ex\u00e9cution mesur\u00e9e pour l\u2019instant (import + indexation + analyse).');
    }
+   try{var p61=window.__perf561||{};lines.push('v5.6.1 \u2014 requ\u00eates Gemini \u00e9conomis\u00e9es : liste des mod\u00e8les '+(p61.modelsCacheHit||0)+' r\u00e9utilisation(s) cache / '+(p61.modelsLive||0)+' chargement(s) direct(s) \u00b7 fiche A4 '+(p61.ficheCacheHit||0)+' restauration(s) cache L3 (0 appel).');}catch(e){}
    var base=lines.join('\n');
    el.textContent=base+'\n…';
    (async function(){try{if(navigator.storage&&navigator.storage.estimate){var est=await navigator.storage.estimate();el.textContent=base+'\n'+'Stockage navigateur : '+Math.round(est.usage/1048576)+' Mo utilisés / '+Math.round(est.quota/1048576)+' Mo ('+Math.round(100*est.usage/Math.max(1,est.quota))+' %) — purgé avec le dossier.';}}catch(err){el.textContent=base;}})();
