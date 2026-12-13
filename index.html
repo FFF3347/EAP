@@ -3,28 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Assist’RH — assistant carrière : stockage local, Gemini sur action explicite</title>
-<!-- Page d'entrée GitHub Pages : redirige vers le fichier application.
-     À chaque nouvelle version, mettre à jour APP_FILE ci-dessous. -->
-<meta http-equiv="refresh" content="0; url=AssistRH-v5_7_0.html">
+<meta name="description" content="Assist’RH v5.7.0 — prépare ton entretien annuel (EA/EP/EAP) et ta vision 360° de carrière dans un seul fichier HTML, 100 % local : Gemini sur action explicite avec ta clé, ou IA locale dans le navigateur (WebLLM), sans cloud.">
+<title>Assist’RH — ton entretien annuel, 100 % local</title>
+<!-- Page d'accueil GitHub Pages. À chaque nouvelle version, mettre à jour APP_FILE ci-dessous. -->
 <style>
-body{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;background:#0f1d19;color:#e8f4ee;max-width:720px;margin:8vh auto;padding:0 20px;line-height:1.6}
-a{color:#8de0bd}h1{font-size:1.6rem}code{background:#1c2f29;padding:1px 6px;border-radius:6px}
-.note{color:#9fb8ad;font-size:.9rem}
+  :root { --ink:#eaf6ff; --deep:#0d3f5c; --blue:#12577b; --sky:#0284c7; --accent:#38bdf8; --bg:#0f1d2e; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif; color:var(--ink); background:radial-gradient(1200px 600px at 80% -10%, #14507a 0%, var(--bg) 55%); line-height:1.6; }
+  a { color:#8fd8ff; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 48px 22px 64px; }
+  .badges { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 0; }
+  .badge { font-size:.8rem; border:1px solid rgba(255,255,255,.35); background:rgba(255,255,255,.08); padding:4px 10px; border-radius:999px; color:#d9f1ff; }
+  h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: 10px 0 6px; line-height:1.15; }
+  h1 .spark { color: var(--accent); }
+  .pitch { font-size: 1.12rem; max-width: 60ch; color:#cfe9f7; }
+  .cta-row { display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin:26px 0 8px; }
+  .cta { display:inline-block; background:linear-gradient(120deg,var(--sky),var(--accent)); color:#06222f; font-weight:700; font-size:1.05rem; padding:14px 26px; border-radius:999px; text-decoration:none; box-shadow:0 6px 24px rgba(56,189,248,.35); }
+  .cta:hover, .cta:focus-visible { filter:brightness(1.08); outline:3px solid #fff; outline-offset:2px; }
+  .ghost { color:#bfe3f5; text-decoration:none; border:1px solid rgba(255,255,255,.35); padding:12px 20px; border-radius:999px; }
+  .ghost:hover, .ghost:focus-visible { background:rgba(255,255,255,.1); outline:3px solid #fff; outline-offset:2px; }
+  .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; margin:34px 0 8px; }
+  .step { background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:14px; padding:18px; }
+  .step .n { display:inline-block; width:28px; height:28px; line-height:28px; text-align:center; border-radius:50%; background:var(--sky); color:#fff; font-weight:700; margin-bottom:8px; }
+  .step h3 { margin:4px 0 6px; font-size:1.02rem; color:#fff; }
+  .step p { margin:0; font-size:.93rem; color:#c4e2f2; }
+  h2 { margin:40px 0 10px; font-size:1.4rem; color:#fff; }
+  .feats { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .feat { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.13); border-radius:14px; padding:16px 18px; font-size:.94rem; color:#d5ecf8; }
+  .feat b { color:#fff; }
+  .modes { display:flex; flex-wrap:wrap; gap:10px; margin:6px 0 0; }
+  .mode { flex:1 1 200px; border:1px solid rgba(255,255,255,.2); border-radius:12px; padding:12px 14px; font-size:.9rem; background:rgba(255,255,255,.05); }
+  .mode b { color:#aee6ff; }
+  .local { margin-top:16px; background:rgba(63,174,95,.14); border:1px solid rgba(124,207,150,.6); border-radius:14px; padding:16px 18px; font-size:.94rem; color:#dcf3e2; }
+  .privacy { margin-top:34px; background:rgba(255,255,255,.06); border-left:4px solid var(--accent); border-radius:10px; padding:14px 18px; font-size:.92rem; color:#d5ecf8; }
+  footer { margin-top:44px; padding-top:18px; border-top:1px solid rgba(255,255,255,.15); font-size:.85rem; color:#9fc3d8; display:flex; flex-wrap:wrap; gap:8px 18px; }
+  code { background:rgba(255,255,255,.1); padding:1px 6px; border-radius:6px; font-size:.88em; }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior:auto !important; } }
 </style>
 </head>
 <body>
-<h1>🪄 Assist’RH</h1>
-<p>Assistant carrière personnel — <b>un seul fichier HTML : stockage local, Gemini sur action explicite</b> : aucune donnée ne quitte ton appareil,
-sauf vers l’API Gemini avec <i>ta</i> propre clé API quand tu lances une analyse.</p>
-<p><a id="go" href="AssistRH-v5_7_0.html">▶ Ouvrir Assist’RH (v5.7.0)</a></p>
-<p class="note">Redirection automatique vers <code>AssistRH-v5_7_0.html</code>…
-Si rien ne se passe, clique le lien ci-dessus.
-Confidentialité &amp; RGPD : voir <a href="PRIVACY.md">PRIVACY.md</a> · code source : <a href="https://github.com/FFF3347/EAP">github.com/FFF3347/EAP</a>.</p>
-<script>
-// Met à jour le lien si la cible change de version (APP_FILE dans le commentaire en haut).
-(function(){try{var m=document.cookie.match(/appfile=([^;]+)/);if(m)document.getElementById('go').href=decodeURIComponent(m[1]);}catch(e){}})();
-</script>
+<div class="wrap">
+  <div class="badges" aria-label="Informations clés">
+    <span class="badge">🪄 v5.7.0</span>
+    <span class="badge">📄 un seul fichier HTML</span>
+    <span class="badge">🔒 100 % local — aucune donnée ne quitte ton appareil</span>
+    <span class="badge">📜 licence CC BY-NC-SA 4.0</span>
+  </div>
+
+  <h1><span class="spark">✨</span> Assist’RH</h1>
+  <p class="pitch">Prépare ton <b>entretien annuel</b> (EA / EP / EAP) et ta <b>vision 360° de carrière</b> à partir de <b>tes propres documents</b> — CV, entretiens, fiche C01, PIF, CERNE, historique RPC… Rapports structurés et cités, fiche A4, exports PDF/Word, simulation d’entretien.</p>
+
+  <div class="cta-row">
+    <a class="cta" id="go" href="AssistRH-v5_7_0.html">▶ Ouvrir Assist’RH (v5.7.0)</a>
+    <a class="ghost" href="docs/flyer-a4-recto-verso.pdf">🖨 Flyer A4 (PDF)</a>
+    <a class="ghost" href="https://github.com/FFF3347/EAP">Code source</a>
+  </div>
+  <p style="font-size:.85rem;color:#9fc3d8">Le fichier application s’ouvre directement dans ton navigateur (aucun serveur requis) : <code>AssistRH-v5_7_0.html</code>.</p>
+
+  <h2>🚀 Démarrage en 3 étapes</h2>
+  <div class="steps">
+    <div class="step"><span class="n">1</span><h3>Ouvre le fichier</h3><p>Double-clique sur <code>AssistRH-v5_7_0.html</code> — aucune installation. Onglets : 🏠 Accueil · 📁 Dossier · ▶ Préparer mon entretien · 🚀 Ma carrière · ⚙ Réglages.</p></div>
+    <div class="step"><span class="n">2</span><h3>Ta clé API — ou le mode local</h3><p>Clé gratuite <code>aistudio.google.com/apikey</code> collée dans Réglages (elle reste sur cet appareil). <b>Sans cloud</b> : mode « IA dans le navigateur » (WebGPU) — zéro clé, zéro envoi.</p></div>
+    <div class="step"><span class="n">3</span><h3>Dépose tes documents &amp; lance</h3><p>Glisse tous tes fichiers d’un coup (PDF/DOCX/XLSX/TXT, OCR auto). Vérifie <code>36/36 importé(s)</code>, puis lance l’analyse.</p></div>
+  </div>
+
+  <h2>⚡ Trois modes d’analyse</h2>
+  <div class="modes">
+    <div class="mode"><b>⚡ Express</b><br>Premier jet rapide : 2–3 chapitres + fiche A4.</div>
+    <div class="mode"><b>⚖ Standard (défaut)</b><br>Le rapport complet usuel : bilan, objectifs, compétences, accompagnement…</div>
+    <div class="mode"><b>🔬 Approfondi</b><br>Tous les chapitres + trajectoire carrière + fiche A4. On monte en profondeur sans jamais rien refaire.</div>
+  </div>
+
+  <h2>✨ Ce que ça produit</h2>
+  <div class="feats">
+    <div class="feat">📑 <b>Rapport structuré</b> par chapitre, avec citations traçables vers tes pièces.</div>
+    <div class="feat">📋 <b>Fiche A4</b> générée puis éditable — jamais écrasée.</div>
+    <div class="feat">💾 <b>Exports PDF / Word / HTML</b>, complets ou partiels (0 appel IA à l’export).</div>
+    <div class="feat">🎭 <b>Simulation d’entretien</b> en mode jury avec grille d’évaluation.</div>
+    <div class="feat">🧭 <b>Vision 360°</b> : trajectoire, compétences, mobilité, passeport carrière.</div>
+    <div class="feat">🗃 <b>Historique local</b> : tes analyses restent sur l’appareil, reprise sans rien refaire.</div>
+  </div>
+
+  <div class="local">🌐 <b>Nouveau en v5.7.0 — 100 % local, sans cloud :</b> le mode « IA dans le navigateur » (WebLLM/WebGPU, Chrome/Edge récents) fait tourner le modèle <b>sur ton PC</b> — aucune donnée ne part sur Internet, et après le premier chargement ça marche <b>hors-ligne</b>. Parfait en entreprise quand le cloud est proscrit (miroir de poids interne possible).</div>
+
+  <div class="privacy">🔒 <b>Confidentialité :</b> documents, clé API, quotas et historique restent dans <b>ton navigateur</b> (IndexedDB/localStorage). Seules les analyses partent vers Gemini — avec <i>ta</i> clé — quand <i>tu</i> les lances. Détails RGPD : <a href="PRIVACY.md">PRIVACY.md</a> · signalez une faille : <a href="SECURITY.md">SECURITY.md</a>.</div>
+
+  <footer>
+    <span>📖 <a href="README.md">README</a> (guide complet + changelog)</span>
+    <span>🗺 <a href="README.md#feuille-de-route">Feuille de route</a></span>
+    <span>🖨 <a href="docs/flyer-a4-recto-verso.html">Flyer A4 (HTML)</a></span>
+    <span>🧪 <a href="https://github.com/FFF3347/EAP/actions">CI</a></span>
+    <span>© Assist’RH — CC BY-NC-SA 4.0</span>
+  </footer>
+</div>
 </body>
 </html>
