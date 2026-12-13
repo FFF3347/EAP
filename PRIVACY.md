@@ -44,8 +44,13 @@ Deux flux **distincts** :
   - au **démarrage** : la police Plus Jakarta Sans (`fonts.googleapis.com`) ;
   - si `lib/` est absent : `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) — `tools/fetch-libs.sh`
     les « vendange » dans `lib/` pour supprimer ces appels au démarrage ;
-  - **à la demande** : `tesseract.js` (OCR des PDF scannés) et `web-llm` (mode IA 100 % local),
-    tous deux depuis `cdn.jsdelivr.net` — **`tools/fetch-libs.sh` ne couvre pas ces deux ressources**.
+  - **à la demande** : `tesseract.js` (OCR des PDF scannés) depuis `cdn.jsdelivr.net` ;
+  - **mode IA 100 % local (v5.7.0)** : `web-llm` est **vendangé dans `lib/web-llm-0.2.79.mjs`** par
+    `tools/fetch-libs.sh` et chargé localement d'abord (CDN uniquement en secours) ; les **poids du modèle**
+    proviennent de Hugging Face **ou d'un miroir interne** (champ « Miroir de poids »), puis sont mis en cache
+    (IndexedDB) : ensuite le mode local fonctionne **hors-ligne**. Aucun contenu de document n'est transmis
+    à ces ressources (seule l'IP de la requête est visible). En `file://`, les modules ESM locaux étant bloqués
+    par le navigateur, servez l'app en local (`python -m http.server`) pour profiter de `lib/`.
 
 **Promesse « 100 % sans CDN / hors ligne »** : elle n’est tenue que si, **réseau externe bloqué** (hors localhost) :
 le démarrage de l’app, l’OCR d’un PDF scanné et le chargement du modèle local fonctionnent tous. À ce jour ce

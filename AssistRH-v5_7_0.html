@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
 <script>if(!window.pdfjsLib){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';document.head.appendChild(s);}</script>
+<script>try{fetch('lib/web-llm-0.2.79.mjs',{method:'HEAD'}).then(r=>{if(r.ok)window.__EAP_LIB_WEBLLM=1;}).catch(()=>{});}catch(e){}</script>
 <script src="lib/xlsx.full.min.js"></script>
 <script>if(!window.XLSX){const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(s);}</script>
 <script src="lib/jszip.min.js"></script>
@@ -585,12 +586,14 @@ body:not(.adv-on520) .adv520{display:none!important}
       </select>
       <label for="lctx">Taille du contexte</label>
       <select id="lctx"><option value="4096">4 096 tokens (léger)</option><option value="8192" selected>8 192 tokens</option><option value="16384">16 384 tokens (plus de mémoire graphique)</option></select>
+      <label for="lmirror">Miroir de poids (optionnel, usage interne)</label>
+      <input id="lmirror" type="url" placeholder="https://miroir-interne.exemple/hf" style="width:100%">
       <label for="llen">Longueur de réponse</label>
       <select id="llen"><option value="500" selected>Courte (la plus rapide)</option><option value="1000">Moyenne</option><option value="1800">Longue (lent)</option></select>
       <button id="lload" class="primary" style="margin-top:8px;width:100%">Charger le modèle</button>
       <p class="note" id="lstat"></p>
       <p class="note" id="gpuinfo"></p>
-      <p class="note">Premier chargement : téléchargement de l’ordre de 1 à 2 Go, puis mis en cache. Aucune donnée ne quitte ton PC. Le contexte est court : les documents longs sont tronqués, ajoute-les un par un pour une analyse complète.</p>
+      <p class="note">Premier chargement : téléchargement de l’ordre de 1 à 2 Go, puis mis en cache (IndexedDB) : ensuite <b>100 % hors-ligne</b>. Aucune donnée ne quitte ton PC. Le contexte est court : les documents longs sont tronqués, ajoute-les un par un pour une analyse complète. « Miroir de poids » : en usage interne, pointe vers un miroir Hugging Face interne (les poids ne passent plus par Internet). Si <code>lib/web-llm-0.2.79.mjs</code> est présent (voir <code>tools/fetch-libs.sh</code>), le module est chargé localement, sans CDN.</p>
     </div>
 
     <div id="gem">
@@ -2155,7 +2158,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.6.1';
+const APP_VERSION='5.7.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2385,28 +2388,48 @@ async function checkVersion428(manual){
 
 /* ---------- IA locale (WebLLM) ---------- */
 const WEBLLM = "https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.79/+esm";
+const WEBLLM_LIB570 = "lib/web-llm-0.2.79.mjs"; // v5.7.0 : bundle ESM vendangé par tools/fetch-libs.sh (100 % hors-ligne si servi en http)
+function webllmCandidates570(){const c=[];if(location.protocol.indexOf('http')===0&&window.__EAP_LIB_WEBLLM)c.push(WEBLLM_LIB570);c.push(WEBLLM);return [...new Set(c)];} // v5.7.0 : lib/ d'abord, CDN ensuite
+async function importWebLLM570(){let lastErr=null;for(const u of webllmCandidates570()){try{return await import(u);}catch(e){lastErr=e;}}throw lastErr||new Error('web-llm introuvable');}
+function mirrorModelList570(list,mirror){ // v5.7.0 : miroir interne de poids (usage interne) — remplace l'hôte Hugging Face, liste d'origine non modifiée
+ if(!mirror)return list;
+ const m=String(mirror).replace(/\/+$/,'');
+ return (list||[]).map(e=>{const c={...e};
+  if(typeof c.model_url==='string')c.model_url=c.model_url.replace(/^https:\/\/huggingface\.co/i,m);
+  if(typeof c.weight_url==='string')c.weight_url=c.weight_url.replace(/^https:\/\/huggingface\.co/i,m);
+  return c;});
+}
+function webllmAppConfig570(w){ // v5.7.0 : appConfig avec miroir éventuel + cache IndexedDB (poids en cache = ensuite 100 % hors-ligne)
+ const mirror=String(($('lmirror')&&$('lmirror').value)||'').trim();
+ const cfg={...(w.prebuiltAppConfig||{})};
+ cfg.model_list=mirrorModelList570(cfg.model_list,mirror);
+ cfg.useIndexedDBCache=true;
+ return cfg;
+}
 function setProv() {
   const v = $("prov").value;
   $("loc").hidden = v !== "local"; $("gem").hidden = v !== "gemini";
   refresh();
 }
 $("prov").addEventListener("change", setProv);
+try{ $("lmirror").value = localStorage.getItem("eap_lmirror570") || ""; }catch(e){}
+$("lmirror").addEventListener("input", () => { try{ localStorage.setItem("eap_lmirror570", $("lmirror").value); }catch(e){} }); // v5.7.0 : miroir de poids persisté (jamais de clé, juste une URL)
 $("lstat").textContent = navigator.gpu ? "WebGPU détecté : l’IA locale devrait fonctionner sur ce navigateur." : "WebGPU non détecté : utilise Chrome ou Edge récent, ou bascule sur Gemini.";
 $("lload").addEventListener("click", async () => {
   const id = $("lmodel").value;
   if (!navigator.gpu) { $("lstat").textContent = "WebGPU indisponible sur ce navigateur ou ce poste."; return; }
   $("lload").disabled = true; engine = null; refresh();
   try {
-    $("lstat").textContent = "Chargement du module…";
-    const w = await import(WEBLLM);
+    $("lstat").textContent = "Chargement du module…" + (webllmCandidates570().length>1 ? " (lib/ locale d'abord, puis CDN)" : "");
+    const w = await importWebLLM570(); // v5.7.0 : lib/web-llm-*.mjs d'abord si présent, CDN jsdelivr sinon
     engine = await w.CreateMLCEngine(id,
-      { appConfig: { ...w.prebuiltAppConfig, useIndexedDBCache: true }, initProgressCallback: r => { $("lstat").textContent = r.text; } },
+      { appConfig: webllmAppConfig570(w), initProgressCallback: r => { $("lstat").textContent = r.text; } }, // v5.7.0 : miroir de poids + cache IndexedDB
       { context_window_size: +$("lctx").value });
     loadedModel = id; loadedCtx = +$("lctx").value; localCap = null;
-    $("lstat").textContent = "Modèle prêt : tout tourne sur ton PC.";
+    $("lstat").textContent = "Modèle prêt : tout tourne sur ton PC. Poids en cache IndexedDB : les prochains chargements fonctionnent hors-ligne.";
   } catch (err) {
     engine = null;
-    $("lstat").textContent = "Échec : " + (err.message || err) + " (téléchargement bloqué, mémoire insuffisante ou fichier ouvert hors serveur ? Essaie un modèle plus léger, un serveur local « python -m http.server », ou Gemini.)";
+    $("lstat").textContent = "Échec : " + (err.message || err) + " (téléchargement bloqué, mémoire insuffisante, ou fichier ouvert en file:// sans lib/ ? Lance « python -m http.server » avec tools/fetch-libs.sh exécuté, un modèle plus léger, ou Gemini.)";
   }
   $("lload").disabled = false; refresh();
 });
