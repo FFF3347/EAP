@@ -2226,7 +2226,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.8.0';
+const APP_VERSION='5.8.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3106,7 +3106,9 @@ async function buildIndex(){
  if(indexing||busy||batchRunning)return;
  if(!anyKeyConfigured427()&&$("prov").value!=='local'){addMsg('err','Renseigne ta clé API Gemini dans Réglages.');return;} // v5.7.1 : en mode local, la clé Gemini n’est pas requise
  if($("prov").value==='local'&&!engine)addMsg('assistant','Mode IA locale : charge d’abord le modèle local (« Charger le modèle ») — l’indexation passera alors 100 % en local, sans aucun appel cloud.');
- indexing=true;indexAbort=false;ctrl=new AbortController();refresh();let completed=0,putFails560=0,reused560=0; // v5.6.0 : compteurs cache (r r\u00e9utilis\u00e9s / \u00e9critures refus\u00e9es)
+ indexing=true;indexAbort=false;ctrl=new AbortController();refresh();
+ try{try{Object.assign(st,{label:'Indexation des documents',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : bouton Arr\\u00eater visible pendant l\\u2019indexation
+ let completed=0,putFails560=0,reused560=0; // v5.6.0 : compteurs cache (r r\u00e9utilis\u00e9s / \u00e9critures refus\u00e9es)
  try{
   for(const d of docs){
    if(indexAbort)break;
@@ -3118,6 +3120,7 @@ async function buildIndex(){
     const notes=Array.isArray(rec?.notes)&&rec.notes.length<chunks.length?rec.notes.slice():[];
     for(let i=notes.length;i<chunks.length;i++){
      if(indexAbort)break;
+     try{st.label='Indexation '+(completed+1)+'/'+docs.length+' \\u00b7 '+d.name;st.phase='indexation';}catch(e){} // v5.8.1
      $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length}…`;
      const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\nanonIndex(chunks[i])`;
      const messages=[{role:'system',content:'Extraction factuelle fidèle, en français. Ne rien inventer.'},{role:'user',content:prompt}];
@@ -3133,7 +3136,8 @@ async function buildIndex(){
   if(!indexAbort)addMsg('assistant',`Indexation termin\u00e9e : ${completed} document(s) index\u00e9s ou retrouv\u00e9s dans le cache${reused560?` \u00b7 ${reused560} r\u00e9utilis\u00e9(s) depuis le cache`:''}${putFails560?` \u00b7 \u26a0 ${putFails560} \u00e9criture(s) cache refus\u00e9e(s) (stockage plein ?)`:''}. Tu peux maintenant lancer les analyses.`);
   else addMsg('assistant','Indexation arrêtée. Les extraits déjà traités sont conservés dans le cache.');
  }catch(e){addMsg('err','Indexation interrompue : '+(e.message||e)+' Les fiches déjà sauvegardées seront réutilisées à la reprise.');}
- finally{try{window.__perfIndexEnd531&&window.__perfIndexEnd531();}catch(e){}indexing=false;ctrl=null;refresh();}
+ finally{try{window.__perfIndexEnd531&&window.__perfIndexEnd531();}catch(e){}try{hideProg();}catch(e){} // v5.8.1
+ indexing=false;ctrl=null;refresh();}
 }
 function anonIndex(t){
  if(!$('anon').checked||$('prov').value!=='gemini')return t; // v5.7.1 : masquage réservé à Gemini, comme anon()
@@ -4184,10 +4188,12 @@ async function runAll(resume=false) {
    }
  }
  saveBatch(b);
- runStarting560=true;refresh(); // v5.6.0 : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
+ runStarting560=true;refresh(); // v5.6.0
+ try{try{Object.assign(st,{label:'Pr\\u00e9paration de la fiche A4 et relev\\u00e9 commun',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : barre de progression + bouton Arr\\u00eater visibles pendant TOUTE l\\u2019analyse (fiche/relev\\u00e9 inclus) : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
  // v5.5.3 : fiche A4 prioritaire dans un lancement explicite — réutilisée si valide, jamais écrasée, jamais déclenchée en navigation
  try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary(true);}}catch(e){} // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
- if(aborted){runStarting560=false;saveBatch(b);refresh();renderBatch();return;} // v5.5.3+v5.6.0 : arr\u00eat pendant la fiche -> on d\u00e9verrouille et on ne lance pas les chapitres
+ if(aborted){runStarting560=false;try{hideProg();}catch(e){} // v5.8.1 : barre de progression masqu\u00e9e aussi en cas d’arr\u00eat pendant la fiche
+saveBatch(b);refresh();renderBatch();return;} // v5.5.3+v5.6.0 : arr\u00eat pendant la fiche -> on d\u00e9verrouille et on ne lance pas les chapitres
 
  batchRunning=true; // v5.6.0 : le flag runStarting560 couvre la fenêtre fiche ; batchRunning verrouille le lot de chapitres
  try{
@@ -5108,6 +5114,7 @@ async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = res
  const ficheKey561='eap-fiche-v1-'+fpText560(currentRole+'\u0001'+sigHash553(JSON.stringify(dossierSignature()))); // v5.6.1 : clé L3 = perspective + empreinte du dossier (les analyses en dérivent ; inchangées = fiche identique)
  const ficheCalls541={n:0};window.__perfFicheCtx541=ficheCalls541; // v5.4.1
  busy=true;aborted=false;ctrl=new AbortController();
+ try{try{Object.assign(st,{label:'Fiche A4',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : bouton Arr\\u00eater visible aussi en g\\u00e9n\\u00e9ration manuelle
  const generate=$('summary-generate');generate.disabled=true;
  $('summary-status').textContent='Lecture des analyses et des pièces…';
  try{
@@ -5115,7 +5122,7 @@ async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = res
   if(useCache561){try{const hit561=await dbGet(ficheKey561).catch(()=>null);if(hit561&&hit561.data&&typeof hit561.data==='object'){applySummaryData431(hit561.data);captureSummary();$('summary-status').textContent='Fiche A4 restaurée du cache local — aucun appel Gemini.';try{window.__perf561.ficheCacheHit++;window.__perfCount531&&window.__perfCount531('ficheCacheHit');}catch(e2){}return true;}}catch(e){}} // v5.6.1 : 0 appel si mêmes entrées — DANS le try, après busy=true (pas de fenêtre « idle » ; finally nettoie)
   const question=rolePrompt('Prépare la fiche A4 pour l’entretien. Recherche notamment les projets d’évolution répétés dans les entretiens de différentes années et leurs suites. Conserve chaque année attestée, y compris pour les projets encore ouverts.');
   const analyses=summaryAnalysis431();
-  const evidence=analyses?directChecks430(question):await deepEvidence(question,progress=>{$('summary-status').textContent=progress;});
+  const evidence=analyses?directChecks430(question):await deepEvidence(question,progress=>{$('summary-status').textContent=progress;try{st.label=progress;}catch(e){}}); // v5.8.1 : barre de progression = avancement du relev\u00e9
   const wishes=summaryNexus431();
   const request={systemInstruction:{parts:[{text:SYS+' '+sourceInstruction+' Réponds uniquement par un objet JSON, champs position (texte), results (3 lignes au plus dans un tableau), career (4), actions (3), checks (2). Pour chaque ligne, rédige une phrase entière de 18 mots maximum, hors références. Position : poste actuel et périmètre. Results : trois réalisations concrètes et leurs effets documentés. Un NR, une prime ou une décision RH ne constitue pas une réalisation. Career : commence par le projet actuel et le poste ciblé, puis indique les jalons d’évolution les plus utiles à l’entretien. Regroupe les mentions datées d’un même projet sur une ligne quand c’est possible, avec une référence par occurrence. Fais apparaître le collège visé et les métiers à moyen et long terme lorsqu’ils sont documentés. Pour un projet de passage Cadre sourcé, mets sa mise à l’étude en première décision et présente l’ADP comme une voie éventuelle seulement quand elle est évoquée. Actions : demande ou décision concrète. Indique action, responsable et échéance dans la perspective Manager, ou « à convenir » si inconnus. Donne priorité au poste cible et aux jalons datés d’un même projet sur l’historique des postes. Checks : décris clairement le point à vérifier ou les versions en présence. N’invente aucune année ni décision. Pour chaque fait, utilise un repère valide présent dans les relevés.'}]},contents:[{role:'user',parts:[{text:question+'\n\n'+evidence+'\n\nANALYSES CONTRÔLÉES · BASE PRIORITAIRE\n'+analyses+'\n\nSOUHAITS SOURCÉS DU DERNIER ENTRETIEN · PRIORITAIRES POUR LE PROJET ACTUEL\n'+wishes+'\n\n'+careerProjectEvidence433()}]}],generationConfig:{responseMimeType:'application/json',maxOutputTokens:2600,temperature:0.1}};
   const result=await perfCall541(ficheCalls541,request,()=>{});
@@ -5129,7 +5136,8 @@ async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = res
   $('summary-status').textContent='Fiche générée. Relis et ajuste les éléments avant l’export.';
   return true; // v5.4.0 : fiche A4 sauvegardée et exploitable
  }catch(error){$('summary-status').textContent=aborted?'Génération arrêtée.':friendly(error);return false;}
- finally{busy=false;ctrl=null;generate.disabled=false;refresh();}
+ finally{busy=false;ctrl=null;generate.disabled=false;try{if(!batchRunning&&!runStarting560)hideProg();}catch(e){} // v5.8.1 : masque la barre si fiche hors runAll
+refresh();}
 }
 function restoreReferenceText(node){
  const copy=node.cloneNode(true);
