@@ -294,6 +294,29 @@ main.toc-collapsed #toc-toggle{width:28px;padding:4px 0}
 .ci-heat-cell{cursor:pointer;stroke:#0b1728;stroke-width:2;rx:3}.ci-heat-cell:hover{stroke:#f8fafc;stroke-width:2}
 .ci-dot{cursor:pointer}.ci-dot:hover{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 5px #22d3ee)}
 @media(max-width:850px){.ci-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ci-grid{grid-template-columns:1fr}.ci-wide{grid-column:auto}}
+/* v5.8.0 : modes de lancement (Normal / Assisté / Ultra simple) */
+#sec-launch580{margin-top:14px}
+.lm-cards580{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:10px 0}
+.lm-card580{display:block;text-align:left;border:1.5px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 14px;cursor:pointer;font-size:13px;color:var(--ink);font-family:inherit}
+.lm-card580:hover{border-color:var(--primary)}
+.lm-card580 .lm-ico{font-size:20px;margin-right:6px}
+.lm-card580 b{display:block;font-size:15px;margin:2px 0}
+.lm-card580 small{color:var(--muted)}
+.lm-card580[aria-pressed="true"]{border-color:var(--primary);background:var(--user);box-shadow:0 0 0 2px var(--primary)}
+#ultra-actions580{display:none;flex-direction:column;gap:12px;margin:14px 0;max-width:520px}
+.ultra-btn580{font-size:19px;font-weight:700;padding:18px 20px;border-radius:14px;border:1.5px solid var(--primary);background:var(--panel);color:var(--ink);cursor:pointer;text-align:left;font-family:inherit}
+.ultra-btn580.primary{background:var(--primary);color:#fff}
+#launch-fab580{display:none;position:fixed;right:10px;bottom:36px;z-index:60;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;font-family:inherit}
+body.launch-ultra #ultra-actions580{display:flex}
+body.launch-ultra #launch-fab580{display:block}
+body.launch-ultra .adv520,body.launch-ultra .adv439{display:none!important}
+body.launch-ultra .tabpane[data-tabpane="accueil"]>section:not(#sec-launch580){display:none!important}
+body.launch-ultra #sec-launch580>h2,body.launch-ultra #sec-launch580>.lm-cards580,body.launch-ultra #sec-launch580>p.note{display:none!important}
+body.launch-ultra #sec-launch580.show-picker580>h2,body.launch-ultra #sec-launch580.show-picker580>.lm-cards580,body.launch-ultra #sec-launch580.show-picker580>p.note{display:block!important}
+body.launch-ultra #sec-launch580.show-picker580>.lm-cards580{display:grid!important}
+body.launch-ultra #tocpanel,body.launch-ultra .hero-cards550,body.launch-ultra #mode-picker551,body.launch-ultra #guide-panel{display:none!important}
+body.launch-ultra .toolbar-extra{display:none!important}
+body.launch-assiste #guide-panel{display:block!important}
 </style>
 <style>
 .eap-verify434{font-size:.8rem;margin:.15rem;white-space:nowrap}
@@ -375,6 +398,22 @@ body:not(.adv-on520) .adv520{display:none!important}
       <p class="note hero550-links"><button type="button" id="hero-history550" class="linkbtn550">🗘 Analyses précédentes (historique local)</button></p>
     </div>
   </section>
+  <section id="sec-launch580">
+    <h2>🚀 Mode de lancement</h2>
+    <p class="note">Trois modes proposés à chaque ouverture — changeables à tout moment ici (mémoïsés sur cet appareil).</p>
+    <div class="lm-cards580" id="lm-cards580" role="group" aria-label="Choisir le mode de lancement">
+      <button type="button" class="lm-card580" data-launch="normal" aria-pressed="true"><span class="lm-ico">🧭</span><b>Normal</b><small>Interface complète : accueil, dossier, analyses, carrière, réglages.</small></button>
+      <button type="button" class="lm-card580" data-launch="assiste" aria-pressed="false"><span class="lm-ico">🧑‍🏫</span><b>Assisté</b><small>Guide pas à pas visible, FAQ ouverte, astuces à chaque étape.</small></button>
+      <button type="button" class="lm-card580" data-launch="ultra" aria-pressed="false"><span class="lm-ico">🌱</span><b>Ultra simple</b><small>Seulement 3 gros boutons : importer, analyser, voir mes rapports.</small></button>
+    </div>
+    <div id="ultra-actions580">
+      <button type="button" class="ultra-btn580" id="ultra-import580">📁 Importer mes documents</button>
+      <button type="button" class="ultra-btn580 primary" id="ultra-analyse580">▶ Lancer l’analyse</button>
+      <button type="button" class="ultra-btn580" id="ultra-rapports580">📄 Voir mes rapports</button>
+    </div>
+    <p class="note"><b>Fonctionnalités clefs :</b> rapports cités par chapitre · fiche A4 éditable · exports PDF/Word · simulation d’entretien · vision 360° · historique 100 % local · IA au choix (Gemini en ligne ou dans le navigateur — hors ligne strict possible).</p>
+  </section>
+  <button type="button" id="launch-fab580">⚙ Mode</button>
   <section id="sec-guide520" class="adv520">
     <h2>🚦 Par où commencer ?</h2>
     <ol class="guide" id="guide-list520">
@@ -2187,7 +2226,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.7.1';
+const APP_VERSION='5.8.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -8058,6 +8097,32 @@ async function offlineDiag571(){
 try{const cb=$('strict571');cb.addEventListener('change',e=>{const on=e.target.checked;try{localStorage.setItem('eap_strict_offline571',on?'1':'0');sessionStorage.setItem('eap_strict_offline571',on?'1':'0');}catch(e2){}if(typeof toast432==='function')toast432(on?'Mode hors ligne strict ACTIVÉ : toute requête externe est bloquée (Gemini, CDN, GitHub).':'Mode hors ligne strict désactivé.');});}catch(e){}
 try{const cb=$('strict571');let saved=null;try{saved=localStorage.getItem('eap_strict_offline571')||sessionStorage.getItem('eap_strict_offline571');}catch(e){}if(cb&&saved!==null)cb.checked=saved==='1';}catch(e){}
 try{$('offline-check571').addEventListener('click',()=>{offlineDiag571().catch(e=>{const o=$('offline-result571');if(o)o.textContent='Diagnostic impossible : '+e.message;});});}catch(e){}
+</script>
+<script>
+/* v5.8.0 : modes de lancement — Normal / Assisté / Ultra simple, proposés à chaque ouverture (mémoïsés : eap_launch_mode580) */
+const LAUNCH_KEY580='eap_launch_mode580';
+function launchMode580(){try{return localStorage.getItem(LAUNCH_KEY580)||'normal';}catch(e){return 'normal';}}
+function applyLaunchMode580(m,opts){
+ opts=opts||{};
+ const mode=['normal','assiste','ultra'].includes(m)?m:'normal';
+ document.body.classList.remove('launch-normal','launch-assiste','launch-ultra');
+ document.body.classList.add('launch-'+mode);
+ try{localStorage.setItem(LAUNCH_KEY580,mode);}catch(e){}
+ document.querySelectorAll('.lm-card580').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.launch===mode));});
+ if(mode==='assiste'){var g=$('guide-panel');if(g)g.hidden=false;var f=$('faq-panel');if(f)f.open=true;}
+ if(!opts.silent&&typeof toast432==='function')toast432(mode==='ultra'?'Mode ultra simple : 3 gros boutons, le reste est masqué (bouton « ⚙ Mode » en bas à droite pour changer).':mode==='assiste'?'Mode assisté : guide pas à pas + FAQ ouverts.':'Mode normal : interface complète.');
+ if(mode==='ultra'&&!opts.silent){try{switchTab('accueil');}catch(e){}}
+}
+try{
+  document.querySelectorAll('.lm-card580').forEach(function(b){
+    b.addEventListener('click',function(){ applyLaunchMode580(b.dataset.launch); });
+  });
+}catch(e){}
+try{ $('ultra-import580').addEventListener('click',function(){ $('quickimport').click(); }); }catch(e){}
+try{ $('ultra-analyse580').addEventListener('click',function(){ try{ window.runAll(false); }catch(e){} }); }catch(e){}
+try{ $('ultra-rapports580').addEventListener('click',function(){ try{ switchTab('analyser'); }catch(e){} }); }catch(e){}
+try{ $('launch-fab580').addEventListener('click',function(){ var s=$('sec-launch580'); if(s) s.classList.toggle('show-picker580'); }); }catch(e){}
+try{applyLaunchMode580(launchMode580(),{silent:true});if(launchMode580()==='ultra'){try{switchTab('accueil');}catch(e){}}else if(!localStorage.getItem(LAUNCH_KEY580)){try{switchTab('accueil');}catch(e){}}}catch(e){}
 </script>
 </body>
 </html>
