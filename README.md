@@ -48,23 +48,20 @@ Deux méthodes de démarrage :
 - Conditions officielles Gemini API ([ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms), en vigueur 23/03/2026) : **en France/EEE**, même le palier gratuit ne sert pas à entraîner/améliorer les modèles Google (pas de relecture humaine du contenu) ; **hors EEE**, le palier gratuit peut utiliser les contenus envoyés et les faire relire par des humains ; palier payant = traitement sous DPA. **Aucune conformité RGPD automatique** : respecte la politique SI/RSSI/DPO de ton employeur.
 - **Mode « hors ligne strict »** (Réglages, v5.7.1) : bloque toute requête externe — 0 appel Gemini/CDN/GitHub, aucun basculement automatique vers le cloud. Voir `docs/audit-v571.md` pour la matrice des fonctionnalités par mode d’exécution.
 
-## 🌐 Site public (GitHub Pages) — à activer manuellement
+## 🌐 Site public (GitHub Pages) — ✅ actif
 
-**État au 2026-12-14** : le dépôt est encore **privé** (`private: true`, Pages non activé) — la bascule se fait dans l'UI GitHub (voir ci-dessous). Une fois public, le site statique sera servi par **GitHub Pages** : **https://FFF3347.github.io/EAP/**
-(`index.html` = page d'accueil avec bouton vers le fichier application courant — déjà à jour, v5.7.1).
+**État au 2026-12-14 (vérifié via l'API)** : dépôt **public** (`private: false`), GitHub Pages **activé et construit** (`status: built`, branche `main`, racine `/`, HTTPS imposé) :
 
-Mise en place (une fois le dépôt passé en public, plan gratuit suffisant) :
+- **Page d'accueil** : **https://FFF3347.github.io/EAP/** (`index.html`, CTA + lien direct vers l'outil)
+- **Lien direct vers l'outil** : **https://FFF3347.github.io/EAP/AssistRH-v5_7_1.html** (le fichier s'ouvre dans le navigateur, aucune installation ; stockage local sur l'origine github.io)
+- Téléchargement hors ligne : bouton « ⬇ Télécharger le fichier » de la page d'accueil, ou le fichier brut `raw.githubusercontent.com/FFF3347/EAP/main/AssistRH-v5_7_1.html`
 
-```bash
-# 1) passer le dépôt en public + description + page d'accueil
-gh api -X PATCH repos/FFF3347/EAP -f private=false -f description="Assist’RH — stockage local, Gemini sur action explicite (EAP/EA/EP)" -f homepage="https://FFF3347.github.io/EAP/"
-# 2) activer GitHub Pages (branche main, racine /)
-gh api -X POST repos/FFF3347/EAP/pages -F source='{"branch":"main","path":"/"}'
-```
+Reste à faire manuellement (réservé à l'UI GitHub, hors portée du token d'App) :
 
-(ou interface : *Settings → Pages → Deploy from a branch → `main` / `/ (root)`* ; visibilité : *Settings → General → Danger Zone → Change visibility → Public*).
+1. **Settings → General** : description + homepage `https://FFF3347.github.io/EAP/` (encore vides à ce stade).
+2. **Settings → Branches** : protéger `main` — merge via PR uniquement (issue #24, toujours ouverte).
 
-Recommandé dès le passage en public : **protéger `main`** (voir issue #24) — merge via PR uniquement.
+Mise en place initiale (déjà effectuée) : visibilité passée en public et Pages activé sur `main` / racine, via l'UI GitHub (*Settings → General → Danger Zone → Change visibility → Public* ; *Settings → Pages → Deploy from a branch → `main` / `/ (root)`*) ou `gh api` avec un token personnel ayant les droits admin.
 
 ## 🔒 Confidentialité & RGPD (résumé)
 

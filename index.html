@@ -50,6 +50,7 @@
     <span class="badge">📄 un seul fichier HTML</span>
     <span class="badge">🔒 Stockage local · Sans compte</span>
     <span class="badge">🧠 IA au choix : Gemini en ligne ou IA dans le navigateur</span>
+    <span class="badge">🌐 site public — outil en ligne</span>
     <span class="badge">📜 licence CC BY-NC-SA 4.0</span>
   </div>
 
@@ -60,15 +61,16 @@
   <p class="pitch">Prépare ton <b>entretien annuel</b> (EA / EP / EAP) et ta <b>vision 360° de carrière</b> à partir de <b>tes propres documents</b> — CV, entretiens, fiche C01, PIF, CERNE, historique RPC… Rapports structurés et cités, fiche A4, exports PDF/Word, simulation d’entretien.</p>
 
   <div class="cta-row">
-    <a class="cta" id="go" href="AssistRH-v5_7_1.html">▶ Ouvrir Assist’RH (v5.7.1)</a>
+    <a class="cta" id="go" href="https://FFF3347.github.io/EAP/AssistRH-v5_7_1.html" target="_blank" rel="noopener">▶ Ouvrir l’outil en ligne (v5.7.1)</a>
+    <a class="ghost" href="AssistRH-v5_7_1.html" download>⬇ Télécharger le fichier (hors ligne)</a>
     <a class="ghost" href="docs/flyer-a4-recto-verso.pdf">🖨 Flyer A4 (PDF)</a>
     <a class="ghost" href="https://github.com/FFF3347/EAP">Code source</a>
   </div>
-  <p style="font-size:.85rem;color:#9fc3d8">Deux façons de lancer : <b>1) double-clic</b> sur <code>AssistRH-v5_7_1.html</code> (ouverture directe, <code>file://</code> — le mode IA locale/hors ligne y est limité) ; <b>2) recommandé</b> : depuis le dossier complet, <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> — alors, avec <code>tools/fetch-libs.sh</code> exécuté une fois, tout fonctionne en local, y compris hors ligne.</p>
+  <p style="font-size:.85rem;color:#9fc3d8"><b>Lien direct vers l’outil :</b> <code>https://FFF3347.github.io/EAP/AssistRH-v5_7_1.html</code> — le fichier s’ouvre dans le navigateur, aucune installation. Trois façons de lancer : <b>1) en ligne</b> (bouton ci-dessus, site public) ; <b>2) double-clic</b> sur le fichier téléchargé (<code>file://</code> — le mode IA locale/hors ligne y est limité) ; <b>3) recommandé en local</b> : depuis le dossier complet, <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> — avec <code>tools/fetch-libs.sh</code> exécuté une fois, tout fonctionne en local, y compris hors ligne.</p>
 
   <h2>🚀 Démarrage en 3 étapes</h2>
   <div class="steps">
-    <div class="step"><span class="n">1</span><h3>Ouvre l’application</h3><p>Double-clic sur <code>AssistRH-v5_7_1.html</code> (aucune installation), ou mieux : <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> pour le mode local/hors ligne. Onglets : 🏠 Accueil · 📁 Dossier · ▶ Préparer mon entretien · 🚀 Ma carrière · ⚙ Réglages.</p></div>
+    <div class="step"><span class="n">1</span><h3>Ouvre l’application</h3><p><b>En ligne :</b> bouton « Ouvrir l’outil en ligne » ci-dessus. <b>Hors ligne :</b> double-clic sur <code>AssistRH-v5_7_1.html</code> téléchargé (aucune installation), ou mieux : <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> pour le mode local/hors ligne. Onglets : 🏠 Accueil · 📁 Dossier · ▶ Préparer mon entretien · 🚀 Ma carrière · ⚙ Réglages.</p></div>
     <div class="step"><span class="n">2</span><h3>Ta clé API — ou le mode local</h3><p>Clé gratuite <code>aistudio.google.com/apikey</code> collée dans Réglages (elle reste sur cet appareil, jamais exportée). <b>Sans cloud</b> : mode « IA dans le navigateur » (WebGPU) — zéro clé, zéro envoi, et un mode « hors ligne strict » bloque toute communication externe.</p></div>
     <div class="step"><span class="n">3</span><h3>Dépose tes documents & lance</h3><p>Glisse tous tes fichiers d’un coup (PDF/DOCX/XLSX/TXT, OCR auto des scans). Vérifie <code>36/36 importé(s)</code>, puis lance l’analyse (Express / Standard / Approfondi).</p></div>
   </div>
