@@ -712,7 +712,8 @@ body:not(.adv-on520) .adv520{display:none!important}
       <input id="faq-search" placeholder="Rechercher dans la FAQ… (ex. 503, mot de passe, CORS, quota)" aria-label="Rechercher dans la FAQ">
       <div id="faq-list">
         <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour fermer sans supprimer : <b>✕ Fermer le dossier</b> ; pour repartir à zéro sur cet appareil : <b>🗑 Effacer de cet appareil</b> (onglet Dossier, confirmation puis « Dossier vidé »). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
-        <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
+        <details class="faq-item"><summary>L’IA locale échoue avec « Invalid ShaderModule »</summary><p>Ta carte graphique refuse de compiler les shaders WebGPU de l’IA locale (souvent AMD GCN/Polaris ancien, ou pilote obsolète). Mets le pilote à jour, essaie Chrome ou Edge récents, vérifie <code>chrome://gpu</code> (WebGPU accéléré matériellement) ; si l’erreur persiste, ce GPU est trop ancien pour le modèle local : utilise <b>Gemini en ligne</b> (clé API dans Réglages) ou un PC plus récent.</p></details>
+    <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
         <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
         <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : mot de passe PDF manquant (champ Réglages), OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
         <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
@@ -2226,7 +2227,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.8.1';
+const APP_VERSION='5.8.2';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2484,6 +2485,18 @@ $("prov").addEventListener("change", setProv);
 try{ $("lmirror").value = localStorage.getItem("eap_lmirror570") || ""; }catch(e){}
 $("lmirror").addEventListener("input", () => { try{ localStorage.setItem("eap_lmirror570", $("lmirror").value); }catch(e){} }); // v5.7.0 : miroir de poids persisté (jamais de clé, juste une URL)
 $("lstat").textContent = navigator.gpu ? "WebGPU détecté : l’IA locale devrait fonctionner sur ce navigateur." : "WebGPU non détecté : utilise Chrome ou Edge récent, ou bascule sur Gemini.";
+function gpuAgeWarning582(desc){ // v5.8.2 : architectures connues pour rejeter les shaders WebLLM (AMD GCN1-4/Polaris, vieilles iGPU Intel)
+  try{ if(/gcn\s*-?\s*[1-4]|polaris|radeon\s+rx\s*[345]\d0|vega\s*5[46]|haswell|broadwell/i.test(String(desc||""))) return " Carte ancienne détectée : les shaders WebGPU de l’IA locale peuvent être rejetés par le pilote (Invalid ShaderModule) — pilote à jour + Chrome/Edge récents, sinon utilise Gemini en ligne (le mode IA locale reste optionnel)."; }catch(e){}
+  return "";
+}
+window.gpuAgeWarning582=gpuAgeWarning582;
+function lloadErrorText582(err){ // v5.8.2 : message ciblé quand le pilote refuse de compiler les shaders WebGPU
+  const m=String((err&&err.message)||err||"");
+  const gpu=String(window.__EAP_GPU_DESC||"");
+  if(/shadermodule|shader|entrypoint|compute stage|validation/i.test(m)) return "Échec : ta carte"+(gpu?" ("+gpu+")":"")+" ne compile pas les shaders WebGPU de l’IA locale (Invalid ShaderModule). Mets le pilote à jour, essaie Chrome ou Edge récents ; si ça échoue encore, ce GPU est trop ancien pour le modèle local — utilise Gemini en ligne. Détail : "+m.slice(0,200);
+  return "Échec : " + m + " (téléchargement bloqué, mémoire insuffisante, ou fichier ouvert en file:// sans lib/ ? Lance « python -m http.server » avec tools/fetch-libs.sh exécuté, un modèle plus léger, ou Gemini.)";
+}
+window.lloadErrorText582=lloadErrorText582;
 $("lload").addEventListener("click", async () => {
   const id = $("lmodel").value;
   if (!navigator.gpu) { $("lstat").textContent = "WebGPU indisponible sur ce navigateur ou ce poste."; return; }
@@ -2499,7 +2512,7 @@ $("lload").addEventListener("click", async () => {
     $("lstat").textContent = "Modèle prêt : tout tourne sur ton PC. Poids en cache IndexedDB : les prochains chargements fonctionnent hors-ligne.";
   } catch (err) {
     engine = null;
-    $("lstat").textContent = "Échec : " + (err.message || err) + " (téléchargement bloqué, mémoire insuffisante, ou fichier ouvert en file:// sans lib/ ? Lance « python -m http.server » avec tools/fetch-libs.sh exécuté, un modèle plus léger, ou Gemini.)";
+    $("lstat").textContent = lloadErrorText582(err); // v5.8.2 : message ciblé si le pilote rejette les shaders WebGPU (Invalid ShaderModule)
   }
   $("lload").disabled = false; refresh();
 });
@@ -3107,7 +3120,7 @@ async function buildIndex(){
  if(!anyKeyConfigured427()&&$("prov").value!=='local'){addMsg('err','Renseigne ta clé API Gemini dans Réglages.');return;} // v5.7.1 : en mode local, la clé Gemini n’est pas requise
  if($("prov").value==='local'&&!engine)addMsg('assistant','Mode IA locale : charge d’abord le modèle local (« Charger le modèle ») — l’indexation passera alors 100 % en local, sans aucun appel cloud.');
  indexing=true;indexAbort=false;ctrl=new AbortController();refresh();
- try{try{Object.assign(st,{label:'Indexation des documents',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : bouton Arr\\u00eater visible pendant l\\u2019indexation
+ try{try{Object.assign(st,{label:'Indexation des documents',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : bouton Arr\u00eater visible pendant l\\u2019indexation
  let completed=0,putFails560=0,reused560=0; // v5.6.0 : compteurs cache (r r\u00e9utilis\u00e9s / \u00e9critures refus\u00e9es)
  try{
   for(const d of docs){
@@ -3120,7 +3133,7 @@ async function buildIndex(){
     const notes=Array.isArray(rec?.notes)&&rec.notes.length<chunks.length?rec.notes.slice():[];
     for(let i=notes.length;i<chunks.length;i++){
      if(indexAbort)break;
-     try{st.label='Indexation '+(completed+1)+'/'+docs.length+' \\u00b7 '+d.name;st.phase='indexation';}catch(e){} // v5.8.1
+     try{st.label='Indexation '+(completed+1)+'/'+docs.length+' \u00b7 '+d.name;st.phase='indexation';}catch(e){} // v5.8.1
      $('indexstat').textContent=`Indexation ${completed+1}/${docs.length} : ${d.name} — extrait ${i+1}/${chunks.length}…`;
      const prompt=`Extrait ${i+1}/${chunks.length} du document ${d.type} ${d.year||'année inconnue'}, fichier ${d.name}. Extrais UNIQUEMENT les faits présents : dates, personnes et rôles, poste, GF/NR, objectifs et résultats, appréciations, formations, demandes, décisions, RPC et suites. Garde les chiffres et les formulations importantes. Cite « extrait ${i+1} ». Ne déduis pas qu'une action non tracée n'a pas eu lieu. Si peu d'information utile, sois bref.\n\nanonIndex(chunks[i])`;
      const messages=[{role:'system',content:'Extraction factuelle fidèle, en français. Ne rien inventer.'},{role:'user',content:prompt}];
@@ -4189,7 +4202,7 @@ async function runAll(resume=false) {
  }
  saveBatch(b);
  runStarting560=true;refresh(); // v5.6.0
- try{try{Object.assign(st,{label:'Pr\\u00e9paration de la fiche A4 et relev\\u00e9 commun',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : barre de progression + bouton Arr\\u00eater visibles pendant TOUTE l\\u2019analyse (fiche/relev\\u00e9 inclus) : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
+ try{try{Object.assign(st,{label:'Pr\u00e9paration de la fiche A4 et relev\u00e9 commun',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : barre de progression + bouton Arr\u00eater visibles pendant TOUTE l\\u2019analyse (fiche/relev\u00e9 inclus) : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
  // v5.5.3 : fiche A4 prioritaire dans un lancement explicite — réutilisée si valide, jamais écrasée, jamais déclenchée en navigation
  try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary(true);}}catch(e){} // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
  if(aborted){runStarting560=false;try{hideProg();}catch(e){} // v5.8.1 : barre de progression masqu\u00e9e aussi en cas d’arr\u00eat pendant la fiche
@@ -4402,10 +4415,11 @@ $("stop").addEventListener("click", () => { aborted = true; try { if (ctrl) ctrl
 (async () => {
   try {
     const ad = navigator.gpu && await navigator.gpu.requestAdapter();
-    if (!ad) { $("gpuinfo").textContent = "WebGPU est présent mais aucune carte graphique exploitable n’a été trouvée : l’IA locale sera inutilisable ou très lente."; return; }
+    if (!ad) { try{window.__EAP_GPU_DESC="";}catch(e){} $("gpuinfo").textContent = "WebGPU est présent mais aucune carte graphique exploitable n’a été trouvée : l’IA locale sera inutilisable ou très lente."; return; } // v5.8.2 : champ toujours défini
     const info = ad.info || (ad.requestAdapterInfo ? await ad.requestAdapterInfo() : {}) || {};
     const desc = [info.vendor, info.architecture, info.description].filter(Boolean).join(" ") || "inconnue";
-    let t = "Carte détectée : " + desc + ".";
+    try{window.__EAP_GPU_DESC=desc;}catch(e){} // v5.8.2 : carte mémorisée pour le message d'échec du chargement
+    let t = "Carte détectée : " + desc + "." + gpuAgeWarning582(desc); // v5.8.2 : avertissement si architecture connue pour échouer
     if (ad.isFallbackAdapter) t += " ATTENTION : calcul logiciel sans carte graphique, très lent. Active l’accélération matérielle du navigateur (chrome://settings/system) et vérifie chrome://gpu.";
     else if (/intel/i.test(desc)) t += " Carte graphique intégrée : choisis un modèle « très rapide » ou « rapide », une réponse courte et un contexte de 4 096.";
     $("gpuinfo").textContent = t;
@@ -5114,7 +5128,7 @@ async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = res
  const ficheKey561='eap-fiche-v1-'+fpText560(currentRole+'\u0001'+sigHash553(JSON.stringify(dossierSignature()))); // v5.6.1 : clé L3 = perspective + empreinte du dossier (les analyses en dérivent ; inchangées = fiche identique)
  const ficheCalls541={n:0};window.__perfFicheCtx541=ficheCalls541; // v5.4.1
  busy=true;aborted=false;ctrl=new AbortController();
- try{try{Object.assign(st,{label:'Fiche A4',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : bouton Arr\\u00eater visible aussi en g\\u00e9n\\u00e9ration manuelle
+ try{try{Object.assign(st,{label:'Fiche A4',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : bouton Arr\u00eater visible aussi en g\u00e9n\u00e9ration manuelle
  const generate=$('summary-generate');generate.disabled=true;
  $('summary-status').textContent='Lecture des analyses et des pièces…';
  try{
