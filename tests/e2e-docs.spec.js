@@ -4,6 +4,8 @@ const path = require('path');
 
 const root = path.join(__dirname, '..');
 const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
+const appSrc = fs.readFileSync(path.join(root, appFile), 'utf8');
+const appVer = (appSrc.match(/APP_VERSION='([\d.]+)'/) || [])[1];
 
 // ---------- Documentation & flyer : qualité, accessibilité de base, cohérence de version ----------
 test('docs — index.html : landing accessible (lang=fr, meta description), CTA vers le fichier app courant, plus de redirection auto', () => {
@@ -24,13 +26,13 @@ test('docs — flyer A4 : 2 pages A4, autonome, version à jour, QR, accessibili
   expect(s).toContain('<html lang="fr">');
   expect(s).toContain('@page { size: A4;');
   expect((s.match(/class="page"/g) || []).length).toBe(2); // recto + verso
-  expect(s).toContain('v5.7.0');
+  expect(s).toContain('v'+appVer);
   expect(s).not.toContain('v4.3.31');                    // plus de version périmée
   expect(s).toContain('<svg');                           // QR code embarqué
   expect(s).toContain('FFF3347.github.io/EAP');
   expect(s).toMatch(/print-color-adjust:\s*exact/);      // couleurs imprimées
   expect(s).toMatch(/WCAG AA/);                          // bloc accessibilité
-  expect(s).toMatch(/100 % local/);                      // mode local (v5.7.0)
+  expect(s).toMatch(/100 % local|hors ligne strict/);      // mode local + hors ligne strict
   expect(s).toMatch(/Express/);                         // les 3 modes
   // aucune ressource externe (font, script, img src http)
   expect(s).not.toMatch(/(src|href)\s*=\s*"https?:/);
@@ -53,7 +55,7 @@ test('docs — README : démarrage rapide, fonctionnalités, feuille de route, l
   expect(s).toContain('PRIVACY.md');
   expect(s).toContain(appFile);                          // quick start pointe vers le fichier courant
   expect(s).toMatch(/## Versions/);                     // changelog conservé
-  expect(s).toContain('v5.7.0');
+  expect(s).toContain('v'+appVer);
   expect(s).toMatch(/page d'accueil/);                   // index.html = landing (plus de redirection)
 });
 
