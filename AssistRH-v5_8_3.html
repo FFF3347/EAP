@@ -361,6 +361,7 @@ body:not(.adv-on520) .adv520{display:none!important}
 <div id="ocrNotice" role="status" aria-live="polite" aria-atomic="true" hidden><div class="ocr-heading">🔴 Reconnaissance OCR en cours</div><div class="ocr-progress" id="ocrNoticeProgress">Préparation…</div><div class="ocr-explain">PDF numérisé : extraction du texte en cours. Merci de patienter.</div></div>
 <div class="app">
 <aside id="sidebar">
+<div class="side-head582">
   <div class="brand">
     <div class="logo exec-logo" aria-hidden="true"><svg viewBox="0 0 64 64" width="38" height="38"><path d="M12 46V18l20 16 20-16v28" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="14" r="5" fill="#48d5ff"/><path d="M20 51h24" stroke="#48d5ff" stroke-width="4" stroke-linecap="round"/></svg></div>
     <div><h1>Assist’RH <button type="button" class="version-tag" id="vertag" title="Changelog du dépôt : github.com/FFF3347/EAP#versions">v…</button><button type="button" class="version-tag vercheck" id="vercheck" title="Vérifier s’il existe une version plus récente sur le dépôt (changelog GitHub)">🔄</button></h1><p class="sub">stockage local, sans compte · Gemini sur action explicite · analyse documentaire · <span id="verstat" class="verstat" role="status"></span></p></div>
@@ -378,7 +379,8 @@ body:not(.adv-on520) .adv520{display:none!important}
   <label class="chk" id="kswitch551-wrap" title="Raccourcis clavier 1-5 (onglets) et H (accueil) — désactivables, inactifs si une fenêtre est ouverte"><input type="checkbox" id="kswitch551" checked><span><kbd>1-5</kbd>/<kbd>H</kbd> raccourcis</span></label>
   <label class="chk adv520-toggle" id="adv520-wrap" title="Afficher aussi les sections secondaires (snapshots, FAQ, outils avancés, tableau de bord…)"><input type="checkbox" id="adv-toggle520"><span>⚙ Options avancées</span></label>
 
-  <div class="tabpane" data-tabpane="accueil">
+  </div><!-- /side-head582 -->
+<div class="tabpane" data-tabpane="accueil">
   <section id="sec-hero550">
     <div class="hero550">
       <div class="hero550-top">
@@ -2227,7 +2229,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.8.2';
+const APP_VERSION='5.8.3';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -6175,6 +6177,7 @@ body.eap-classic420 .thread{padding-bottom:60px}
 </style>
 
 <style>
+.side-head582{position:sticky;top:0;z-index:6;background:var(--panel);padding-bottom:10px} /* v5.8.3 : menu d’onglets toujours visible en haut de la barre latérale */
 .tabs{display:flex;gap:6px;padding-bottom:12px;border-bottom:2px dashed var(--line)}
 .tabs button{flex:1;padding:8px 4px;font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);cursor:pointer}
 .tabs button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:var(--on)}
@@ -6213,7 +6216,7 @@ function switchTab(name){
  // flash du panneau cible + retour en haut de la page pour voir l'onglet actif.
  try{
   const pane=document.querySelector('.tabpane[data-tabpane="'+name+'"]');
-  if(pane){pane.classList.remove('flash429');void pane.offsetWidth;pane.classList.add('flash429');try{pane.scrollIntoView({block:'nearest'});}catch(e){}}
+  if(pane){pane.classList.remove('flash429');void pane.offsetWidth;pane.classList.add('flash429');} // v5.8.3 : plus de scrollIntoView du panneau (en-tête sticky reste visible)
   if(window.scrollTo)window.scrollTo({top:0});
  }catch(e){}
  window.renderQuota439?.();
