@@ -48,10 +48,10 @@ Deux méthodes de démarrage :
 - Conditions officielles Gemini API ([ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms), en vigueur 23/03/2026) : **en France/EEE**, même le palier gratuit ne sert pas à entraîner/améliorer les modèles Google (pas de relecture humaine du contenu) ; **hors EEE**, le palier gratuit peut utiliser les contenus envoyés et les faire relire par des humains ; palier payant = traitement sous DPA. **Aucune conformité RGPD automatique** : respecte la politique SI/RSSI/DPO de ton employeur.
 - **Mode « hors ligne strict »** (Réglages, v5.7.1) : bloque toute requête externe — 0 appel Gemini/CDN/GitHub, aucun basculement automatique vers le cloud. Voir `docs/audit-v571.md` pour la matrice des fonctionnalités par mode d’exécution.
 
-## 🌐 Site public (GitHub Pages)
+## 🌐 Site public (GitHub Pages) — à activer manuellement
 
-Le dépôt est public ; le site statique est servi par **GitHub Pages** : **https://FFF3347.github.io/EAP/**
-(`index.html` = page d'accueil avec bouton vers le fichier application courant — à mettre à jour à chaque version).
+**État au 2026-12-14** : le dépôt est encore **privé** (`private: true`, Pages non activé) — la bascule se fait dans l'UI GitHub (voir ci-dessous). Une fois public, le site statique sera servi par **GitHub Pages** : **https://FFF3347.github.io/EAP/**
+(`index.html` = page d'accueil avec bouton vers le fichier application courant — déjà à jour, v5.7.1).
 
 Mise en place (une fois le dépôt passé en public, plan gratuit suffisant) :
 
@@ -121,8 +121,8 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 - **v5.6.0 — livrée** (PR #63) : cache et indexation incrémentale par empreinte de contenu (L1 extraction, L2 index/relevés, scénarios A–K).
 - **v5.6.1 — livrée** (PR #64) : optimisation des requêtes Gemini — cache local de la liste des modèles (TTL 1 h) + cache L3 de la fiche A4 (0 appel en relance).
 - **v5.7.0 — livrée** (PR #65) : mode IA 100 % local renforcé — web-llm vendangé dans `lib/` (`tools/fetch-libs.sh`), chargement `lib/` d'abord puis CDN, **miroir interne de poids**, poids en cache IndexedDB = **hors-ligne ensuite**.
-- **v5.7.1 — en cours** (cette branche) : fiabilisation du mode local et de la confidentialité — **mode « hors ligne strict »** (garde réseau : 0 appel externe, Gemini/CDN/GitHub bloqués, aucun basculement cloud), sélecteur IA local **visible et persistant** (v5.7.0 le masquait), indexation **100 % locale sans clé Gemini**, OCR 100 % local (`lib/ocr/`), **avertissement + confirmation avant tout envoi de PDF/images (C01)**, textes de confidentialité corrigés (transmissions Gemini, masquage ≠ anonymisation, conditions officielles EEE vs hors-EEE, clé API), diagnostic « État hors ligne » (jamais « hors ligne opérationnel » sans prérequis), police distante supprimée, bilan + matrice : `docs/audit-v571.md`, tests E2E `tests/e2e-571.spec.js`.
-- **Docs** : page d'accueil `index.html` (landing accessible) et flyer A4 retravaillés — lisibilité, accessibilité WCAG, QR vers la page publique, version à jour.
+- **v5.7.1 — livrée** (PR #68, squash-mergée `835132b` sur `main` le 2026-12-14) : fiabilisation du mode local et de la confidentialité — **mode « hors ligne strict »** (garde réseau : 0 appel externe, Gemini/CDN/GitHub bloqués, aucun basculement cloud), sélecteur IA local **visible et persistant** (v5.7.0 le masquait), indexation **100 % locale sans clé Gemini**, OCR 100 % local (`lib/ocr/`), **avertissement + confirmation avant tout envoi de PDF/images (C01)**, textes de confidentialité corrigés (transmissions Gemini, masquage ≠ anonymisation, conditions officielles EEE vs hors-EEE, clé API), diagnostic « État hors ligne » (jamais « hors ligne opérationnel » sans prérequis), police distante supprimée, bilan + matrice : `docs/audit-v571.md`, tests E2E `tests/e2e-571.spec.js`.
+- **Docs — livrées** (PR #67) : page d'accueil `index.html` (landing accessible) et flyer A4 retravaillés — lisibilité, accessibilité WCAG, QR vers la page publique, version à jour.
 - **À venir** : poursuivre la réduction du nombre d'appels Gemini (prompts et parallélisme inchangés), puis audit accessibilité / performance approfondi.
 - **Contraintes permanentes** : mono-fichier HTML autonome, 100 % local (IndexedDB/localStorage), aucune clé API exportée, aucun appel IA sans action explicite, aucune nouvelle dépendance, tests uniquement sur documents fictifs.
 
