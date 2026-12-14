@@ -2229,7 +2229,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.8.3';
+const APP_VERSION='5.8.4';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -5481,6 +5481,7 @@ window.moulinetteAuditExport=()=>{const a=alerts(),facts=sourceFacts();return '<
 body.eap410 {color-scheme:light;--bg:#f5f8f4;--panel:#fff;--card:#fff;--ink:#182d27;--text:#182d27;--muted:#536962;--line:#d9e4db;--primary:#17634c;overflow:auto;height:auto;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .eap410 .app,.eap410 .app>main{display:block!important;height:auto!important;overflow:visible!important}
 .eap410 .app>aside,.eap410 #resizer,.eap410 main>.top,.eap410 main>.reading-column,.eap410 main>.bar{display:none!important}
+body.eap410 .hero550-switch{display:none!important} /* v5.8.4 : en mode Assistant, la perspective se règle dans l’en-tête 410 (évite le doublon Salarié/Manager sur l’écran Accueil docké) */
 .eap410 [hidden]{display:none!important}
 .eap410 button,.eap410 textarea,.eap410 input,.eap410 select{color:var(--text);background:#fff;border:1px solid var(--line);border-radius:8px}
 .eap410 button.primary{background:var(--primary);border-color:var(--primary);color:white}
