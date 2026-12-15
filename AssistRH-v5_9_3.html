@@ -788,6 +788,10 @@ body:not(.adv-on520) .adv520{display:none!important}
       <button id="vault-import435" type="button" title="Restaurer un coffre chiffré (ex. depuis un autre poste)">🔓 Importer un coffre</button>
       <input id="vault-file435" type="file" accept=".json,application/json" hidden>
     </div>
+    <div class="row" style="flex-wrap:wrap;margin-top:8px">
+      <button id="wipe-all593" type="button" style="border-color:#c0392b;color:#c0392b" title="Supprime TOUT le stockage local de cet appareil (documents, index, relevés, snapshots, cache OCR, brouillons dont la fiche A4, historique, réglages, préférences, poids du modèle local) puis recharge l’application — IRRÉVERSIBLE, double confirmation">🗑 Tout effacer (cet appareil)</button>
+      <span class="note">Irréversible — double confirmation, puis rechargement à zéro.</span>
+    </div>
     <p class="note">Coffre chiffré 100 % local : AES-GCM 256 bits (WebCrypto), mot de passe dérivé en PBKDF2 (120 000 itérations). <b>Les clés API ne sont jamais exportées.</b> Raccourcis : <kbd>Ctrl+Entrée</kbd> analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> arrêter · <kbd>Ctrl+K</kbd> palette.</p>
   </section>
   </div>
@@ -2229,7 +2233,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.9.2';
+const APP_VERSION='5.9.3';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -6275,7 +6279,7 @@ $('key-banner-go').addEventListener('click',()=>{
  },80);
 });
 (function(){
- let t='accueil';try{t=localStorage.getItem(EAP_TAB_KEY)||'accueil';}catch(e){}
+ let t='accueil'; // v5.9.3 : à CHAQUE lancement on arrive sur l'Accueil (la mémo d'onglet ne sert plus qu'en session)
  switchTab(['accueil','dossier','analyser','evopro','reglages'].includes(t)?t:'accueil');
  window.updateKeyBanner();
  if(geminiKeys439().length&&$("prov").value!=='local'&&!modelLoadPromise)modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); // v5.7.1 : aucun appel au catalogue Gemini au démarrage en mode local (ni en mode strict : garde dans loadModels)
@@ -7638,6 +7642,31 @@ renderProgression510();renderSnap510();
  const SKEY='eap_discret521';
  const appKey=/^(eap|moulinette|assitrh|LH82)/i;
  function discret521(){try{return sessionStorage.getItem(SKEY)==='1';}catch(e){return false;}}
+async function wipeAllDevice593(){ // v5.9.3 : « Tout effacer (cet appareil) » — double confirmation, purge localStorage app + IndexedDB de l'app (connexions fermées d'abord), puis rechargement
+  if(!window.confirm('TOUT EFFACER sur cet appareil ?\n\nDocuments, index, relevés, snapshots, cache OCR, brouillons (fiche A4 comprise), historique, résultats, réglages et préférences seront supprimés définitivement (stockage local + IndexedDB). Continuer ?'))return;
+  if(!window.confirm('Dernière confirmation — aucune récupération possible. Tout effacer maintenant ?'))return;
+  const echecs=[];
+  try{
+    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521'];
+    const pref=['eap_','eap-','moulinette-','assistrh_'];
+    for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.indexOf(p)===0)) localStorage.removeItem(k); }
+  }catch(e){echecs.push('localStorage : '+(e&&e.message||e));}
+  try{ // fermer les connexions ouvertes avant deleteDatabase (sinon onblocked)
+    if(typeof IDB_CONNS560!=='undefined'){ for(const pair of IDB_CONNS560){ try{ const db=await pair[1]; db.close(); }catch(e){} } IDB_CONNS560.clear(); }
+  }catch(e){}
+  try{
+    const pat=/^(moulinette-|assistrh-|eap|webllm|tesseract|ocr)/i;
+    let names=['moulinette-eap-index-v2','moulinette-eap-ocr'];
+    try{const dbs=await indexedDB.databases();for(const d of dbs)if(d&&d.name&&pat.test(d.name))names.push(d.name);}catch(e){}
+    names=[...new Set(names)];
+    for(const n of names){ try{ await new Promise((res,rej)=>{const rq=indexedDB.deleteDatabase(n);rq.onsuccess=()=>res();rq.onerror=()=>rej(rq.error);rq.onblocked=()=>rej(new Error('bloquée'));setTimeout(()=>rej(new Error('timeout')),5000);}); }catch(e){ echecs.push('IDB '+n+' : '+(e&&e.message||e)); } }
+  }catch(e){echecs.push('IDB : '+(e&&e.message||e));}
+  if(echecs.length){try{toast432('Effacement partiel : '+echecs.join(' ; '),'err');}catch(e){}return;}
+  try{toast432('Tout a été effacé sur cet appareil — rechargement à zéro…');}catch(e){}
+  setTimeout(()=>{try{location.reload();}catch(e){}},700);
+}
+window.wipeAllDevice593=wipeAllDevice593;
+try{$('wipe-all593').addEventListener('click',()=>{wipeAllDevice593();});}catch(e){}
  function wipeLocal521(){
   try{for(const k of Object.keys(localStorage))if(appKey.test(k))localStorage.removeItem(k);}catch(e){}
   try{indexedDB.deleteDatabase('moulinette-eap-index-v2');}catch(e){}
