@@ -116,10 +116,10 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 
 ## Feuille de route
 
-- **v5.9.1 — en cours** (cette branche) : **messages apaisés en mode IA locale** — lecture C01 du PDF complet non tentée en local (note calme « rien ne quitte le poste » au lieu d’une erreur rouge « Renseigne ta clé API Gemini… ») et bandeau « clé absente » masqué en mode local/hors ligne strict ; **plus aucune mention « Gemini » en mode local** : titre d’activité « L’IA locale (modèle) travaille sur tes documents », KPI fournisseur « IA locale (WebGPU) », indexation auto autorisée sans clé ; tests E2E `tests/e2e-591.spec.js`.
+- **v5.9.1 — livrée** (PR #79, squash `3e3ed9c` le 2026-12-15) : **messages apaisés en mode IA locale** — lecture C01 du PDF complet non tentée en local (note calme « rien ne quitte le poste » au lieu d’une erreur rouge « Renseigne ta clé API Gemini… ») et bandeau « clé absente » masqué en mode local/hors ligne strict ; **plus aucune mention « Gemini » en mode local** : titre d’activité « L’IA locale (modèle) travaille sur tes documents », KPI fournisseur « IA locale (WebGPU) », indexation auto autorisée sans clé ; tests E2E `tests/e2e-591.spec.js`.
 - **v5.9.0 — livrée** (PR #77, squash `d197c65` le 2026-12-15) : **robustesse du relevé commun** (lots 8→4 segments / 55 000→40 000 car., raison explicite « réponse tronquée (MAX_TOKENS) », scission récursive du lot en 2 si troncature) ; **pré-test WebGPU avant tout téléchargement de poids** (`webgpuPreflight590`, échoue en 2 s si le pilote rejette les shaders) ; **nettoyage** : boutons doublons `#quickanalyse`/`#quickstop` supprimés, clés factices des tests hors format détectable (30 remplacements) ; **doc** : `docs/architecture.md` + `CONTRIBUTING.md` ; **CI** : actions épinglées par SHA ; tests E2E `tests/e2e-590.spec.js`.
 
-> Version en ligne : **v5.9.1** en revue sur cette branche (`AssistRH-v5_9_1.html`, servie sur [FFF3347.github.io/EAP](https://FFF3347.github.io/EAP/)). Toutes les versions listées ci-dessous sont livrées dans `main`.
+> Version en ligne : **v5.9.1** (`AssistRH-v5_9_1.html`, servie sur [FFF3347.github.io/EAP](https://FFF3347.github.io/EAP/)). Toutes les versions listées ci-dessous sont livrées dans `main`.
 
 - **v5.6.0 — livrée** (PR #63) : cache et indexation incrémentale par empreinte de contenu (L1 extraction, L2 index/relevés, scénarios A–K).
 - **v5.6.1 — livrée** (PR #64) : optimisation des requêtes Gemini — cache local de la liste des modèles (TTL 1 h) + cache L3 de la fiche A4 (0 appel en relance).
