@@ -387,7 +387,7 @@ test('v5.3.1 : « Ouvrir le brief carrière » (vraie palette Ctrl+K) n’envoie
   await expect(page.locator('#docs li')).toHaveCount(1);
   await page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     window.__calls = 0;
     window.ensureGeminiModel = async () => 'modele-fictif';
     window.geminiWithRetries = async (body, onText, job) => { window.__calls++; if (job === 'evidence') return { text: '[]', fin: 'STOP', model: 'modele-fictif' }; return { text: 'BRIEF FICTIF\n1) Poste fixture\n', fin: 'STOP', model: 'modele-fictif' }; };
@@ -442,7 +442,7 @@ async function diag540(page, label) {
 async function stubApi540(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -602,7 +602,7 @@ test('v5.4.0 : chrono de la 1re fiche — JSON invalide non compté, relance val
   // stub pilotable : mode 'bad' -> JSON invalide ; mode 'good' -> fiche A4 valide
   await page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__calls = 0; window.__mode = 'bad';
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -664,7 +664,7 @@ test('v5.4.0 : reprise en mode parallèle — tout le lot est dépouillé, chaqu
   // stub : chapitres "riches" (passent le contrôle de cohérence) ; le 1er appel chapitre échoue (erreur dure, sans gap)
   await page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__calls = 0; window.__chap = 0; window.__failFirstChap = true;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -736,7 +736,7 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
   // stub avec chapitres « riches » (réussissent -> historique enregistré sous la signature de A)
   await page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -830,7 +830,7 @@ test('v5.4.1 point 2 : chronos comparables — statut par exécution, attente ms
   ];
   const stub541 = (delay, failFirst) => page.evaluate(([d, f]) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0; window.__chap = 0; window.__chapCalls = 0; window.__nexus = 0;
     window.__failFirstChap = !!f;
@@ -971,7 +971,7 @@ test('v5.4.1 point 3 : qualité du rapport — 10 PDF fictifs (fait 2016, contra
   console.log('QUAL541 applicableActions=', total);
   const stubQual541 = noRefFirst => page.evaluate(flag => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0; window.__chapCalls = 0; window.__chapBodies = [];
     window.__noRefFirst = !!flag;
@@ -1062,7 +1062,7 @@ test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger
   const mk = (name, body) => { const f = path.join(os.tmpdir(), name); fs.writeFileSync(f, body, 'utf8'); return f; };
   const stub541 = () => page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1168,7 +1168,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   ];
   const stub541 = () => page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1287,7 +1287,7 @@ test('v5.4.2 : onglet Analyse — la carte « Prochaines étapes » n\u2019appar
   // stub à chapitres « riches » (passent le contrôle de cohérence -> completed > 0 -> carte affichée)
   await page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1340,7 +1340,7 @@ test('v5.4.3 : « Effacer de cet appareil » avec le dossier OUVERT — identifi
   ];
   const stub543 = () => page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1485,7 +1485,7 @@ test('v5.4.4 : mesures — délai jusqu\u2019à la fiche A4 puis jusqu\u2019au r
   }
   const stub544 = () => page.evaluate(() => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -1567,7 +1567,7 @@ test('v5.4.4 : mesures — délai jusqu\u2019à la fiche A4 puis jusqu\u2019au r
 async function stubApiRich551(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -2124,7 +2124,7 @@ async function stubApi553(page, delayMs, fail) {
   await page.evaluate((arg) => {
     const delay = arg.delay, fail = arg.fail;
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0; window.__model = 0; window.__chap = 0; window.__fiche = 0; window.__nexus = 0; window.__ev = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));

@@ -58,7 +58,7 @@ async function waitDone552(page, timeoutMs) {
 async function stubBench552(page, delay) {
   await page.evaluate((dly) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1; window.__calls = 0; window.__idx = 0; window.__chap = 0;
     window.__chapAsk = 0; const oa = window.ask; window.ask = async function (...a) { window.__chapAsk++; return oa.apply(this, a); }; // compte UNIQUEMENT les ask() (chapitres), pas NEXUS

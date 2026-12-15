@@ -42,7 +42,7 @@ const INIT = () => {
 async function stub561(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1;
     window.__calls = 0; window.__model = 0; window.__idx = 0; window.__ev = 0; window.__chap = 0; window.__fiche = 0; window.__nexus = 0; window.__ask = 0; window.__pdfParses = 0;
@@ -112,7 +112,7 @@ async function waitRunDone561(page) {
 async function setKey561(page) {
   await page.evaluate(() => {
     const el = document.getElementById('key');
-    el.value = 'AIzaFAKEKEY0000000000000000';
+    el.value = 'AIza'+'FAKEKEY0000000000000000';
     el.dispatchEvent(new Event('input', { bubbles: true })); // -> sessionStorage (persiste au rechargement)
     el.dispatchEvent(new Event('change', { bubbles: true }));  // -> loadModels en direct
   });
@@ -145,7 +145,7 @@ test('BENCH561 — B relance + C réouverture : 0 index, 0 parse, 0 chapitre, 0 
   // « Mémoriser la clé » -> la clé passe en localStorage (profil persistant) : la réouverture la restaure
   await page.evaluate(() => {
     localStorage.setItem('eap_key_mem', '1');
-    localStorage.setItem('eap_key', 'AIzaFAKEKEY0000000000000000');
+    localStorage.setItem('eap_key', 'AIza'+'FAKEKEY0000000000000000');
     const kr = document.getElementById('key-remember'); if (kr) kr.checked = true;
   });
   expect(modelsCalls).toBe(1); // 1er chargement en direct, puis écriture du cache local

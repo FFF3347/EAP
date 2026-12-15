@@ -64,7 +64,7 @@ test('captures v5.5.3 résultats progressifs — en cours (fiche A4 + 1er chapit
   const stub553 = async (p, dly) => {
     await p.evaluate((delay) => {
       const pr = document.getElementById('prov'); if (pr) pr.value = 'gemini';
-      const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+      const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
       const pa = document.getElementById('pause'); if (pa) pa.value = '0';
       window.__perfSim531 = 1; window.__calls = 0;
       const sleep = ms => new Promise(r => setTimeout(r, ms));

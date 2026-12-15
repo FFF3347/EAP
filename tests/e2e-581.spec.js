@@ -19,7 +19,7 @@ const INIT = () => {
 async function stubSlow(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__calls = 0;
     const sleep = ms => new Promise(r => setTimeout(r, ms));

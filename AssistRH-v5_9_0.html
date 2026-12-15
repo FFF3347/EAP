@@ -896,7 +896,7 @@ Localisation / mobilité | 15
 
 <div id="resizer" role="separator" aria-label="Ajuster la largeur des documents" aria-orientation="vertical" tabindex="0" title="Glisser pour redimensionner, double-cliquer pour réinitialiser"></div>
 <main id="main-content">
-  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><button id="quickanalyse">▶ Analyser</button><button id="quickstop">■ Arrêter</button><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><button id="quickfolder" type="button" title="Importer un dossier entier (récap avant import) — raccourci : palette Ctrl+K">📁 Dossier…</button><button id="export-all439" type="button" title="Exporter le dossier complet en 1 clic : Word (.doc) + HTML (rapport + fiche A4 + visualisations) ; PDF via le bouton 📄 PDF">📤 Tout exporter</button><input id="dfolder" type="file" webkitdirectory multiple hidden><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button><button id="tts-toggle" title="Lecture vocale 100 % locale (Web Speech API) — aucune donnée envoyée">🔊 Lire le dernier rapport</button></div></div></div></div>
+  <div class="top"><span class="ttl">✦ Executive Dashboard <small class="exec-sub" id="role-top-label">/ Vision salarié</small></span><div class="toolbar-extra"><!-- v5.9.0 : boutons doublons supprimés (▶ Analyser vit dans la barre du bas, ■ Arrêter dans la barre de progression) --><button id="visualtoggle" title="Afficher les visualisations">◈ Visualisations</button><button id="quickfolder" type="button" title="Importer un dossier entier (récap avant import) — raccourci : palette Ctrl+K">📁 Dossier…</button><button id="export-all439" type="button" title="Exporter le dossier complet en 1 clic : Word (.doc) + HTML (rapport + fiche A4 + visualisations) ; PDF via le bouton 📄 PDF">📤 Tout exporter</button><input id="dfolder" type="file" webkitdirectory multiple hidden><div class="menu-wrap"><button id="topmenu" title="Plus d’actions" aria-haspopup="true" aria-expanded="false">⋯</button><div class="menu" id="topmenu-list" hidden><button id="quickimport">＋ Importer</button><button id="toggleaside" title="Afficher ou masquer les documents">☰ Documents</button><button id="presenttoggle" title="Afficher les rapports sans les commandes">▣ Présentation</button><button id="wordexp">📝 Word</button><button id="exp">📄 PDF</button><button id="clear">Effacer</button><button id="themetoggle">☀️ Thème clair</button><button id="tts-toggle" title="Lecture vocale 100 % locale (Web Speech API) — aucune donnée envoyée">🔊 Lire le dernier rapport</button></div></div></div></div>
   <div id="key-banner" class="warn" hidden>Clé API Gemini absente : les analyses et l’indexation en ont besoin. <button id="key-banner-go" type="button">Ouvrir les réglages</button></div>
   <section id="visualdashboard" class="visual-dashboard" hidden aria-label="Visualisations documentaires"> <!-- v5.2.4 : plus de classe adv520 ici — les boutons Visualisations/Trajectoire le montrent via hidden -->
     <div class="visual-head"><div><span class="eyebrow">EXPLORATION DOCUMENTAIRE</span><h2 id="role-visual-title">Vue d'ensemble de carrière</h2><p>Visualisations calculées sur les fichiers chargés, sans évaluation inventée.</p></div><button id="visualclose" aria-label="Fermer les visualisations">✕</button></div>
@@ -2229,7 +2229,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.8.4';
+const APP_VERSION='5.9.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2499,6 +2499,22 @@ function lloadErrorText582(err){ // v5.8.2 : message ciblé quand le pilote refu
   return "Échec : " + m + " (téléchargement bloqué, mémoire insuffisante, ou fichier ouvert en file:// sans lib/ ? Lance « python -m http.server » avec tools/fetch-libs.sh exécuté, un modèle plus léger, ou Gemini.)";
 }
 window.lloadErrorText582=lloadErrorText582;
+async function webgpuPreflight590(){ // v5.9.0 : pré-test WebGPU AVANT le téléchargement des poids — échoue vite si le pilote rejette les shaders
+  try{
+    if(!navigator.gpu) return {ok:false,msg:'WebGPU indisponible sur ce navigateur ou ce poste.'};
+    const ad=await navigator.gpu.requestAdapter();
+    if(!ad) return {ok:false,msg:'Aucune carte WebGPU exploitable (calcul logiciel) — l’IA locale sera inutilisable ou très lente.'};
+    const dev=await ad.requestDevice();
+    const mod=dev.createShaderModule({code:'@compute @workgroup_size(1) fn main(){ var x:f32=1.0; x=x+1.0; }'});
+    const info=await mod.getCompilationInfo();
+    const errs=(info.messages||[]).filter(m=>m.type==='error');
+    if(errs.length) return {ok:false,msg:'le pilote rejette les shaders de calcul (Invalid ShaderModule) — '+errs[0].message};
+    try{ dev.createComputePipeline({layout:'auto',compute:{module:mod,entryPoint:'main'}}); }catch(e){ return {ok:false,msg:'pipeline de calcul refusé (Invalid ShaderModule) — '+(e.message||e)}; }
+    try{dev.destroy();}catch(e){}
+    return {ok:true};
+  }catch(e){ return {ok:false,msg:(e&&e.message)||String(e)}; }
+}
+window.webgpuPreflight590=webgpuPreflight590;
 $("lload").addEventListener("click", async () => {
   const id = $("lmodel").value;
   if (!navigator.gpu) { $("lstat").textContent = "WebGPU indisponible sur ce navigateur ou ce poste."; return; }
@@ -2506,7 +2522,8 @@ $("lload").addEventListener("click", async () => {
   $("lload").disabled = true; engine = null; refresh();
   try {
     $("lstat").textContent = "Chargement du module…" + (webllmCandidates570().length>1 ? " (lib/ locale d'abord, puis CDN)" : "");
-    const w = await importWebLLM570(); // v5.7.0 : lib/web-llm-*.mjs d'abord si présent, CDN jsdelivr sinon
+    const w = await importWebLLM570();
+    const pre590=await webgpuPreflight590(); if(!pre590.ok){ throw new Error('Pré-test WebGPU : le pilote rejette les shaders de calcul (Invalid ShaderModule). '+(pre590.msg||'')); } // v5.9.0 : échoue AVANT le téléchargement des poids // v5.7.0 : lib/web-llm-*.mjs d'abord si présent, CDN jsdelivr sinon
     engine = await w.CreateMLCEngine(id,
       { appConfig: webllmAppConfig570(w), initProgressCallback: r => { $("lstat").textContent = r.text; } }, // v5.7.0 : miroir de poids + cache IndexedDB
       { context_window_size: +$("lctx").value });
@@ -2901,8 +2918,6 @@ function refresh() {
     button.disabled=!ready||!applicable;
     button.title=reason||(!applicable?'Les pièces nécessaires ne figurent pas dans la sélection.':'');
   });
-  $("quickanalyse").disabled=!ready;
-  $("quickanalyse").title=reason;
   $("send").disabled = !ready;
   $("nexus-suggest").disabled=!ready||pv!=="gemini";
   $("facts").disabled=busy||batchRunning||indexing||!pick().length;
@@ -3629,7 +3644,7 @@ async function readEvidence430(progress){
  const batches=[];
  let pack=[],size=0;
  for(const segment of pending){
-  if(pack.length&&(size+segment.content.length>55000||pack.length>=8)){batches.push(pack);pack=[];size=0;}
+  if(pack.length&&(size+segment.content.length>40000||pack.length>=4)){batches.push(pack);pack=[];size=0;} // v5.9.0 : lots plus petits (4 segments / 40 000 car.) pour limiter les réponses tronquées (MAX_TOKENS)
   pack.push(segment);size+=segment.content.length;
  }
  if(pack.length)batches.push(pack);
@@ -3649,7 +3664,7 @@ async function readEvidence430(progress){
   if(evidenceMemory430.size>240)evidenceMemory430.delete(evidenceMemory430.keys().next().value);
   await dbPut(segment.key,record).catch(()=>{});
  }
- async function extract(batch,label){
+ async function extract(batch,label,depth590){depth590=depth590||0; // v5.9.0 : profondeur de scission si réponse tronquée (MAX_TOKENS)
   if(aborted||ctrl?.signal.aborted)throw new DOMException('Arrêt demandé','AbortError');
   status(label);
   const text=batch.map((segment,j)=>{
@@ -3677,9 +3692,19 @@ async function readEvidence430(progress){
    if(!loaded.includes(segment))loaded.push(segment);
    await save(segment,partial,response.model);
    if(partial){
-    const reason=!matches.length?'segment absent ou illisible':matches.length>1?'segment répété':(facts.length-valid.length)+' fait(s) avec repère invalide';
+   const reason=!matches.length?(String(response.fin||'')==='MAX_TOKENS'?'segment absent · réponse tronquée (MAX_TOKENS)':'segment absent ou illisible'):matches.length>1?'segment répété':(facts.length-valid.length)+' fait(s) avec repère invalide'; // v5.9.0 : raison explicite si troncature
     note(label+' · '+segment.id+' lignes '+(segment.start+1)+'–'+segment.end+' · '+reason+' · '+valid.length+' fait(s) retenu(s)');
    }
+  }
+  // v5.9.0 : réponse tronquée (MAX_TOKENS) -> on scinde les segments restants en deux sous-lots et on réessaie
+  if(String(response.fin||'')==='MAX_TOKENS'&&batch.length>1&&depth590<3){
+    const rest590=batch.filter(s=>!items.some(it=>it&&it.segment==='S'+s.slot&&Array.isArray(it.facts)));
+    if(rest590.length&&rest590.length<batch.length){
+      const mid=Math.ceil(rest590.length/2);
+      note(label+' · réponse tronquée (MAX_TOKENS) · lot scindé en 2');
+      await extract(rest590.slice(0,mid),label+' · scindé 1/2',depth590+1);
+      await extract(rest590.slice(mid),label+' · scindé 2/2',depth590+1);
+    }
   }
   note(label+' · réponse traitée · '+tally()+'/'+segments+' segments validés');
  }
@@ -4450,8 +4475,6 @@ splitter.addEventListener('dblclick',()=>setSideWidth(340));
 splitter.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setSideWidth(($('sidebar').getBoundingClientRect().width||340)+(e.key==='ArrowRight'?20:-20));}});
 $('toggleaside').onclick=()=>appRoot.classList.toggle('sidebar-hidden');
 $('quickimport').onclick=()=>$('dfile').click();
-$('quickanalyse').onclick=()=>$('all').click();
-$('quickstop').onclick=()=>$('stop').click();
 function updateDashboard(){const indexed=docs.filter(d=>docIndex.has(d.id)).length;const years=[...new Set(docs.map(d=>d.year).filter(Boolean))].sort();$('docdashboard').textContent=`${docs.length} document(s) • ${indexed} indexé(s) • ${docs.length-indexed} en attente • ${years.length} année(s)${years.length?' ('+years.join(', ')+')':''}`;}
 function tagReportContext(node,title,perspective,question,dossier=dossierSignature()){
  node.dataset.dossier=dossier;question.dataset.dossier=dossier;
@@ -5456,8 +5479,9 @@ if(!facts.length)html+='<p>Aucune mention indexable : importer des documents tex
 panel.innerHTML=html;panel.querySelectorAll('[data-q-source]').forEach(b=>b.addEventListener('click',()=>openSource(b.dataset.qSource)));}
 const panel=document.createElement('section');panel.id='quality-panel';panel.hidden=true;panel.setAttribute('aria-label','Contrôle qualité');
 const anchor=$q('thread');if(anchor)anchor.parentNode.insertBefore(panel,anchor);
-const bar=$q('quickanalyse')?.parentNode;const btn=document.createElement('button');btn.id='quality-toggle';btn.type='button';btn.textContent='✓ Fiabilité';btn.title='Contrôle des contradictions et référentiel de mentions';btn.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){renderQuality435();panel.scrollIntoView({block:'nearest'});}};
-if(bar)bar.insertBefore(btn,$q('quickanalyse'));
+const bar=document.querySelector('.toolbar-extra'); // v5.9.0 : quickanalyse supprimé, ancre = barre d'outils
+const btn=document.createElement('button');btn.id='quality-toggle';btn.type='button';btn.textContent='✓ Fiabilité';btn.title='Contrôle des contradictions et référentiel de mentions';btn.onclick=()=>{panel.hidden=!panel.hidden;if(!panel.hidden){renderQuality435();panel.scrollIntoView({block:'nearest'});}};
+if(bar)bar.insertBefore(btn,bar.querySelector('.menu-wrap'));
 const oldAsk=ask;ask=async function(...args){const ok=await oldAsk(...args);if(!panel.hidden)renderQuality435();return ok;};
 window.moulinetteAuditExport=()=>{const a=alerts(),facts=sourceFacts();return '<section class="report-section"><h2>Contrôle de cohérence V'+APP_VERSION+'</h2><p class="caption">Alertes heuristiques : elles ne constituent ni une preuve ni une validation RH. Vérifier les documents originaux.</p><p>'+facts.length+' mentions distinctes détectées dans les textes sources ; '+a.length+' alerte(s) sur les analyses.</p>'+(a.length?'<table><tr><th>Priorité</th><th>Point à vérifier</th><th>Motif</th></tr>'+a.map(x=>'<tr><td>'+esc(x.severity)+'</td><td>'+esc(x.title)+'</td><td>'+esc(x.reason)+'</td></tr>').join('')+'</table>':'<p>Aucune alerte détectée par les règles locales ; une relecture reste indispensable.</p>')+'</section>';};
 })();
@@ -6504,7 +6528,6 @@ function renderHero432(){
  // v4.3.34 : GitHub Models retiré le 30/07/2026 -> si l'ancien réglage 'github' est conservé, on repasse sur Auto
  try{let saved=null;try{saved=sessionStorage.getItem('eap_prov427');}catch(e){}const p=$('prov427');if(p&&typeof GH_MODELS_RETIRED_434!=='undefined'&&GH_MODELS_RETIRED_434&&(saved==='github'||p.value==='github')){p.value='auto';try{sessionStorage.setItem('eap_prov427','auto');}catch(e){}toast432('GitHub Models a été retiré par GitHub le 30/07/2026 — fournisseur ramené sur « Auto » (Gemini).');}}catch(e){}
  const bar=$('baranalyse');if(bar)bar.onclick=()=>$('all').click();
- const qa=$('quickanalyse'),qs=$('quickstop');if(qa)qa.hidden=true;if(qs)qs.hidden=true; // doublons : ▶ Analyser vit dans la barre du bas, ■ Arrêter dans la barre de progression
  const extra=document.querySelector('.toolbar-extra'),menu=$('topmenu');
  if(extra&&menu){
   for(const id of ['quickimport','toggleaside','presenttoggle','wordexp','exp','print-options420','themetoggle','tts-toggle','clear']){

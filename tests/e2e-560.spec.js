@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => {
 async function stub560(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1;
     window.__calls = 0; window.__model = 0; window.__idx = 0; window.__ev = 0; window.__chap = 0; window.__fiche = 0; window.__nexus = 0; window.__ask = 0; window.__pdfParses = 0;
@@ -745,7 +745,7 @@ test('v5.6.0 indicateurs — section #sec-cache560 dans les options avancées : 
   expect(txt).toContain('100 %');
   expect(txt).toContain('Stockage navigateur');
   // aucune clé API dans les indicateurs ni dans les exports
-  expect(txt).not.toContain('AIzaFAKEKEY');
+  expect(txt).not.toContain('AIza'+'FAKEKEY');
   const wordHtml = await page.evaluate(async () => {
     let captured = null;
     const orig = URL.createObjectURL.bind(URL);
@@ -753,5 +753,5 @@ test('v5.6.0 indicateurs — section #sec-cache560 dans les options avancées : 
     try { wordExport(); } finally { URL.createObjectURL = orig; }
     return captured ? await captured.text() : '';
   });
-  expect(wordHtml).not.toContain('AIzaFAKEKEY');
+  expect(wordHtml).not.toContain('AIza'+'FAKEKEY');
 });

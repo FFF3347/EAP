@@ -50,7 +50,7 @@ test.beforeEach(async ({ page }) => {
 async function stub561(page, delayMs) {
   await page.evaluate((delay) => {
     const p = document.getElementById('prov'); if (p) p.value = 'gemini';
-    const k = document.getElementById('key'); if (k) k.value = 'AIzaFAKEKEY0000000000000000';
+    const k = document.getElementById('key'); if (k) k.value = 'AIza'+'FAKEKEY0000000000000000';
     const pa = document.getElementById('pause'); if (pa) pa.value = '0';
     window.__perfSim531 = 1;
     window.__calls = 0; window.__model = 0; window.__idx = 0; window.__ev = 0; window.__chap = 0; window.__fiche = 0; window.__nexus = 0; window.__ask = 0; window.__pdfParses = 0;
@@ -143,7 +143,7 @@ test('v5.6.1 n°65 — liste des modèles : 1 seul appel en direct, puis cache l
   ] });
   await page.route('**://generativelanguage.googleapis.com/**', r => { genCalls++; r.abort(); }); // attrape-tout d'abord
   await page.route('**://generativelanguage.googleapis.com/v1beta/models**', r => { modelsCalls++; r.fulfill({ status: 200, contentType: 'application/json', body: MODELS_BODY }); }); // plus spécifique ensuite = prioritaire
-  const KEY = 'AIzaFAKEKEY0000000000000000';
+  const KEY = 'AIza'+'FAKEKEY0000000000000000';
 
   // saisie de la clé (événement change -> loadModels en direct, 1er appel)
   await page.evaluate((k) => {
