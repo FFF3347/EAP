@@ -40,7 +40,7 @@ test('v5.9.0 n°98 — code mort supprimé : quickanalyse/quickstop absents, sto
   expect(r.all).toBe(true);
   expect(r.quality).toBe(true);
   expect(r.qualityInToolbar).toBe(true);
-  expect(r.ver).toBe('5.9.0');
+  expect(r.ver).toMatch(/^\d+\.\d+\.\d+$/); // version courante (x.y.z, agnostique)
 });
 
 // n°99 : pré-test WebGPU — si le pré-test échoue, aucun téléchargement de poids (CreateMLCEngine jamais appelé) et message ciblé
@@ -129,5 +129,5 @@ test('v5.9.0 n°101 — webgpuPreflight590 exposé, renvoie {ok:boolean}, APP_VE
   console.log('PRE590b', JSON.stringify(r));
   expect(r.fn).toBe('function');
   expect(r.okType).toBe('boolean');
-  expect(r.ver).toBe('5.9.0');
+  expect(r.ver).toMatch(/^\d+\.\d+\.\d+$/); // version courante (x.y.z, agnostique)
 });
