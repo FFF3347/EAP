@@ -670,8 +670,6 @@ body:not(.adv-on520) .adv520{display:none!important}
     <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale) <span class="hint" title="Plusieurs clés = rotation par requête ; une clé invalide (401/403) est ignorée 10 min. Persistées uniquement si « Mémoriser » est coché.">ⓘ</span></label>
     <textarea id="keys-extra" rows="2" placeholder="AIza…&#10;AIza…"></textarea>
     <label class="chk"><input type="checkbox" id="key-remember"><span>Mémoriser la clé dans ce navigateur (stockage local de cet appareil uniquement)</span></label>
-    <label for="pdf-pw">Mot de passe des PDF protégés (optionnel, ex. portail RH) <span class="hint" title="Essayé automatiquement (après le mot de passe vide) sur les PDF protégés. Session uniquement, sauf « Mémoriser ».">ⓘ</span></label>
-    <input id="pdf-pw" type="password" autocomplete="off" placeholder="laisser vide si aucun">
     <details id="gemoptions"><summary>⚙ Options avancées (facultatif)</summary><label for="gmodel">Modèle</label>
     <div class="row"><select id="gmodel"></select><button id="grefresh" type="button" style="flex:none;width:44px" title="Actualiser la liste des modèles" aria-label="Actualiser la liste des modèles">↻</button></div>
     <input id="gmanual" placeholder="Nom du modèle, ex. gemini-3.8-flash" style="margin-top:6px" hidden>
@@ -717,9 +715,8 @@ body:not(.adv-on520) .adv520{display:none!important}
         <details class="faq-item"><summary>L’IA locale échoue avec « Invalid ShaderModule »</summary><p>Ta carte graphique refuse de compiler les shaders WebGPU de l’IA locale (souvent AMD GCN/Polaris ancien, ou pilote obsolète). Mets le pilote à jour, essaie Chrome ou Edge récents, vérifie <code>chrome://gpu</code> (WebGPU accéléré matériellement) ; si l’erreur persiste, ce GPU est trop ancien pour le modèle local : utilise <b>Gemini en ligne</b> (clé API dans Réglages) ou un PC plus récent.</p></details>
     <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
         <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
-        <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : mot de passe PDF manquant (champ Réglages), OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
+        <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
         <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
-        <details class="faq-item"><summary>PDF protégé par mot de passe</summary><p>Renseigne-le une seule fois dans Réglages → « Mot de passe des PDF protégés ». L’appli essaie d’abord le mot de passe vide automatiquement.</p></details>
         <details class="faq-item"><summary>Erreurs 503 / 429, surtout le soir (≈ 19–20 h)</summary><p>Côté Gemini, c’est la surcharge des serveurs Google, pas ton quota. Ajoute une deuxième clé API Gemini (rotation automatique en <b>Auto</b>), programme le lot à heure fixe, puis « Reprendre les analyses interrompues » — les lots faits sont réutilisés.</p></details>
         <details class="faq-item"><summary>Quota Gemini atteint (429)</summary><p>Ajoute une clé API Gemini supplémentaire (« Clés supplémentaires ») : le routeur répartit les appels entre tes clés. En Auto, il relaie aussi d’un modèle à l’autre (Flash-Lite pour l’indexation, Flash pour les analyses).</p></details>
         <details class="faq-item"><summary>Rapport partiel / analyse interrompue</summary><p>Onglet Analyser → « ↻ Reprendre les analyses interrompues » : seuls les chapitres manquants sont rejoués. Depuis la v5.1.1, si la réponse atteint la limite de longueur, elle est automatiquement continuée (jusqu’à 3 passes) ; si le chapitre reste incomplet, le texte partiel est conservé et marqué « À reprendre ».</p></details>
@@ -762,7 +759,7 @@ body:not(.adv-on520) .adv520{display:none!important}
       <input id="cerne-month432" type="month">
       <label for="cerne-points432">Points inscrits sur la C01</label>
       <input id="cerne-points432" type="number" min="1" max="999" placeholder="Nombre de points">
-      <label class="chk"><input id="rpc-enabled432" type="checkbox"><span>Pour ce dossier, l’entretien d’une année porte sur l’exercice précédent.</span></label>
+      <label class="chk"><input id="rpc-enabled432" type="checkbox" checked><span>Pour ce dossier, l’entretien d’une année porte sur l’exercice précédent.</span></label>
       <label for="rpc-year432">Année portée sur les lignes du relevé RPCM</label>
       <select id="rpc-year432"><option value="">Sens à confirmer</option><option value="exercise">Exercice des résultats</option><option value="eap">Année de l’EAP</option></select>
       <p class="note" id="pay-state432" role="status"></p>
@@ -2233,7 +2230,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.9.3';
+const APP_VERSION='5.9.4';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2268,7 +2265,8 @@ const ROLE_GUIDANCE={
 const payKey432='moulinette-eap-v432-pay';
 function payOptions432(){
  const values=readLocal410(payKey432,{})[dossierSignature()]||{};
- return {nr:values.nr||'',month:values.month||'',points:values.points||'',rpc:values.rpc===true,rpcYear:values.rpcYear||''};
+ // v5.9.4 : case « l'entretien d'une année porte sur l'exercice précédent » COCHÉE PAR DÉFAUT (rpc !== false ; un false explicite reste respecté)
+ return {nr:values.nr||'',month:values.month||'',points:values.points||'',rpc:values.rpc!==false,rpcYear:values.rpcYear||''};
 }
 function cerneConfirmation432(rule=payOptions432()){
  if(!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(rule.month)||!Number.isInteger(+rule.nr)||+rule.nr<1||!Number.isInteger(+rule.points)||+rule.points<1)return '';
@@ -2361,12 +2359,10 @@ function persistMemKeys(){
       localStorage.setItem("eap_key_mem","1");
       localStorage.setItem("eap_key",$("key").value);
       localStorage.setItem("eap_keys_extra",$("keys-extra").value);
-      localStorage.setItem("eap_pdf_pw",$("pdf-pw").value);
     }else{
       localStorage.removeItem("eap_key_mem");
       localStorage.removeItem("eap_key");
       localStorage.removeItem("eap_keys_extra");
-      localStorage.removeItem("eap_pdf_pw");
       localStorage.removeItem("eap_gh_pat");
     }
   }catch(e){}
@@ -2378,8 +2374,6 @@ $("key").addEventListener("input", () => { try { sessionStorage.setItem("eap_key
 try { $("keys-extra").value = sessionStorage.getItem("eap_keys_extra") || (keyMemOn?localStorage.getItem("eap_keys_extra"):"") || ""; } catch (e) {}
 $("keys-extra").addEventListener("input", () => { try { sessionStorage.setItem("eap_keys_extra", $("keys-extra").value); } catch (e) {} persistMemKeys(); quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); });
 $("keys-extra").addEventListener("change", () => { quotaContext(); modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null); });
-try { $("pdf-pw").value = sessionStorage.getItem("eap_pdf_pw") || (keyMemOn?localStorage.getItem("eap_pdf_pw"):"") || ""; } catch (e) {}
-$("pdf-pw").addEventListener("input", () => { try { sessionStorage.setItem("eap_pdf_pw", $("pdf-pw").value); } catch (e) {} persistMemKeys(); });
 try { $("prov427").value = sessionStorage.getItem("eap_prov427") || "auto"; } catch (e) {}
 $("prov427").addEventListener("change", () => { try { sessionStorage.setItem("eap_prov427", $("prov427").value); } catch (e) {} quotaContext(); refresh(); if (window.updateKeyBanner) window.updateKeyBanner(); if (window.updateGuide) window.updateGuide(); });
 
@@ -2726,17 +2720,17 @@ async function readPdf(file,onCacheHit=()=>{},signal=null,onProgress=null) {
   if (!window.pdfjsLib) throw new Error("Lecteur PDF indisponible (hors ligne, ou bibliothèque encore en cours de chargement — réessayez dans un instant).");
   pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerSrc();
   let pdf;
-  let pwSaved=""; try{ pwSaved=$("pdf-pw").value||""; }catch(e){}
+  // v5.9.4 : champ « Mot de passe des PDF » supprimé des réglages (aucun PDF protégé attendu) — seul le mot de passe vide est essayé
   try {
     pdf = await pdfjsLib.getDocument({ data: bytes }).promise;
   } catch (e) {
     if (!e || e.name !== "PasswordException") throw e;
-    const attempts = pwSaved ? ["", pwSaved] : [""];
+    const attempts = [""]; // v5.9.4 : plus de mot de passe saisi (champ supprimé) : essai du mot de passe vide uniquement
     for (const pw of attempts) {
       try { pdf = await pdfjsLib.getDocument({ data: bytes, password: pw }).promise; break; }
       catch (e2) { if (!e2 || e2.name !== "PasswordException") throw e2; }
     }
-    if (!pdf) throw new Error("PDF protégé par mot de passe — renseigne-le dans Réglages (champ « Mot de passe des PDF protégés »).");
+    if (!pdf) throw new Error("PDF protégé par mot de passe — non pris en charge (aucun PDF protégé attendu sur ce portail).");
   }
   const pageTexts = new Array(pdf.numPages); // v5.3.0 : lecture PDF en lots de 4 pages (ordre conservé)
   async function readPage(i) {
@@ -6312,7 +6306,7 @@ function profileLoadAll(){try{return JSON.parse(localStorage.getItem('eap_profil
 function profileSaveAll(p){try{localStorage.setItem('eap_profiles',JSON.stringify(p));}catch(e){}}
 function profileRender(){const sel=$('profile-select');if(!sel)return;const p=profileLoadAll();sel.replaceChildren();const o=document.createElement('option');o.value='';o.textContent='— choisir un dossier —';sel.appendChild(o);for(const name of Object.keys(p).sort()){const x=document.createElement('option');x.value=name;x.textContent=name;sel.appendChild(x);}}
 $('profile-save').addEventListener('click',()=>{const name=window.prompt('Nom du dossier (ex. « EAP 2026 perso ») ?');if(!name||!name.trim())return;const p=profileLoadAll();p[name.trim()]={saved:Date.now(),yrs:$('yrs').value,facts:$('facts').value,'cerne-nr432':$('cerne-nr432').value,'cerne-month432':$('cerne-month432').value,'cerne-points432':$('cerne-points432').value,rpcEnabled:$('rpc-enabled432').checked,rpcYear:$('rpc-year432').value,docs:docs.map(d=>({name:d.name,type:d.type,year:d.year}))};profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name.trim()+' » enregistré ('+docs.length+' fichier(s) attendus).';});
-$('profile-load').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll()[name];if(!p)return;$('yrs').value=p.yrs||'';$('facts').value=p.facts||'';$('cerne-nr432').value=p['cerne-nr432']||'';$('cerne-month432').value=p['cerne-month432']||'';$('cerne-points432').value=p['cerne-points432']||'';$('rpc-enabled432').checked=!!p.rpcEnabled;$('rpc-year432').value=p.rpcYear||'';syncDossier();refresh();$('profile-status').textContent='Dossier « '+name+' » chargé. Fichiers attendus : '+(p.docs||[]).map(d=>d.name).join(', ');});
+$('profile-load').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll()[name];if(!p)return;$('yrs').value=p.yrs||'';$('facts').value=p.facts||'';$('cerne-nr432').value=p['cerne-nr432']||'';$('cerne-month432').value=p['cerne-month432']||'';$('cerne-points432').value=p['cerne-points432']||'';$('rpc-enabled432').checked=p.rpcEnabled!==false;$('rpc-year432').value=p.rpcYear||'';syncDossier();refresh();$('profile-status').textContent='Dossier « '+name+' » chargé. Fichiers attendus : '+(p.docs||[]).map(d=>d.name).join(', ');});
 $('profile-del').addEventListener('click',()=>{const name=$('profile-select').value;if(!name)return;const p=profileLoadAll();delete p[name];profileSaveAll(p);profileRender();$('profile-status').textContent='Dossier « '+name+' » supprimé.';});
 profileRender();
 // --- simulation d'entretien (mode jury) ---
