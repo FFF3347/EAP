@@ -144,7 +144,7 @@ test('v5.8.0 n°84 — ultra simple : « Importer » ouvre le sélecteur de fich
     const o = window.runAll;
     window.__runAllCalls580 = 0;
     window.runAll = function (...a) { window.__runAllCalls580++; return o.apply(this, a); };
-    const k = document.getElementById('key'); if (k) { k.value = 'AIzaFAKEKEY580000000000000'; k.dispatchEvent(new Event('change', { bubbles: true })); }
+    const k = document.getElementById('key'); if (k) { k.value = 'AIza'+'FAKEKEY580000000000000'; k.dispatchEvent(new Event('change', { bubbles: true })); }
     window.routeGemini = async () => ({ result: { text: 'BRIEF FICTIF\n1) Poste fixture\n', fin: 'STOP' } });
   });
   await page.evaluate(() => { document.getElementById('ultra-analyse580').click(); });

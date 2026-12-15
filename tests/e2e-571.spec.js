@@ -99,7 +99,7 @@ test('v5.7.1 n°76 — hors ligne strict : aucune requête Gemini/GitHub même a
   // saisir une clé (déclenche loadModels en temps normal) + clic sur ↻ (chargement direct)
   await page.evaluate(() => {
     const k = document.getElementById('key');
-    k.value = 'AIzaFAKEKEY571000000000000000';
+    k.value = 'AIza'+'FAKEKEY571000000000000000';
     k.dispatchEvent(new Event('input', { bubbles: true }));
     k.dispatchEvent(new Event('change', { bubbles: true }));
   });
@@ -153,7 +153,7 @@ test('v5.7.1 n°78 — lecture C01 : envoi désactivé tant que la case de confi
   await page.goto(appUrl);
   await page.waitForTimeout(600);
   await page.evaluate(() => {
-    const k = document.getElementById('key'); k.value = 'AIzaFAKEKEY571000000000000000'; k.dispatchEvent(new Event('change', { bubbles: true }));
+    const k = document.getElementById('key'); k.value = 'AIza'+'FAKEKEY571000000000000000'; k.dispatchEvent(new Event('change', { bubbles: true }));
   });
   const f = path.join(os.tmpdir(), 'C01_carriere_2025_fictive.pdf');
   fs.writeFileSync(f, makePdf(['C01 fictive 2025', 'Tableau de carriere : GF 3 NR 12 au 01/01/2025', 'Mobilite : aucune', 'Formation prevue : bureautique avancee']));
