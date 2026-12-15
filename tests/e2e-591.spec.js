@@ -1,0 +1,102 @@
+const { test, expect } = require('@playwright/test');
+const fs = require('fs');
+const path = require('path');
+const os = require('os');
+
+const root = path.join(__dirname, '..');
+const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
+const appUrl = '/' + appFile;
+
+const INIT = () => {
+  try {
+    localStorage.setItem('eap-assistant420', 'false');
+    localStorage.setItem('eap-welcome420', 'true');
+    localStorage.setItem('eap_adv439', '1');
+    localStorage.setItem('eap_adv520', '1');
+  } catch (e) {}
+};
+
+function makePdf(lines) {
+  const BS = String.fromCharCode(92);
+  const esc = s => String(s).split(BS).join(BS + BS).split('(').join(BS + '(').split(')').join(BS + ')');
+  let content = 'BT /F1 11 Tf 40 800 Td 15 TL\n';
+  lines.forEach(l => { content += '(' + esc(l) + ') Tj T*\n'; });
+  content += 'ET';
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>';
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[5] = '<< /Length ' + Buffer.byteLength(content, 'latin1') + ' >>\nstream\n' + content + '\nendstream';
+  let pdf = '%PDF-1.4\n';
+  const offs = [];
+  for (let i = 1; i <= 5; i++) { offs[i] = pdf.length; pdf += i + ' 0 obj\n' + objs[i] + '\nendobj\n'; }
+  const xref = pdf.length;
+  pdf += 'xref\n0 6\n0000000000 65535 f \n';
+  for (let i = 1; i <= 5; i++) pdf += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+  pdf += 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
+  return pdf;
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(INIT);
+  page.on('dialog', d => d.accept());
+  await page.goto(appUrl);
+  await page.waitForTimeout(700);
+});
+
+// n°102 : bandeau « clé API absente » — visible en mode Gemini sans clé, MASQUÉ en mode IA locale
+test('v5.9.1 n°102 — updateKeyBanner : mode Gemini sans clé => bandeau ambre ; mode local => masqué', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const out = {};
+    const p = document.getElementById('prov');
+    p.value = 'gemini'; if (typeof setProv === 'function') setProv();
+    if (typeof window.updateKeyBanner === 'function') window.updateKeyBanner();
+    out.geminiNoKey = { hidden: document.getElementById('key-banner').hidden, txt: document.getElementById('key-banner').textContent.trim().slice(0, 40) };
+    p.value = 'local'; if (typeof setProv === 'function') setProv();
+    if (typeof window.updateKeyBanner === 'function') window.updateKeyBanner();
+    out.localNoKey = { hidden: document.getElementById('key-banner').hidden, cls: document.getElementById('key-banner').className };
+    return out;
+  });
+  console.log('BANNER591', JSON.stringify(r));
+  expect(r.geminiNoKey.hidden).toBe(false);   // avertissement utile en mode Gemini
+  expect(r.geminiNoKey.txt).toContain('Clé API Gemini absente');
+  expect(r.localNoKey.hidden).toBe(true);     // v5.9.1 : plus d'inquiétude en mode local
+});
+
+// n°103 : C01 PDF en mode local — note calme « non envoyée en mode IA locale », aucune erreur rouge « clé API / interrompue »
+test('v5.9.1 n°103 — runAll en mode local avec une C01 PDF : pas d’appel cloud C01, message informatif (pas d’erreur)', async ({ page }) => {
+  test.setTimeout(240000);
+  const f = path.join(os.tmpdir(), 'fiche-c01-2025-fictive.pdf');
+  fs.writeFileSync(f, makePdf(['C01 fictive 2025', 'Tableau de carrière : GF 3 NR 12 au 01/01/2025', 'Formation prévue : bureautique avancée']));
+  await page.evaluate(() => {
+    const p = document.getElementById('prov'); p.value = 'local'; p.dispatchEvent(new Event('change', { bubbles: true }));
+    if (typeof setProv === 'function') setProv();
+    if (typeof window.updateKeyBanner === 'function') window.updateKeyBanner();
+    engine = { chat: { completions: { create: async () => ({ choices: [{ message: { content: 'Réponse fictive [D1:L1]' } }] }) } } };
+    window.loadedModel = 'modele-fictif';
+    if (window.refresh) window.refresh();
+  });
+  await page.setInputFiles('#dfile', [f]);
+  await page.waitForFunction(() => typeof docs !== 'undefined' && docs.length === 1, null, { timeout: 60000 });
+  const docs = await page.evaluate(() => docs.map(d => ({ name: d.name, isC01: /C01/i.test(d.name + ' ' + (d.type || '')) && !!d.pdfFile })));
+  console.log('DOCS591', JSON.stringify(docs));
+  expect(docs.some(d => d.isC01)).toBe(true);
+  await page.evaluate(() => window.runAll(false));
+  await page.waitForFunction(() => (typeof busy !== 'undefined' && busy === false && (typeof batchRunning === 'undefined' || batchRunning === false)), null, { timeout: 200000 });
+  const r2 = await page.evaluate(() => {
+    const errs = [...document.querySelectorAll('#thread .msg.err')].map(e => e.textContent);
+    return { thread: document.getElementById('thread').textContent, errs };
+  });
+  console.log('THREAD591', JSON.stringify(r2.thread.slice(0, 300)), 'ERRS591', JSON.stringify(r2.errs));
+  expect(r2.thread).toContain('non envoyée en mode IA locale');   // note calme v5.9.1
+  expect(r2.thread).not.toContain('Renseigne ta clé API Gemini');    // plus de message alarmant
+  expect(r2.errs.some(t => t.includes('Lecture C01'))).toBe(false);   // plus d'erreur rouge C01
+});
+
+// n°104 : version 5.9.1
+test('v5.9.1 n°104 — APP_VERSION 5.9.1', async ({ page }) => {
+  const ver = await page.evaluate(() => (typeof APP_VERSION !== 'undefined' ? APP_VERSION : window.APP_VERSION));
+  console.log('VER591', ver);
+  expect(ver).toBe('5.9.1');
+});
