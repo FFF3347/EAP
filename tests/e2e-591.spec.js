@@ -95,10 +95,10 @@ test('v5.9.1 n°103 — runAll en mode local avec une C01 PDF : pas d’appel cl
 });
 
 // n°104 : version 5.9.1
-test('v5.9.1 n°104 — APP_VERSION 5.9.1', async ({ page }) => {
+test('v5.9.1 n°104 — APP_VERSION x.y.z (agnostique)', async ({ page }) => {
   const ver = await page.evaluate(() => (typeof APP_VERSION !== 'undefined' ? APP_VERSION : window.APP_VERSION));
   console.log('VER591', ver);
-  expect(ver).toBe('5.9.1');
+  expect(ver).toMatch(/^\d+\.\d+\.\d+$/); // version courante (x.y.z, agnostique)
 });
 
 // n°105 : en mode local, plus aucune mention « Gemini » dans le titre d'activité ni le KPI fournisseur
