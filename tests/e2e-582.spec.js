@@ -59,7 +59,7 @@ test('v5.8.2 n°90 — gpuAgeWarning582 : avertit sur gcn-4 / RX 580 / haswell, 
 });
 
 // n°91 : version 5.8.2, FAQ dédiée, carte mémorisée pour le diagnostic, gpuinfo présent
-test('v5.8.2 n°91 — APP_VERSION 5.8.x, entrée FAQ « Invalid ShaderModule », __EAP_GPU_DESC renseigné, #gpuinfo existe', async ({ page }) => {
+test('v5.8.2 n°91 — APP_VERSION x.y.z (agnostique), entrée FAQ « Invalid ShaderModule », __EAP_GPU_DESC renseigné, #gpuinfo existe', async ({ page }) => {
   const r = await page.evaluate(() => ({
     ver: (typeof APP_VERSION !== 'undefined' ? APP_VERSION : (window.APP_VERSION || '')),
     faq: document.body.innerHTML.includes('Invalid ShaderModule'),
@@ -69,7 +69,7 @@ test('v5.8.2 n°91 — APP_VERSION 5.8.x, entrée FAQ « Invalid ShaderModule »
     lstat: !!document.getElementById('lstat'),
   }));
   console.log('V582', JSON.stringify(r));
-  expect(r.ver).toMatch(/^5\.8\.\d+$/); // version courante (5.8.x)
+  expect(r.ver).toMatch(/^\d+\.\d+\.\d+$/); // version courante (x.y.z, agnostique)
   expect(r.faq).toBe(true);
   expect(r.gpuDesc).toBe('string'); // renseigné par la sonde requestAdapter au chargement
   expect(r.gpuinfo).toBe(true);
