@@ -100,3 +100,46 @@ test('v5.9.1 n°104 — APP_VERSION 5.9.1', async ({ page }) => {
   console.log('VER591', ver);
   expect(ver).toBe('5.9.1');
 });
+
+// n°105 : en mode local, plus aucune mention « Gemini » dans le titre d'activité ni le KPI fournisseur
+test('v5.9.1 n°105 — mode local : titre d’activité « IA locale … travaille sur tes documents » et providerLabel427 = « IA locale (WebGPU) » ; mode Gemini inchangé', async ({ page }) => {
+  await page.evaluate(() => {
+    const p = document.getElementById('prov');
+    p.value = 'local'; p.dispatchEvent(new Event('change', { bubbles: true }));
+    if (typeof setProv === 'function') setProv();
+    loadedModel = 'Qwen 2.5 0,5B (fictif)';
+    document.getElementById('ptext').textContent = 'Test 591';
+    document.getElementById('prog').hidden = false; // déclenche le MutationObserver -> sync()
+  });
+  await page.waitForTimeout(400);
+  const local = await page.evaluate(() => ({
+    title: document.getElementById('activity-title591').textContent,
+    kpiLabel: providerLabel427(),
+    activityHidden: document.getElementById('gemini-activity').hidden,
+  }));
+  await page.evaluate(() => {
+    const p = document.getElementById('prov');
+    p.value = 'gemini'; p.dispatchEvent(new Event('change', { bubbles: true }));
+    if (typeof setProv === 'function') setProv();
+    document.getElementById('prog').hidden = true;
+  });
+  await page.waitForTimeout(250);
+  await page.evaluate(() => {
+    document.getElementById('ptext').textContent = 'Test 591 gemini';
+    document.getElementById('prog').hidden = false; // re-déclenche l'observer
+  });
+  await page.waitForTimeout(400);
+  const gemini = await page.evaluate(() => ({
+    title: document.getElementById('activity-title591').textContent,
+    kpiLabel: providerLabel427(),
+  }));
+  console.log('TITLES591', JSON.stringify({ local, gemini }));
+  expect(local.title).toContain('IA locale');
+  expect(local.title).toContain('Qwen 2.5 0,5B (fictif)');
+  expect(local.title).toContain('travaille sur tes documents');
+  expect(local.title).not.toContain('Gemini');
+  expect(local.kpiLabel).toBe('IA locale (WebGPU)');
+  expect(local.activityHidden).toBe(false);
+  expect(gemini.title).toBe('Gemini travaille sur tes documents');
+  expect(gemini.kpiLabel).toBe('Gemini');
+});
