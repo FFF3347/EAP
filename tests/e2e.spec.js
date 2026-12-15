@@ -776,6 +776,7 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
   await page.locator('#docs-close435').click();
   await expect(page.locator('#toasts432')).toContainText('ferm');
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(0); // avant : 2 documents A restaurés automatiquement
   await expect(page.locator('#docs-restore435')).toBeVisible();
   await page.locator('#docs-restore435').click(); // reprise EXPLICITE -> A revient
@@ -793,6 +794,7 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
   expect(lsA.includes('DOSSIER-A') || lsA.includes('e2e-dossierA')).toBe(false); // avant : brouillon + historique de A restaient
   // ---------- rechargement : rien ne revient ----------
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(0);
   // ---------- dossier B : aucune trace de A ----------
   await page.locator('.tabs [data-tab="dossier"]').click();
@@ -810,6 +812,7 @@ test('v5.4.1 : isolation des dossiers — « Fermer » vs « Effacer de cet appa
   expect(await page.locator('#fiche-preview531').isHidden()).toBe(true); // pas de fiche de A
   // ---------- rechargement avec B : toujours aucun A ----------
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(2);
   await expect(page.locator('#docs')).not.toContainText('e2e-dossierA');
   const all2 = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => localStorage.getItem(k)).join('')));
@@ -1114,6 +1117,7 @@ test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger
   await page.evaluate(() => { window.idbClearStore435 = window.__origStore; });
   // ---------- phase 3 : on recrée A (mêmes noms -> même signature) ----------
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await stub541();
   await page.evaluate(() => { window.__perfSim531 = 1; });
   await page.locator('.tabs [data-tab="dossier"]').click();
@@ -1133,6 +1137,7 @@ test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger
   await expect(page.locator('#toasts432')).toContainText('ferm');
   await expect(page.locator('#docs li')).toHaveCount(0);
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(0); // pas de restauration auto après « Fermer »
   await expect(page.locator('#docs-restore435')).toBeVisible();
   await page.locator('.tabs [data-tab="dossier"]').click();
@@ -1146,6 +1151,7 @@ test('v5.4.1 : A → Fermer → recharger → Effacer SANS rouvrir → recharger
   expect(r1).toBe(0);
   expect(leak).toBe(false); // AVANT correctif : brouillon + historique de A restaient (signature calculée sur docs vide)
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(0); // rien ne revient
   await expect(page.locator('#docs-restore435')).toBeHidden();
   const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
@@ -1206,6 +1212,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
     await page.locator('#docs-close435').click();
     await expect(page.locator('#toasts432')).toContainText('ferm');
     await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
     await expect(page.locator('#docs li')).toHaveCount(0); // pas de restauration auto après « Fermer »
     await expect(page.locator('#docs-restore435')).toBeVisible();
     await page.locator('.tabs [data-tab="dossier"]').click();
@@ -1234,6 +1241,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   expect(fl.sig).toBe(dosA); // AVANT correctif : l'identifiant était remis à 0 AVANT la suppression -> perdu
   // ---------- phase 3 : on recrée A, on referme, recharge ----------
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await stub541();
   await page.evaluate(() => { window.__perfSim531 = 1; });
   await buildA();
@@ -1253,6 +1261,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   expect(fl.sig).toBe(dosA); // identifiant conservé -> la relance ciblera le même dossier
   // ---------- phase 5 : stockage rétabli (page rechargée sans panne), nouvelle tentative SANS rouvrir -> succès ----------
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(0);
   fl = await flagInfo();
   expect(fl.sig).toBe(dosA); // toujours « fermé », pas rouvert : l'identifiant du dossier est conservé (bouton « Reprendre » caché car plus de copie IDB)
@@ -1269,6 +1278,7 @@ test('v5.4.1 : effacement localStorage — panne brouillons puis panne historiqu
   expect(lsAfter).not.toContain('e2e-lsA');
   // ---------- phase 6 : après rechargement, plus aucune donnée de A ----------
   await page.reload();
+  await page.locator('.tabs [data-tab="dossier"]').click(); // v5.9.3 : le boot ouvre l'Accueil, on revient sur Dossier
   await expect(page.locator('#docs li')).toHaveCount(0);
   await expect(page.locator('#docs-restore435')).toBeHidden();
   const all = await page.evaluate(() => document.body.innerText + '|' + JSON.stringify(Object.keys(localStorage).map(k => k + '=' + localStorage.getItem(k)).join('|')));
