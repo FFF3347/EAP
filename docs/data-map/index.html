@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cartographie interactive du patrimoine de données d'Assist'RH (v5.9.4) — familles, sources, flux, niveaux d'exploitation, données stratégiques et manquantes. 100 % local, sans compte, aucun envoi.">
+<title>Assist'RH — Cartographie des données (data-map)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>🗺️ Cartographie des données <span class="ver" id="verline">Assist'RH</span></h1>
+  <span class="meta" id="metaline"></span>
+  <div class="ctl">
+    <input type="search" id="q" placeholder="Rechercher… (mot-clé, id, fonction…)" aria-label="Rechercher dans la cartographie">
+    <select id="f-exp" aria-label="Filtrer par niveau d'exploitation">
+      <option value="all">Exploitation : tout</option>
+      <option value="exploited">🟢 Exploitée</option>
+      <option value="underexploited">🟠 Sous-exploitée</option>
+      <option value="unused">🔴 Non exploitée</option>
+      <option value="missing">🟣 Manquante</option>
+      <option value="toQualify">⚪ À qualifier</option>
+    </select>
+    <select id="f-src" aria-label="Filtrer par source"></select>
+    <select id="f-fam" aria-label="Isoler une famille"></select>
+    <label class="chk"><input type="checkbox" id="f-strat"> ★ stratégiques seulement</label>
+    <button id="btn-fold" title="Tout replier / déplier">⇅ Replier</button>
+    <button id="btn-dash" class="primary" aria-pressed="false">📊 Tableau de bord</button>
+    <button id="btn-svg" title="Exporter la carte en SVG">⬇ SVG</button>
+    <button id="btn-png" title="Exporter la carte en PNG">⬇ PNG</button>
+    <button id="btn-fs" title="Plein écran">⛶</button>
+  </div>
+  <div class="spacer"></div>
+  <span class="meta kbd-hint">molette = zoom · glisser = déplacer · clic famille = replier · clic donnée = détail · <kbd>+</kbd>/<kbd>-</kbd> zoom · <kbd>Échap</kbd> ferme</span>
+</header>
+<div id="err" role="alert"></div>
+<main>
+  <div id="mapwrap">
+    <svg id="map" role="img" aria-label="Carte mentale du patrimoine de données d'Assist'RH" tabindex="0">
+      <g id="viewport">
+        <g id="edges"></g>
+        <g id="nodes"></g>
+      </g>
+    </svg>
+    <div id="legend" aria-label="Légende">
+      <h2>Légende</h2>
+      <div id="legend-levels"></div>
+      <div class="row"><span style="color:#b45309">★</span><span>donnée <b>stratégique</b> (indispensable ou forte valeur métier)</span></div>
+      <div class="row"><span class="sw-line"></span><span>arborescence (famille → donnée)</span></div>
+      <div class="row"><span class="sw-dash"></span><span>dépendance / relation entre données</span></div>
+      <div class="row"><span style="color:#0e7490">bordure bleue</span><span>recherche trouvée / sélection</span></div>
+    </div>
+    <div id="zoomctl">
+      <button id="zin" aria-label="Zoom avant">+</button>
+      <span id="zoomval">100 %</span>
+      <button id="zout" aria-label="Zoom arrière">−</button>
+      <button id="zreset" aria-label="Réinitialiser la vue">⤾</button>
+    </div>
+  </div>
+  <aside id="detail" aria-label="Détail de la donnée sélectionnée"></aside>
+  <div id="dash" role="dialog" aria-label="Tableau de bord synthétique"></div>
+</main>
+<footer>
+  <span>🔒 100 % local : cette page ne fait aucun appel réseau (hors chargement de <code>data-map.json</code> en relatif).</span>
+  <span>Source de vérité : <code>data-map.json</code> · dictionnaire : <code>data-dictionary.md/.csv</code> · flux : <code>data-flows.md</code> · audit : <code>data-audit.md</code> · roadmap : <code>data-roadmap.md</code></span>
+  <span id="footmeta"></span>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>
