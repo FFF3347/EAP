@@ -2,7 +2,7 @@
 
 Outil de pilotage du patrimoine de données du projet, **100 % local et autonome** (aucun compte, aucun envoi, aucune dépendance externe).
 
-- **Version analysée** : v5.9.5 — commit `35e1a7c` (main avant PR) — analyse du 2026-12-16.
+- **Version analysée** : v5.9.6 — commit `1f701d6` (branche PR #87+#88) — analyse du 2026-12-16.
 - **En ligne (après merge sur `main`)** : https://FFF3347.github.io/EAP/docs/data-map/
 - **En local** : depuis la racine du dépôt, `python -m http.server 8000 --bind 127.0.0.1` puis ouvrir `http://localhost:8000/docs/data-map/` (en `file://`, le navigateur bloque le chargement relatif de `data-map.json` : un bandeau l'explique).
 
@@ -13,7 +13,7 @@ Outil de pilotage du patrimoine de données du projet, **100 % local et autonome
 | Fichier | Rôle |
 |---|---|
 | `index.html` + `styles.css` + `app.js` | Interface interactive de la carte (séparation données / logique / présentation) |
-| `data-map.json` | **Source de vérité** : méta, 8 familles, 64 items, 6 flux, 12 risques |
+| `data-map.json` | **Source de vérité** : méta, 8 familles, 65 items, 6 flux, 12 risques |
 | `data-dictionary.md` / `.csv` | Dictionnaire des données (généré depuis le JSON — ne pas éditer à la main) |
 | `data-flows.md` | Flux Source → … → Restitution en diagrammes Mermaid + sources de vérité + désynchronisations |
 | `data-audit.md` | Audit qualité & gouvernance (anomalies avérées vs risques, preuves) |

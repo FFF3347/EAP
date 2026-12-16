@@ -5,6 +5,7 @@ const path = require('path');
 const root = path.join(__dirname, '..');
 const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
 const appUrl = '/' + appFile;
+const appVer = (fs.readFileSync(path.join(root, appFile), 'utf8').match(/APP_VERSION='([\d.]+)'/) || [])[1];
 
 const INIT = () => {
   try {
@@ -40,8 +41,8 @@ test('v5.9.5 n°112 — fournisseur NVIDIA : option, avertissements, libellés, 
     const opts = [...document.getElementById('prov').options].map(o => o.value);
     return { opts, ver: typeof APP_VERSION !== 'undefined' ? APP_VERSION : window.APP_VERSION };
   });
-  expect(r.opts).toEqual(['local', 'gemini', 'nvidia']);
-  expect(r.ver).toBe('5.9.5');
+  expect(r.opts).toEqual(['local', 'gemini', 'nvidia', 'custom']); // v5.9.6 : option endpoint perso ajoutée
+  expect(r.ver).toBe(appVer);
   await setProviderNvidia(page);
   const r2 = await page.evaluate(() => ({
     warn: !document.getElementById('nvidia-warn595').hidden,
@@ -117,7 +118,7 @@ test('v5.9.5 n°113 — loadModels NVIDIA : GET /v1/models simulé, modèle par 
   console.log('NVIDIA595-MODELS', JSON.stringify(r));
   expect(r.models).toContain('nvidia/nemotron-3.5-lightning-30b-a3b');
   expect(r.sel).toBe('nvidia/nemotron-3.5-lightning-30b-a3b'); // tri : défaut en premier
-  expect(r.stat).toMatch(/NVIDIA/);
+  expect(r.stat).toMatch(/en direct/);
   expect(seen.nvidia.length).toBe(1);
   expect(seen.nvidia[0].url).toBe('https://integrate.api.nvidia.com/v1/models');
   expect(seen.nvidia[0].auth).toBe('Bearer nvapi-TESTKEY0123456789ABCDEFGHIJ');
