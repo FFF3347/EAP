@@ -1,6 +1,6 @@
 # Confidentialité & RGPD — Assist’RH
 
-Dernière mise à jour : v5.9.5 (fournisseur NVIDIA NIM build.nvidia.com + avertissement journalisation de la version d’essai ; v5.7.1 : mode hors ligne strict, confidentialité Gemini corrigée, ressources locales).
+Dernière mise à jour : v5.9.6 (endpoint OpenAI-compatible personnalisé : Groq, OpenRouter, Cloudflare, OVHcloud, Scaleway, Cerebras… ; v5.9.5 : fournisseur NVIDIA NIM + avertissement journalisation essai ; v5.7.1 : mode hors ligne strict, confidentialité Gemini corrigée, ressources locales).
 
 ## 1. Principe général
 
@@ -35,6 +35,8 @@ et réglages **sans les clés API**.
 
 **Transmissions de contenu documentaire vers NVIDIA (build.nvidia.com — fournisseur « NVIDIA NIM » depuis v5.9.5).** Même principe que Gemini : uniquement quand **tu** lances une action IA en mode NVIDIA, avec **ta** clé `nvapi-…`, vers `https://integrate.api.nvidia.com/v1` (`/chat/completions` + `/models`). **Version d’essai : les entrées ET les sorties sont journalisées par NVIDIA** pour améliorer ses produits (Trial Terms §3.3 : « Do not upload any confidential information or personal data ») → **ne jamais y envoyer de vraies données RH** : réservé aux tests avec documents fictifs. Les poids sont ouverts sous licence **OpenMDW-1.1** (usage commercial autorisé) : un self-host NIM/vLLM sur ton propre serveur GPU NVIDIA (≥ 24 Go) reste possible hors appli. En production SaaS NVIDIA, licence AI Enterprise payante.
 
+**Transmissions vers tout endpoint OpenAI-compatible personnalisé (depuis v5.9.6).** Le fournisseur « Endpoint perso » envoie la liste des modèles (`GET {base}/models`) et les contenus documentaires (`POST {base}/chat/completions`, Bearer) vers la **base URL que tu as saisie** (pré-réglages : Groq, OpenRouter, Cloudflare Workers AI, OVHcloud AI Endpoints, Scaleway Generative APIs, Cerebras, NVIDIA NIM). La confidentialité dépend donc entièrement du fournisseur choisi : 🇫🇷 **OVHcloud AI Endpoints** et **Scaleway** (UE) annoncent zéro rétention et aucun entraînement ; les fournisseurs US (Groq : logs d’abus ≤ 30 j aux US ; OpenRouter : politiques variables selon le modèle amont, certains « stealth » journalisent ; Cloudflare : pas d’entraînement annoncé ; Cerebras : pas de rétention ni entraînement annoncé) traitent les données côté US. **Règle** : jamais de vraies données RH vers un endpoint sans validation SI/RSSI/DPO ; l’avertissement `#custom-warn596` s’affiche en permanence dans ce mode.
+
 **Appels techniques** (distincts des contenus) : liste des modèles Gemini (`GET /v1beta/models`, au démarrage si une clé est mémorisée et mode Gemini, ou au clic sur ↻), vérification de version en ligne (`api.github.com`, uniquement si un PAT GitHub optionnel est enregistré), téléchargement de ressources (voir §4). Aucun contenu de document n’y est transmis.
 
 **Clé API.** Par défaut, la clé ne vit que dans l’onglet (sessionStorage) et n’est jamais écrite dans un fichier. La case **« Mémoriser »** (opt-in) la conserve dans le localStorage **de cet appareil uniquement** ; elle est **jamais exportée** (le coffre chiffré AES-GCM exclut les clés) et supprimable via « Effacer de cet appareil » / les données de site du navigateur.
@@ -53,7 +55,7 @@ et réglages **sans les clés API**.
 
 Deux flux **distincts** :
 
-- **Contenu de tes documents** : voir §3 — uniquement vers l’API du fournisseur en ligne choisi (Gemini ou NVIDIA NIM), sur action explicite, jamais en mode hors ligne strict.
+- **Contenu de tes documents** : voir §3 — uniquement vers l’API du fournisseur en ligne choisi (Gemini, NVIDIA NIM ou endpoint OpenAI-compatible perso), sur action explicite, jamais en mode hors ligne strict.
 - **Téléchargements de ressources** (bibliothèques, cœur wasm, poids de modèles, langue OCR) : aucun contenu de document n’y est transmis (seule l’IP de la requête est visible du serveur) :
   - **au démarrage** : plus **aucune police distante** depuis v5.7.1 (pile de polices système) ; si `lib/` est absent, repli CDN pour `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) ;
   - **à la demande** : `tesseract.js` + worker + cœurs wasm + langue `fra` depuis `cdn.jsdelivr.net` — **vendangés dans `lib/ocr/`** par `tools/fetch-libs.sh` depuis v5.7.1 (OCR 100 % local une fois `lib/` servi en local) ;

@@ -2,9 +2,9 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "5.9.5",
-  "commit": "35e1a7c735a5f2c1942d5d47a84dab739e6edaa5",
-  "analyzedAt": "2026-12-16T17:38:12Z",
+  "version": "5.9.6",
+  "commit": "1f701d61152ed8dcacd2e0ba361eb579947cee35",
+  "analyzedAt": "2026-12-16T19:04:06Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py)",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v5_9_5.html",
-   "appVersion": "5.9.5",
-   "commit": "35e1a7c735a5f2c1942d5d47a84dab739e6edaa5",
+   "appFile": "AssistRH-v5_9_6.html",
+   "appVersion": "5.9.6",
+   "commit": "1f701d61152ed8dcacd2e0ba361eb579947cee35",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -59,6 +59,8 @@
     "eap_adv520",
     "eap_alias_auto",
     "eap_anon571",
+    "eap_custom_base596",
+    "eap_custom_model596",
     "eap_expected438",
     "eap_facts_auto",
     "eap_gemini_state439",
@@ -133,12 +135,18 @@
     "FFF3347.github.io",
     "ai.google.dev",
     "aistudio.google.com",
+    "api.cerebras.ai",
+    "api.cloudflare.com",
     "api.github.com",
+    "api.groq.com",
+    "api.scaleway.ai",
     "build.nvidia.com",
     "cdn.jsdelivr.net",
     "cdnjs.cloudflare.com",
     "generativelanguage.googleapis.com",
-    "integrate.api.nvidia.com"
+    "integrate.api.nvidia.com",
+    "oai.endpoints.kepler.ai.cloud.ovh.net",
+    "openrouter.ai"
    ],
    "endpoints": [
     "api.github.com",
@@ -156,7 +164,7 @@
     "AssistRH_rapport.doc",
     "moulinette-coffre-"
    ],
-   "generatedAt": "2026-12-16T17:38:12Z",
+   "generatedAt": "2026-12-16T19:04:06Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -170,6 +178,12 @@
     "date": "2026-12-16T17:38:12Z",
     "commit": "35e1a7c735a5f2c1942d5d47a84dab739e6edaa5",
     "version": "5.9.5",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-16T19:04:06Z",
+    "commit": "1f701d61152ed8dcacd2e0ba361eb579947cee35",
+    "version": "5.9.6",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]
@@ -269,9 +283,9 @@
     "voir data-roadmap.md"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2779",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L511"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2779",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3090",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L511"
    ],
    "auto": true
   },
@@ -313,9 +327,9 @@
     "conserver la migration v1→v2 non destructive"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2705",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3104",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3114"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2705",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3104",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3114"
    ],
    "auto": true
   },
@@ -356,7 +370,7 @@
     "documenter le vidage du cache OCR (déjà en FAQ)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3090"
    ],
    "auto": true
   },
@@ -394,7 +408,7 @@
     "préférer le coffre chiffré pour l'archivage long"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7442"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L7442"
    ],
    "auto": true
   },
@@ -509,7 +523,7 @@
     "croiser avec sourceFacts (D30) pour pré-remplir"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4157"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4157"
    ],
    "auto": false
   },
@@ -547,8 +561,8 @@
     "versionner les scénarios (M03)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4638",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4705"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4638",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4705"
    ],
    "auto": false
   },
@@ -588,8 +602,8 @@
     "ne jamais inclure les clés API dans un export (coffre : déjà exclu, D27)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L1065",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7639"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L1065",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L7639"
    ],
    "auto": true
   },
@@ -628,7 +642,7 @@
     "garder le défaut session ; ne jamais « mémoriser » par défaut"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2355"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2355"
    ],
    "auto": true
   },
@@ -666,7 +680,7 @@
     "recommander la session par défaut (déjà le cas) ; avertir (déjà en UI)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2355"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2355"
    ],
    "auto": false
   },
@@ -709,8 +723,8 @@
     "schéma formel versionné (M04)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7639"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3090",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L7639"
    ],
    "auto": true
   },
@@ -747,7 +761,7 @@
     "[documenté FAQ]"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3090"
    ],
    "auto": true
   },
@@ -789,8 +803,8 @@
     "QW3 — purge sélective + taille affichée par modèle"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2500",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L8153"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2500",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L8153"
    ],
    "auto": true
   },
@@ -827,7 +841,7 @@
     "export/import de préférences sans secrets (coffre partiel)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L8180"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L8180"
    ],
    "auto": true
   },
@@ -868,8 +882,8 @@
     "garder le mono-fichier ; un prompts.json optionnel chargé à côté est envisageable"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2337",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2276"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2337",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2276"
    ],
    "auto": true
   },
@@ -913,8 +927,8 @@
     "garder le cache L2/L3 (0 réindexation) ; documenter les conditions EEE (déjà fait)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3489",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3115"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3489",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3115"
    ],
    "auto": true
   },
@@ -951,7 +965,7 @@
     "[déjà dans le tableau de bord quota]"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3489"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3489"
    ],
    "auto": false
   },
@@ -989,7 +1003,7 @@
     "[déjà]"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4333"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4333"
    ],
    "auto": true
   },
@@ -1032,8 +1046,8 @@
     "pré-test WebGPU systématique (déjà v5.9.0) ; FAQ carte ancienne (déjà v5.8.2)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2462",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2500"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2462",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2500"
    ],
    "auto": true
   },
@@ -1072,7 +1086,7 @@
     "[documenté]"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2705"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2705"
    ],
    "auto": false
   },
@@ -1119,8 +1133,8 @@
     "historique déjà plat ; ajouter un diff de versions (M03)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4192",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L1006"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4192",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L1006"
    ],
    "auto": true
   },
@@ -1160,8 +1174,8 @@
     "QW : recherche plein texte dans l'historique"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4578",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4581"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4578",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4581"
    ],
    "auto": true
   },
@@ -1237,7 +1251,7 @@
     "proposer le coffre chiffré à la place d'un .doc non chiffré (recommandation UI)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4586"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4586"
    ],
    "auto": true
   },
@@ -1278,8 +1292,8 @@
     "garder l'exclusion des clés (sécurité)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6696",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6719"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L6696",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L6719"
    ],
    "auto": false
   },
@@ -1358,8 +1372,8 @@
     "QW5 — recherche sémantique locale opt-in ; résumé global dossier"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3132",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3126"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3132",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3126"
    ],
    "auto": true
   },
@@ -1399,8 +1413,8 @@
     "agrégation des alertes dans le temps (tendance)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2961",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L5443"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2961",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L5443"
    ],
    "auto": false
   },
@@ -1441,7 +1455,7 @@
     "vue « écarts annonce ↔ profil » persistante (D05 annonces)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4638"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4638"
    ],
    "auto": false
   },
@@ -1478,7 +1492,7 @@
     "préférer l'âge saisi à la date de naissance quand possible (UI)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2024"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2024"
    ],
    "auto": false
   },
@@ -1593,8 +1607,8 @@
     "QW4 — extraction auto des champs CERNE/RPC depuis les documents (remplissage assisté)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4613",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2266"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L4613",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2266"
    ],
    "auto": true
   },
@@ -1634,7 +1648,7 @@
     "documenter le risque d'envoi du PDF intégral (déjà : warn rouge + ack)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L1822"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L1822"
    ],
    "auto": false
   },
@@ -1707,7 +1721,7 @@
     "croiser avec le coffre (D27) pour un dossier complet portable"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6306"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L6306"
    ],
    "auto": false
   },
@@ -1743,7 +1757,7 @@
     "étendre le mode discret à IndexedDB si ce n'est pas le cas (audit)"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7670"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L7670"
    ],
    "auto": false
   },
@@ -1783,8 +1797,8 @@
     "mini-graphe de conso sur 7 jours dans le panneau quota"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3417",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6400"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L3417",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L6400"
    ],
    "auto": true
   },
@@ -1861,8 +1875,8 @@
     "export du diagnostic (texte) depuis le panneau hors ligne"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L13",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L8143"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L13",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L8143"
    ],
    "auto": true
   },
@@ -1936,7 +1950,7 @@
     "proposer le lien raw de la nouvelle version dans le bandeau"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2424"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2424"
    ],
    "auto": true
   },
@@ -1944,7 +1958,7 @@
    "id": "D45",
    "family": "F7",
    "label": "Code source de l'app (mono-fichier HTML ~683 Ko, ~29 blocs <script>)",
-   "tech": "AssistRH-v5_9_5.html à la racine du dépôt ; APP_VERSION L2233",
+   "tech": "AssistRH-v5_9_6.html à la racine du dépôt ; APP_VERSION L2233",
    "desc": "Tout le patrimoine applicatif en un fichier autonome (HTML+CSS+JS inline) : UI, moteur, prompts, caches, confidentialité.",
    "source": "depot-git",
    "location": "dépôt — racine ; check-html.js valide chaque bloc (node --check) + ids + harnais routeur",
@@ -1976,7 +1990,7 @@
     "garder le mono-fichier (choix assumé) ; documenter l'encodage mixte"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html"
    ],
    "auto": true
   },
@@ -2485,7 +2499,7 @@
     "QW4"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2228"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_6.html#L2228"
    ],
    "auto": false
   },
@@ -2739,6 +2753,52 @@
    "links": [
     "https://build.nvidia.com/",
     "https://huggingface.co/nvidia"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D58",
+   "family": "F8",
+   "label": "Endpoint OpenAI-compatible personnalisé (v5.9.6 : Groq, OpenRouter, Cloudflare, OVHcloud, Scaleway, Cerebras…)",
+   "tech": "base URL libre (pré-réglages CPRESET596) + /v1/models et /v1/chat/completions (Bearer)",
+   "desc": "Fournisseur « custom » : l'utilisateur saisit base URL + modèle par défaut + clé (pré-réglages avec quotas indicatifs). Couvre d'un coup tous les fournisseurs OAI. Confidentialité = celle du fournisseur choisi (avertissement #custom-warn596, US vs UE). Hors ligne strict bloque tout. Persistance localStorage : eap_custom_base596 / eap_custom_model596 (jamais de clé).",
+   "source": "api-externe",
+   "location": "app — provBase595 / customBase596 / customModel596 / CPRESET596 / nvidiaLoadModels595 généralisée (v5.9.6) ; PRIVACY.md §3",
+   "type": "JSON REST",
+   "format": "HTTPS",
+   "values": "quotas propres à chaque fournisseur (déc. 2026) : Groq ~10 req/min & 100 req/j ; OpenRouter :free 20 req/min & 50 req/j (1 000/j après 10 $) ; Cloudflare 10 000 Neurons/j ; OVH 2 req/min anonyme (400 avec clé) ; Scaleway 1 M tok one-shot ; Cerebras essai 5 $/30 j ; NVIDIA NIM ~40 req/min (essai journalisé)",
+   "refresh": "à chaque action IA",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D18"
+   ],
+   "relations": [
+    "D18",
+    "D57"
+   ],
+   "transforms": [
+    "conversion body Gemini → messages OpenAI (geminiBodyToMessages595)",
+    "normalisation base URL (slash final)",
+    "—"
+   ],
+   "quality": "dépend entièrement du fournisseur choisi ; avertissement UI permanent + hors ligne strict",
+   "potential": [
+    "routeur multi-fournisseurs (rotation multi-clés déjà en place)",
+    "sélection auto du fournisseur selon zone/confidentialité souhaitée"
+   ],
+   "recommendations": [
+    "pré-réglages avec avertissement US/UE",
+    "jamais de vraies données RH sans validation SI",
+    "vérifier les quotas dans la console du fournisseur (ils changent souvent)"
+   ],
+   "links": [
+    "https://console.groq.com/docs/rate-limits",
+    "https://openrouter.ai/docs",
+    "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
+    "https://www.scaleway.com/en/generative-apis/"
    ],
    "auto": false
   }

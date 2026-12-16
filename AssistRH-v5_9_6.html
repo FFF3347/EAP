@@ -543,8 +543,8 @@ body:not(.adv-on520) .adv520{display:none!important}
        <details id="indexoptions" style="margin-top:8px">
          <summary>⚙ Options avancées (facultatif)</summary>
          <label for="indexprovider">Moteur d’indexation</label>
-         <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
-                  <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
+         <select id="indexprovider"><option value="gemini" selected>Fournisseur en ligne choisi (Gemini / NVIDIA NIM / endpoint perso)</option></select>
+                  <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes IA en ligne (secondes)</label>
          <input id="indexpace" type="number" min="0" max="180" value="5">
          <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
          <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
@@ -552,8 +552,8 @@ body:not(.adv-on520) .adv520{display:none!important}
      </div>
     <label for="yrs">Années à inclure dans l’analyse</label>
     <input id="yrs" placeholder="Toutes les années">
-    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
-    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés à Gemini (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH.</p>
+    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (tout fournisseur en ligne)</span></label>
+    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés au fournisseur en ligne (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH.</p>
     <label class="chk"><input type="checkbox" id="strict571"><span>Mode <b>hors ligne strict</b> : aucune communication externe (Gemini, CDN, GitHub — même la liste des modèles est désactivée ; aucun basculement automatique vers le cloud). Ne l’active que si les ressources locales sont prêtes — voir « État hors ligne » ci-dessous.</span></label>
   </section>
 
@@ -632,6 +632,7 @@ body:not(.adv-on520) .adv520{display:none!important}
       <option value="local">IA dans le navigateur (WebGPU, sans installation)</option>
       <option value="gemini">Google Gemini (en ligne, meilleure qualité)</option>
       <option value="nvidia">NVIDIA NIM — build.nvidia.com (en ligne, clé nvapi…)</option>
+      <option value="custom">Endpoint OpenAI-compatible perso (Groq, OpenRouter, OVHcloud, Scaleway, Cloudflare, Cerebras…)</option>
     </select>
     <p class="warn" id="nvidia-warn595" hidden>⚠️ <b>NVIDIA build.nvidia.com — version d’essai :</b> les entrées <b>et</b> les sorties sont <b>journalisées par NVIDIA</b> pour améliorer ses produits (Trial Terms §3.3). N’y colle <b>jamais de vraies données RH</b> : réservé aux tests avec documents fictifs. Clé <code>nvapi-…</code> : compte NVIDIA Developer Program gratuit sur <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>. Poids ouverts sous licence OpenMDW-1.1 (usage commercial autorisé ; self-host NIM/vLLM possible sur GPU NVIDIA ≥ 24 Go). Détails : PRIVACY.md.</p>
 
@@ -672,6 +673,24 @@ body:not(.adv-on520) .adv520{display:none!important}
     <label for="keys-extra">Clés API supplémentaires — rotation (une par ligne ; session uniquement, comme la clé principale) <span class="hint" title="Plusieurs clés = rotation par requête ; une clé invalide (401/403) est ignorée 10 min. Persistées uniquement si « Mémoriser » est coché.">ⓘ</span></label>
     <textarea id="keys-extra" rows="2" placeholder="AIza…&#10;AIza…"></textarea>
     <label class="chk"><input type="checkbox" id="key-remember"><span>Mémoriser la clé dans ce navigateur (stockage local de cet appareil uniquement)</span></label>
+    <div id="custom-box596" hidden>
+      <label for="cpreset">Pré-réglage fournisseur (remplit base URL + modèle)</label>
+      <select id="cpreset">
+        <option value="" selected>— choisir un pré-réglage —</option>
+        <option value="groq">Groq (US) — api.groq.com/openai/v1 · openai/gpt-oss-120b · ~10 req/min, 100 req/j</option>
+        <option value="openrouter">OpenRouter (US, modèles :free) — openrouter.ai/api/v1 · nvidia/nemotron-3-ultra:free · 20 req/min, 50 req/j</option>
+        <option value="cloudflare">Cloudflare Workers AI — api.cloudflare.com/client/v4/accounts/&lt;COMPTE&gt;/ai/v1 · 10 000 Neurons/j</option>
+        <option value="ovh">OVHcloud AI Endpoints (🇫🇷 UE, zéro rétention) — oai.endpoints.kepler.ai.cloud.ovh.net/v1 · 2 req/min anonyme</option>
+        <option value="scaleway">Scaleway Generative APIs (🇫🇷 Paris) — api.scaleway.ai/v1 · 1 M tokens offerts</option>
+        <option value="cerebras">Cerebras (US, très rapide) — api.cerebras.ai/v1 · essai 5 $, 30 j</option>
+        <option value="nvidia">NVIDIA NIM — build.nvidia.com (déjà dispo aussi en fournisseur dédié)</option>
+      </select>
+      <label for="cbase">Base URL (OpenAI-compatible, sans <code>/chat/completions</code>)</label>
+      <input id="cbase" type="url" placeholder="https://api.groq.com/openai/v1" style="width:100%">
+      <label for="cmodel">Modèle par défaut</label>
+      <input id="cmodel" type="text" placeholder="openai/gpt-oss-120b" style="width:100%">
+      <p class="warn" id="custom-warn596">⚠️ <b>Confidentialité = celle du fournisseur choisi</b> : US (Groq, OpenRouter, Cloudflare, Cerebras) = données traitées chez eux (ex. Groq : logs d’abus ≤ 30 j aux US) ; 🇫🇷 UE (OVHcloud, Scaleway) = zéro rétention / pas d’entraînement annoncés. Vérifie les conditions du fournisseur avant tout envoi — <b>jamais de vraies données RH sans validation SI</b>. La liste des modèles et les appels partent vers cette base URL avec ta clé. Hors ligne strict bloque tout.</p>
+    </div>
     <details id="gemoptions"><summary>⚙ Options avancées (facultatif)</summary><label for="gmodel">Modèle</label>
     <div class="row"><select id="gmodel"></select><button id="grefresh" type="button" style="flex:none;width:44px" title="Actualiser la liste des modèles" aria-label="Actualiser la liste des modèles">↻</button></div>
     <input id="gmanual" placeholder="Nom du modèle, ex. gemini-3.8-flash" style="margin-top:6px" hidden>
@@ -717,12 +736,13 @@ body:not(.adv-on520) .adv520{display:none!important}
         <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour fermer sans supprimer : <b>✕ Fermer le dossier</b> ; pour repartir à zéro sur cet appareil : <b>🗑 Effacer de cet appareil</b> (onglet Dossier, confirmation puis « Dossier vidé »). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
         <details class="faq-item"><summary>L’IA locale échoue avec « Invalid ShaderModule »</summary><p>Ta carte graphique refuse de compiler les shaders WebGPU de l’IA locale (souvent AMD GCN/Polaris ancien, ou pilote obsolète). Mets le pilote à jour, essaie Chrome ou Edge récents, vérifie <code>chrome://gpu</code> (WebGPU accéléré matériellement) ; si l’erreur persiste, ce GPU est trop ancien pour le modèle local : utilise <b>Gemini en ligne</b> (clé API dans Réglages) ou un PC plus récent.</p></details>
     <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
-        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
+        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API (Gemini, nvapi-… ou fournisseur perso) dans Réglages → fournisseur d’IA (depuis le 30/07/2026, GitHub Models étant retiré : analyses en ligne via Gemini, NVIDIA NIM ou endpoint perso — v5.9.5/v5.9.6). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
         <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
         <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
         <details class="faq-item"><summary>Erreurs 503 / 429, surtout le soir (≈ 19–20 h)</summary><p>Côté Gemini, c’est la surcharge des serveurs Google, pas ton quota. Ajoute une deuxième clé API Gemini (rotation automatique en <b>Auto</b>), programme le lot à heure fixe, puis « Reprendre les analyses interrompues » — les lots faits sont réutilisés.</p></details>
         <details class="faq-item"><summary>Quota Gemini atteint (429)</summary><p>Ajoute une clé API Gemini supplémentaire (« Clés supplémentaires ») : le routeur répartit les appels entre tes clés. En Auto, il relaie aussi d’un modèle à l’autre (Flash-Lite pour l’indexation, Flash pour les analyses).</p></details>
         <details class="faq-item"><summary>Fournisseur NVIDIA NIM (build.nvidia.com) : à quoi sert la clé nvapi-… ?</summary><p>Compte <b>NVIDIA Developer Program</b> gratuit sur <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a> → clé <code>nvapi-…</code> ; endpoint OpenAI-compatible <code>https://integrate.api.nvidia.com/v1</code>, modèle par défaut <code>nvidia/nemotron-3.5-lightning-30b-a3b</code> (~40 req/min en essai, sans carte bancaire). <b>Version d’essai journalisée par NVIDIA (entrées + sorties)</b> : jamais de vraies données RH — documents fictifs uniquement (avertissement permanent dans Réglages, PRIVACY.md §3). Poids ouverts sous licence OpenMDW-1.1 : self-host NIM/vLLM possible sur GPU NVIDIA ≥ 24 Go (pas dans le navigateur).</p></details>
+        <details class="faq-item"><summary>Endpoint OpenAI-compatible perso (Groq, OpenRouter, OVHcloud, Scaleway, Cloudflare, Cerebras…) — comment ?</summary><p>Fournisseur « Endpoint perso » : choisis un pré-réglage (base URL + modèle remplis automatiquement) ou saisis ta propre base URL, ton modèle par défaut et ta clé API. La liste des modèles (<code>GET /v1/models</code>) et les appels (<code>POST /v1/chat/completions</code>, Bearer) partent vers cette base. <b>Confidentialité = celle du fournisseur</b> : 🇫🇷 OVHcloud / Scaleway = UE, zéro rétention annoncée ; US (Groq, OpenRouter, Cloudflare, Cerebras) = données traitées aux US — jamais de vraies données RH sans validation SI. Quotas gratuits (déc. 2026) : Groq ~10 req/min et 100 req/j ; OpenRouter <code>:free</code> 20 req/min et 50 req/j ; Cloudflare 10 000 Neurons/j ; OVH 2 req/min anonyme ; Scaleway 1 M tokens offerts ; Cerebras essai 5 $/30 j. Voir PRIVACY.md §3.</p></details>
         <details class="faq-item"><summary>Rapport partiel / analyse interrompue</summary><p>Onglet Analyser → « ↻ Reprendre les analyses interrompues » : seuls les chapitres manquants sont rejoués. Depuis la v5.1.1, si la réponse atteint la limite de longueur, elle est automatiquement continuée (jusqu’à 3 passes) ; si le chapitre reste incomplet, le texte partiel est conservé et marqué « À reprendre ».</p></details>
         <details class="faq-item"><summary>La fiche A4 est en erreur</summary><p>Regénère-la (« Proposer la fiche avec Gemini ») et vérifie qu’un identifiant valide est renseigné. Tu peux aussi la remplir à la main (dépliable « Modifier la fiche A4 »).</p></details>
         <details class="faq-item"><summary>Deux façons de lancer l’application</summary><p><b>1) Ouverture directe</b> : double-clic sur le fichier HTML (<code>file://</code>) — lecture PDF/Word/Excel et Gemini en ligne fonctionnent, mais les modules ESM locaux (web-llm), le worker OCR local et certaines sondes sont bloqués par le navigateur en <code>file://</code> : le mode IA locale / hors ligne strict n’y fonctionne qu’avec le réseau (CDN). <b>2) Recommandée pour le mode local / hors ligne</b> : depuis le dossier complet de l’application, lance <code>python -m http.server 8000 --bind 127.0.0.1</code> puis ouvre <code>http://localhost:8000/</code> — avec <code>tools/fetch-libs.sh</code> exécuté une fois, tout fonctionne en local, y compris hors ligne ensuite.</p></details>
@@ -1684,7 +1704,7 @@ function openC01Review435(onAnalysis=null){
  dialog.setAttribute('aria-labelledby','c01-title436');
  dialog.innerHTML='<h2 id="c01-title436"></h2><fieldset data-files><legend>Fiches C01 à lire</legend></fieldset><label data-scope>Périmètre <select name="scope"><option value="pages">Pages du tableau de carrière</option><option value="full" selected>PDF intégral (par défaut)</option></select></label><label data-pages>Pages à envoyer <input name="pages" placeholder="Ex. 2–4, 6"></label><p class="warn">⚠ Envoi à Google Gemini : le PDF intégral (ou les images des pages choisies) part tel quel, avec la mise en page — le masquage e-mails/téléphones/matricules ne s’applique PAS à cet envoi (noms et contenus lisibles côté Google).</p><label class="chk"><input type="checkbox" name="ack-c01">J’ai compris : j’envoie ce document à Google Gemini sans masquage du PDF/des images.</label><p role="status" aria-live="polite"></p><div class="c01-actions436"><button type="button" data-send></button> <button type="button" data-close>Fermer</button> <button type="button" data-analyze hidden class="primary">Lancer l’analyse EAP</button></div><ul data-summary></ul><div data-differences></div>';
  document.body.append(dialog);
- try{if(typeof provKind595==='function'&&provKind595()==='nvidia'){const nm='NVIDIA NIM (build.nvidia.com)';dialog.querySelectorAll('p.warn,label.chk').forEach(el=>{el.innerHTML=String(el.innerHTML||'').split('Google Gemini').join(nm).split('côté Google').join('côté NVIDIA');});}}catch(e){} // v5.9.5 : nom du fournisseur dans l'avertissement C01
+ try{if(typeof isOaic595==='function'&&isOaic595()){const nm=(typeof provKind595==='function'&&provKind595()==='nvidia')?'NVIDIA NIM (build.nvidia.com)':providerLabel427();dialog.querySelectorAll('p.warn,label.chk').forEach(el=>{el.innerHTML=String(el.innerHTML||'').split('Google Gemini').join(nm).split('côté Google').join('côté NVIDIA');});}}catch(e){} // v5.9.5 : nom du fournisseur dans l'avertissement C01
  const field=(tag,label)=>{const el=document.createElement(tag);el.textContent=label;return el;};
  const action=(label,fn)=>{const el=field('button',label);el.type='button';el.onclick=fn;return el;};
  const source=dialog.querySelector('[data-files]'),scope=dialog.querySelector('[name=scope]'),pages=dialog.querySelector('[name=pages]'),pageField=dialog.querySelector('[data-pages]');
@@ -1693,7 +1713,7 @@ function openC01Review435(onAnalysis=null){
  const updateSend571=()=>{if(send)send.disabled=!ack.checked;};
  if(ack){ack.addEventListener('change',updateSend571);updateSend571();}
  const summary=dialog.querySelector('[data-summary]'),analyze=dialog.querySelector('[data-analyze]');
- dialog.querySelector('h2').textContent=grouped?'Analyser avec les C01 complètes':('Vérifier la C01 avec '+(typeof provKind595==='function'&&provKind595()==='nvidia'?'NVIDIA NIM':'Gemini')); // v5.9.5
+ dialog.querySelector('h2').textContent=grouped?'Analyser avec les C01 complètes':('Vérifier la C01 avec '+((typeof provKind595==='function')?((provKind595()==='nvidia')?'NVIDIA NIM':(provKind595()==='custom'?'l’endpoint perso':'Gemini')):'Gemini')); // v5.9.6
  send.textContent=grouped?'Lire les C01 sélectionnées':'Lancer la vérification';
  dialog.querySelector('[data-scope]').hidden=grouped;
  if(grouped)scope.value='full';
@@ -1822,9 +1842,9 @@ function openC01Review435(onAnalysis=null){
  }
  send.onclick=async()=>{
   if(typeof strictOffline571==='function'&&strictOffline571()){status.textContent='Mode hors ligne strict : lecture C01 désactivée (aucun appel externe, Gemini inclus).';return;}
-  if($('prov').value!=='gemini'){status.textContent='Lecture C01 = Gemini uniquement (envoi de PDF/images en ligne) : indisponible en mode IA locale.';return;}
+  if($('prov').value==='local'){status.textContent='Lecture C01 = fournisseur EN LIGNE uniquement (envoi de PDF/images) : indisponible en mode IA locale.';return;} // v5.9.6 : C01 fonctionne aussi en NVIDIA/endpoint perso
   if(!anyKeyConfigured427()){status.textContent='Renseigne ta clé API Gemini dans les réglages.';return;}
-  if(ack&&!ack.checked){status.textContent='Coche la case de confirmation avant l’envoi (PDF/images envoyés à Google sans masquage).';return;}
+  if(ack&&!ack.checked){status.textContent='Coche la case de confirmation avant l’envoi (PDF/images envoyés au fournisseur sans masquage).';return;}
   if(busy||batchRunning||indexing||bulkImport)return;
   const selected=[...source.querySelectorAll('input:checked')].map(input=>docs[+input.value]);
   if(!selected.length){status.textContent='Sélectionne au moins une fiche.';return;}
@@ -2235,7 +2255,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.9.5';
+const APP_VERSION='5.9.6';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -2404,10 +2424,10 @@ function geminiKey439(){
 
 /* ---------- PAT GitHub (v4.3.27+, IA retirée le 30/07/2026) : ne sert plus qu'à la vérification de version en ligne (bouton 🔍, API REST api.github.com) ---------- */
 function providerMode427(){const v=$('prov427')?$('prov427').value:'gemini';return ['gemini','auto'].includes(v)?v:'gemini';}
-function providerLabel427(){try{const v=$('prov')?$('prov').value:'';if(v==='local')return 'IA locale (WebGPU)';return v==='nvidia'?'NVIDIA NIM':'Gemini';}catch(e){return 'Gemini';}} // v5.9.5 // v5.9.1 : libellé selon le fournisseur actif
+function providerLabel427(){try{const v=$('prov')?$('prov').value:'';if(v==='local')return 'IA locale (WebGPU)';if(v==='custom')return 'endpoint perso';return v==='nvidia'?'NVIDIA NIM':'Gemini';}catch(e){return 'Gemini';}} // v5.9.6 // v5.9.5 // v5.9.1 : libellé selon le fournisseur actif
 function ghPat427(){let pat='';try{pat=String(sessionStorage.getItem('eap_gh_pat')||'');if(!pat&&keyMemOn)pat=String(localStorage.getItem('eap_gh_pat')||'');}catch(e){}pat=pat.trim();if(pat.length<20)return '';const b=keyBlacklist439.get(pat);if(b&&b.until>Date.now())return '';return pat;}
-function modelProvider427(){return (typeof provKind595==='function'&&provKind595()==='nvidia')?'nvidia':'gemini';} // v5.9.5
-function provLabel427(){try{if($('prov')&&$('prov').value==='nvidia')return 'NVIDIA NIM';}catch(e){}return 'Gemini';} // v5.9.5
+function modelProvider427(){const k=(typeof provKind595==='function')?provKind595():'gemini';return (k==='nvidia'||k==='custom')?k:'gemini';} // v5.9.6 : custom aussi
+function provLabel427(){try{const pv=$('prov')?$('prov').value:'';if(pv==='nvidia')return 'NVIDIA NIM';if(pv==='custom')return 'endpoint perso';}catch(e){}return 'Gemini';} // v5.9.6
 function anyKeyConfigured427(){return geminiKeys439().length>0;}
 
 /* ---------- autosave des saisies (v4.3.28) : précisions, filtre d'années, alias ---------- */
@@ -3119,7 +3139,7 @@ async function docRecordLookup560(d){ // v5.6.0 : v2 d'abord, repli v1 (migratio
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
 async function geminiIndexOnce(messages, maxOut, model, signal){
- if(typeof provKind595==='function'&&provKind595()==='nvidia')return nvidiaIndexOnce595(messages,maxOut,model,signal); // v5.9.5
+ if(typeof provKind595==='function'&&isOaic595())return nvidiaIndexOnce595(messages,maxOut,model,signal); // v5.9.5
  const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
   method:'POST',signal:sigAny443([signal,sigTimeout443(90000)].filter(Boolean)),headers:{'content-type':'application/json','x-goog-api-key':key},
@@ -3175,7 +3195,7 @@ async function buildIndex(){
  indexing=false;ctrl=null;refresh();}
 }
 function anonIndex(t){
- if(!$('anon').checked||$('prov').value!=='gemini')return t; // v5.7.1 : masquage réservé à Gemini, comme anon()
+ if(!$('anon').checked||$('prov').value==='local')return t; // v5.9.6 : masquage pour tout fournisseur EN LIGNE, comme anon()
  return t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[e-mail]')
  .replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,'[téléphone]')
  .replace(/\b(?:NNI|matricule|n° ?agent)\s*:?\s*\w+/gi,'[identifiant]');
@@ -3300,7 +3320,7 @@ async function ensureGeminiModel(){
  return id;
 }
 async function geminiStream(model, body, onText, signal) {
-  if(typeof provKind595==='function'&&provKind595()==='nvidia')return nvidiaStream595(model,body,onText,signal); // v5.9.5
+  if(typeof provKind595==='function'&&isOaic595())return nvidiaStream595(model,body,onText,signal); // v5.9.5
   // V3.9.0 : une requête ne doit jamais attendre indéfiniment.
   const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
   const timeoutCtrl = new AbortController();
@@ -3398,7 +3418,7 @@ window.pauseEffective530=pauseEffective530;
 restoreGeminiState439();
 // v5.6.1 : cache local de la liste des modèles Gemini (TTL 1 h, empreinte des clés — jamais les clés en clair)
 const MODELS_CACHE561='eap_models561';
-function modelsCacheFingerprint561(){try{return fpText560((typeof provKind595==='function'?provKind595():'gemini')+'\u0001'+geminiKeys439().join('\u0001')+'\u0001'+ghPat427());}catch(e){return '';}}
+function modelsCacheFingerprint561(){try{return fpText560((typeof provKind595==='function'?provKind595():'gemini')+'\u0001'+(typeof customBase596==='function'?customBase596():'')+'\u0001'+(typeof customModel596==='function'?customModel596():'')+'\u0001'+geminiKeys439().join('\u0001')+'\u0001'+ghPat427());}catch(e){return '';}} // v5.9.6 : base+modèle perso dans l'empreinte
 function readModelsCache561(){try{const s=JSON.parse(localStorage.getItem(MODELS_CACHE561)||'null');if(!s||!Array.isArray(s.ids)||!s.ids.length)return null;if(s.fp!==modelsCacheFingerprint561())return null;if(Date.now()-(s.at||0)>3600000)return null;return s;}catch(e){return null;}}
 function writeModelsCache561(ids,model){try{localStorage.setItem(MODELS_CACHE561,JSON.stringify({at:Date.now(),fp:modelsCacheFingerprint561(),ids:ids,model:model||''}));}catch(e){}}
 window.__perf561={modelsCacheHit:0,modelsLive:0,ficheCacheHit:0};
@@ -3476,7 +3496,7 @@ function geminiWait(ms,signal){
  });
 }
 function geminiCandidates(selected,job,auto){
- if(typeof provKind595==='function'&&provKind595()==='nvidia'){const chosen=manualGemini430||selected;const last=geminiWorkingModel.get(job);return [...new Set([chosen,last,...verifiedGeminiModels].filter(Boolean))];} // v5.9.5
+ if(typeof provKind595==='function'&&isOaic595()){const chosen=manualGemini430||selected;const last=geminiWorkingModel.get(job);return [...new Set([chosen,last,...verifiedGeminiModels].filter(Boolean))];} // v5.9.5
  if(!auto)return [selected];
  const stable=verifiedGeminiModels.filter(m=>/^gemini-[0-9].*flash/i.test(m)&&!/omni|preview|exp|thinking|latest|tts|image|audio|live/i.test(m));
  const lite=m=>/flash-lite/i.test(m);
@@ -3499,17 +3519,18 @@ function geminiCooldown439(kind,failures,delay){
 /* ================= v5.9.5 : fournisseur NVIDIA NIM (build.nvidia.com, API OpenAI-compatible) ================= */
 const NVIDIA_BASE595='https://integrate.api.nvidia.com/v1';
 const NVIDIA_DEFAULT_MODEL595='nvidia/nemotron-3.5-lightning-30b-a3b';
-function provKind595(){try{return ($('prov')&&$('prov').value==='nvidia')?'nvidia':'gemini';}catch(e){return 'gemini';}}
+function provKind595(){try{const v=$('prov')?$('prov').value:'';return (v==='nvidia'||v==='custom')?v:'gemini';}catch(e){return 'gemini';}} // v5.9.6 : custom
 window.provKind595=provKind595; // v5.9.5 : exposé pour les tests E2E
-function syncProvLabels595(){ // v5.9.5 : libellés + avertissements selon le fournisseur sélectionné
+function syncProvLabels595(){ // v5.9.6 : libellés + avertissements selon le fournisseur (gemini / nvidia / custom)
  try{
-  const n=provKind595()==='nvidia';
+  const k=provKind595(), n=(k==='nvidia'), c=(k==='custom');
   const w=$('nvidia-warn595');if(w)w.hidden=!n;
   const ns=$('nvidia-see595');if(ns)ns.hidden=!n;
-  const h=$('prov-h2595');if(h)h.textContent=n?'NVIDIA NIM — build.nvidia.com':'Google Gemini';
-  const k=$('key');if(k)k.placeholder=n?'nvapi-…':'AIza…';
-  const ke=$('keys-extra');if(ke)ke.placeholder=n?'nvapi-…\nnvapi-…':'AIza…\nAIza…';
-  const kl=k&&k.previousElementSibling;if(kl&&kl.tagName==='LABEL')kl.textContent=n?'Clé API NVIDIA (nvapi…)':'Clé API Gemini';
+  const cb=$('custom-box596');if(cb)cb.hidden=!c;
+  const h=$('prov-h2595');if(h)h.textContent=n?'NVIDIA NIM — build.nvidia.com':(c?'Endpoint OpenAI-compatible perso':'Google Gemini');
+  const kel=$('key');if(kel)kel.placeholder=n?'nvapi-…':(c?'clé du fournisseur…':'AIza…');
+  const ke=$('keys-extra');if(ke)ke.placeholder=n?'nvapi-…\nnvapi-…':(c?'clé…\nclé…':'AIza…\nAIza…');
+  const kl=kel&&kel.previousElementSibling;if(kl&&kl.tagName==='LABEL')kl.textContent=n?'Clé API NVIDIA (nvapi…)':(c?'Clé API du fournisseur':'Clé API Gemini');
  }catch(e){}
 }
 function geminiBodyToMessages595(body){ // v5.9.5 : conversion body natif Gemini -> messages OpenAI-compatible
@@ -3520,14 +3541,14 @@ function geminiBodyToMessages595(body){ // v5.9.5 : conversion body natif Gemini
 }
 function geminiBodyToGen595(body){const g=(body&&body.generationConfig)||{};const o={};if(g.maxOutputTokens)o.max_tokens=g.maxOutputTokens;if(typeof g.temperature==='number')o.temperature=g.temperature;if(g.responseMimeType==='application/json')o.response_format={type:'json_object'};return o;}
 async function nvidiaStream595(model,body,onText,signal){ // v5.9.5 : flux SSE chat/completions NVIDIA
- const key=geminiKey439();if(!key)throw new Error('Clé API NVIDIA (nvapi-…) manquante.');
+ const key=geminiKey439();if(!key)throw new Error('Clé API manquante ('+providerLabel427()+').');
  const timeoutCtrl=new AbortController();let timer;
  const armTimeout=()=>{clearTimeout(timer);timer=setTimeout(()=>timeoutCtrl.abort(),60000);};
  armTimeout();
  const forwardAbort=()=>timeoutCtrl.abort();
  if(signal&&signal.aborted)timeoutCtrl.abort();else if(signal)signal.addEventListener('abort',forwardAbort,{once:true});
  try{
-  const r=await fetch(NVIDIA_BASE595+'/chat/completions',{method:'POST',signal:timeoutCtrl.signal,headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify(Object.assign({model:model,messages:geminiBodyToMessages595(body),stream:true},geminiBodyToGen595(body)))});
+  const r=await fetch(provBase595()+'/chat/completions',{method:'POST',signal:timeoutCtrl.signal,headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify(Object.assign({model:model,messages:geminiBodyToMessages595(body),stream:true},geminiBodyToGen595(body)))});
   if(!r.ok){let d={};const raw=await r.text();try{d=JSON.parse(raw);}catch(e){}
    const err=new Error((d&&d.error&&d.error.message)||('Erreur '+r.status));err.status=r.status;err.data=d;err.model=model;err.retryAfter=r.headers.get('retry-after');err.key=key;throw err;}
   const reader=r.body.getReader(),dec=new TextDecoder();let buf='',text='',fin='';
@@ -3545,40 +3566,43 @@ async function nvidiaStream595(model,body,onText,signal){ // v5.9.5 : flux SSE c
  finally{clearTimeout(timer);if(signal)signal.removeEventListener('abort',forwardAbort);}
 }
 async function nvidiaIndexOnce595(messages,maxOut,model,signal){ // v5.9.5 : appel non stream (indexation)
- const key=geminiKey439();if(!key)throw new Error('Clé API NVIDIA (nvapi-…) manquante.');
- const r=await fetch(NVIDIA_BASE595+'/chat/completions',{method:'POST',signal:sigAny443([signal,sigTimeout443(90000)].filter(Boolean)),headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:messages,max_tokens:maxOut,temperature:0.1})}).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
+ const key=geminiKey439();if(!key)throw new Error('Clé API manquante ('+providerLabel427()+').');
+ const r=await fetch(provBase595()+'/chat/completions',{method:'POST',signal:sigAny443([signal,sigTimeout443(90000)].filter(Boolean)),headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:messages,max_tokens:maxOut,temperature:0.1})}).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
  if(!r.ok){let j={};try{j=await r.json();}catch(e){}const e=new Error((j.error&&j.error.message)||('NVIDIA HTTP '+r.status));e.status=r.status;e.data=j;const retry=r.headers.get('retry-after');if(retry)e.retryAfter=retry;e.key=key;throw e;}
  const j=await r.json();const t=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||'';
  if(!String(t).trim()){const e=new Error('NVIDIA n’a retourné aucune fiche exploitable.');e.status=500;throw e;}return t;
 }
-async function nvidiaLoadModels595(force561){ // v5.9.5 : liste des modèles NVIDIA (GET /v1/models)
+async function nvidiaLoadModels595(force561){ // v5.9.6 : généralisé — tout endpoint OpenAI-compatible (NVIDIA NIM ou perso)
  const g=$('gmstat');
  const cached561=force561?null:readModelsCache561();
- if(cached561){verifiedGeminiModels=cached561.ids;for(const id of cached561.ids){if(geminiAvailability.get(id)?.kind==='unavailable')geminiAvailability.delete(id);}fillModels(cached561.ids,cached561.model||modelId()||savedModel);if(cached561.model){try{localStorage.setItem('eap_model',cached561.model);}catch(e){}}renderGeminiHealth439();if(g)g.textContent=cached561.ids.length+' modèle(s) NVIDIA en cache local (TTL 1 h — bouton ↻ pour actualiser en direct).';try{window.__perf561.modelsCacheHit++;window.__perfCount531&&window.__perfCount531('modelsCacheHit');}catch(e){}return;}
+ if(cached561){verifiedGeminiModels=cached561.ids;for(const id of cached561.ids){if(geminiAvailability.get(id)?.kind==='unavailable')geminiAvailability.delete(id);}fillModels(cached561.ids,cached561.model||modelId()||savedModel);if(cached561.model){try{localStorage.setItem('eap_model',cached561.model);}catch(e){}}renderGeminiHealth439();if(g)g.textContent=cached561.ids.length+' modèle(s) en cache local (TTL 1 h — bouton ↻ pour actualiser en direct).';try{window.__perf561.modelsCacheHit++;window.__perfCount531&&window.__perfCount531('modelsCacheHit');}catch(e){}return;}
+ const base=provBase595();
  const key=geminiKey439();
- if(!key){if(g)g.textContent='Saisis ta clé nvapi-… pour charger la liste en direct (modèle par défaut proposé : '+NVIDIA_DEFAULT_MODEL595+').';return;}
- if(g)g.textContent='Chargement de la liste NVIDIA…';
+ if(!key){if(g)g.textContent='Saisis ta clé pour charger la liste en direct (modèle par défaut proposé : '+(provDefaultModel595()||'voir la liste')+').';return;}
+ if(g)g.textContent='Chargement de la liste…';
  let loadErr=null;
  for(let attempt=0;attempt<3;attempt++){
   try{
-   const r=await fetch(NVIDIA_BASE595+'/models',{signal:sigTimeout443(12000),headers:{'authorization':'Bearer '+key}});
+   const r=await fetch(base+'/models',{signal:sigTimeout443(12000),headers:{'authorization':'Bearer '+key}});
    const d=await r.json();
    if(!r.ok)throw new Error((d&&d.error&&d.error.message)||('Erreur '+r.status));
    const ids=(d.data||[]).map(m=>m&&m.id).filter(id=>typeof id==='string'&&id.length>2);
-   ids.sort((a,b)=>(a===NVIDIA_DEFAULT_MODEL595?-1:b===NVIDIA_DEFAULT_MODEL595?1:a.localeCompare(b)));
+   const def=provDefaultModel595();
+   if(def)ids.sort((a,b)=>(a===def?-1:b===def?1:a.localeCompare(b)));
    verifiedGeminiModels=ids;
    try{window.__perf561.modelsLive++;}catch(e){}
-   writeModelsCache561(ids,NVIDIA_DEFAULT_MODEL595);
-   fillModels(ids,NVIDIA_DEFAULT_MODEL595);
-   try{localStorage.setItem('eap_model',NVIDIA_DEFAULT_MODEL595);}catch(e){}
+   writeModelsCache561(ids,def||ids[0]||'');
+   fillModels(ids,def||ids[0]||'');
+   if(def||ids[0]){try{localStorage.setItem('eap_model',def||ids[0]);}catch(e){}}
    renderGeminiHealth439();
-   if(g)g.textContent=ids.length+' modèle(s) NVIDIA accessibles avec ta clé (liste en direct). Par défaut : '+NVIDIA_DEFAULT_MODEL595+' — version d’essai journalisée : documents fictifs uniquement.';
+   if(g)g.textContent=ids.length+' modèle(s) accessibles avec ta clé (liste en direct).'+(def?' Par défaut : '+def+'.':'')+' Confidentialité : vérifie les conditions du fournisseur choisi avant d’envoyer des documents.';
    return;
   }catch(err){loadErr=err;if(attempt<2){if(g)g.textContent='Chargement de la liste… (essai '+(attempt+2)+'/3)';await sleep(2500*(attempt+1));}}
  }
- verifiedGeminiModels=[NVIDIA_DEFAULT_MODEL595];
- fillModels([NVIDIA_DEFAULT_MODEL595],NVIDIA_DEFAULT_MODEL595);
- if(g)g.textContent='Liste en direct indisponible ('+(loadErr&&loadErr.message)+') : modèle par défaut proposé ('+NVIDIA_DEFAULT_MODEL595+'), ou saisis un nom manuellement.';
+ const def=provDefaultModel595()||NVIDIA_DEFAULT_MODEL595;
+ verifiedGeminiModels=[def];
+ fillModels([def],def);
+ if(g)g.textContent='Liste en direct indisponible ('+(loadErr&&loadErr.message)+') : modèle par défaut proposé ('+def+'), ou saisis un nom manuellement.';
 }
 async function nvidiaProbe595(model,result){ // v5.9.5 : sonde « Réponds OK » côté NVIDIA
  if(!model){result.textContent='Sélectionne un modèle.';return;}
@@ -3587,7 +3611,7 @@ async function nvidiaProbe595(model,result){ // v5.9.5 : sonde « Réponds OK »
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),18000);
  let response;
  try{
-  response=await fetch(NVIDIA_BASE595+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},signal:controller.signal,body:JSON.stringify({model:model,messages:[{role:'user',content:'Réponds uniquement OK.'}],max_tokens:15,temperature:0})});
+  response=await fetch(provBase595()+'/chat/completions',{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},signal:controller.signal,body:JSON.stringify({model:model,messages:[{role:'user',content:'Réponds uniquement OK.'}],max_tokens:15,temperature:0})});
  }finally{clearTimeout(timer);}
  if(!response.ok){
   const data=await response.json().catch(()=>({}));
@@ -3608,8 +3632,32 @@ async function nvidiaProbe595(model,result){ // v5.9.5 : sonde « Réponds OK »
  }
 }
 /* ================= fin bloc v5.9.5 NVIDIA NIM ================= */
+/* ================= v5.9.6 : endpoint OpenAI-compatible personnalisé (Groq, OpenRouter, Cloudflare, OVHcloud, Scaleway, Cerebras…) ================= */
+function customBase596(){try{return String($('cbase')?($('cbase').value||''):'').trim().replace(/\/+$/,'');}catch(e){return '';}}
+function customModel596(){try{return String($('cmodel')?($('cmodel').value||''):'').trim();}catch(e){return '';}}
+function isOaic595(){const k=(typeof provKind595==='function')?provKind595():'gemini';return k==='nvidia'||k==='custom';} // v5.9.6 : tout fournisseur OpenAI-compatible
+function provBase595(){ // v5.9.6 : base URL du fournisseur OAI actif (NVIDIA NIM ou perso)
+ const k=(typeof provKind595==='function')?provKind595():'gemini';
+ if(k==='nvidia')return NVIDIA_BASE595;
+ if(k==='custom'){const b=customBase596();if(!/^https?:\/\/.+/i.test(b))throw new Error('Base URL invalide : saisis l’endpoint OpenAI-compatible (ex. https://api.groq.com/openai/v1) — Réglages → fournisseur « Endpoint OpenAI-compatible perso ».');return b;}
+ return '';
+}
+function provDefaultModel595(){const k=(typeof provKind595==='function')?provKind595():'gemini';if(k==='nvidia')return NVIDIA_DEFAULT_MODEL595;if(k==='custom')return customModel596();return '';} // v5.9.6
+const CPRESET596={ // v5.9.6 : pré-réglages fournisseurs (base URL + modèle par défaut)
+ groq:['https://api.groq.com/openai/v1','openai/gpt-oss-120b'],
+ openrouter:['https://openrouter.ai/api/v1','nvidia/nemotron-3-ultra:free'],
+ cloudflare:['https://api.cloudflare.com/client/v4/accounts/<COMPTE>/ai/v1','@cf/mistral/mistral-small-3.1-24b-instruct'],
+ ovh:['https://oai.endpoints.kepler.ai.cloud.ovh.net/v1','mistral-small-3.2-24b-instruct-2506'],
+ scaleway:['https://api.scaleway.ai/v1','mistral-small-3.2-24b-instruct-2506'],
+ cerebras:['https://api.cerebras.ai/v1','gpt-oss-120b'],
+ nvidia:['https://integrate.api.nvidia.com/v1','nvidia/nemotron-3.5-lightning-30b-a3b']
+};
+window.isOaic595=isOaic595; // v5.9.6 : exposé pour les tests
+/* ================= fin bloc v5.9.6 endpoint perso ================= */
+
 async function routeGemini(job,request,signal=ctrl?.signal,progress){
  if(typeof strictOffline571==='function'&&strictOffline571())throw new Error('Mode hors ligne strict : aucun appel à '+providerLabel427()+' n’est autorisé (même la liste des modèles). Utilise l’IA locale (WebLLM) ou désactive le mode strict.'); // v5.9.5
+ if(typeof isOaic595==='function'&&isOaic595())provBase595(); // v5.9.6 : valide la base perso tôt (message clair si vide/invalide)
  const notify=(message,kind)=>{geminiNotice(message,kind);progress?.(message);};
  signal?.throwIfAborted();
  quotaContext();
@@ -4351,7 +4399,7 @@ async function runAll(resume=false) {
  runStarting560=true;refresh(); // v5.6.0
  try{try{Object.assign(st,{label:'Pr\u00e9paration de la fiche A4 et relev\u00e9 commun',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : barre de progression + bouton Arr\u00eater visibles pendant TOUTE l\\u2019analyse (fiche/relev\u00e9 inclus) : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
  // v5.5.3 : fiche A4 prioritaire dans un lancement explicite — réutilisée si valide, jamais écrasée, jamais déclenchée en navigation
- try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary(true);}}catch(e){} // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
+ try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value!=='local'){await generateSummary(true);}}catch(e){} // v5.9.6 : fiche auto pour tout fournisseur en ligne // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
  if(aborted){runStarting560=false;try{hideProg();}catch(e){} // v5.8.1 : barre de progression masqu\u00e9e aussi en cas d’arr\u00eat pendant la fiche
 saveBatch(b);refresh();renderBatch();return;} // v5.5.3+v5.6.0 : arr\u00eat pendant la fiche -> on d\u00e9verrouille et on ne lance pas les chapitres
 
@@ -4454,7 +4502,7 @@ function fillModels(ids, keep) {
 }
 async function loadModels(force561=false) {
  if(typeof strictOffline571==='function'&&strictOffline571()){const g=$('gmstat');if(g)g.textContent='Mode hors ligne strict : aucun appel à '+providerLabel427()+' — la liste des modèles n’est pas rechargée (cache local seul).';return;} // v5.9.5
- if(typeof provKind595==='function'&&provKind595()==='nvidia')return nvidiaLoadModels595(force561); // v5.9.5 : liste NVIDIA
+ if(typeof provKind595==='function'&&isOaic595())return nvidiaLoadModels595(force561); // v5.9.5 : liste NVIDIA
  const cached561=force561?null:readModelsCache561(); // v5.6.1 : liste en cache local (TTL 1 h) = 0 appel réseau
  if(cached561){
   verifiedGeminiModels=cached561.ids;
@@ -4514,7 +4562,7 @@ $("gem-probe439").addEventListener("click",async()=>{
  btn.disabled=true;
  const model=modelId();
  try{
-  if(typeof provKind595==='function'&&provKind595()==='nvidia'){await nvidiaProbe595(model,result);return;} // v5.9.5
+  if(typeof provKind595==='function'&&isOaic595()){await nvidiaProbe595(model,result);return;} // v5.9.5
   if(!model)throw new Error('Sélectionne un modèle.');
   const key=geminiKey439();if(!key)throw new Error('Clé Gemini manquante.');
   result.textContent='Test léger de '+model+' en cours…';
@@ -4575,9 +4623,13 @@ $("stop").addEventListener("click", () => { aborted = true; try { if (ctrl) ctrl
     $("gpuinfo").textContent = t;
   } catch (e) {}
 })();
-try{const sp=localStorage.getItem('eap_prov571');$("prov").value=(sp==='local'||sp==='gemini'||sp==='nvidia')?sp:'gemini';}catch(e){$("prov").value='gemini';} // v5.9.5 : NVIDIA persistant aussi // v5.7.1 : mode IA choisi persistant et VISIBLE (plus de forçage gemini)
+try{const sp=localStorage.getItem('eap_prov571');$("prov").value=(sp==='local'||sp==='gemini'||sp==='nvidia'||sp==='custom')?sp:'gemini';}catch(e){$("prov").value='gemini';} // v5.9.5 : NVIDIA persistant aussi // v5.7.1 : mode IA choisi persistant et VISIBLE (plus de forçage gemini)
 setProv();
 try{$("prov").addEventListener('change',()=>{try{localStorage.setItem('eap_prov571',$("prov").value);}catch(e){}if(typeof syncProvLabels595==='function')syncProvLabels595();});}catch(e){} // v5.9.5
+// v5.9.6 : persistance base URL / modèle / pré-réglage (pas des secrets — jamais de clé ici)
+try{const cb=$('cbase');if(cb){cb.value=localStorage.getItem('eap_custom_base596')||'';cb.addEventListener('input',()=>{try{localStorage.setItem('eap_custom_base596',cb.value);}catch(e){}quotaContext();if(!modelLoadPromise)modelLoadPromise=loadModels().finally(()=>modelLoadPromise=null);});}}catch(e){}
+try{const cm=$('cmodel');if(cm){cm.value=localStorage.getItem('eap_custom_model596')||'';cm.addEventListener('input',()=>{try{localStorage.setItem('eap_custom_model596',cm.value);}catch(e){}quotaContext();});}}catch(e){}
+try{const cp=$('cpreset');if(cp){cp.addEventListener('change',()=>{const p=CPRESET596[cp.value];if(!p)return;const cb=$('cbase'),cm=$('cmodel');if(cb){cb.value=p[0];cb.dispatchEvent(new Event('input'));}if(cm){cm.value=p[1];cm.dispatchEvent(new Event('input'));}if(!modelLoadPromise)modelLoadPromise=loadModels(true).finally(()=>modelLoadPromise=null);});}}catch(e){}
 try{const an=localStorage.getItem('eap_anon571');$("anon").checked=an==='0'?false:true;$("anon").addEventListener('change',()=>{try{localStorage.setItem('eap_anon571',$("anon").checked?'1':'0');}catch(e){}});}catch(e){} // v5.7.1 : masquage activé par défaut (cohérent avec la FAQ), persisté
 $("gcap").value="0";
 refresh();
@@ -4752,7 +4804,7 @@ for(const id of ['cerne-nr432','cerne-month432','cerne-points432','rpc-year432',
  window.simpleEapRefresh?.();
 });
 $('factsreset').onclick=()=>{$('facts').value='';$('facts').dispatchEvent(new Event('input'));};
-try{const sp595=localStorage.getItem('eap_prov571');$('prov').value=(sp595==='local'||sp595==='gemini'||sp595==='nvidia')?sp595:'gemini';}catch(e){$('prov').value='gemini';} // v5.9.5 : restaure le fournisseur persisté (bug v5.7.1 : forçage gemini au boot)
+try{const sp595=localStorage.getItem('eap_prov571');$('prov').value=(sp595==='local'||sp595==='gemini'||sp595==='nvidia'||sp595==='custom')?sp595:'gemini';}catch(e){$('prov').value='gemini';} // v5.9.5 : restaure le fournisseur persisté (bug v5.7.1 : forçage gemini au boot)
 setProv();updateDashboard();syncDossier();
 
 
@@ -4828,7 +4880,7 @@ function readNexusResponse(text,evidence){
  return output;
 }
 async function suggestNexus(automatic=false){
- if(busy||batchRunning||indexing||!pick().length||!anyKeyConfigured427()||$('prov').value!=='gemini')return;
+ if(busy||batchRunning||indexing||!pick().length||!anyKeyConfigured427()||$('prov').value==='local')return; // v5.9.6 : tout fournisseur en ligne
  const signature=dossierSignature();
  if(automatic&&(dossierOptions(signature).suggestions||nexusDone553(signature)))return; // v5.5.3 : pas de NEXUS auto en double (mémoire + marqueur persisté)
  const previous=dossierOptions(signature);
@@ -4971,7 +5023,7 @@ function nexusGraphic(facts,paths,interactive=false){
  if(!panel.hidden){
   const paths=nexusScenarios(),explanation=$v('nexus-detail');
   $v('nexus-heading').textContent='Scénarios de carrière';
-  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne ta clé API Gemini pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
+  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne ta clé API ('+providerLabel427()+') pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
   const showBranch=button=>{
    const branch=paths[Number(button.dataset.branch)];
    explanation.hidden=false;
@@ -5273,7 +5325,7 @@ function applySummaryData431(data){ // v5.6.1 : remplissage des champs de la fic
 }
 async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = restauration depuis le cache L3 autorisée (chemin automatique de runAll uniquement)
  if(busy||batchRunning||indexing||!pick().length)return false; // v5.4.0 : false = aucune fiche sauvegardée
- if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return false;}
+ if(!anyKeyConfigured427()||$('prov').value==='local'){$('summary-status').textContent='Renseigne ta clé API ('+providerLabel427()+') pour générer la fiche, ou complète-la à la main.';return false;} // v5.9.6
  const key=summaryKey();
  const ficheKey561='eap-fiche-v1-'+fpText560(currentRole+'\u0001'+sigHash553(JSON.stringify(dossierSignature()))); // v5.6.1 : clé L3 = perspective + empreinte du dossier (les analyses en dérivent ; inchangées = fiche identique)
  const ficheCalls541={n:0};window.__perfFicheCtx541=ficheCalls541; // v5.4.1
@@ -6385,7 +6437,7 @@ function gotoReglages433(){
 }
 window.gotoReglages433=gotoReglages433;
 document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;try{const t=kb.childNodes[0];if(t&&t.nodeType===3)t.nodeValue='Clé API '+(typeof provKind595==='function'&&provKind595()==='nvidia'?'NVIDIA (nvapi…)':'Gemini')+' absente : les analyses et l’indexation en ont besoin. ';}catch(e){} const localMode=($('prov')&&$('prov').value==='local')||(typeof strictOffline571==='function'&&strictOffline571());const ok=anyKeyConfigured427();kb.hidden=ok||localMode; // v5.9.1 : en mode IA locale / hors ligne strict, aucune clé Gemini requise -> bandeau masqué
+window.updateKeyBanner=()=>{const kb=$('key-banner');if(!kb)return;try{const t=kb.childNodes[0];if(t&&t.nodeType===3)t.nodeValue='Clé API '+((typeof provKind595==='function')?((provKind595()==='nvidia')?'NVIDIA (nvapi…)':(provKind595()==='custom'?'du fournisseur':'Gemini')):'Gemini')+' absente : les analyses et l’indexation en ont besoin. ';}catch(e){} const localMode=($('prov')&&$('prov').value==='local')||(typeof strictOffline571==='function'&&strictOffline571());const ok=anyKeyConfigured427();kb.hidden=ok||localMode; // v5.9.1 : en mode IA locale / hors ligne strict, aucune clé Gemini requise -> bandeau masqué
 if(!ok&&!localMode){const t=kb.firstChild;if(t&&t.nodeType===3)t.textContent="Clé API Gemini absente : les analyses et l’indexation en ont besoin. ";}};
 $('key').addEventListener('input',()=>window.updateKeyBanner());
 $('key-banner-go').addEventListener('click',()=>{
