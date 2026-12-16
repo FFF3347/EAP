@@ -1,0 +1,2887 @@
+{
+ "meta": {
+  "project": "Assist'RH (ex-« Moulinette EAP »)",
+  "repo": "github.com/FFF3347/EAP",
+  "version": "5.9.4",
+  "commit": "f382824ab335f60c8be9f6be40712a859f13b04e",
+  "analyzedAt": "2026-12-16T06:23:55Z",
+  "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py)",
+  "language": "fr",
+  "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
+  "exploitationLevels": {
+   "exploited": {
+    "emoji": "🟢",
+    "label": "Exploitée"
+   },
+   "underexploited": {
+    "emoji": "🟠",
+    "label": "Sous-exploitée"
+   },
+   "unused": {
+    "emoji": "🔴",
+    "label": "Non exploitée"
+   },
+   "missing": {
+    "emoji": "🟣",
+    "label": "Manquante"
+   },
+   "toQualify": {
+    "emoji": "⚪",
+    "label": "À qualifier"
+   }
+  },
+  "sources": {
+   "utilisateur-local": "Saisie / import utilisateur (fichiers locaux)",
+   "navigateur-localStorage": "Navigateur — localStorage",
+   "navigateur-sessionStorage": "Navigateur — sessionStorage",
+   "navigateur-indexedDB": "Navigateur — IndexedDB",
+   "calcul-local": "Calcul local (JS, sans appel externe)",
+   "ia-gemini": "IA externe — API Google Gemini",
+   "ia-locale": "IA locale — WebLLM/WebGPU dans le navigateur",
+   "api-externe": "API externe (GitHub REST)",
+   "cdn": "CDN (secours si lib/ absent)",
+   "depot-git": "Dépôt Git (code, docs, CI)",
+   "ci-github": "CI GitHub Actions / Pages"
+  },
+  "sensitivities": {
+   "public": "Publique",
+   "interne": "Interne projet (pas de données RH)",
+   "confidential": "Confidentielle (données RH / identifiants)"
+  },
+  "auto": {
+   "appFile": "AssistRH-v5_9_4.html",
+   "appVersion": "5.9.4",
+   "commit": "f382824ab335f60c8be9f6be40712a859f13b04e",
+   "localStorageKeys": [
+    "__t435",
+    "assistrh_nexus551",
+    "eap_adv439",
+    "eap_adv520",
+    "eap_alias_auto",
+    "eap_anon571",
+    "eap_expected438",
+    "eap_facts_auto",
+    "eap_gemini_state439",
+    "eap_gh_pat",
+    "eap_key",
+    "eap_key_mem",
+    "eap_keys_extra",
+    "eap_lmirror570",
+    "eap_model",
+    "eap_profiles",
+    "eap_prov571",
+    "eap_quota439",
+    "eap_sim_history",
+    "eap_strict_offline571",
+    "eap_theme",
+    "eap_vercheck",
+    "eap_yrs_auto",
+    "moulinette-eap-v410-drafts",
+    "moulinette-side-width"
+   ],
+   "sessionStorageKeys": [
+    "eap_gh_pat",
+    "eap_key",
+    "eap_keys_extra",
+    "eap_prov427",
+    "eap_strict_offline571"
+   ],
+   "readWriteKeys": [
+    "assistrh_ana551",
+    "assistrh_mode551",
+    "eap-assistant420",
+    "eap-theme420",
+    "eap-welcome420",
+    "eap434-projection",
+    "eap_kswitch551",
+    "moulinette-eap-v410-drafts",
+    "moulinette-eap-v410-recent"
+   ],
+   "storageConsts": {
+    "AE_KEY501": "assitrh_autoeval501",
+    "BATCH_KEY": "moulinette-eap-v400-batch",
+    "CKEY": "assitrh_consent521",
+    "DOCKEY_V2": "eap-docindex-v2",
+    "DOSSIER_FERME_KEY": "assitrh_dossier_ferme541",
+    "EAP_TAB_KEY": "eap_tab_v1",
+    "ID_KEY500": "assitrh_identite500",
+    "INDEX_DB": "moulinette-eap-index-v2",
+    "LAUNCH_KEY580": "eap_launch_mode580",
+    "MODELS_CACHE561": "eap_models561",
+    "OCR_DB": "moulinette-eap-ocr",
+    "PERF_KEY": "assitrh_perf531",
+    "SKEY": "eap_discret521",
+    "V31_HISTORY": "moulinette-eap-v400-reports",
+    "c01FieldsStorage436": "eap436-c01-fields",
+    "c01ReviewStorage435": "eap435-c01-edits",
+    "ficheKey561": "eap-fiche-v1-",
+    "key": "snap-",
+    "payKey432": "moulinette-eap-v432-pay",
+    "reviewKey410": "moulinette-eap-v410-reviews"
+   },
+   "idbDatabases": [
+    "moulinette-eap-index-v2",
+    "moulinette-eap-ocr",
+    "webllm (cache poids)"
+   ],
+   "idbStores": [
+    "docs",
+    "records",
+    "snapshots"
+   ],
+   "externalDomains": [
+    "FFF3347.github.io",
+    "ai.google.dev",
+    "aistudio.google.com",
+    "api.github.com",
+    "cdn.jsdelivr.net",
+    "cdnjs.cloudflare.com",
+    "generativelanguage.googleapis.com"
+   ],
+   "endpoints": [
+    "api.github.com",
+    "api.github.com/repos/FFF3347/EAP/contents/README.md?ref=main",
+    "generativelanguage.googleapis.com",
+    "generativelanguage.googleapis.com/v1beta/models",
+    "generativelanguage.googleapis.com/v1beta/models?pageSize=200"
+   ],
+   "acceptFormats": [
+    ".json,application/json",
+    ".pdf,.txt,.md,.xlsx,.xls,.csv,.docx"
+   ],
+   "downloadNames": [
+    "AssistRH_dossier_",
+    "AssistRH_rapport.doc",
+    "moulinette-coffre-"
+   ],
+   "generatedAt": "2026-12-16T06:23:55Z",
+   "generator": "tools/inventory-data.py"
+  },
+  "history": [
+   {
+    "date": "2026-12-16T06:10:00Z",
+    "commit": "f382824ab335f60c8be9f6be40712a859f13b04e",
+    "version": "5.9.4",
+    "note": "cartographie initiale (v1) : 8 familles, 63 items (55 recensés + 8 manquantes), 6 flux, 12 risques ; 32 items stratégiques ; 0 item 🔴 non exploité (dépôt resserré)"
+   }
+  ]
+ },
+ "families": [
+  {
+   "id": "F1",
+   "label": "Entrées & documents du dossier RH",
+   "color": "#0ea5e9",
+   "desc": "Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors action explicite vers l'IA choisie)."
+  },
+  {
+   "id": "F2",
+   "label": "Persistance navigateur (localStorage / sessionStorage / IndexedDB)",
+   "color": "#8b5cf6",
+   "desc": "Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences, brouillons, documents, caches, clés (session ou mémo opt-in)."
+  },
+  {
+   "id": "F3",
+   "label": "Traitements IA (Gemini en ligne ou WebLLM local) + OCR",
+   "color": "#f59e0b",
+   "desc": "Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local."
+  },
+  {
+   "id": "F4",
+   "label": "Résultats, rapports & exports",
+   "color": "#10b981",
+   "desc": "Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiffré, passeport carrière."
+  },
+  {
+   "id": "F5",
+   "label": "Carrière, visualisations 360° & paramètres métier",
+   "color": "#ec4899",
+   "desc": "Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consentements."
+  },
+  {
+   "id": "F6",
+   "label": "Métriques, diagnostic & qualité",
+   "color": "#64748b",
+   "desc": "Compteurs d'appels/quota, mesures de performance, diagnostic hors ligne, état des modèles, vérification de version."
+  },
+  {
+   "id": "F7",
+   "label": "Projet & dépôt Git (code, tests, CI, docs, libs)",
+   "color": "#6b7280",
+   "desc": "Patrimoine du dépôt lui-même : code source, tests E2E, workflows CI, documentation, librairies vendangées."
+  },
+  {
+   "id": "F8",
+   "label": "Services externes (API, CDN, hébergement)",
+   "color": "#ef4444",
+   "desc": "Dépendances réseau : API Gemini, API GitHub, CDN jsdelivr/cdnjs, Hugging Face (poids), GitHub Pages."
+  }
+ ],
+ "items": [
+  {
+   "id": "D01",
+   "family": "F1",
+   "label": "Documents importés (fichiers du dossier RH)",
+   "tech": "docs[] en mémoire → IDB 'moulinette-eap-index-v2' / store 'docs'",
+   "desc": "Fichiers déposés par l'utilisateur (glisser-déposer, sélecteur, dossier). Chaque document = {id, name, type, year, text, alias, empreinte}.",
+   "source": "utilisateur-local",
+   "location": "app — handleFiles L2779, openIndexDB L3090, accept L511/L786",
+   "type": "fichiers binaires + métadonnées",
+   "format": ".pdf .txt .md .xlsx .xls .csv .docx",
+   "values": "types auto-détectés : Auto, EA, EP, Fiche C01, PIF, CV, Contrat CERNE, Historique RPC, Fiche de poste, Annonce, Diplôme/Certificat, Lettre, Autre ; année extraite du nom/contenu",
+   "refresh": "à chaque import ; restaurés automatiquement au boot (IndexedDB)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "indexation (D29)",
+    "analyses (D23)",
+    "visualisations (D31)",
+    "exports (D26)",
+    "snapshots (D04)",
+    "coffre (D27)"
+   ],
+   "relations": [
+    "D02",
+    "D04",
+    "D13",
+    "D29"
+   ],
+   "transforms": [
+    "extraction du texte (readPdf L2705, DOCX via JSZip, XLSX/CSV via SheetJS, OCR si scan)",
+    "empreinte de contenu (documentFingerprint L4120)",
+    "déduplication par empreinte"
+   ],
+   "quality": "haute : hash d'octets, reprise partielle, cache L1 ; risque de perte si purge du stockage navigateur (atténué par snapshots + coffre)",
+   "potential": [
+    "croisement automatique avec CERNE/RPC (D35)",
+    "table structurée des faits extraits par année (M02)"
+   ],
+   "recommendations": [
+    "QW4 — table persistante de relevés structurés",
+    "voir data-roadmap.md"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2779",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L511"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D02",
+   "family": "F1",
+   "label": "Texte extrait des documents + cache L1 d'extraction",
+   "tech": "IDB 'moulinette-eap-index-v2' / store 'records' (clé = hash d'octets v1 ou empreinte v2)",
+   "desc": "Texte brut extrait de chaque fichier, persisté pour éviter tout re-parse (rechargement, réimport, renommage).",
+   "source": "calcul-local",
+   "location": "app — readPdf L2705, docRecordLookup560 L3104, splitChunks L3114",
+   "type": "texte UTF-8 par extrait (chunks ~6500 car., chevauchement 450)",
+   "format": "IndexedDB records",
+   "values": "clés : empreinte de contenu (v2, nom exclu) avec repli v1 ; migration non destructive",
+   "refresh": "écrit à l'import/OCR ; relu à chaque boot",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "indexation (D29)",
+    "recherche dans les documents (docsearch)",
+    "analyses (D23)",
+    "visualisations (D31)"
+   ],
+   "relations": [
+    "D01",
+    "D13",
+    "D29"
+   ],
+   "transforms": [
+    "découpage en chunks (splitChunks L3114)",
+    "hash FNV-1a avec fallback si WebCrypto indisponible (fnv1aHex443)"
+   ],
+   "quality": "haute : cache corrompu retiré sans casse (v5.6.0) ; compteur « écritures refusées »",
+   "potential": [
+    "réutilisation systématique déjà en place ; index sémantique local (voir QW5)"
+   ],
+   "recommendations": [
+    "conserver la migration v1→v2 non destructive"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2705",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3104",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3114"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D03",
+   "family": "F1",
+   "label": "Cache OCR (PDF scannés)",
+   "tech": "IDB 'moulinette-eap-ocr' (OCR_DB), version de cache 'tesseract-5.1.1-fra-scale2-v1'",
+   "desc": "Résultat OCR page par page des PDF scannés (tesseract.js 5.1.1, français), mis en cache pour ne jamais refaire le même travail.",
+   "source": "calcul-local",
+   "location": "app — OCR_DB/OCR_CACHE_VERSION, lib/ocr/ via tools/fetch-libs.sh, langPath lib/ocr/lang/4.0.0_best_int",
+   "type": "texte OCR par page",
+   "format": "IndexedDB moulinette-eap-ocr + fichiers lib/ocr (wasm, worker, fra.traineddata)",
+   "values": "progression page par page ; cache vidé via Réglages → Avancé ou « Tout effacer »",
+   "refresh": "écrit pendant l'OCR ; relu si le même PDF revient",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "extraction texte (D02)",
+    "indexation",
+    "analyses"
+   ],
+   "relations": [
+    "D02",
+    "D14"
+   ],
+   "transforms": [
+    "OCR tesseract local (hors ligne strict OK si lib/ présent)",
+    "mise en cache par empreinte"
+   ],
+   "quality": "bonne ; dépend de la qualité du scan ; re-dépôt possible si interrompu",
+   "potential": [
+    "prévisualisation de la qualité OCR par page",
+    "purge sélective par document"
+   ],
+   "recommendations": [
+    "documenter le vidage du cache OCR (déjà en FAQ)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D04",
+   "family": "F1",
+   "label": "Snapshots du dossier (reprise après erreur)",
+   "tech": "IDB 'moulinette-eap-index-v2' / store 'snapshots' (clés 'snap-…', 10 max)",
+   "desc": "Photo du dossier (documents + réglages) prise automatiquement avant chaque « Tout analyser » ; restauration avec confirmation.",
+   "source": "calcul-local",
+   "location": "app — snapPut510 L7442",
+   "type": "JSON sérialisé du dossier",
+   "format": "IndexedDB snapshots",
+   "values": "10 snapshots max conservés (rotation)",
+   "refresh": "à chaque lancement d'analyse",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "reprise après incident",
+    "comparaison avant/après analyse"
+   ],
+   "relations": [
+    "D01",
+    "D13"
+   ],
+   "transforms": [
+    "sérialisation JSON du dossier + empreinte"
+   ],
+   "quality": "bonne ; restauration remplace le dossier courant (confirmation demandée)",
+   "potential": [
+    "diff visuel entre deux snapshots"
+   ],
+   "recommendations": [
+    "préférer le coffre chiffré pour l'archivage long"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7442"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D05",
+   "family": "F1",
+   "label": "Textes libres saisis (recherche, question, texte collé)",
+   "tech": "champs input/textarea (docsearch, nexus-input, facts, annonces…) — mémoire + persistance partielle",
+   "desc": "Recherche dans les documents, question libre à l'IA, faits saisis, annonces d'emploi collées pour CV/lettre.",
+   "source": "utilisateur-local",
+   "location": "app — #docsearch, #nexus-input, #facts, #searchpanel",
+   "type": "texte libre",
+   "format": "mémoire (session) + localStorage pour facts/alias/années (eap_facts_auto, eap_alias_auto, eap_yrs_auto)",
+   "values": "sans contrainte de format ; masquage e-mails/téléphones/matricules optionnel avant envoi IA (eap_anon571, activé par défaut)",
+   "refresh": "à la saisie",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "recherche documentaire",
+    "analyses ciblées",
+    "génération CV/lettre (D31)"
+   ],
+   "relations": [
+    "D07",
+    "D08",
+    "D17"
+   ],
+   "transforms": [
+    "masquage regex e-mails/téléphones/matricules avant envoi (pas une anonymisation complète)"
+   ],
+   "quality": "correcte ; dépend de la saisie utilisateur",
+   "potential": [
+    "historique des questions posées (hors lot)",
+    "suggestions de questions contextuelles"
+   ],
+   "recommendations": [
+    "rappeler dans l'UI que le masquage n'est pas une anonymisation (déjà en FAQ)"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D06",
+   "family": "F1",
+   "label": "Carte d'identité pro (poste, employeur, GF/NR, ancienneté, rémunération)",
+   "tech": "localStorage 'assitrh_identite500' (ID_KEY500)",
+   "desc": "Fiche identité saisie manuellement, reprise dans le passeport carrière et les exports.",
+   "source": "utilisateur-local",
+   "location": "app — ID_KEY500, section « Carte d'identité pro » (accueil)",
+   "type": "objet {poste, employeur, gf, nr, ancienneté, rémunération?}",
+   "format": "localStorage",
+   "values": "rémunération optionnelle ; jamais envoyée (note UI « enregistrée localement »)",
+   "refresh": "persistante sur l'appareil",
+   "exploitation": "underexploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "passeport carrière (D28)",
+    "exports",
+    "projection (D32)"
+   ],
+   "relations": [
+    "D28",
+    "D32"
+   ],
+   "transforms": [
+    "aucune (saisie manuelle)"
+   ],
+   "quality": "dépend de la saisie ; pas de validation de format",
+   "potential": [
+    "croisement auto avec l'historique RPC/CERNE (D35) au lieu de saisie double",
+    "chiffrement au repos optionnel (M08)"
+   ],
+   "recommendations": [
+    "QW4 — alimenter depuis les relevés extraits plutôt que ressaisie"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D07",
+   "family": "F1",
+   "label": "Faits & contexte saisis pour l'analyse (facts)",
+   "tech": "#facts + eap_facts_auto (auto) + dossierInputs par signature de dossier",
+   "desc": "Contexte métier saisi par l'utilisateur, injecté dans les prompts d'analyse (par dossier, scopé par empreinte).",
+   "source": "utilisateur-local",
+   "location": "app — dossierOptions, syncDossier L4157, eap_facts_auto",
+   "type": "texte libre",
+   "format": "mémoire (Map dossierInputs) + localStorage (auto)",
+   "values": "scopé par dossier (signature = empreintes de contenu)",
+   "refresh": "à la saisie ; rechargé au changement de dossier",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "prompts d'analyse (D17 → D23)",
+    "NEXUS (D08)"
+   ],
+   "relations": [
+    "D17",
+    "D23"
+   ],
+   "transforms": [
+    "injection dans le prompt système + consignes"
+   ],
+   "quality": "bonne ; persistance par empreinte de dossier (v5.6.0)",
+   "potential": [
+    "suggestions de faits détectés automatiquement dans les documents (pré-rempli, modifiable)"
+   ],
+   "recommendations": [
+    "croiser avec sourceFacts (D30) pour pré-remplir"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4157"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D08",
+   "family": "F1",
+   "label": "Scénarios de trajectoire NEXUS",
+   "tech": "#nexus-input + localStorage 'assistrh_nexus551' (hash de signature, jamais la signature en clair)",
+   "desc": "Jusqu'à 3 pistes de carrière par dossier, utilisées pour le graphe Temporal Nexus et les suggestions.",
+   "source": "utilisateur-local",
+   "location": "app — nexusEvidence L4638, suggestNexus L4705, markNexus553",
+   "type": "texte (1 piste/ligne, max 3)",
+   "format": "mémoire + localStorage (clé = hash)",
+   "values": "dédupliqué par empreinte de dossier ; rétention ≤ 40 entrées",
+   "refresh": "à la saisie / génération automatique",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "Temporal Nexus (D31)",
+    "rapport chapitre trajectoire"
+   ],
+   "relations": [
+    "D31",
+    "D23"
+   ],
+   "transforms": [
+    "hash de la signature dossier (sigHash553) pour ne jamais stocker de nom de fichier en clair"
+   ],
+   "quality": "bonne (v5.5.3 : plus de noms en clair)",
+   "potential": [
+    "historique d'évolution des scénarios (versions)"
+   ],
+   "recommendations": [
+    "versionner les scénarios (M03)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4638",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4705"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D10",
+   "family": "F2",
+   "label": "localStorage — l'ensemble des clés de l'app (~30 clés)",
+   "tech": "localStorage.* + readLocal410/writeLocal410 L1065/L1068 + consts (BATCH_KEY, CKEY, DOCKEY_V2, EAP_TAB_KEY, ID_KEY500, LAUNCH_KEY580, MODELS_CACHE561, PERF_KEY, SKEY, payKey432, reviewKey410, c01*, eap_*)",
+   "desc": "Préférences, brouillons, historique, compteurs, réglages métier — tout le petit persistant de l'app, en clair, scopé par appareil.",
+   "source": "navigateur-localStorage",
+   "location": "app — ~30 clés détectées (voir meta.auto)",
+   "type": "valeurs JSON/texte",
+   "format": "localStorage (clair)",
+   "values": "préfixes : eap_, eap-, moulinette-, assistrh_ ; « Tout effacer » (wipeAllDevice593 L7639) purge ces préfixes + clés connues, clés étrangères conservées",
+   "refresh": "à chaque changement de réglage / fin d'analyse",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "restauration au boot",
+    "toutes les fonctionnalités"
+   ],
+   "relations": [
+    "D13",
+    "D16"
+   ],
+   "transforms": [
+    "sérialisation JSON",
+    "préfixes pour purge sélective"
+   ],
+   "quality": "bonne ; pas chiffré (risque si appareil partagé — mitigé par mode discret + « Tout effacer »)",
+   "potential": [
+    "chiffrement au repos optionnel (M08)",
+    "export sélectif des réglages (hors clés)"
+   ],
+   "recommendations": [
+    "ne jamais inclure les clés API dans un export (coffre : déjà exclu, D27)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L1065",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7639"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D11",
+   "family": "F2",
+   "label": "sessionStorage — clés de session (clés API, fournisseur)",
+   "tech": "sessionStorage : eap_key, eap_keys_extra, eap_prov427, eap_gh_pat, eap_strict_offline571",
+   "desc": "Clés API Gemini (principale + rotation) et PAT GitHub gardés en session uniquement par défaut : disparaissent à la fermeture de l'onglet.",
+   "source": "navigateur-sessionStorage",
+   "location": "app — persistMemKeys L2355, restauration session L2377-2384",
+   "type": "texte (clés API)",
+   "format": "sessionStorage (clair, mémoire de l'onglet)",
+   "values": "jamais exportées (coffre exclu), jamais dans le fichier HTML",
+   "refresh": "à la saisie ; effacées à la fermeture de session",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "appels Gemini (D18)",
+    "vérification version (D44)",
+    "fournisseur d'IA (D16)"
+   ],
+   "relations": [
+    "D12",
+    "D18"
+   ],
+   "transforms": [
+    "aucune transformation ; persistance « Mémoriser » = copie opt-in vers localStorage (D12)"
+   ],
+   "quality": "bonne ; risque : lisible en clair en mémoire tant que l'onglet est ouvert (standard navigateur)",
+   "potential": [
+    "masquage visuel du champ (déjà type=password)"
+   ],
+   "recommendations": [
+    "garder le défaut session ; ne jamais « mémoriser » par défaut"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2355"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D12",
+   "family": "F2",
+   "label": "Clés API « mémorisées » (opt-in) sur l'appareil",
+   "tech": "localStorage : eap_key_mem='1', eap_key, eap_keys_extra (et eap_gh_pat) — seulement si case « Mémoriser » cochée",
+   "desc": "Persistance facultative et explicite des identifiants sur l'appareil (localStorage en clair).",
+   "source": "navigateur-localStorage",
+   "location": "app — persistMemKeys L2355",
+   "type": "texte (clés API)",
+   "format": "localStorage (clair)",
+   "values": "opt-in ; décochage « Mémoriser » purge immédiatement (removeItem)",
+   "refresh": "persistante tant que la case reste cochée",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "appels Gemini au prochain lancement sans ressaisie"
+   ],
+   "relations": [
+    "D11",
+    "D18"
+   ],
+   "transforms": [
+    "copie session → localStorage si opt-in"
+   ],
+   "quality": "fonctionnel mais stockage en clair : risque si poste partagé/volé (documenté PRIVACY.md)",
+   "potential": [
+    "chiffrement au repos via WebCrypto (M08)",
+    "expiration optionnelle de la mémo"
+   ],
+   "recommendations": [
+    "recommander la session par défaut (déjà le cas) ; avertir (déjà en UI)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2355"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D13",
+   "family": "F2",
+   "label": "IndexedDB principale 'moulinette-eap-index-v2' (stores records, docs, snapshots)",
+   "tech": "openIndexDB L3090 (version 3), idbConn L3092 (connexion mémoïsée IDB_CONNS560)",
+   "desc": "Cœur du stockage persistant des documents : textes extraits (records), documents (docs), snapshots.",
+   "source": "navigateur-indexedDB",
+   "location": "app — L3090-3092 ; purge par wipeAllDevice593 L7639 (connexions fermées d'abord)",
+   "type": "objets structurés",
+   "format": "IndexedDB v3, 3 stores",
+   "values": "migration onupgradeneeded non destructive (ajout de stores si absents)",
+   "refresh": "écrit à l'import/OCR/snapshot ; lu au boot (restauration « N documents restaurés »)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "restauration documents (D01)",
+    "cache L1 (D02)",
+    "snapshots (D04)"
+   ],
+   "relations": [
+    "D01",
+    "D02",
+    "D04",
+    "D10"
+   ],
+   "transforms": [
+    "hash/empreintes comme clés",
+    "fermeture des connexions avant deleteDatabase (évite onblocked)"
+   ],
+   "quality": "haute : compteur écritures refusées, cache corrompu retiré, reprise après interruption (26/26 testé v5.6.0)",
+   "potential": [
+    "chiffrement au repos optionnel (M08)",
+    "indicateur d'espace utilisé (#sec-cache560 partiel)"
+   ],
+   "recommendations": [
+    "schéma formel versionné (M04)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7639"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D14",
+   "family": "F2",
+   "label": "IndexedDB OCR 'moulinette-eap-ocr'",
+   "tech": "OCR_DB const ; purge dans wipeAllDevice593 (pattern ^(moulinette-|…) L7657)",
+   "desc": "Cache OCR séparé (voir D03).",
+   "source": "navigateur-indexedDB",
+   "location": "app — OCR_DB, tools/fetch-libs.sh (lib/ocr/)",
+   "type": "texte par page",
+   "format": "IndexedDB",
+   "values": "vidé via Réglages → Avancé ou « Tout effacer »",
+   "refresh": "à l'OCR",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D03"
+   ],
+   "relations": [
+    "D03",
+    "D13"
+   ],
+   "transforms": [
+    "cache par empreinte"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "purge sélective par document"
+   ],
+   "recommendations": [
+    "[documenté FAQ]"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D15",
+   "family": "F2",
+   "label": "Cache des poids du modèle local (WebLLM, ~1–2 Go)",
+   "tech": "IndexedDB cache webllm (useIndexedDBCache), purge pattern 'webllm' dans wipeAllDevice593",
+   "desc": "Poids du modèle téléchargés une fois (Hugging Face ou miroir interne eap_lmirror570), réutilisés hors ligne ensuite.",
+   "source": "navigateur-indexedDB",
+   "location": "app — appConfig cache IndexedDB, eap_lmirror570, offlineDiag571 L8153 (vérifie la présence)",
+   "type": "binaire (shards safetensors)",
+   "format": "IndexedDB (db 'webllm')",
+   "values": "1–2 Go selon le modèle ; miroir interne remplaçable (hôte huggingface.co remplacé)",
+   "refresh": "au premier « Charger le modèle » ; persistant ensuite",
+   "exploitation": "underexploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "inférence 100 % locale (D21)",
+    "mode hors ligne strict (D42)"
+   ],
+   "relations": [
+    "D21",
+    "D42",
+    "D55"
+   ],
+   "transforms": [
+    "téléchargement par shards + cache IndexedDB",
+    "pré-test WebGPU avant téléchargement (webgpuPreflight590 L2500)"
+   ],
+   "quality": "bonne ; volumineuse (espace navigateur)",
+   "potential": [
+    "purge sélective par modèle (M07)",
+    "UI d'espace utilisé par modèle",
+    "reprise de téléchargement (checkpoints)"
+   ],
+   "recommendations": [
+    "QW3 — purge sélective + taille affichée par modèle"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2500",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L8153"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D16",
+   "family": "F2",
+   "label": "Préférences d'interface & de lancement",
+   "tech": "eap_launch_mode580, eap-assistant420, eap_adv439, eap_adv520, eap_theme420/eap_theme, eap_tab_v1, eap_kswitch551, eap_discret521, eap_anon571, eap_strict_offline571, eap_prov571, eap_welcome420, eap_expected438, eap_alias_auto, eap_yrs_auto, moulinette-side-width, eap434-projection, eap-evopro-screen440",
+   "desc": "Modes de lancement (Normal/Assisté/Ultra), thème, options avancées visibles, anonymisation, hors ligne strict, fournisseur, etc.",
+   "source": "navigateur-localStorage",
+   "location": "app — LAUNCH_KEY580, applyLaunchMode580 L8180, setProv L2479",
+   "type": "valeurs simples (texte/bool)",
+   "format": "localStorage",
+   "values": "restaurées à chaque lancement (ex. mode ultra rechargé ; boot toujours sur l'Accueil depuis v5.9.3)",
+   "refresh": "persistantes",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "boot de l'app",
+    "toutes les vues"
+   ],
+   "relations": [
+    "D10"
+   ],
+   "transforms": [
+    "restauration + application au DOM (applyLaunchMode580)"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "profils d'interface partageables (export réglages hors secrets)"
+   ],
+   "recommendations": [
+    "export/import de préférences sans secrets (coffre partiel)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L8180"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D17",
+   "family": "F3",
+   "label": "Prompts & référentiels embarqués (en dur dans le fichier)",
+   "tech": "ACTIONS L2337, ROLE_GUIDANCE, auditInstructions, remunerationGuidance432 L2276, guides par chapitre",
+   "desc": "Le « cerveau » déclaratif de l'app : liste des chapitres, consignes par perspective (Salarié/Manager), règles CERNE/RPC, audit. Versionnés avec le code.",
+   "source": "depot-git",
+   "location": "app — L2337 et suivants (blocs de prompts)",
+   "type": "texte (prompts système)",
+   "format": "dans le fichier HTML (mono-fichier)",
+   "values": "modifiés uniquement par édition du code (versionning Git)",
+   "refresh": "à chaque release",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "toutes les analyses (D23)",
+    "indexation (D29)",
+    "fiche A4 (D25)"
+   ],
+   "relations": [
+    "D18",
+    "D21",
+    "D23"
+   ],
+   "transforms": [
+    "injection dans les requêtes chat completions (Gemini ou local)"
+   ],
+   "quality": "haute (versionnés, testés E2E) ; évolution = nouvelle version du fichier",
+   "potential": [
+    "prompts externalisés (JSON) chargeables à côté (hors ligne)",
+    "A/B de formulations"
+   ],
+   "recommendations": [
+    "garder le mono-fichier ; un prompts.json optionnel chargé à côté est envisageable"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2337",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2276"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D18",
+   "family": "F3",
+   "label": "Appels à l'API Gemini (chat completions + liste des modèles)",
+   "tech": "routeGemini L3489, geminiIndexOnce L3115, trackReq439 L6400, generativelanguage.googleapis.com/v1beta/models",
+   "desc": "Envoi des prompts + extraits documentaires à Google avec la clé de l'utilisateur (contenu transmis : textes ; C01 = PDF intégral/images avec case de confirmation obligatoire).",
+   "source": "ia-gemini",
+   "location": "app — L3489, L3115 ; endpoint /v1beta/models/:generateContent",
+   "type": "JSON requêtes/réponses HTTPS",
+   "format": "API REST Google",
+   "values": "modèles listés (pageSize=200), relais auto sur 503/429, blacklist 10 min, cooldown réseau 2 s / rate 15 s (harnais check-html)",
+   "refresh": "à chaque action IA explicite",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "rapports (D23)",
+    "indexation cloud (D29)",
+    "fiche A4 (D25)",
+    "NEXUS (D08)"
+   ],
+   "relations": [
+    "D17",
+    "D52",
+    "D19",
+    "D20"
+   ],
+   "transforms": [
+    "routage multi-clés (round-robin), relais de modèles, retry borné, troncature contexte (gcap, défaut 90k tokens)",
+    "masquage optionnel avant envoi (eap_anon571)"
+   ],
+   "quality": "robuste côté client (retries/cooldown) ; dépendance quota Google (429/503 le soir) ; conditions EEE documentées (ai.google.dev/gemini-api/terms)",
+   "potential": [
+    "résumé incrémental des longs documents pour réduire les tokens",
+    "file search côté Google si disponible"
+   ],
+   "recommendations": [
+    "garder le cache L2/L3 (0 réindexation) ; documenter les conditions EEE (déjà fait)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3489",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3115"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D19",
+   "family": "F3",
+   "label": "Routeur multi-clés & blacklist temporaire",
+   "tech": "geminiKeys439, keyCursor439, keyBlacklist439 (clé invalide ignorée 10 min)",
+   "desc": "Rotation round-robin entre la clé principale et les clés supplémentaires ; une clé en 401/403 est écartée 10 min.",
+   "source": "calcul-local",
+   "location": "app — geminiKeys439 / blacklist (bloc L2390-2400)",
+   "type": "état en mémoire (Map)",
+   "format": "mémoire",
+   "values": "clés en session (D11) ; jamais persistées sauf opt-in (D12)",
+   "refresh": "par requête",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D18"
+   ],
+   "relations": [
+    "D11",
+    "D18"
+   ],
+   "transforms": [
+    "round-robin + blacklist 10 min"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "indicateur « clé active » dans l'UI"
+   ],
+   "recommendations": [
+    "[déjà dans le tableau de bord quota]"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3489"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D20",
+   "family": "F3",
+   "label": "Cache local de la liste des modèles Gemini",
+   "tech": "localStorage 'eap_models561' (MODELS_CACHE561) : TTL 1 h + empreinte des clés (jamais les clés en clair)",
+   "desc": "Évite tout appel GET /models au rechargement dans l'heure (v5.6.1) ; invalidé au changement de clés ou bouton ↻.",
+   "source": "api-externe",
+   "location": "app — loadModels L4333, MODELS_CACHE561",
+   "type": "JSON {ts, fp, models[]}",
+   "format": "localStorage",
+   "values": "TTL 1 h ; empreinte = hash des clés (pas les clés)",
+   "refresh": "au chargement des modèles (manuel ou changement de clé)",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "sélecteur de modèle (gmodel)",
+    "D18"
+   ],
+   "relations": [
+    "D18",
+    "D52"
+   ],
+   "transforms": [
+    "mise en cache + empreinte"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "rafraîchissement en arrière-plan"
+   ],
+   "recommendations": [
+    "[déjà]"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4333"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D21",
+   "family": "F3",
+   "label": "Moteur IA local WebLLM/WebGPU (navigateur)",
+   "tech": "engine (web-llm 0.2.79), webllmCandidates570 L2462 (lib/ d'abord puis CDN), webgpuPreflight590 L2500, modèles Qwen/Llama 0,5B–3B, contexte 4096–16384",
+   "desc": "Inférence 100 % locale : aucun octet ne quitte le poste ; poids en cache IndexedDB (D15) → fonctionne hors ligne ensuite.",
+   "source": "ia-locale",
+   "location": "app — L2462, L2500 ; lib/web-llm-0.2.79.mjs via tools/fetch-libs.sh",
+   "type": "modèle quantifié + poids",
+   "format": "IndexedDB cache + mémoire GPU (VRAM)",
+   "values": "pré-test WebGPU (échec en 2 s si shaders rejetés, ex. AMD GCN ancien → message ciblé v5.8.2)",
+   "refresh": "au « Charger le modèle » puis persistant",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "indexation locale (D29)",
+    "analyses locales (D23)",
+    "hors ligne strict (D42)"
+   ],
+   "relations": [
+    "D15",
+    "D17",
+    "D42",
+    "D55"
+   ],
+   "transforms": [
+    "téléchargement shards (HF/miroir) → cache → chargement GPU",
+    "pas d'appel cloud en mode local (garde D42)"
+   ],
+   "quality": "fonctionnelle mais qualité < cloud, vitesse selon VRAM, contexte court (troncature) ; WebGPU jamais testé en CI (pas de GPU headless) — test manuel documenté",
+   "potential": [
+    "sélection auto du plus gros modèle compatible VRAM",
+    "résumé de conversation local"
+   ],
+   "recommendations": [
+    "pré-test WebGPU systématique (déjà v5.9.0) ; FAQ carte ancienne (déjà v5.8.2)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2462",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2500"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D22",
+   "family": "F3",
+   "label": "OCR local tesseract (compatible hors ligne strict)",
+   "tech": "lib/ocr/ : tesseract.min.js, worker, cœurs wasm (simd-lstm), fra.traineddata (4.0.0_best_int + 4.0.0) ; langPath lib/ocr/lang/…",
+   "desc": "Reconnaissance des PDF scannés en local (CDN en secours si lib/ absent, sauf hors ligne strict).",
+   "source": "calcul-local",
+   "location": "app — ocrOpts571 (chemins locaux), tools/fetch-libs.sh",
+   "type": "texte",
+   "format": "fichiers lib/ocr + IndexedDB (D03/D14)",
+   "values": "worker local en http(s) ; bloqué en file:// (documenté)",
+   "refresh": "à l'import d'un scan",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D02",
+    "D03"
+   ],
+   "relations": [
+    "D03",
+    "D14"
+   ],
+   "transforms": [
+    "OCR page par page + cache",
+    "garde hors ligne strict (pas de CDN si strict)"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "OCR multilingue optionnel"
+   ],
+   "recommendations": [
+    "[documenté]"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2705"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D23",
+   "family": "F4",
+   "label": "Rapports par chapitre + état du lot",
+   "tech": "thread (DOM #thread), msgs[], BATCH_KEY 'moulinette-eap-v400-batch' + suffixe rôle, runAll L4192, ACTIONS L2337",
+   "desc": "Résultats des analyses : un message par chapitre, scopés dossier+perspective, progression n/total, reprise sans regénération, bouton « ■ Arrêter ».",
+   "source": "calcul-local",
+   "location": "app — L4192, renderBatch, chapterValidCore551 L4146",
+   "type": "HTML structuré (citations [type · l. n])",
+   "format": "mémoire (DOM) + localStorage (lot) + historique (D24)",
+   "values": "validation unifiée par chapitre (DOM ou historique label+signature), jamais le seul id de lot",
+   "refresh": "pendant/après chaque analyse",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "exports (D26)",
+    "historique (D24)",
+    "progression",
+    "audit cohérence (D30)"
+   ],
+   "relations": [
+    "D17",
+    "D18",
+    "D21",
+    "D24",
+    "D26",
+    "D29"
+   ],
+   "transforms": [
+    "normalisation (normalizeReport L1006, chapterOutput433 L1267, rpcOutput433 L2228)",
+    "citations traçables",
+    "bandeau RAPPORT PARTIEL si incomplet"
+   ],
+   "quality": "haute : reprise, anti-double-lancement (runStarting560), validation unifiée v5.6.0",
+   "potential": [
+    "versioning des rapports (M03)",
+    "comparaison de deux versions d'un chapitre"
+   ],
+   "recommendations": [
+    "historique déjà plat ; ajouter un diff de versions (M03)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4192",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L1006"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D24",
+   "family": "F4",
+   "label": "Historique des analyses (cet appareil)",
+   "tech": "localStorage V31_HISTORY='moulinette-eap-v400-reports' ; historyGet L4578 / historyRecord L4581",
+   "desc": "Toutes les réponses terminées (label, texte, perspective, signature dossier, date, format=APP_VERSION, mode) — restaurable dans le fil.",
+   "source": "navigateur-localStorage",
+   "location": "app — L4578-4581",
+   "type": "JSON array",
+   "format": "localStorage",
+   "values": "sig = hash (jamais la signature en clair, v5.5.3) ; purge via « Effacer »",
+   "refresh": "à chaque réponse terminée (pas les erreurs/interrompues)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "reprise de chapitres (D23)",
+    "exports scopés (D26)",
+    "validation (D23)"
+   ],
+   "relations": [
+    "D23",
+    "D10"
+   ],
+   "transforms": [
+    "dédup par label+signature",
+    "purge par « Effacer de cet appareil » / wipe (D10)"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "recherche dans l'historique + filtres par année/mode"
+   ],
+   "recommendations": [
+    "QW : recherche plein texte dans l'historique"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4578",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4581"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D25",
+   "family": "F4",
+   "label": "Fiche A4 (brouillon éditable + cache L3)",
+   "tech": "moulinette-eap-v410-drafts (localStorage, clé = empreinte dossier) + IDB cache L3 'eap-fiche-v1-<empreinte>' (ficheKey561)",
+   "desc": "Fiche A4 générée puis éditable ; jamais écrasée silencieusement ; restaurée avec 0 appel si même dossier (cache L3, v5.6.1).",
+   "source": "ia-gemini",
+   "location": "app — ficheKey561, brouillons v410, génération au clic (v5.4.0)",
+   "type": "objet champs (poste, réalisations, projet pro, décisions, à confirmer…)",
+   "format": "localStorage + IndexedDB",
+   "values": "clé = perspective + empreinte de contenu du dossier ; brouillon édité manuellement préservé",
+   "refresh": "générée au 1er lancement la prévoyant ; éditable à tout moment",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "exports (D26)",
+    "rapport complet"
+   ],
+   "relations": [
+    "D23",
+    "D01"
+   ],
+   "transforms": [
+    "génération IA → brouillon → cache L3 ; restauration sans appel si empreinte identique"
+   ],
+   "quality": "haute (0 appel en relance, testé BENCH561)",
+   "potential": [
+    "édition guidée par les sources (citations)"
+   ],
+   "recommendations": [
+    "[déjà : aperçu sans appel v5.4.0]"
+   ],
+   "links": [],
+   "auto": true
+  },
+  {
+   "id": "D26",
+   "family": "F4",
+   "label": "Exports PDF / Word / HTML",
+   "tech": "exportAll439, wordExport L4586, a.download='AssistRH_rapport.doc' / 'AssistRH_dossier_…' ; impression navigateur pour le PDF",
+   "desc": "Rapport complet ou partiel (sélection de chapitres + visualisations), fiche seule, dossier. Bandeau « RAPPORT PARTIEL » si incomplet. 0 appel IA à l'export.",
+   "source": "calcul-local",
+   "location": "app — L4586, exportAll439, closeExport",
+   "type": "fichiers générés",
+   "format": ".doc (Word), .html, PDF via boîte d'impression",
+   "values": "filigrane version (V+APP_VERSION), date, nb documents, scopé dossier+perspective (threadMsgsScoped560 L4590)",
+   "refresh": "à la demande",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "utilisateur (livraison RH)"
+   ],
+   "relations": [
+    "D23",
+    "D24",
+    "D31"
+   ],
+   "transforms": [
+    "sérialisation HTML/Word (Blob + BOM UTF-8 pour Word)",
+    "PDF via print CSS"
+   ],
+   "quality": "bonne ; test E2E d'export partiel réel",
+   "potential": [
+    "export chiffré direct (vers coffre)",
+    "modèles d'export personnalisables"
+   ],
+   "recommendations": [
+    "proposer le coffre chiffré à la place d'un .doc non chiffré (recommandation UI)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4586"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D27",
+   "family": "F4",
+   "label": "Coffre chiffré (transfert entre postes)",
+   "tech": "vaultExport435 L6696 / vaultImport435 L6719 ; AES-GCM 256, PBKDF2 120 000 itérations, sel+IV aléatoires ; fichier moulinette-coffre-YYYY-MM-DD.json",
+   "desc": "Export chiffré du dossier (documents, réglages hors secrets, historique). NOTE en code : clés API JAMAIS dans le coffre.",
+   "source": "calcul-local",
+   "location": "app — L6696-6719 ; WebCrypto requis (contexte sécurisé : localhost/https)",
+   "type": "JSON chiffré {salt, iv, data}",
+   "format": "fichier .json téléchargé",
+   "values": "mot de passe ≥ 8 car. (askPassword435 L6683) ; hors contexte sécurisé → refus explicite",
+   "refresh": "à la demande",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "transfert entre appareils",
+    "sauvegarde externe chiffrée"
+   ],
+   "relations": [
+    "D01",
+    "D24",
+    "D10"
+   ],
+   "transforms": [
+    "PBKDF2 → AES-GCM",
+    "payload = docs + settings (yrs/facts/alias/profiles/theme/prov) + history — sans clés"
+   ],
+   "quality": "bonne ; dépend du mot de passe ; indisponible hors contexte sécurisé (documenté FAQ)",
+   "potential": [
+    "le GCM fournit déjà un tag d'intégrité",
+    "chiffrement des clés dans le coffre : exclu volontairement (risque fuite) — choix à documenter (déjà fait)"
+   ],
+   "recommendations": [
+    "garder l'exclusion des clés (sécurité)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6696",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6719"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D28",
+   "family": "F4",
+   "label": "Passeport carrière (fiche imprimable)",
+   "tech": "génération HTML imprimable (ficheHtml + msgs + vizHtml), exportBanner553",
+   "desc": "Récapitulatif imprimable de la carrière (identité D06, fiches, rapports, visualisations).",
+   "source": "calcul-local",
+   "location": "app — passeport (génération HTML L6884)",
+   "type": "HTML autonome",
+   "format": "téléchargement/impression",
+   "values": "version + date dans l'en-tête",
+   "refresh": "à la demande",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "utilisateur"
+   ],
+   "relations": [
+    "D06",
+    "D23",
+    "D31"
+   ],
+   "transforms": [
+    "agrégation des vues existantes"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "ajout des compétences GPEC (D33)"
+   ],
+   "recommendations": [
+    "[lien avec D33]"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D29",
+   "family": "F4",
+   "label": "Index documentaire (mémoire + persistance v2)",
+   "tech": "docIndex (Map en mémoire), DOCKEY_V2='eap-docindex-v2', buildIndex L3132, indexNote L3126, docRecordLookup560 L3104",
+   "desc": "Fiches d'indexation par extrait (notes IA), persistées par empreinte de contenu v2 → 0 réindexation au renommage/ajout. Mode local = 0 appel cloud (v5.7.1).",
+   "source": "ia-gemini",
+   "location": "app — L3132, L3126",
+   "type": "Map id→record {notes[] par chunk}",
+   "format": "mémoire + IndexedDB records v2",
+   "values": "lookup v2 puis repli v1 (migration) ; autoindex optionnel après import",
+   "refresh": "à l'indexation (manuelle ou auto)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "analyses (citations, contexte)",
+    "recherche",
+    "relevés communs (D30)"
+   ],
+   "relations": [
+    "D02",
+    "D13",
+    "D18",
+    "D21"
+   ],
+   "transforms": [
+    "résumé par chunk (850 tokens) via Gemini Flash-Lite ou moteur local",
+    "clés v2 = empreinte contenu (nom exclu)"
+   ],
+   "quality": "haute (scénarios A–K testés BENCH560 : 0 index au rechargement)",
+   "potential": [
+    "recherche sémantique locale sur l'index",
+    "résumé global du dossier (1 fiche)"
+   ],
+   "recommendations": [
+    "QW5 — recherche sémantique locale opt-in ; résumé global dossier"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3132",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3126"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D30",
+   "family": "F4",
+   "label": "Relevés communs & contrôle de cohérence",
+   "tech": "evidencePolicy430='eap-common-evidence-v2', registerPerformance431 L2961, objectiveComparisons430, sourceFacts L5443, alerts L5445, moulinetteAuditExport L5492",
+   "desc": "Relevés factuels communs mis en cache (policy v2), comparaison objectifs/résultats, extraction de faits des sources, alertes heuristiques du rapport.",
+   "source": "calcul-local",
+   "location": "app — L2961, L5443-5492",
+   "type": "structures JSON + texte",
+   "format": "IndexedDB/localStorage (policy v2) + mémoire",
+   "values": "alertes = heuristiques, « ni preuve ni validation RH » (affiché)",
+   "refresh": "à chaque analyse / export d'audit",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "rapports (D23)",
+    "export d'audit (contrôle qualité)"
+   ],
+   "relations": [
+    "D02",
+    "D23",
+    "D29"
+   ],
+   "transforms": [
+    "extraction regex des faits (dates, montants, NR…), comparaison aux seuils, dédup"
+   ],
+   "quality": "correcte (heuristiques documentées comme non probantes)",
+   "potential": [
+    "tendance des alertes récurrentes par dossier",
+    "détection d'anomalies entre exercices (même montant, exercices différents)"
+   ],
+   "recommendations": [
+    "agrégation des alertes dans le temps (tendance)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2961",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L5443"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D31",
+   "family": "F5",
+   "label": "Visualisations 360° carrière",
+   "tech": "Executive Timeline, Career Layers, Temporal Nexus, frise documentaire, radar thématique, heatmap, couverture documentaire, cartographie réseau (SVG inline)",
+   "desc": "Toutes les vues calculées localement depuis docs[] (années, types, mentions) — aucune évaluation inventée (notes UI explicites).",
+   "source": "calcul-local",
+   "location": "app — nexusEvidence L4638, network(), renderHero550, vues carrière",
+   "type": "SVG généré en JS",
+   "format": "mémoire (DOM/SVG)",
+   "values": "max 24 documents affichés dans le réseau (lisibilité)",
+   "refresh": "à chaque changement de dossier / navigation",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "exports (D26 incluent les vues sélectionnées)",
+    "passeport (D28)"
+   ],
+   "relations": [
+    "D01",
+    "D02",
+    "D08"
+   ],
+   "transforms": [
+    "extraction d'événements (regex dates/postes/formations)",
+    "comptage de mentions par catégorie/année"
+   ],
+   "quality": "indicative (UI : « occurrences repérées, pas des faits certifiés »)",
+   "potential": [
+    "timeline par compétence avec niveaux sourcés",
+    "vue comparative de deux périodes"
+   ],
+   "recommendations": [
+    "vue « écarts annonce ↔ profil » persistante (D05 annonces)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4638"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D32",
+   "family": "F5",
+   "label": "Projection (âge / date de naissance)",
+   "tech": "localStorage 'eap434-projection' {enabled, age, birth} par signature dossier",
+   "desc": "Données d'âge utilisées pour la projection ; date de naissance optionnelle.",
+   "source": "utilisateur-local",
+   "location": "app — L2024-2133 (eap434-projection)",
+   "type": "objet {enabled, age, birth}",
+   "format": "localStorage",
+   "values": "birth au format date ; scopé par dossier",
+   "refresh": "persistante",
+   "exploitation": "toQualify",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "projection âge dans la vue carrière"
+   ],
+   "relations": [
+    "D06"
+   ],
+   "transforms": [
+    "calcul d'âge"
+   ],
+   "quality": "à confirmer : date de naissance = donnée personnelle sensible stockée en clair (localStorage)",
+   "potential": [
+    "chiffrement au repos (M08) ou âge seul sans date exacte",
+    "suppression facilitée (déjà via wipe)"
+   ],
+   "recommendations": [
+    "préférer l'âge saisi à la date de naissance quand possible (UI)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2024"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D33",
+   "family": "F5",
+   "label": "Auto-évaluation GPEC (10 métiers × 10 compétences)",
+   "tech": "localStorage 'assitrh_autoeval501' (AE_KEY501)",
+   "desc": "Grille d'auto-évaluation (requis vs mon niveau 1–4), compétences transverses extraites de la fiche de poste, bilan croisé.",
+   "source": "utilisateur-local",
+   "location": "app — AE_KEY501, section auto-évaluation (carrière)",
+   "type": "matrice 10×10 + libellés",
+   "format": "localStorage",
+   "values": "niveaux 1=notions…4=expert ; requis vs niveau (légende couleurs)",
+   "refresh": "à la saisie",
+   "exploitation": "underexploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "radar thématique (D31)",
+    "bilan GPEC"
+   ],
+   "relations": [
+    "D31",
+    "D06"
+   ],
+   "transforms": [
+    "extraction des compétences de la fiche de poste (bouton dédié)"
+   ],
+   "quality": "dépend de la saisie ; pas d'historique d'évolution des niveaux",
+   "potential": [
+    "historique des auto-évaluations (courbe d'évolution)",
+    "recommandations de formation croisées avec les annonces (D05)"
+   ],
+   "recommendations": [
+    "QW : historique + courbe d'évolution des niveaux (petit graphe SVG local)"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D34",
+   "family": "F5",
+   "label": "Simulation d'entretien (mode jury + grille)",
+   "tech": "localStorage 'eap_sim_history' + fil de simulation",
+   "desc": "Questions du jury, réponses, grille d'évaluation ; historique local.",
+   "source": "ia-gemini",
+   "location": "app — eap_sim_history, mode simulation (Analyser)",
+   "type": "échanges + notes",
+   "format": "localStorage + mémoire",
+   "values": "—",
+   "refresh": "à chaque simulation",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "préparation entretien (D23)"
+   ],
+   "relations": [
+    "D23",
+    "D17"
+   ],
+   "transforms": [
+    "prompt jury + grille"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "comparaison des simulations (progression dans le temps)"
+   ],
+   "recommendations": [
+    "[historique déjà là ; ajouter un récap comparatif]"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D35",
+   "family": "F5",
+   "label": "CERNE & RPCM de ce dossier (règle « exercice précédent » cochée par défaut depuis v5.9.4)",
+   "tech": "payKey432='moulinette-eap-v432-pay' → {nr, month, points, rpc, rpcYear} par signature dossier ; syncPay432 L4613, payOptions432 L2266",
+   "desc": "Précisions métier CERNE (NR attribués, mois, points C01) et RPC (règle exercice précédent, année portée). rpc par défaut = true (v5.9.4, rpc !== false).",
+   "source": "utilisateur-local",
+   "location": "app — L4613, L2266, bloc #pay-dossier432",
+   "type": "objet {nr:int, month:AAAA-MM, points:int, rpc:bool, rpcYear:'exercise'|'eap'|''}",
+   "format": "localStorage",
+   "values": "validation : nr 1-99, points 1-999, month AAAA-MM ; confirmation CERNE affichée (cerneConfirmation432)",
+   "refresh": "persistante par dossier (empreinte)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "guidage rémunération (remunerationGuidance432 L2276)",
+    "relevé RPCM (rpcOutput433 L2228)",
+    "fiche A4",
+    "exports"
+   ],
+   "relations": [
+    "D23",
+    "D25",
+    "D30"
+   ],
+   "transforms": [
+    "injection dans les prompts (règle déclarée « pour ce dossier uniquement »)",
+    "calcul des lignes du relevé (exercice N vs année EAP N+1)"
+   ],
+   "quality": "bonne ; persistance par empreinte de dossier ; défaut v5.9.4 testé (E2E n°110-111)",
+   "potential": [
+    "import auto depuis le contrat CERNE / historique RPC (évite la ressaisie)",
+    "détection d'incohérence CERNE vs points C01"
+   ],
+   "recommendations": [
+    "QW4 — extraction auto des champs CERNE/RPC depuis les documents (remplissage assisté)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4613",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2266"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D36",
+   "family": "F5",
+   "label": "Revue & édition de la fiche C01 (lecture PDF intégral / images)",
+   "tech": "c01ReviewStorage435='eap435-c01-edits', c01FieldsStorage436='eap436-c01-fields', reviewKey410='moulinette-eap-v410-reviews', case de confirmation obligatoire ack-c01 (v5.7.1)",
+   "desc": "Revue page par page du C01 ; envoi du PDF intégral/images à Gemini UNIQUEMENT après case cochée (contenu non masqué). En mode local : non tenté (note calme, v5.9.1).",
+   "source": "ia-gemini",
+   "location": "app — lecture C01 (L1822-1851), ack-c01",
+   "type": "JSON éditions/champs + accusé de réception",
+   "format": "localStorage",
+   "values": "ack obligatoire ; hors ligne strict → désactivé (garde D42)",
+   "refresh": "à la revue",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "analyse C01 (D23)"
+   ],
+   "relations": [
+    "D18",
+    "D42",
+    "D01"
+   ],
+   "transforms": [
+    "rendu pages PDF (pdf.js) → images → envoi conditionné",
+    "sinon texte extrait local"
+   ],
+   "quality": "bonne (garde stricte v5.7.1 testée E2E n°75-81)",
+   "potential": [
+    "masquage de zones sur les images C01 avant envoi",
+    "revue C01 avec le moteur local (qualité inférieure)"
+   ],
+   "recommendations": [
+    "documenter le risque d'envoi du PDF intégral (déjà : warn rouge + ack)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L1822"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D37",
+   "family": "F5",
+   "label": "Échéances & rappels (section accueil)",
+   "tech": "liste « Mes échéances » (accueil) — libellé + date",
+   "desc": "Échéances personnelles liées au dossier (ex. échéance CERNE).",
+   "source": "utilisateur-local",
+   "location": "app — section échéances (accueil)",
+   "type": "objets {label, date}",
+   "format": "mémoire / localStorage",
+   "values": "affichage trié par date",
+   "refresh": "à la saisie",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "accueil (rappel visuel)"
+   ],
+   "relations": [
+    "D01"
+   ],
+   "transforms": [
+    "tri chronologique"
+   ],
+   "quality": "simple",
+   "potential": [
+    "rappels actifs (notification navigateur opt-in)"
+   ],
+   "recommendations": [
+    "à confirmer : pas de notification quand l'onglet est fermé"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D38",
+   "family": "F5",
+   "label": "Profils de dossier nommés",
+   "tech": "localStorage 'eap_profiles' ; profileSaveAll L6306 / profile-load L6309",
+   "desc": "Sauvegarde nommée d'un dossier (années, faits, CERNE/RPC, liste des fichiers attendus) — rechargement manuel.",
+   "source": "utilisateur-local",
+   "location": "app — L6306-6315",
+   "type": "JSON {nom: {saved, yrs, facts, cerne…, rpcEnabled, rpcYear, docs[]}}",
+   "format": "localStorage",
+   "values": "rpcEnabled chargé avec défaut coché depuis v5.9.4 (p.rpcEnabled!==false)",
+   "refresh": "persistante",
+   "exploitation": "underexploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "reprise rapide d'un dossier type",
+    "fichiers attendus"
+   ],
+   "relations": [
+    "D35",
+    "D10"
+   ],
+   "transforms": [
+    "sérialisation du contexte dossier"
+   ],
+   "quality": "bonne ; manuel (pas de synchro auto)",
+   "potential": [
+    "attacher les documents eux-mêmes au profil (via coffre)",
+    "profils partagés chiffrés"
+   ],
+   "recommendations": [
+    "croiser avec le coffre (D27) pour un dossier complet portable"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6306"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D39",
+   "family": "F5",
+   "label": "Consentements & mode discret",
+   "tech": "CKEY='assistrh_consent521', SKEY='eap_discret521' ; wipeLocal521 à pagehide si mode discret",
+   "desc": "Case de consentement (C01 etc.) et mode discret qui purge le stockage à la fermeture de l'onglet.",
+   "source": "navigateur-localStorage",
+   "location": "app — CKEY, SKEY, wipeLocal521 L7670, pagehide L7694",
+   "type": "booléens",
+   "format": "localStorage",
+   "values": "mode discret = purge à la fermeture (évite la persistance sur poste partagé)",
+   "refresh": "persistante (le mode), purgées (les données)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "toute l'app (comportement)"
+   ],
+   "relations": [
+    "D10"
+   ],
+   "transforms": [
+    "purge ciblée à pagehide"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "mode discret renforcé : purger aussi IndexedDB à la fermeture (à vérifier : L7670-7694)"
+   ],
+   "recommendations": [
+    "étendre le mode discret à IndexedDB si ce n'est pas le cas (audit)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7670"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D40",
+   "family": "F6",
+   "label": "Compteurs d'appels & quota estimé (100 % local)",
+   "tech": "localStorage 'eap_quota439' ; quotaContext L3417, trackReq439 L6400, panneau #quota-panel, gem-health439",
+   "desc": "Compteur local des appels + tokens estimés (~3,5 car./token) par jour (reset ~8 h, heure de Paris) ; aucune API consultée. Limites indicatives codées en dur et affichées comme telles.",
+   "source": "calcul-local",
+   "location": "app — L3417, L6400",
+   "type": "JSON {jour, appels[], tokens}",
+   "format": "localStorage",
+   "values": "reset journalier ~8 h (Paris)",
+   "refresh": "à chaque appel IA",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "UI quota",
+    "routeur (cooldown)"
+   ],
+   "relations": [
+    "D18",
+    "D19"
+   ],
+   "transforms": [
+    "comptage + estimation tokens",
+    "cooldown réseau/rate (harnais testé)"
+   ],
+   "quality": "indicatif (estimations, pas des quotas officiels) — affiché comme tel",
+   "potential": [
+    "tendance sur 7/30 jours",
+    "alerte avant la limite estimée"
+   ],
+   "recommendations": [
+    "mini-graphe de conso sur 7 jours dans le panneau quota"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3417",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6400"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D41",
+   "family": "F6",
+   "label": "Mesures de performance locales",
+   "tech": "PERF_KEY='assitrh_perf531' (localStorage) ; panneau #perf531-panel",
+   "desc": "Durées, appels, réutilisations de cache (fiche, index, modèles) — compteurs locaux, jamais de documents/prompts/clés. « API simulée » = durées de test (non représentatives de Gemini).",
+   "source": "calcul-local",
+   "location": "app — perf531-panel, BENCH552/553/561",
+   "type": "JSON compteurs",
+   "format": "localStorage",
+   "values": "affichage brut en liste",
+   "refresh": "à chaque opération mesurée",
+   "exploitation": "underexploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "panneau mesures",
+    "benchmarks E2E"
+   ],
+   "relations": [
+    "D40"
+   ],
+   "transforms": [
+    "chronométrage local"
+   ],
+   "quality": "bonne ; brut (pas d'agrégation)",
+   "potential": [
+    "tendances, moyennes par type d'opération, export CSV des mesures",
+    "détection de régressions entre versions (V n vs n-1)"
+   ],
+   "recommendations": [
+    "QW : export CSV + mini-tendances dans le panneau perf"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D42",
+   "family": "F6",
+   "label": "Diagnostic hors ligne & garde réseau (« hors ligne strict »)",
+   "tech": "strictOffline571 L13, eap571Block571 L15, window.__EAP_NET571 (compteur), offlineDiag571 L8153, offlineVerdict571 L8143, eap_strict_offline571",
+   "desc": "Mode hors ligne strict : fetch/XHR/sendBeacon enveloppés, seules les URL locales autorisées (same-origin/localhost/blob/data/file) ; verdict « HORS LIGNE OPÉRATIONNEL » affiché seulement si tous les prérequis réunis (serveur local + WebGPU + lib/ + poids en cache).",
+   "source": "calcul-local",
+   "location": "app — L13-15, L8143-8153, section #sec-offline571",
+   "type": "état + compteur de requêtes bloquées",
+   "format": "mémoire + localStorage (case)",
+   "values": "0 appel externe toléré en strict (Gemini, CDN, GitHub)",
+   "refresh": "à la demande (bouton « Vérifier »)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "sécurité/confidentialité",
+    "mode local (D21)"
+   ],
+   "relations": [
+    "D15",
+    "D21",
+    "D18"
+   ],
+   "transforms": [
+    "enveloppement des appels réseau + comptage",
+    "diagnostic des prérequis"
+   ],
+   "quality": "haute (testé E2E n°75-81, compteur réseau)",
+   "potential": [
+    "rapport de diagnostic exportable (support interne)",
+    "liste des ressources externes restantes hors mode strict"
+   ],
+   "recommendations": [
+    "export du diagnostic (texte) depuis le panneau hors ligne"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L13",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L8143"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D43",
+   "family": "F6",
+   "label": "État des modèles & erreurs rendues lisibles",
+   "tech": "eap_gemini_state439, friendly() L3269 (traduction 503/429/401/404/CORS…), sonde « Réponds OK » manuelle (jamais auto)",
+   "desc": "Tableau de bord local des derniers appels + traduction des erreurs fréquentes en français explicite.",
+   "source": "calcul-local",
+   "location": "app — L3269, #gem-health439",
+   "type": "JSON états + texte",
+   "format": "localStorage (état) + mémoire",
+   "values": "sonde manuelle uniquement (1 requête, aucune pièce RH)",
+   "refresh": "à chaque appel",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "D18",
+    "D40"
+   ],
+   "relations": [
+    "D18"
+   ],
+   "transforms": [
+    "classification d'erreurs → message ciblé (dont Invalid ShaderModule GPU ancien, v5.8.2)"
+   ],
+   "quality": "bonne",
+   "potential": [
+    "corrélation erreur ↔ modèle ↔ heure"
+   ],
+   "recommendations": [
+    "[partiel via quota]"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D44",
+   "family": "F6",
+   "label": "Vérification de version en ligne (GitHub)",
+   "tech": "checkVersion428 L2424 ; api.github.com/repos/FFF3347/EAP/contents/README.md?ref=main ; eap_vercheck, eap_gh_pat (session, read-only)",
+   "desc": "Compare APP_VERSION à la version du README sur main (bouton 🔓 manuel ; jamais d'appel auto en hors ligne strict).",
+   "source": "api-externe",
+   "location": "app — L2424",
+   "type": "texte (version extraite)",
+   "format": "localStorage (dernier check) + sessionStorage (PAT)",
+   "values": "manuel ; bloqué en mode strict (D42)",
+   "refresh": "au clic",
+   "exploitation": "underexploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "bandeau « vX disponible »",
+    "vertag L2459"
+   ],
+   "relations": [
+    "D42",
+    "D53"
+   ],
+   "transforms": [
+    "GET README → regex version → comparaison semver (versionCmp428)"
+   ],
+   "quality": "bonne ; dépendance api.github.com (rate limit anonyme 60/h)",
+   "potential": [
+    "téléchargement direct de la nouvelle version proposé (lien raw)",
+    "canal de release notes (changelog #versions, déjà lié)"
+   ],
+   "recommendations": [
+    "proposer le lien raw de la nouvelle version dans le bandeau"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2424"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D45",
+   "family": "F7",
+   "label": "Code source de l'app (mono-fichier HTML ~683 Ko, ~29 blocs <script>)",
+   "tech": "AssistRH-v5_9_4.html à la racine du dépôt ; APP_VERSION L2233",
+   "desc": "Tout le patrimoine applicatif en un fichier autonome (HTML+CSS+JS inline) : UI, moteur, prompts, caches, confidentialité.",
+   "source": "depot-git",
+   "location": "dépôt — racine ; check-html.js valide chaque bloc (node --check) + ids + harnais routeur",
+   "type": "HTML/CSS/JS inline",
+   "format": "1 fichier .html",
+   "values": "encodage mixte UTF-8 / séquences \\uXXXX selon les régions (les patchs doivent matcher les octets exacts)",
+   "refresh": "à chaque version (squash merge sur main)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "l'app elle-même",
+    "tests E2E (D46)",
+    "Pages (D56)"
+   ],
+   "relations": [
+    "D46",
+    "D56"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "haute (CI check-html + 125 tests E2E) ; risque de maintenance : fichier unique très gros + encodage mixte (R05)",
+   "potential": [
+    "normaliser l'encodage (tout UTF-8)",
+    "découpage en modules = perte du mono-fichier autonome (à peser)"
+   ],
+   "recommendations": [
+    "garder le mono-fichier (choix assumé) ; documenter l'encodage mixte"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D46",
+   "family": "F7",
+   "label": "Tests E2E Playwright + check-html (22 specs, 125 tests)",
+   "tech": "tests/*.spec.js (e2e, e2e-560…594, bench, mesures, shots, docs, datamap) + tests/check-html.js ; playwright.config.js (webServer 8123)",
+   "desc": "Couverture : chargement, import, persistance IDB, palette, FAQ, diagnostic, brouillons, cache (scénarios A–K), robustesse, hors ligne strict, launch modes, réglages v5.9.4, data-map. Documents 100 % synthétiques (makePdf).",
+   "source": "depot-git",
+   "location": "dépôt — tests/ ; CI e2e.yml",
+   "type": "code JS (Playwright)",
+   "format": "fichiers .js",
+   "values": "clés de test factices au format non détectable (v5.9.0)",
+   "refresh": "à chaque PR/push (CI)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "CI (D47)",
+    "confiance dans les releases"
+   ],
+   "relations": [
+    "D45",
+    "D47"
+   ],
+   "transforms": [
+    "fixtures synthétiques uniquement",
+    "interception réseau (compteur d'appels réels)"
+   ],
+   "quality": "haute (125/125) ; WebGPU réel non testable en CI (pas de GPU) — documenté",
+   "potential": [
+    "tests de charge du cache modèles",
+    "audit accessibilité automatisé (axe-core) en CI"
+   ],
+   "recommendations": [
+    "ajouter axe-core en CI (WCAG partiellement vérifié manuellement)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/tree/main/tests"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D47",
+   "family": "F7",
+   "label": "CI GitHub Actions + déploiement Pages",
+   "tech": ".github/workflows/ci.yml (check-html), .github/workflows/e2e.yml (playwright + artefacts shots) ; actions épinglées par SHA (v5.9.0) ; Pages : main/root, HTTPS",
+   "desc": "Vérifications automatiques à chaque PR/push sur main ; déploiement du site public (landing + app + docs).",
+   "source": "ci-github",
+   "location": "dépôt — .github/workflows/ ; Pages FFF3347.github.io/EAP",
+   "type": "YAML workflows",
+   "format": "GitHub Actions",
+   "values": "déclenchement PR/push main ; artefact 'shots' (always)",
+   "refresh": "à chaque PR/push",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "confiance release (D45)",
+    "site public (D56)"
+   ],
+   "relations": [
+    "D45",
+    "D46",
+    "D56"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "haute (checks vus en revue) ; branche main non protégée (issue #24 — réglage UI manuel)",
+   "potential": [
+    "protection de branche (issue #24)",
+    "check data-map (inventory-data.py --check) en CI optionnel"
+   ],
+   "recommendations": [
+    "activer la protection de main (manuel, issue #24)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/tree/main/.github/workflows"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D48",
+   "family": "F7",
+   "label": "Librairies vendangées lib/ (hors dépôt, téléchargeables)",
+   "tech": "tools/fetch-libs.sh → lib/ : pdf.js 3.11.174 (+worker), jszip 3.10.1, xlsx 0.18.5 (cdnjs) ; web-llm 0.2.79, tesseract.js 5.1.1 + worker + 4 cœurs wasm + fra traineddata ×2 (jsdelivr) ; .gitignore exclut lib/ et lib/ocr/",
+   "desc": "Permet le fonctionnement 100 % local / hors ligne ; sinon secours CDN automatique (bloqué en hors ligne strict).",
+   "source": "cdn",
+   "location": "dépôt — tools/fetch-libs.sh, lib/README.md, .gitignore",
+   "type": "fichiers JS/wasm/binaires",
+   "format": "lib/ (non versionné)",
+   "values": "versions épinglées dans fetch-libs.sh",
+   "refresh": "au fetch manuel (une fois) ou miroir interne",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "lecture PDF/DOCX/XLSX (D02)",
+    "web-llm (D21)",
+    "OCR (D22/D03)",
+    "hors ligne (D42)"
+   ],
+   "relations": [
+    "D21",
+    "D22",
+    "D42",
+    "D54"
+   ],
+   "transforms": [
+    "téléchargement",
+    "chargement lib/ d'abord, CDN ensuite (sonde HEAD)"
+   ],
+   "quality": "bonne ; risque : lib/ absent = dépendance CDN (hors ligne strict indisponible) — le diagnostic D42 le liste",
+   "potential": [
+    "empreintes sha256 des libs téléchargées (intégrité supply-chain)",
+    "SRI sur les balises CDN de secours"
+   ],
+   "recommendations": [
+    "QW6 — sha256 dans fetch-libs.sh + integrity= sur les secours CDN"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/tools/fetch-libs.sh"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D49",
+   "family": "F7",
+   "label": "Documentation du projet",
+   "tech": "README.md (408 l.), PRIVACY.md, SECURITY.md, CONTRIBUTING.md, docs/*.md (architecture, audit-v571, cache-map-560, creer-pat-github-models), docs/flyer-a4-recto-verso.html+.pdf, index.html (landing Pages), docs/data-map/ (ce livrable)",
+   "desc": "Doc utilisateur, confidentialité, sécurité, contribution, architecture, audits, flyer imprimable, page d'accueil publique, cartographie de données.",
+   "source": "depot-git",
+   "location": "dépôt — racine + docs/ ; test e2e-docs (cohérence version, liens, fit flyer)",
+   "type": "Markdown / HTML / PDF",
+   "format": "fichiers du dépôt",
+   "values": "version maintenue à chaque release (test e2e-docs version-agnostic)",
+   "refresh": "à chaque release",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "utilisateurs",
+    "Pages (D56)",
+    "revue de code"
+   ],
+   "relations": [
+    "D45",
+    "D56"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "bonne (testée : liens, version, fit PDF) ; le changelog historique contient des traces « Enedis »/« Pers. 946 » (accepté, dépôt public — R07)",
+   "potential": [
+    "traduction EN optionnelle de la doc"
+   ],
+   "recommendations": [
+    "maintenir la cohérence de version (déjà testé)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/README.md"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D50",
+   "family": "F7",
+   "label": "Captures d'écran shots/ + test-results/",
+   "tech": "shots/*.png (accueil 2 perspectives × 2 modes × 3 résolutions, progression…) ; test-results/ (gitignored)",
+   "desc": "Artefacts visuels produits par e2e-shots.spec.js et uploadés comme artefact CI ; quelques PNG commités pour la doc.",
+   "source": "ci-github",
+   "location": "dépôt — shots/ ; .gitignore (test-results/)",
+   "type": "PNG",
+   "format": "fichiers du dépôt (shots) / artefacts CI (test-results)",
+   "values": "régénérées à chaque run de shots",
+   "refresh": "à chaque CI (artefacts)",
+   "exploitation": "toQualify",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "revue visuelle manuelle",
+    "artefact de PR"
+   ],
+   "relations": [
+    "D46",
+    "D47"
+   ],
+   "transforms": [
+    "captures Playwright"
+   ],
+   "quality": "utiles pour la revue ; aucun flux fonctionnel (non consommées par l'app)",
+   "potential": [
+    "galerie de régression visuelle (comparaison auto d'images)"
+   ],
+   "recommendations": [
+    "à qualifier : ne garder que les captures de référence utiles à la revue"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/tree/main/shots"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D51",
+   "family": "F7",
+   "label": "Historique Git (42 commits, merges squash)",
+   "tech": ".git (pack ~2 Mo) ; PRs squashées sur main, branches nettoyées après merge",
+   "desc": "Traçabilité complète des évolutions (quoi/quand via PR + commits squash).",
+   "source": "depot-git",
+   "location": "dépôt — git log / PRs GitHub",
+   "type": "objets Git",
+   "format": ".git",
+   "values": "squash merge (1 commit/PR) ; branches supprimées après merge",
+   "refresh": "à chaque merge",
+   "exploitation": "underexploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "revue de code",
+    "audit rétrospectif",
+    "recherche (git log -S)"
+   ],
+   "relations": [
+    "D45"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "bonne ; contient des traces historiques sensibles acceptées (R07), visibles publiquement",
+   "potential": [
+    "analyse de vélocité (commits/semaine)",
+    "recherche dans l'historique via l'UI GitHub"
+   ],
+   "recommendations": [
+    "rien (dépôt public : traces assumées)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/commits/main"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D52",
+   "family": "F8",
+   "label": "API Google Gemini (génération + liste des modèles)",
+   "tech": "https://generativelanguage.googleapis.com/v1beta/models (liste, pageSize=200) et …/models/<m>:generateContent",
+   "desc": "Service IA principal (mode en ligne). Transmet le contenu documentaire avec la clé de l'utilisateur. Conditions officielles EEE/hors-EEE/payant documentées (PRIVACY.md, warn UI).",
+   "source": "api-externe",
+   "location": "app — routeGemini L3489 ; PRIVACY.md §3",
+   "type": "JSON REST",
+   "format": "HTTPS",
+   "values": "quota palier gratuit (≈10–15 req/min, centaines de milliers de tokens/min, reset ~8 h) ; 429/503 fréquents le soir",
+   "refresh": "à chaque action IA",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D18",
+    "D20",
+    "D40"
+   ],
+   "relations": [
+    "D18"
+   ],
+   "transforms": [
+    "retries/cooldown côté client",
+    "—"
+   ],
+   "quality": "dépendance externe forte (quota, disponibilité) ; client robuste (relais, blacklist)",
+   "potential": [
+    "file search / cache de contexte côté Google pour réduire les envois",
+    "mode local par défaut quand le cloud est proscrit (déjà possible)"
+   ],
+   "recommendations": [
+    "avertissement avant chaque envoi C01 (déjà : ack obligatoire)"
+   ],
+   "links": [
+    "https://ai.google.dev/gemini-api/terms"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D53",
+   "family": "F8",
+   "label": "API GitHub REST (lecture seule)",
+   "tech": "https://api.github.com/repos/FFF3347/EAP/contents/README.md?ref=main (checkVersion428 L2424)",
+   "desc": "Vérification de version (lecture du README sur main) ; PAT read-only en session si renseigné.",
+   "source": "api-externe",
+   "location": "app — L2424",
+   "type": "JSON REST",
+   "format": "HTTPS",
+   "values": "rate limit anonyme 60 req/h ; bloqué en hors ligne strict",
+   "refresh": "au clic manuel",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "D44"
+   ],
+   "relations": [
+    "D44",
+    "D42"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "dépendance faible (1 appel manuel)",
+   "potential": [
+    "[voir D44]"
+   ],
+   "recommendations": [
+    "[voir D44]"
+   ],
+   "links": [
+    "https://api.github.com/repos/FFF3347/EAP"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D54",
+   "family": "F8",
+   "label": "CDN (secours) : cdnjs.cloudflare.com, cdn.jsdelivr.net",
+   "tech": "pdf.js/jszip/xlsx (cdnjs), web-llm 0.2.79 + tesseract 5.1.1 + wasm + traineddata (jsdelivr)",
+   "desc": "Chargés uniquement si lib/ est absent (sonde HEAD, lib/ prioritaire) ; bloqués en mode hors ligne strict.",
+   "source": "cdn",
+   "location": "app — webllmCandidates570 L2462, chargeurs lib/→CDN ; tools/fetch-libs.sh",
+   "type": "JS/wasm/binaires",
+   "format": "HTTPS CDN",
+   "values": "versions épinglées",
+   "refresh": "au boot si lib/ absent",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "D21",
+    "D22",
+    "D48"
+   ],
+   "relations": [
+    "D48",
+    "D42"
+   ],
+   "transforms": [
+    "sonde HEAD puis chargement"
+   ],
+   "quality": "risque supply-chain (CDN) atténué par lib/ local prioritaire ; pas de SRI actuellement sur les secours CDN — à vérifier (R04)",
+   "potential": [
+    "integrity=\"sha384-…\" (SRI) sur les <script src> CDN",
+    "sha256 dans fetch-libs.sh (voir D48)"
+   ],
+   "recommendations": [
+    "QW6 — SRI sur les secours CDN + sha256 dans fetch-libs.sh"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/tools/fetch-libs.sh"
+   ],
+   "auto": true
+  },
+  {
+   "id": "D55",
+   "family": "F8",
+   "label": "Hugging Face (poids des modèles locaux)",
+   "tech": "hôte huggingface.co dans le catalogue web-llm ; remplaçable par un miroir interne (champ Miroir + eap_lmirror570, remplace l'hôte dans model_url/weight_url)",
+   "desc": "Source des poids téléchargés une fois puis mis en cache (D15) → hors ligne ensuite.",
+   "source": "api-externe",
+   "location": "app — remplacement d'hôte (replace huggingface.co par le miroir), eap_lmirror570",
+   "type": "binaire (shards)",
+   "format": "HTTPS",
+   "values": "miroir interne possible (usage interne sans Internet)",
+   "refresh": "au premier chargement du modèle",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "D21",
+    "D15"
+   ],
+   "relations": [
+    "D15",
+    "D21"
+   ],
+   "transforms": [
+    "téléchargement shards → cache IndexedDB"
+   ],
+   "quality": "bonne avec cache ; sans cache = dépendance réseau à chaque modèle",
+   "potential": [
+    "miroir interne (déjà) ; autres sources de poids en option"
+   ],
+   "recommendations": [
+    "documenter le miroir (déjà)"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D56",
+   "family": "F8",
+   "label": "GitHub Pages (hébergement public)",
+   "tech": "FFF3347.github.io/EAP — déploiement auto depuis main/root (HTTPS)",
+   "desc": "Sert la landing (index.html), l'app (AssistRH-vX_Y_Z.html), le flyer PDF et docs/ — dont cette cartographie après merge.",
+   "source": "ci-github",
+   "location": "dépôt — settings Pages ; vérifié en ligne après chaque merge",
+   "type": "fichiers statiques",
+   "format": "HTTPS",
+   "values": "rebuild ~1–2 min après push sur main",
+   "refresh": "à chaque push main",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "utilisateurs (accès en ligne)",
+    "D45",
+    "D49"
+   ],
+   "relations": [
+    "D47",
+    "D49"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "bonne ; délai de rebuild à connaître ; data-map sera public après merge (0 secret/PII — voir data-audit.md)",
+   "potential": [
+    "prévisualisation par PR (Pages preview) si activé",
+    "cache CDN contourné par ?query lors des vérifications"
+   ],
+   "recommendations": [
+    "règle : 0 secret/PII dans docs/ (appliquée ici)"
+   ],
+   "links": [
+    "https://FFF3347.github.io/EAP/"
+   ],
+   "auto": false
+  },
+  {
+   "id": "M01",
+   "family": "F6",
+   "label": "Journal d'audit local des actions sensibles",
+   "tech": "(absent) — serait dans localStorage/IDB",
+   "desc": "Qui a exporté/effacé/envoyé (C01) quoi et quand, sur l'appareil. Actuellement : aucune trace persistante de ces actions.",
+   "source": "calcul-local",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "gouvernance",
+    "support interne"
+   ],
+   "relations": [
+    "D27",
+    "D36",
+    "D10"
+   ],
+   "transforms": [
+    "append-only local, purgé avec « Tout effacer »"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "journal local horodaté des exports/effacements/ack C01"
+   ],
+   "recommendations": [
+    "QW2 — journal d'audit local (30 entrées max, purgé avec wipe)"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "M02",
+   "family": "F4",
+   "label": "Table persistante de relevés RH structurés (GF/NR/taux par exercice)",
+   "tech": "(absent) — calculs à la volée (rpcOutput433 L2228, L2167-2191)",
+   "desc": "Les montants/NR extraits le sont à la volée dans les prompts ; pas de table persistante requêtable localement.",
+   "source": "calcul-local",
+   "location": "app — L2167-2228",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "relevés comparables année/année",
+    "tableaux de bord rémunération"
+   ],
+   "relations": [
+    "D02",
+    "D35",
+    "D30"
+   ],
+   "transforms": [
+    "extraction regex → stockage structuré (IDB)"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "table structurée + graphe d'évolution locale"
+   ],
+   "recommendations": [
+    "QW4"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2228"
+   ],
+   "auto": false
+  },
+  {
+   "id": "M03",
+   "family": "F4",
+   "label": "Versioning des rapports (au-delà de l'historique plat)",
+   "tech": "(partiel) — historique D24 + snapshots dossier D04, mais pas de versions d'un même chapitre",
+   "desc": "Impossible de comparer deux versions d'un même rapport/chapitre côte à côte.",
+   "source": "calcul-local",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D23",
+    "D24"
+   ],
+   "relations": [
+    "D23"
+   ],
+   "transforms": [
+    "snapshot par chapitre à chaque regénération"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "diff de versions de chapitre"
+   ],
+   "recommendations": [
+    "Moyen terme"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "M04",
+   "family": "F7",
+   "label": "Schéma formel versionné des stockages (IDB + clés)",
+   "tech": "(absent) — documenté seulement en code (consts) et docs/cache-map-560.md",
+   "desc": "Pas de contrat de schéma (champs, types, migrations) ; la migration IDB est en code (onupgradeneeded).",
+   "source": "depot-git",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "maintenance",
+    "onboarding dev"
+   ],
+   "relations": [
+    "D10",
+    "D13"
+   ],
+   "transforms": [
+    "schéma JSON embarqué (meta.storageSchema) + vérification auto (drift)"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "schéma de stockage versionné + --check"
+   ],
+   "recommendations": [
+    "QW : schéma dans data-map.json + inventory-data.py --check"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "M05",
+   "family": "F1",
+   "label": "Connecteur API SIRH / portail RH (import automatique)",
+   "tech": "(absent) — import manuel de fichiers uniquement",
+   "desc": "Aucun connecteur vers un SIRH ; l'utilisateur exporte lui-même ses pièces depuis le portail RH.",
+   "source": "api-externe",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D01"
+   ],
+   "relations": [
+    "D01",
+    "D52"
+   ],
+   "transforms": [
+    "OAuth/API SIRH selon employeur"
+   ],
+   "quality": "n/a (dépend de l'employeur : portail souvent sans API, SSO…)",
+   "potential": [
+    "connecteur portail RH si API disponible, consentement explicite"
+   ],
+   "recommendations": [
+    "Long terme (dépend du SI employeur)"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "M06",
+   "family": "F6",
+   "label": "Statistiques d'usage agrégées (opt-in, anonymisées)",
+   "tech": "(absent volontairement — confidentialité)",
+   "desc": "Aucune télémétrie : par choix (PRIVACY.md). Reste un manque pour piloter l'adoption du produit.",
+   "source": "calcul-local",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "pilotage produit"
+   ],
+   "relations": [
+    "D41"
+   ],
+   "transforms": [
+    "compteurs locaux agrégés, export manuel volontaire"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "opt-in explicite, agrégé, jamais automatique"
+   ],
+   "recommendations": [
+    "À discuter (charte privacy actuelle : aucun envoi)"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "M07",
+   "family": "F2",
+   "label": "Purge sélective du cache modèles par modèle",
+   "tech": "(absent) — seul « Tout effacer » purge tout (wipeAllDevice593 L7639)",
+   "desc": "Impossible de libérer de l'espace en ne supprimant qu'un modèle.",
+   "source": "calcul-local",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "D15"
+   ],
+   "relations": [
+    "D15"
+   ],
+   "transforms": [
+    "vidage partiel de la db webllm par modèle"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "UI « libérer ce modèle » avec taille affichée"
+   ],
+   "recommendations": [
+    "QW3"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "M08",
+   "family": "F2",
+   "label": "Chiffrement au repos optionnel des données sensibles (IDB/localStorage)",
+   "tech": "(absent) — stockage en clair ; atténué par mode discret D39 + coffre D27",
+   "desc": "Documents, historique et clés mémo sont en clair dans le stockage du navigateur.",
+   "source": "calcul-local",
+   "location": "—",
+   "type": "—",
+   "format": "—",
+   "values": "—",
+   "refresh": "—",
+   "exploitation": "missing",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D10",
+    "D12",
+    "D13"
+   ],
+   "relations": [
+    "D12",
+    "D13",
+    "D27"
+   ],
+   "transforms": [
+    "WebCrypto AES-GCM, clé dérivée d'un mot de passe (comme le coffre)"
+   ],
+   "quality": "n/a",
+   "potential": [
+    "chiffrement au repos opt-in (clé par session ou mémo)"
+   ],
+   "recommendations": [
+    "Moyen terme (complexité : perf + recherche sur chiffré)"
+   ],
+   "links": [],
+   "auto": false
+  }
+ ],
+ "flows": [
+  {
+   "id": "FL1",
+   "label": "Import → extraction → persistance → indexation",
+   "steps": [
+    "D01 fichiers importés (handleFiles L2779)",
+    "D02/D03 extraction texte (readPdf L2705) + OCR local (D22) → cache L1 IDB (D13)",
+    "D29 indexation (buildIndex L3132) : chunks (splitChunks L3114) → note par chunk (Gemini Flash-Lite D18 ou moteur local D21, 0 cloud en local v5.7.1) → docIndex + records v2",
+    "consommateurs : analyses D23, recherche, visualisations D31"
+   ],
+   "breaks": [
+    "file:// bloque worker OCR / modules ESM locaux → CDN requis (documenté FAQ)",
+    "contexte non sécurisé (IP LAN) : WebCrypto absent → coffre indisponible, hash FNV de secours"
+   ],
+   "risks": [
+    "429/503 Gemini le soir → cooldown/relais (D19)",
+    "GPU ancien → Invalid ShaderModule (message ciblé v5.8.2, pré-test v5.9.0)"
+   ]
+  },
+  {
+   "id": "FL2",
+   "label": "Analyse IA (cloud ou local) → rapport → historique → exports",
+   "steps": [
+    "D17 prompts + extraits (D02) + contexte (D07/D35) → D18 routeGemini (multi-clés D19) ou D21 moteur local",
+    "réponse → normalizeReport L1006 → chapitre (chapterOutput433 L1267, rpcOutput433 L2228) → thread (D23)",
+    "historyRecord L4581 → D24 ; fiche A4 → D25 (cache L3)",
+    "exports D26 (PDF/Word/HTML, 0 appel IA) ; coffre D27 (AES-GCM, clés exclues) ; passeport D28"
+   ],
+   "breaks": [
+    "C01 : envoi du PDF intégral/images UNIQUEMENT après ack (D36) ; non tenté en local (v5.9.1)",
+    "lot interrompu → batch.incomplete → « Reprendre » sans regénérer (v5.5.3+)"
+   ],
+   "risks": [
+    "troncature MAX_TOKENS → scission du lot (v5.9.0)",
+    "double lancement bloqué (runStarting560)"
+   ]
+  },
+  {
+   "id": "FL3",
+   "label": "Préparation hors ligne → utilisation hors ligne (mode local / strict)",
+   "steps": [
+    "tools/fetch-libs.sh → lib/ (D48) ; premier « Charger le modèle » → poids HF/miroir (D55) → cache IDB webllm (D15)",
+    "pré-test WebGPU (L2500) avant tout téléchargement",
+    "utilisation : garde D42 bloque tout externe (compteur __EAP_NET571) ; offlineDiag571 L8153 liste les prérequis ; verdict « HORS LIGNE OPÉRATIONNEL » seulement si tous réunis"
+   ],
+   "breaks": [
+    "lib/ absent + strict → OCR/web-llm indisponibles (le diagnostic le dit)",
+    "poids non en cache + hors ligne → modèle inutilisable (le diagnostic le dit)"
+   ],
+   "risks": [
+    "espace navigateur (1–2 Go) ; pas de purge sélective (M07)",
+    "file:// : ESM/worker bloqués → servir en local (python -m http.server)"
+   ]
+  },
+  {
+   "id": "FL4",
+   "label": "Persistance navigateur → restauration au boot → purge",
+   "steps": [
+    "UI/actions → localStorage (D10/D16) + sessionStorage (D11) + IDB (D13/D14/D15)",
+    "boot → restauration (docs IDB, réglages, launch mode D16 ; boot toujours sur Accueil depuis v5.9.3)",
+    "purge : « Effacer de cet appareil » (dossier) ou « Tout effacer (cet appareil) » (wipeAllDevice593 L7639 : préfixes eap_/eap-/moulinette-/assistrh_ + pattern IDB, clés étrangères conservées, double confirmation, rechargement)"
+   ],
+   "breaks": [
+    "mode discret D39 → purge à pagehide",
+    "coffre D27 = transfert chiffré entre postes (hors stockage navigateur)"
+   ],
+   "risks": [
+    "perte si purge navigateur sans coffre/snapshot (D04 atténue)",
+    "stockage en clair (M08)"
+   ]
+  },
+  {
+   "id": "FL5",
+   "label": "Dépôt → CI → Pages (patrimoine projet)",
+   "steps": [
+    "commit/PR → ci.yml check-html (blocs JS, ids, routeur) + e2e.yml playwright (125 tests, artefacts shots)",
+    "merge squash main (GraphQL ; branches supprimées après)",
+    "push main → Pages rebuild (~1–2 min) → FFF3347.github.io/EAP (landing + app + docs + data-map)"
+   ],
+   "breaks": [
+    "branche main non protégée (issue #24, réglage UI manuel)",
+    "description/homepage du dépôt vides (réglage UI)"
+   ],
+   "risks": [
+    "secret-scanning : clés factices de test au format non détectable (cosmétique, v5.9.0)"
+   ]
+  },
+  {
+   "id": "FL6",
+   "label": "Vérifications externes ponctuelles (version, modèles)",
+   "steps": [
+    "D44 checkVersion428 L2424 → api.github.com README main (manuel, bloqué en strict)",
+    "D20 loadModels L4333 → GET /v1beta/models (cache 1 h eap_models561) → sélecteur gmodel",
+    "D52 appels generateContent à chaque action IA"
+   ],
+   "breaks": [
+    "hors ligne strict : tout bloqué (D42)",
+    "rate limit GitHub anonyme 60/h"
+   ],
+   "risks": [
+    "dépendance quota Google (D52)"
+   ]
+  }
+ ],
+ "risks": [
+  {
+   "id": "R01",
+   "kind": "risque",
+   "severity": "haute",
+   "text": "Stockage navigateur en clair (documents, historique, clés mémo opt-in) — atténué par mode discret (D39), coffre chiffré (D27), « Tout effacer » (D10) ; chiffrement au repos absent (M08).",
+   "evidence": "localStorage/IDB non chiffrés (L1065, L3090) ; PRIVACY.md"
+  },
+  {
+   "id": "R02",
+   "kind": "risque",
+   "severity": "haute",
+   "text": "Transmission du contenu documentaire à Google en mode Gemini (C01 = PDF intégral/images non masqués, ack obligatoire v5.7.1) ; conditions EEE/hors-EEE documentées ; aucune conformité RGPD revendiquée.",
+   "evidence": "warn UI L707, PRIVACY.md §3, ack-c01, tests E2E n°75-81"
+  },
+  {
+   "id": "R03",
+   "kind": "risque",
+   "severity": "moyenne",
+   "text": "Dépendance quota/disponibilité API Gemini (429/503 le soir) — mitigations : multi-clés, relais, cooldown, caches L2/L3 (0 réindexation), mode local (D21).",
+   "evidence": "friendly L3269, keyBlacklist439, BENCH560"
+  },
+  {
+   "id": "R04",
+   "kind": "risque",
+   "severity": "moyenne",
+   "text": "Dépendance CDN si lib/ absent (hors ligne strict indisponible) ; pas de SRI sur les secours CDN (à vérifier) — QW6.",
+   "evidence": "webllmCandidates570 L2462, fetch-libs.sh, .gitignore"
+  },
+  {
+   "id": "R05",
+   "kind": "anomalie",
+   "severity": "moyenne",
+   "text": "Encodage mixte du fichier app (UTF-8 réel + séquences \\uXXXX littérales selon les régions) — risque de casse lors des patchs ; mitigé par check-html + tests + backups.",
+   "evidence": "mesuré le 2026-12-16 : 174 séquences littérales \\u00e9 vs 3356 caractères é réels dans le fichier"
+  },
+  {
+   "id": "R06",
+   "kind": "anomalie",
+   "severity": "faible",
+   "text": "Clés API factices dans les tests — remplacées par un format non détectable (v5.9.0) ; alerte secret-scanning résiduelle cosmétique.",
+   "evidence": "tests/*.spec.js"
+  },
+  {
+   "id": "R07",
+   "kind": "anomalie",
+   "severity": "faible",
+   "text": "Historique Git contient des traces « Enedis » / « Pers. 946 » — assumé, dépôt public (visibles via git log -p).",
+   "evidence": "git log"
+  },
+  {
+   "id": "R08",
+   "kind": "risque",
+   "severity": "moyenne",
+   "text": "WebGPU / inférence locale jamais testée en CI (pas de GPU headless) — test manuel documenté ; messages d'erreur ciblés (v5.8.2 / v5.9.0).",
+   "evidence": "docs/audit-v571.md §5-6, tests/e2e-582.spec.js"
+  },
+  {
+   "id": "R09",
+   "kind": "risque",
+   "severity": "moyenne",
+   "text": "Perte de données si purge navigateur sans coffre ni snapshot ; la restauration IDB au boot dépend de l'intégrité du navigateur.",
+   "evidence": "wipeAllDevice593 L7639, snapshots D04, FAQ"
+  },
+  {
+   "id": "R10",
+   "kind": "anomalie",
+   "severity": "faible",
+   "text": "Branche main non protégée (issue #24) + description/homepage du dépôt vides — réglages UI manuels restants.",
+   "evidence": "gh api repos/FFF3347/EAP (2026-12-16)"
+  },
+  {
+   "id": "R11",
+   "kind": "risque",
+   "severity": "faible",
+   "text": "file:// : modules ESM / worker OCR bloqués → le mode local/hors ligne nécessite un serveur local (documenté FAQ + README).",
+   "evidence": "FAQ L727, README §Lancer"
+  },
+  {
+   "id": "R12",
+   "kind": "risque",
+   "severity": "faible",
+   "text": "Licence CC BY-NC-SA 4.0 (NonCommercial) : à valider juridiquement avant usage interne en entreprise.",
+   "evidence": "LICENSE"
+  }
+ ]
+}

@@ -113,6 +113,8 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 - `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
   logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
 - `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
+- `docs/data-map/` : **cartographie interactive du patrimoine de données** (carte SVG zoomable avec recherche/filtres/détail, tableau de bord, dictionnaire md/csv, flux Mermaid, audit, roadmap) — 100 % local, 0 secret ; régération via `tools/inventory-data.py` (`--check` en CI proposé). Voir `docs/data-map/README.md`.
+
 
 ## Feuille de route
 
