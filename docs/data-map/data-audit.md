@@ -1,4 +1,4 @@
-# Audit qualité & gouvernance des données — Assist'RH v5.9.4
+# Audit qualité & gouvernance des données — Assist'RH v5.9.5
 
 Analyse du **2026-12-16** — commit `f382824ab335f60c8be9f6be40712a859f13b04e`.
 Méthode : inspection directe du dépôt (code, config, workflows, historique) + inventaire outillé (`tools/inventory-data.py`). **Faits vérifiés** (avec preuve) distingués des **risques** (potentiels). Aucun secret, clé API ou donnée personnelle n'est reproduit ici.
@@ -7,14 +7,14 @@ Méthode : inspection directe du dépôt (code, config, workflows, historique) +
 
 | Indicateur | Valeur | Règle de calcul |
 |---|---|---|
-| Items recensés | **63** (55 présents + 8 manquantes 🟣) | `items[]` |
+| Items recensés | **64** (56 présents + 8 manquantes 🟣) | `items[]` |
 | Familles | 8 | `families[]` |
-| ★ stratégiques | 32 | `strategic=true` |
-| 🟢 exploitées | 46 (73,0 %) | `exploitation=exploited` / 63 |
+| ★ stratégiques | 33 | `strategic=true` |
+| 🟢 exploitées | 47 (73,4 %) | `exploitation=exploited` / 64 |
 | 🟠 sous-exploitées | 7 (11,1 %) | idem |
 | 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 2 items ⚪ à qualifier (D32, D50) |
 | 🟣 manquantes | 8 | `exploitation=missing` |
-| Taux d'exploitation | (46 + 0,5×7) / (63−8) = **90,0 %** | règle affichée dans le tableau de bord |
+| Taux d'exploitation | (47 + 0,5×7) / (64−8) = **90,2 %** | règle affichée dans le tableau de bord |
 | Flux cartographiés | 6 | `flows[]` |
 | Risques/anomalies | 12 (4 hautes/moyennes marquantes ci-dessous) | `risks[]` |
 
@@ -24,7 +24,7 @@ Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donn�
 
 | # | Anomalie | Preuve | État |
 |---|---|---|---|
-| A1 | Encodage mixte du fichier app (UTF-8 réel + séquences `\uXXXX` littérales) : 174 séquences littérales vs 3356 caractères réels mesurés | comptage direct sur `AssistRH-v5_9_4.html` (2026-12-16) | documenté (R05) ; mitigations : check-html + 125 tests E2E + backups avant patch |
+| A1 | Encodage mixte du fichier app (UTF-8 réel + séquences `\uXXXX` littérales) : 174 séquences littérales vs 3356 caractères réels mesurés | comptage direct sur `AssistRH-v5_9_5.html` (2026-12-16) | documenté (R05) ; mitigations : check-html + 125 tests E2E + backups avant patch |
 | A2 | Champ « Mot de passe des PDF protégés » inutile (aucun PDF protégé) | supprimé en v5.9.4 (PR #83) | **corrigé** |
 | A3 | Doublons de boutons (`#quickanalyse`/`#quickstop`) | supprimés v5.9.0 (PR #77) | **corrigé** |
 | A4 | Police Google Fonts = appel externe au démarrage | supprimée v5.7.1 (PR #68) | **corrigé** |

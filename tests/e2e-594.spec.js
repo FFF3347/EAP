@@ -6,6 +6,7 @@ const os = require('os');
 const root = path.join(__dirname, '..');
 const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
 const appUrl = '/' + appFile;
+const appVer = (fs.readFileSync(path.join(root, appFile), 'utf8').match(/APP_VERSION='([\d.]+)'/) || [])[1]; // version agnostique (v5.9.5+)
 
 const INIT = () => {
   try {
@@ -47,8 +48,8 @@ test('v5.9.4 n°109 — plus aucun champ/label/FAQ « Mot de passe des PDF prot�
   expect(r.label).toBe(false);
   expect(r.faq).toBe(false);
   expect(r.pwdInputs).toEqual(['key']); // seul le champ « Clé API Gemini » reste en type=password
-  expect(r.ver).toBe('5.9.4');
-  expect(r.title).toContain('V5.9.4');
+  expect(r.ver).toBe(appVer);
+  expect(r.title).toContain('V' + appVer);
 });
 
 // n°110 : case « l'entretien d'une année porte sur l'exercice précédent » COCHÉE PAR DÉFAUT (nouveau dossier, rien d'enregistré)
