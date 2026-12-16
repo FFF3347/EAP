@@ -1,6 +1,6 @@
 # Confidentialité & RGPD — Assist’RH
 
-Dernière mise à jour : v5.7.1 (mode hors ligne strict, confidentialité Gemini corrigée, ressources locales).
+Dernière mise à jour : v5.9.5 (fournisseur NVIDIA NIM build.nvidia.com + avertissement journalisation de la version d’essai ; v5.7.1 : mode hors ligne strict, confidentialité Gemini corrigée, ressources locales).
 
 ## 1. Principe général
 
@@ -33,11 +33,13 @@ et réglages **sans les clés API**.
 - pour la **lecture C01** : le **PDF intégral** (`inlineData application/pdf`) ou les **images PNG des pages choisies** — avec leur mise en page, **non masquées** : l’appli affiche un avertissement et exige une case de confirmation avant chaque envoi ;
 - les **noms de fichiers** figurent dans certains prompts (indexation).
 
+**Transmissions de contenu documentaire vers NVIDIA (build.nvidia.com — fournisseur « NVIDIA NIM » depuis v5.9.5).** Même principe que Gemini : uniquement quand **tu** lances une action IA en mode NVIDIA, avec **ta** clé `nvapi-…`, vers `https://integrate.api.nvidia.com/v1` (`/chat/completions` + `/models`). **Version d’essai : les entrées ET les sorties sont journalisées par NVIDIA** pour améliorer ses produits (Trial Terms §3.3 : « Do not upload any confidential information or personal data ») → **ne jamais y envoyer de vraies données RH** : réservé aux tests avec documents fictifs. Les poids sont ouverts sous licence **OpenMDW-1.1** (usage commercial autorisé) : un self-host NIM/vLLM sur ton propre serveur GPU NVIDIA (≥ 24 Go) reste possible hors appli. En production SaaS NVIDIA, licence AI Enterprise payante.
+
 **Appels techniques** (distincts des contenus) : liste des modèles Gemini (`GET /v1beta/models`, au démarrage si une clé est mémorisée et mode Gemini, ou au clic sur ↻), vérification de version en ligne (`api.github.com`, uniquement si un PAT GitHub optionnel est enregistré), téléchargement de ressources (voir §4). Aucun contenu de document n’y est transmis.
 
 **Clé API.** Par défaut, la clé ne vit que dans l’onglet (sessionStorage) et n’est jamais écrite dans un fichier. La case **« Mémoriser »** (opt-in) la conserve dans le localStorage **de cet appareil uniquement** ; elle est **jamais exportée** (le coffre chiffré AES-GCM exclut les clés) et supprimable via « Effacer de cet appareil » / les données de site du navigateur.
 
-**Masquage ≠ anonymisation complète.** L’option « masquer e-mails, téléphones et matricules » (cochée par défaut, **Gemini uniquement**) remplace ces motifs dans les textes envoyés. Elle ne couvre **pas** : les noms propres, le texte libre, les montants, ni surtout les **PDF/images envoyés en intégral** (C01), où rien n’est masqué. Ce n’est donc pas une anonymisation au sens RGPD.
+**Masquage ≠ anonymisation complète.** L’option « masquer e-mails, téléphones et matricules » (cochée par défaut, **tout fournisseur en ligne : Gemini et NVIDIA**) remplace ces motifs dans les textes envoyés. Elle ne couvre **pas** : les noms propres, le texte libre, les montants, ni surtout les **PDF/images envoyés en intégral** (C01), où rien n’est masqué. Ce n’est donc pas une anonymisation au sens RGPD.
 
 **Conditions officielles de l’API Gemini** ([ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms), Additional Terms en vigueur au 23/03/2026) :
 
@@ -51,7 +53,7 @@ et réglages **sans les clés API**.
 
 Deux flux **distincts** :
 
-- **Contenu de tes documents** : voir §3 — uniquement vers l’API Gemini, sur action explicite, jamais en mode hors ligne strict.
+- **Contenu de tes documents** : voir §3 — uniquement vers l’API du fournisseur en ligne choisi (Gemini ou NVIDIA NIM), sur action explicite, jamais en mode hors ligne strict.
 - **Téléchargements de ressources** (bibliothèques, cœur wasm, poids de modèles, langue OCR) : aucun contenu de document n’y est transmis (seule l’IP de la requête est visible du serveur) :
   - **au démarrage** : plus **aucune police distante** depuis v5.7.1 (pile de polices système) ; si `lib/` est absent, repli CDN pour `pdf.js`, `xlsx`, `jszip` (cdnjs.cloudflare.com) ;
   - **à la demande** : `tesseract.js` + worker + cœurs wasm + langue `fra` depuis `cdn.jsdelivr.net` — **vendangés dans `lib/ocr/`** par `tools/fetch-libs.sh` depuis v5.7.1 (OCR 100 % local une fois `lib/` servi en local) ;
@@ -60,7 +62,7 @@ Deux flux **distincts** :
 
 **Deux méthodes de démarrage** : (1) **double-clic** sur le fichier HTML (`file://`) — lecture des documents et Gemini en ligne fonctionnent, mais les modules ESM locaux (web-llm), le worker OCR local et certaines sondes sont bloqués par le navigateur en `file://` ; (2) **recommandé pour le local/hors ligne** : depuis le dossier complet, `python -m http.server 8000 --bind 127.0.0.1` puis `http://localhost:8000/` — avec `tools/fetch-libs.sh` exécuté une fois (machine en ligne, ou miroir interne), `lib/` rend l’appli autonome.
 
-**Mode « hors ligne strict » (v5.7.1, case dans Réglages).** Une garde réseau (installée avant tout chargement, sur `fetch`, `XMLHttpRequest`, `sendBeacon`) bloque et compte **toute requête vers un hôte externe** (tout ce qui n’est pas localhost/127.0.0.1 ou same-origin) : **0 appel Gemini** — y compris le catalogue des modèles, même avec une clé mémorisée — 0 appel CDN, 0 appel GitHub, et **aucun basculement automatique vers une IA cloud** (en mode IA locale sans modèle chargé, l’appli affiche une erreur explicite au lieu d’appeler Gemini). Les fonctionnalités incompatibles sont désactivées avec un message explicatif (lecture C01, liste des modèles, vérification de version, repli CDN de web-llm/OCR). La **préparation** (téléchargement initial : `tools/fetch-libs.sh` + premier « Charger le modèle », éventuellement via le miroir interne) reste distincte de la **phase d’utilisation hors ligne**.
+**Mode « hors ligne strict » (v5.7.1, case dans Réglages).** Une garde réseau (installée avant tout chargement, sur `fetch`, `XMLHttpRequest`, `sendBeacon`) bloque et compte **toute requête vers un hôte externe** (tout ce qui n’est pas localhost/127.0.0.1 ou same-origin) : **0 appel Gemini ni NVIDIA NIM** — y compris le catalogue des modèles, même avec une clé mémorisée — 0 appel CDN, 0 appel GitHub, et **aucun basculement automatique vers une IA cloud** (en mode IA locale sans modèle chargé, l’appli affiche une erreur explicite au lieu d’appeler Gemini). Les fonctionnalités incompatibles sont désactivées avec un message explicatif (lecture C01, liste des modèles, vérification de version, repli CDN de web-llm/OCR). La **préparation** (téléchargement initial : `tools/fetch-libs.sh` + premier « Charger le modèle », éventuellement via le miroir interne) reste distincte de la **phase d’utilisation hors ligne**.
 
 **Diagnostic « État hors ligne »** (Réglages → bouton « Vérifier la capacité hors ligne ») : liste WebGPU/adaptateur, présence des libs `lib/`, poids du modèle en cache IndexedDB, protocole — et n’affiche **« HORS LIGNE OPÉRATIONNEL » que si tous les prérequis sont réunis** ; sinon « NON hors ligne opérationnel » + la liste des prérequis manquants.
 

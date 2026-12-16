@@ -7,6 +7,11 @@ const root = path.join(__dirname, '..');
 const dmDir = path.join(root, 'docs', 'data-map');
 const appUrl = '/docs/data-map/index.html';
 const jsonPath = path.join(dmDir, 'data-map.json');
+const DM = JSON.parse(fs.readFileSync(jsonPath, 'utf8')); // attentes dynamiques depuis la source de vérité
+const DM_VER = 'v' + DM.meta.version;
+const DM_COMMIT7 = (DM.meta.commit || '').slice(0, 7);
+const DM_ITEMS = DM.items.length;
+const DM_STRAT = DM.items.filter(i => i.strategic).length;
 test.use({ acceptDownloads: true }); // export SVG/PNG déclenche un téléchargement
 
 // ---------- statique (sans navigateur) ----------
@@ -50,10 +55,10 @@ test('data-map — les livrables documentaires existent et référencent la vers
     expect(fs.existsSync(path.join(dmDir, f))).toBe(true);
   }
   const dict = fs.readFileSync(path.join(dmDir, 'data-dictionary.md'), 'utf8');
-  expect(dict).toContain('v5.9.4');
-  expect(dict).toContain('f382824');
+  expect(dict).toContain(DM_VER);
+  expect(dict).toContain(DM_COMMIT7);
   const csv = fs.readFileSync(path.join(dmDir, 'data-dictionary.csv'), 'utf8');
-  expect(csv.split('\n').length).toBeGreaterThanOrEqual(64); // 63 items + en-tête
+  expect(csv.split('\n').length).toBeGreaterThanOrEqual(DM_ITEMS + 1); // items + en-tête
   const flows = fs.readFileSync(path.join(dmDir, 'data-flows.md'), 'utf8');
   expect(flows).toContain('```mermaid');
   const idx = fs.readFileSync(path.join(dmDir, 'index.html'), 'utf8');
@@ -80,11 +85,11 @@ test('data-map n°1 — la carte se rend : racine + 8 familles + items, métadon
   console.log('DMAP', JSON.stringify(r));
   expect(r.root).toBe(true);
   expect(r.fams).toBe(8);
-  expect(r.items).toBe(63);
+  expect(r.items).toBe(DM_ITEMS);
   expect(r.edges).toBeGreaterThan(60);
   expect(r.relEdges).toBeGreaterThan(10);
-  expect(r.ver).toContain('v5.9.4');
-  expect(r.meta).toContain('f382824');
+  expect(r.ver).toContain(DM_VER);
+  expect(r.meta).toContain(DM_COMMIT7);
 });
 
 test('data-map n°2 — recherche : surlignage + Entrée centre sur le 1er résultat', async ({ page }) => {
@@ -108,7 +113,7 @@ test('data-map n°3 — filtres : exploitation=manquante n\'affiche que les 🟣
   await page.check('#f-strat');
   await page.waitForTimeout(150);
   n = await page.evaluate(() => document.querySelectorAll('#nodes .node.item').length);
-  expect(n).toBe(32);
+  expect(n).toBe(DM_STRAT);
 });
 
 test('data-map n°4 — clic famille = replier/déplier ; isolement de famille via le sélecteur', async ({ page }) => {

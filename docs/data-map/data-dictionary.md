@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v5.9.4 — commit `f382824ab335f60c8be9f6be40712a859f13b04e` — analyse du 2026-12-16T06:23:55Z
+- **Version analysée** : v5.9.5 — commit `35e1a7c735a5f2c1942d5d47a84dab739e6edaa5` — analyse du 2026-12-16T17:38:12Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -16,7 +16,7 @@
 - [F5 — Carrière, visualisations 360° & paramètres métier](#f5) (9 items)
 - [F6 — Métriques, diagnostic & qualité](#f6) (7 items)
 - [F7 — Projet & dépôt Git (code, tests, CI, docs, libs)](#f7) (8 items)
-- [F8 — Services externes (API, CDN, hébergement)](#f8) (5 items)
+- [F8 — Services externes (API, CDN, hébergement)](#f8) (6 items)
 
 ---
 
@@ -44,7 +44,7 @@ Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors act
 | Qualité / fiabilité | haute : hash d'octets, reprise partielle, cache L1 ; risque de perte si purge du stockage navigateur (atténué par snapshots + coffre) |
 | Potentiel d'exploitation | croisement automatique avec CERNE/RPC (D35) ; table structurée des faits extraits par année (M02) |
 | Recommandations | QW4 — table persistante de relevés structurés ; voir data-roadmap.md |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2779](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2779) · [AssistRH-v5_9_4.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090) · [AssistRH-v5_9_4.html#L511](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L511) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2779](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2779) · [AssistRH-v5_9_5.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090) · [AssistRH-v5_9_5.html#L511](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L511) |
 
 ### D02 — Texte extrait des documents + cache L1 d'extraction 🟢 ★
 
@@ -66,7 +66,7 @@ Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors act
 | Qualité / fiabilité | haute : cache corrompu retiré sans casse (v5.6.0) ; compteur « écritures refusées » |
 | Potentiel d'exploitation | réutilisation systématique déjà en place ; index sémantique local (voir QW5) |
 | Recommandations | conserver la migration v1→v2 non destructive |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2705](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2705) · [AssistRH-v5_9_4.html#L3104](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3104) · [AssistRH-v5_9_4.html#L3114](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3114) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2705](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2705) · [AssistRH-v5_9_5.html#L3104](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3104) · [AssistRH-v5_9_5.html#L3114](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3114) |
 
 ### D03 — Cache OCR (PDF scannés) 🟢
 
@@ -88,7 +88,7 @@ Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors act
 | Qualité / fiabilité | bonne ; dépend de la qualité du scan ; re-dépôt possible si interrompu |
 | Potentiel d'exploitation | prévisualisation de la qualité OCR par page ; purge sélective par document |
 | Recommandations | documenter le vidage du cache OCR (déjà en FAQ) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090) |
 
 ### D04 — Snapshots du dossier (reprise après erreur) 🟢
 
@@ -110,7 +110,7 @@ Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors act
 | Qualité / fiabilité | bonne ; restauration remplace le dossier courant (confirmation demandée) |
 | Potentiel d'exploitation | diff visuel entre deux snapshots |
 | Recommandations | préférer le coffre chiffré pour l'archivage long |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L7442](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7442) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L7442](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7442) |
 
 ### D05 — Textes libres saisis (recherche, question, texte collé) 🟢
 
@@ -174,7 +174,7 @@ Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors act
 | Qualité / fiabilité | bonne ; persistance par empreinte de dossier (v5.6.0) |
 | Potentiel d'exploitation | suggestions de faits détectés automatiquement dans les documents (pré-rempli, modifiable) |
 | Recommandations | croiser avec sourceFacts (D30) pour pré-remplir |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4157](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4157) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4157](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4157) |
 
 ### D08 — Scénarios de trajectoire NEXUS 🟢
 
@@ -196,7 +196,7 @@ Fichiers importés par l'utilisateur et saisies libres (jamais envoyés hors act
 | Qualité / fiabilité | bonne (v5.5.3 : plus de noms en clair) |
 | Potentiel d'exploitation | historique d'évolution des scénarios (versions) |
 | Recommandations | versionner les scénarios (M03) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4638](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4638) · [AssistRH-v5_9_4.html#L4705](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4705) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4638](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4638) · [AssistRH-v5_9_5.html#L4705](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4705) |
 
 ### M05 — Connecteur API SIRH / portail RH (import automatique) 🟣 ★
 
@@ -244,7 +244,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | bonne ; pas chiffré (risque si appareil partagé — mitigé par mode discret + « Tout effacer ») |
 | Potentiel d'exploitation | chiffrement au repos optionnel (M08) ; export sélectif des réglages (hors clés) |
 | Recommandations | ne jamais inclure les clés API dans un export (coffre : déjà exclu, D27) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L1065](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L1065) · [AssistRH-v5_9_4.html#L7639](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7639) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L1065](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L1065) · [AssistRH-v5_9_5.html#L7639](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7639) |
 
 ### D11 — sessionStorage — clés de session (clés API, fournisseur) 🟢 ★
 
@@ -266,7 +266,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | bonne ; risque : lisible en clair en mémoire tant que l'onglet est ouvert (standard navigateur) |
 | Potentiel d'exploitation | masquage visuel du champ (déjà type=password) |
 | Recommandations | garder le défaut session ; ne jamais « mémoriser » par défaut |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2355](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2355) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2355](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2355) |
 
 ### D12 — Clés API « mémorisées » (opt-in) sur l'appareil 🟢 ★
 
@@ -288,7 +288,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | fonctionnel mais stockage en clair : risque si poste partagé/volé (documenté PRIVACY.md) |
 | Potentiel d'exploitation | chiffrement au repos via WebCrypto (M08) ; expiration optionnelle de la mémo |
 | Recommandations | recommander la session par défaut (déjà le cas) ; avertir (déjà en UI) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2355](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2355) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2355](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2355) |
 
 ### D13 — IndexedDB principale 'moulinette-eap-index-v2' (stores records, docs, snapshots) 🟢 ★
 
@@ -310,7 +310,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | haute : compteur écritures refusées, cache corrompu retiré, reprise après interruption (26/26 testé v5.6.0) |
 | Potentiel d'exploitation | chiffrement au repos optionnel (M08) ; indicateur d'espace utilisé (#sec-cache560 partiel) |
 | Recommandations | schéma formel versionné (M04) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090) · [AssistRH-v5_9_4.html#L7639](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7639) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090) · [AssistRH-v5_9_5.html#L7639](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7639) |
 
 ### D14 — IndexedDB OCR 'moulinette-eap-ocr' 🟢
 
@@ -332,7 +332,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | purge sélective par document |
 | Recommandations | [documenté FAQ] |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3090) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3090](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3090) |
 
 ### D15 — Cache des poids du modèle local (WebLLM, ~1–2 Go) 🟠 ★
 
@@ -354,7 +354,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | bonne ; volumineuse (espace navigateur) |
 | Potentiel d'exploitation | purge sélective par modèle (M07) ; UI d'espace utilisé par modèle ; reprise de téléchargement (checkpoints) |
 | Recommandations | QW3 — purge sélective + taille affichée par modèle |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2500](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2500) · [AssistRH-v5_9_4.html#L8153](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L8153) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2500](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2500) · [AssistRH-v5_9_5.html#L8153](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L8153) |
 
 ### D16 — Préférences d'interface & de lancement 🟢
 
@@ -376,7 +376,7 @@ Tout ce qui survit à la fermeture du navigateur sur l'appareil : préférences,
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | profils d'interface partageables (export réglages hors secrets) |
 | Recommandations | export/import de préférences sans secrets (coffre partiel) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L8180](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L8180) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L8180](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L8180) |
 
 ### M07 — Purge sélective du cache modèles par modèle 🟣
 
@@ -445,7 +445,7 @@ Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local
 | Qualité / fiabilité | haute (versionnés, testés E2E) ; évolution = nouvelle version du fichier |
 | Potentiel d'exploitation | prompts externalisés (JSON) chargeables à côté (hors ligne) ; A/B de formulations |
 | Recommandations | garder le mono-fichier ; un prompts.json optionnel chargé à côté est envisageable |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2337](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2337) · [AssistRH-v5_9_4.html#L2276](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2276) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2337](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2337) · [AssistRH-v5_9_5.html#L2276](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2276) |
 
 ### D18 — Appels à l'API Gemini (chat completions + liste des modèles) 🟢 ★
 
@@ -467,7 +467,7 @@ Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local
 | Qualité / fiabilité | robuste côté client (retries/cooldown) ; dépendance quota Google (429/503 le soir) ; conditions EEE documentées (ai.google.dev/gemini-api/terms) |
 | Potentiel d'exploitation | résumé incrémental des longs documents pour réduire les tokens ; file search côté Google si disponible |
 | Recommandations | garder le cache L2/L3 (0 réindexation) ; documenter les conditions EEE (déjà fait) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3489](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3489) · [AssistRH-v5_9_4.html#L3115](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3115) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3489](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3489) · [AssistRH-v5_9_5.html#L3115](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3115) |
 
 ### D19 — Routeur multi-clés & blacklist temporaire 🟢
 
@@ -489,7 +489,7 @@ Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | indicateur « clé active » dans l'UI |
 | Recommandations | [déjà dans le tableau de bord quota] |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3489](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3489) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3489](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3489) |
 
 ### D20 — Cache local de la liste des modèles Gemini 🟢
 
@@ -511,7 +511,7 @@ Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | rafraîchissement en arrière-plan |
 | Recommandations | [déjà] |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4333](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4333) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4333](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4333) |
 
 ### D21 — Moteur IA local WebLLM/WebGPU (navigateur) 🟢 ★
 
@@ -533,7 +533,7 @@ Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local
 | Qualité / fiabilité | fonctionnelle mais qualité < cloud, vitesse selon VRAM, contexte court (troncature) ; WebGPU jamais testé en CI (pas de GPU headless) — test manuel documenté |
 | Potentiel d'exploitation | sélection auto du plus gros modèle compatible VRAM ; résumé de conversation local |
 | Recommandations | pré-test WebGPU systématique (déjà v5.9.0) ; FAQ carte ancienne (déjà v5.8.2) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2462](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2462) · [AssistRH-v5_9_4.html#L2500](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2500) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2462](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2462) · [AssistRH-v5_9_5.html#L2500](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2500) |
 
 ### D22 — OCR local tesseract (compatible hors ligne strict) 🟢
 
@@ -555,7 +555,7 @@ Prompts embarqués, routage des appels, moteur local WebGPU, OCR tesseract local
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | OCR multilingue optionnel |
 | Recommandations | [documenté] |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2705](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2705) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2705](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2705) |
 
 
 ## F4 — Résultats, rapports & exports
@@ -582,7 +582,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | haute : reprise, anti-double-lancement (runStarting560), validation unifiée v5.6.0 |
 | Potentiel d'exploitation | versioning des rapports (M03) ; comparaison de deux versions d'un chapitre |
 | Recommandations | historique déjà plat ; ajouter un diff de versions (M03) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4192](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4192) · [AssistRH-v5_9_4.html#L1006](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L1006) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4192](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4192) · [AssistRH-v5_9_5.html#L1006](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L1006) |
 
 ### D24 — Historique des analyses (cet appareil) 🟢 ★
 
@@ -604,7 +604,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | recherche dans l'historique + filtres par année/mode |
 | Recommandations | QW : recherche plein texte dans l'historique |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4578](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4578) · [AssistRH-v5_9_4.html#L4581](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4581) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4578](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4578) · [AssistRH-v5_9_5.html#L4581](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4581) |
 
 ### D25 — Fiche A4 (brouillon éditable + cache L3) 🟢 ★
 
@@ -647,7 +647,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | bonne ; test E2E d'export partiel réel |
 | Potentiel d'exploitation | export chiffré direct (vers coffre) ; modèles d'export personnalisables |
 | Recommandations | proposer le coffre chiffré à la place d'un .doc non chiffré (recommandation UI) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4586](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4586) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4586](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4586) |
 
 ### D27 — Coffre chiffré (transfert entre postes) 🟢 ★
 
@@ -669,7 +669,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | bonne ; dépend du mot de passe ; indisponible hors contexte sécurisé (documenté FAQ) |
 | Potentiel d'exploitation | le GCM fournit déjà un tag d'intégrité ; chiffrement des clés dans le coffre : exclu volontairement (risque fuite) — choix à documenter (déjà fait) |
 | Recommandations | garder l'exclusion des clés (sécurité) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L6696](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6696) · [AssistRH-v5_9_4.html#L6719](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6719) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L6696](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6696) · [AssistRH-v5_9_5.html#L6719](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6719) |
 
 ### D28 — Passeport carrière (fiche imprimable) 🟢
 
@@ -712,7 +712,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | haute (scénarios A–K testés BENCH560 : 0 index au rechargement) |
 | Potentiel d'exploitation | recherche sémantique locale sur l'index ; résumé global du dossier (1 fiche) |
 | Recommandations | QW5 — recherche sémantique locale opt-in ; résumé global dossier |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3132](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3132) · [AssistRH-v5_9_4.html#L3126](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3126) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3132](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3132) · [AssistRH-v5_9_5.html#L3126](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3126) |
 
 ### D30 — Relevés communs & contrôle de cohérence 🟢
 
@@ -734,7 +734,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | correcte (heuristiques documentées comme non probantes) |
 | Potentiel d'exploitation | tendance des alertes récurrentes par dossier ; détection d'anomalies entre exercices (même montant, exercices différents) |
 | Recommandations | agrégation des alertes dans le temps (tendance) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2961](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2961) · [AssistRH-v5_9_4.html#L5443](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L5443) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2961](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2961) · [AssistRH-v5_9_5.html#L5443](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L5443) |
 
 ### M02 — Table persistante de relevés RH structurés (GF/NR/taux par exercice) 🟣 ★
 
@@ -756,7 +756,7 @@ Rapports par chapitre, fiche A4, historique, exports PDF/Word/HTML, coffre chiff
 | Qualité / fiabilité | n/a |
 | Potentiel d'exploitation | table structurée + graphe d'évolution locale |
 | Recommandations | QW4 |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2228](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2228) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2228](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2228) |
 
 ### M03 — Versioning des rapports (au-delà de l'historique plat) 🟣
 
@@ -804,7 +804,7 @@ Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consente
 | Qualité / fiabilité | indicative (UI : « occurrences repérées, pas des faits certifiés ») |
 | Potentiel d'exploitation | timeline par compétence avec niveaux sourcés ; vue comparative de deux périodes |
 | Recommandations | vue « écarts annonce ↔ profil » persistante (D05 annonces) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4638](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4638) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4638](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4638) |
 
 ### D32 — Projection (âge / date de naissance) ⚪
 
@@ -826,7 +826,7 @@ Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consente
 | Qualité / fiabilité | à confirmer : date de naissance = donnée personnelle sensible stockée en clair (localStorage) |
 | Potentiel d'exploitation | chiffrement au repos (M08) ou âge seul sans date exacte ; suppression facilitée (déjà via wipe) |
 | Recommandations | préférer l'âge saisi à la date de naissance quand possible (UI) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2024](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2024) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2024](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2024) |
 
 ### D33 — Auto-évaluation GPEC (10 métiers × 10 compétences) 🟠
 
@@ -890,7 +890,7 @@ Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consente
 | Qualité / fiabilité | bonne ; persistance par empreinte de dossier ; défaut v5.9.4 testé (E2E n°110-111) |
 | Potentiel d'exploitation | import auto depuis le contrat CERNE / historique RPC (évite la ressaisie) ; détection d'incohérence CERNE vs points C01 |
 | Recommandations | QW4 — extraction auto des champs CERNE/RPC depuis les documents (remplissage assisté) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L4613](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L4613) · [AssistRH-v5_9_4.html#L2266](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2266) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L4613](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L4613) · [AssistRH-v5_9_5.html#L2266](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2266) |
 
 ### D36 — Revue & édition de la fiche C01 (lecture PDF intégral / images) 🟢 ★
 
@@ -912,7 +912,7 @@ Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consente
 | Qualité / fiabilité | bonne (garde stricte v5.7.1 testée E2E n°75-81) |
 | Potentiel d'exploitation | masquage de zones sur les images C01 avant envoi ; revue C01 avec le moteur local (qualité inférieure) |
 | Recommandations | documenter le risque d'envoi du PDF intégral (déjà : warn rouge + ack) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L1822](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L1822) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L1822](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L1822) |
 
 ### D37 — Échéances & rappels (section accueil) 🟢
 
@@ -955,7 +955,7 @@ Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consente
 | Qualité / fiabilité | bonne ; manuel (pas de synchro auto) |
 | Potentiel d'exploitation | attacher les documents eux-mêmes au profil (via coffre) ; profils partagés chiffrés |
 | Recommandations | croiser avec le coffre (D27) pour un dossier complet portable |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L6306](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6306) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L6306](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6306) |
 
 ### D39 — Consentements & mode discret 🟢 ★
 
@@ -977,7 +977,7 @@ Vues 360°, NEXUS, GPEC, simulation d'entretien, CERNE/RPC par dossier, consente
 | Qualité / fiabilité | bonne |
 | Potentiel d'exploitation | mode discret renforcé : purger aussi IndexedDB à la fermeture (à vérifier : L7670-7694) |
 | Recommandations | étendre le mode discret à IndexedDB si ce n'est pas le cas (audit) |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L7670](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L7670) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L7670](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L7670) |
 
 
 ## F6 — Métriques, diagnostic & qualité
@@ -1004,7 +1004,7 @@ Compteurs d'appels/quota, mesures de performance, diagnostic hors ligne, état d
 | Qualité / fiabilité | indicatif (estimations, pas des quotas officiels) — affiché comme tel |
 | Potentiel d'exploitation | tendance sur 7/30 jours ; alerte avant la limite estimée |
 | Recommandations | mini-graphe de conso sur 7 jours dans le panneau quota |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L3417](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L3417) · [AssistRH-v5_9_4.html#L6400](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L6400) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L3417](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L3417) · [AssistRH-v5_9_5.html#L6400](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L6400) |
 
 ### D41 — Mesures de performance locales 🟠
 
@@ -1047,7 +1047,7 @@ Compteurs d'appels/quota, mesures de performance, diagnostic hors ligne, état d
 | Qualité / fiabilité | haute (testé E2E n°75-81, compteur réseau) |
 | Potentiel d'exploitation | rapport de diagnostic exportable (support interne) ; liste des ressources externes restantes hors mode strict |
 | Recommandations | export du diagnostic (texte) depuis le panneau hors ligne |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L13](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L13) · [AssistRH-v5_9_4.html#L8143](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L8143) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L13](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L13) · [AssistRH-v5_9_5.html#L8143](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L8143) |
 
 ### D43 — État des modèles & erreurs rendues lisibles 🟢
 
@@ -1090,7 +1090,7 @@ Compteurs d'appels/quota, mesures de performance, diagnostic hors ligne, état d
 | Qualité / fiabilité | bonne ; dépendance api.github.com (rate limit anonyme 60/h) |
 | Potentiel d'exploitation | téléchargement direct de la nouvelle version proposé (lien raw) ; canal de release notes (changelog #versions, déjà lié) |
 | Recommandations | proposer le lien raw de la nouvelle version dans le bandeau |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html#L2424](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html#L2424) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html#L2424](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html#L2424) |
 
 ### M01 — Journal d'audit local des actions sensibles 🟣 ★
 
@@ -1143,7 +1143,7 @@ Patrimoine du dépôt lui-même : code source, tests E2E, workflows CI, document
 
 | Champ | Valeur |
 |---|---|
-| Nom technique | `AssistRH-v5_9_4.html à la racine du dépôt ; APP_VERSION L2233` |
+| Nom technique | `AssistRH-v5_9_5.html à la racine du dépôt ; APP_VERSION L2233` |
 | Description / finalité | Tout le patrimoine applicatif en un fichier autonome (HTML+CSS+JS inline) : UI, moteur, prompts, caches, confidentialité. |
 | Source | depot-git — Dépôt Git (code, docs, CI) |
 | Emplacement dans le dépôt | dépôt — racine ; check-html.js valide chaque bloc (node --check) + ids + harnais routeur |
@@ -1159,7 +1159,7 @@ Patrimoine du dépôt lui-même : code source, tests E2E, workflows CI, document
 | Qualité / fiabilité | haute (CI check-html + 125 tests E2E) ; risque de maintenance : fichier unique très gros + encodage mixte (R05) |
 | Potentiel d'exploitation | normaliser l'encodage (tout UTF-8) ; découpage en modules = perte du mono-fichier autonome (à peser) |
 | Recommandations | garder le mono-fichier (choix assumé) ; documenter l'encodage mixte |
-| Traçabilité (liens GitHub) | [AssistRH-v5_9_4.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_4.html) |
+| Traçabilité (liens GitHub) | [AssistRH-v5_9_5.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v5_9_5.html) |
 
 ### D46 — Tests E2E Playwright + check-html (22 specs, 125 tests) 🟢 ★
 
@@ -1427,6 +1427,28 @@ Dépendances réseau : API Gemini, API GitHub, CDN jsdelivr/cdnjs, Hugging Face 
 | Potentiel d'exploitation | prévisualisation par PR (Pages preview) si activé ; cache CDN contourné par ?query lors des vérifications |
 | Recommandations | règle : 0 secret/PII dans docs/ (appliquée ici) |
 | Traçabilité (liens GitHub) | [](https://FFF3347.github.io/EAP/) |
+
+### D57 — API NVIDIA NIM (build.nvidia.com — chat/completions + models, OpenAI-compatible) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `https://integrate.api.nvidia.com/v1/chat/completions et /v1/models` |
+| Description / finalité | Fournisseur IA en ligne alternatif (v5.9.5) : option « nvidia » du sélecteur #prov, clé nvapi-…, modèle par défaut nvidia/nemotron-3.5-lightning-30b-a3b. Version d'essai : entrées ET sorties journalisées par NVIDIA (Trial Terms §3.3) → réservé aux tests (documents fictifs), jamais de données RH réelles. Poids ouverts OpenMDW-1.1 (self-host NIM/vLLM possible sur GPU NVIDIA ≥ 24 Go, hors appli). |
+| Source | api-externe — API externe (GitHub REST) |
+| Emplacement dans le dépôt | app — nvidiaStream595 / nvidiaIndexOnce595 / nvidiaLoadModels595 / nvidiaProbe595 (v5.9.5) ; PRIVACY.md §3 |
+| Type | JSON REST |
+| Format / unité | HTTPS |
+| Valeurs possibles / contraintes | ~40 req/min en essai gratuit, sans carte bancaire ; pas de facturation au token en essai |
+| Fréquence d'actualisation | à chaque action IA |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | D18 |
+| Relations avec d'autres données | D18 |
+| Règles de transformation / calcul | conversion body natif Gemini → messages OpenAI (geminiBodyToMessages595) ; — |
+| Qualité / fiabilité | dépendance externe forte ; essai journalisé (pas de données RH) |
+| Potentiel d'exploitation | self-host NIM/vLLM 100 % local sur GPU NVIDIA ≥ 24 Go (option B, non retenue pour l'instant) ; endpoints partenaires payants au token si besoin de production |
+| Recommandations | avertissement UI permanent en mode NVIDIA (#nvidia-warn595, #nvidia-see595) ; hors ligne strict bloque tout appel NVIDIA ; clé nvapi- jamais dans l'export du coffre |
+| Traçabilité (liens GitHub) | [](https://build.nvidia.com/) · [nvidia](https://huggingface.co/nvidia) |
 
 
 ---

@@ -1,6 +1,6 @@
 # Feuille de route données — Assist'RH (à partir de la cartographie v1)
 
-Analyse du **2026-12-16** — commit `f382824…`, version v5.9.4. Chaque proposition est reliée aux items de `data-map.json` et évaluée selon : valeur métier · intérêt utilisateur · faisabilité · complexité · dépendances · risques · priorité. **Aucune modification de fonctionnalité existante** n'est proposée ici sans validation ; aucun merge/déploiement sans « GO PROD ».
+Analyse du **2026-12-16** — commit `35e1a7c…` (main avant PR), version v5.9.5. Chaque proposition est reliée aux items de `data-map.json` et évaluée selon : valeur métier · intérêt utilisateur · faisabilité · complexité · dépendances · risques · priorité. **Aucune modification de fonctionnalité existante** n'est proposée ici sans validation ; aucun merge/déploiement sans « GO PROD ».
 
 ## Quick Wins (forte valeur, faible effort)
 
