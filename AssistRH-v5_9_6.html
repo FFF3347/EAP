@@ -543,8 +543,8 @@ body:not(.adv-on520) .adv520{display:none!important}
        <details id="indexoptions" style="margin-top:8px">
          <summary>⚙ Options avancées (facultatif)</summary>
          <label for="indexprovider">Moteur d’indexation</label>
-         <select id="indexprovider"><option value="gemini" selected>Gemini uniquement</option></select>
-                  <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes Gemini (secondes)</label>
+         <select id="indexprovider"><option value="gemini" selected>Fournisseur en ligne choisi (Gemini / NVIDIA NIM / endpoint perso)</option></select>
+                  <label class="chk"><input id="autoindex" type="checkbox"><span>Créer aussi les fiches d’indexation après import (facultatif)</span></label><label for="indexpace">Délai minimum entre deux requêtes IA en ligne (secondes)</label>
          <input id="indexpace" type="number" min="0" max="180" value="5">
          <label class="chk" style="display:none"><input id="smartindex" type="checkbox" checked><span>Réutiliser l’index</span></label>
          <p class="note">Les extraits confiés à Gemini sont envoyés à Google. Les analyses approfondies vérifient les textes sources, indépendamment des fiches d’index.</p>
@@ -552,8 +552,8 @@ body:not(.adv-on520) .adv520{display:none!important}
      </div>
     <label for="yrs">Années à inclure dans l’analyse</label>
     <input id="yrs" placeholder="Toutes les années">
-    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (Gemini uniquement)</span></label>
-    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés à Gemini (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH.</p>
+    <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (tout fournisseur en ligne)</span></label>
+    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés au fournisseur en ligne (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH.</p>
     <label class="chk"><input type="checkbox" id="strict571"><span>Mode <b>hors ligne strict</b> : aucune communication externe (Gemini, CDN, GitHub — même la liste des modèles est désactivée ; aucun basculement automatique vers le cloud). Ne l’active que si les ressources locales sont prêtes — voir « État hors ligne » ci-dessous.</span></label>
   </section>
 
@@ -736,7 +736,7 @@ body:not(.adv-on520) .adv520{display:none!important}
         <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour fermer sans supprimer : <b>✕ Fermer le dossier</b> ; pour repartir à zéro sur cet appareil : <b>🗑 Effacer de cet appareil</b> (onglet Dossier, confirmation puis « Dossier vidé »). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
         <details class="faq-item"><summary>L’IA locale échoue avec « Invalid ShaderModule »</summary><p>Ta carte graphique refuse de compiler les shaders WebGPU de l’IA locale (souvent AMD GCN/Polaris ancien, ou pilote obsolète). Mets le pilote à jour, essaie Chrome ou Edge récents, vérifie <code>chrome://gpu</code> (WebGPU accéléré matériellement) ; si l’erreur persiste, ce GPU est trop ancien pour le modèle local : utilise <b>Gemini en ligne</b> (clé API dans Réglages) ou un PC plus récent.</p></details>
     <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
-        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API Gemini dans Réglages → fournisseur d’IA (seul Gemini lance les analyses depuis le 30/07/2026, GitHub Models étant retiré). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
+        <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API (Gemini, nvapi-… ou fournisseur perso) dans Réglages → fournisseur d’IA (depuis le 30/07/2026, GitHub Models étant retiré : analyses en ligne via Gemini, NVIDIA NIM ou endpoint perso — v5.9.5/v5.9.6). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
         <details class="faq-item"><summary>Un fichier importé n’apparaît pas</summary><p>Regarde le statut sous la zone de dépôt (<code>X/Y importé(s)</code>) puis la liste dépliable <code>⚠ N non lu(s)</code> : OCR indisponible (connexion), ou délai de 180 s dépassé. Re-dépose le fichier concerné.</p></details>
         <details class="faq-item"><summary>PDF scanné illisible / OCR bloqué</summary><p>Laisse l’OCR finir page par page (progression affichée, résultat mis en cache). Si interrompu, re-dépose le fichier. Le cache OCR se vide dans Réglages → Avancé.</p></details>
         <details class="faq-item"><summary>Erreurs 503 / 429, surtout le soir (≈ 19–20 h)</summary><p>Côté Gemini, c’est la surcharge des serveurs Google, pas ton quota. Ajoute une deuxième clé API Gemini (rotation automatique en <b>Auto</b>), programme le lot à heure fixe, puis « Reprendre les analyses interrompues » — les lots faits sont réutilisés.</p></details>
@@ -1842,9 +1842,9 @@ function openC01Review435(onAnalysis=null){
  }
  send.onclick=async()=>{
   if(typeof strictOffline571==='function'&&strictOffline571()){status.textContent='Mode hors ligne strict : lecture C01 désactivée (aucun appel externe, Gemini inclus).';return;}
-  if($('prov').value!=='gemini'){status.textContent='Lecture C01 = Gemini uniquement (envoi de PDF/images en ligne) : indisponible en mode IA locale.';return;}
+  if($('prov').value==='local'){status.textContent='Lecture C01 = fournisseur EN LIGNE uniquement (envoi de PDF/images) : indisponible en mode IA locale.';return;} // v5.9.6 : C01 fonctionne aussi en NVIDIA/endpoint perso
   if(!anyKeyConfigured427()){status.textContent='Renseigne ta clé API Gemini dans les réglages.';return;}
-  if(ack&&!ack.checked){status.textContent='Coche la case de confirmation avant l’envoi (PDF/images envoyés à Google sans masquage).';return;}
+  if(ack&&!ack.checked){status.textContent='Coche la case de confirmation avant l’envoi (PDF/images envoyés au fournisseur sans masquage).';return;}
   if(busy||batchRunning||indexing||bulkImport)return;
   const selected=[...source.querySelectorAll('input:checked')].map(input=>docs[+input.value]);
   if(!selected.length){status.textContent='Sélectionne au moins une fiche.';return;}
@@ -3195,7 +3195,7 @@ async function buildIndex(){
  indexing=false;ctrl=null;refresh();}
 }
 function anonIndex(t){
- if(!$('anon').checked||$('prov').value!=='gemini')return t; // v5.7.1 : masquage réservé à Gemini, comme anon()
+ if(!$('anon').checked||$('prov').value==='local')return t; // v5.9.6 : masquage pour tout fournisseur EN LIGNE, comme anon()
  return t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'[e-mail]')
  .replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g,'[téléphone]')
  .replace(/\b(?:NNI|matricule|n° ?agent)\s*:?\s*\w+/gi,'[identifiant]');
@@ -4399,7 +4399,7 @@ async function runAll(resume=false) {
  runStarting560=true;refresh(); // v5.6.0
  try{try{Object.assign(st,{label:'Pr\u00e9paration de la fiche A4 et relev\u00e9 commun',step:null,total:null,chars:0,toks:0,tFirst:0,phase:'en cours',t0:Date.now(),paused:false});clearInterval(ptimer);ptimer=setInterval(tick,500);tick();}catch(e){}}catch(e){} // v5.8.1 : barre de progression + bouton Arr\u00eater visibles pendant TOUTE l\\u2019analyse (fiche/relev\u00e9 inclus) : verrou anti double lancement pos\u00e9 AVANT la fiche A4 (flag d\u00e9di\u00e9 : generateSummary exige batchRunning=false)
  // v5.5.3 : fiche A4 prioritaire dans un lancement explicite — réutilisée si valide, jamais écrasée, jamais déclenchée en navigation
- try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value==='gemini'){await generateSummary(true);}}catch(e){} // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
+ try{const saved553=readLocal410('moulinette-eap-v410-drafts',{})[summaryKey()];const ficheVals553=saved553?Object.values(saved553).map(v=>String(v||'').trim()).filter(Boolean):[];const hasFiche553=ficheVals553.length>=3;if(!hasFiche553&&pick().length&&anyKeyConfigured427()&&$('prov').value!=='local'){await generateSummary(true);}}catch(e){} // v5.9.6 : fiche auto pour tout fournisseur en ligne // v5.6.1 : fiche auto = cache L3 autorisé (bouton manuel reste en direct) // v5.6.0 : fiche valide = >= 3 champs renseign\u00e9s ; un brouillon \u00e9dit\u00e9 manuellement n'est jamais \u00e9cras\u00e9
  if(aborted){runStarting560=false;try{hideProg();}catch(e){} // v5.8.1 : barre de progression masqu\u00e9e aussi en cas d’arr\u00eat pendant la fiche
 saveBatch(b);refresh();renderBatch();return;} // v5.5.3+v5.6.0 : arr\u00eat pendant la fiche -> on d\u00e9verrouille et on ne lance pas les chapitres
 
@@ -4880,7 +4880,7 @@ function readNexusResponse(text,evidence){
  return output;
 }
 async function suggestNexus(automatic=false){
- if(busy||batchRunning||indexing||!pick().length||!anyKeyConfigured427()||$('prov').value!=='gemini')return;
+ if(busy||batchRunning||indexing||!pick().length||!anyKeyConfigured427()||$('prov').value==='local')return; // v5.9.6 : tout fournisseur en ligne
  const signature=dossierSignature();
  if(automatic&&(dossierOptions(signature).suggestions||nexusDone553(signature)))return; // v5.5.3 : pas de NEXUS auto en double (mémoire + marqueur persisté)
  const previous=dossierOptions(signature);
@@ -5023,7 +5023,7 @@ function nexusGraphic(facts,paths,interactive=false){
  if(!panel.hidden){
   const paths=nexusScenarios(),explanation=$v('nexus-detail');
   $v('nexus-heading').textContent='Scénarios de carrière';
-  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne ta clé API Gemini pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
+  branches.innerHTML=paths.length?nexusGraphic(facts.length?facts:all,paths,true):'<p class="viz-note">'+(anyKeyConfigured427()?'Les pistes seront proposées avec le dossier analysé. Tu peux aussi les demander ici ou en saisir.':'Renseigne ta clé API ('+providerLabel427()+') pour obtenir des pistes, ou saisis-les ci-dessous.')+'</p>';
   const showBranch=button=>{
    const branch=paths[Number(button.dataset.branch)];
    explanation.hidden=false;
@@ -5325,7 +5325,7 @@ function applySummaryData431(data){ // v5.6.1 : remplissage des champs de la fic
 }
 async function generateSummary(useCache561=false){ // v5.6.1 : useCache561 = restauration depuis le cache L3 autorisée (chemin automatique de runAll uniquement)
  if(busy||batchRunning||indexing||!pick().length)return false; // v5.4.0 : false = aucune fiche sauvegardée
- if(!anyKeyConfigured427()||$('prov').value!=='gemini'){$('summary-status').textContent='Renseigne ta clé API Gemini pour générer la fiche, ou complète-la à la main.';return false;}
+ if(!anyKeyConfigured427()||$('prov').value==='local'){$('summary-status').textContent='Renseigne ta clé API ('+providerLabel427()+') pour générer la fiche, ou complète-la à la main.';return false;} // v5.9.6
  const key=summaryKey();
  const ficheKey561='eap-fiche-v1-'+fpText560(currentRole+'\u0001'+sigHash553(JSON.stringify(dossierSignature()))); // v5.6.1 : clé L3 = perspective + empreinte du dossier (les analyses en dérivent ; inchangées = fiche identique)
  const ficheCalls541={n:0};window.__perfFicheCtx541=ficheCalls541; // v5.4.1

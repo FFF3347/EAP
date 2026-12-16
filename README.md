@@ -45,7 +45,7 @@ Deux méthodes de démarrage :
 
 - **Stockage local** : documents, résultats, caches, réglages, historique dans **ton navigateur uniquement** (IndexedDB/localStorage). La **clé API reste dans l’onglet** (session) sauf « Mémoriser » (opt-in, localStorage de l’appareil) — **jamais exportée** (le coffre chiffré exclut les clés).
 - **Transmissions Gemini explicites** : quand tu lances une analyse/indexation/lecture C01 en mode Gemini, le **contenu documentaire est transmis à Google** (textes extraits et passages ; pour C01, le **PDF intégral ou les images des pages**, non masquées — avertissement + confirmation obligatoires avant envoi). Appels techniques (liste des modèles, vérification de version GitHub) distincts : aucun contenu documentaire.
-- Le masquage e-mails/téléphones/matricules (coché par défaut, Gemini uniquement) **n’est pas une anonymisation complète** : noms propres et texte libre restent visibles, et les PDF/images envoyés ne sont pas masqués.
+- Le masquage e-mails/téléphones/matricules (coché par défaut, tout fournisseur en ligne) **n’est pas une anonymisation complète** : noms propres et texte libre restent visibles, et les PDF/images envoyés ne sont pas masqués.
 - Conditions officielles Gemini API ([ai.google.dev/gemini-api/terms](https://ai.google.dev/gemini-api/terms), en vigueur 23/03/2026) : **en France/EEE**, même le palier gratuit ne sert pas à entraîner/améliorer les modèles Google (pas de relecture humaine du contenu) ; **hors EEE**, le palier gratuit peut utiliser les contenus envoyés et les faire relire par des humains ; palier payant = traitement sous DPA. **Aucune conformité RGPD automatique** : respecte la politique SI/RSSI/DPO de ton employeur.
 - **Mode « hors ligne strict »** (Réglages, v5.7.1) : bloque toute requête externe — 0 appel Gemini/CDN/GitHub, aucun basculement automatique vers le cloud. Voir `docs/audit-v571.md` pour la matrice des fonctionnalités par mode d’exécution.
 
@@ -109,7 +109,7 @@ Depuis la **v5.2.2**, l’app ajoute dans Réglages un **🕶 mode discret** (ri
 - `docs/creer-pat-github-models.md` : guide du token GitHub (PAT). Depuis le **30/07/2026**,
   GitHub Models (API d'inférence) est retiré : le PAT ne sert plus qu'à la **vérification
   de version en ligne** (bouton 🔍, API REST `api.github.com`, permission
-  Contents → Read-only). Les analyses passent uniquement par **Gemini** (clé API).
+  Contents → Read-only). Les analyses en ligne passent par **Gemini**, **NVIDIA NIM** ou un **endpoint OpenAI-compatible perso** (clé API du fournisseur ; v5.9.5/v5.9.6).
 - `tests/check-html.js` : vérifie le HTML (syntaxe JS des blocs inline, ids, régression
   logique du routeur Gemini). Lancer `node tests/check-html.js` à la racine.
 - `.github/workflows/ci.yml` : exécute ces vérifications sur chaque PR/push sur `main`.
