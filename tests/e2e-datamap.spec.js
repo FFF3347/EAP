@@ -12,6 +12,8 @@ const DM_VER = 'v' + DM.meta.version;
 const DM_COMMIT7 = (DM.meta.commit || '').slice(0, 7);
 const DM_ITEMS = DM.items.length;
 const DM_STRAT = DM.items.filter(i => i.strategic).length;
+const DM_FAMS = DM.families.length;
+const DM_MISSING = DM.items.filter(i => i.exploitation === 'missing').length;
 test.use({ acceptDownloads: true }); // export SVG/PNG déclenche un téléchargement
 
 // ---------- statique (sans navigateur) ----------
@@ -28,7 +30,7 @@ test('data-map — data-map.json valide : schéma, relations, familles, méta, a
   const ids = new Set(d.items.map(i => i.id));
   expect(ids.size).toBe(d.items.length);
   const famIds = new Set(d.families.map(f => f.id));
-  expect(d.families.length).toBe(8);
+  expect(d.families.length).toBe(DM_FAMS);
   expect(d.items.length).toBeGreaterThanOrEqual(60);
   for (const it of d.items) {
     expect(famIds.has(it.family)).toBe(true);
@@ -72,7 +74,7 @@ test.beforeEach(async ({ page }) => {
   await page.waitForFunction(() => window.__DM && window.__DM.state.data, null, { timeout: 15000 });
 });
 
-test('data-map n°1 — la carte se rend : racine + 8 familles + items, métadonnées en en-tête', async ({ page }) => {
+test('data-map n°1 — la carte se rend : racine + familles + items, métadonnées en en-tête', async ({ page }) => {
   const r = await page.evaluate(() => ({
     root: !!document.querySelector('#nodes .node.root'),
     fams: document.querySelectorAll('#nodes .node.family').length,
@@ -84,7 +86,7 @@ test('data-map n°1 — la carte se rend : racine + 8 familles + items, métadon
   }));
   console.log('DMAP', JSON.stringify(r));
   expect(r.root).toBe(true);
-  expect(r.fams).toBe(8);
+  expect(r.fams).toBe(DM_FAMS);
   expect(r.items).toBe(DM_ITEMS);
   expect(r.edges).toBeGreaterThan(60);
   expect(r.relEdges).toBeGreaterThan(10);
@@ -108,7 +110,7 @@ test('data-map n°3 — filtres : exploitation=manquante n\'affiche que les 🟣
   await page.selectOption('#f-exp', 'missing');
   await page.waitForTimeout(150);
   let n = await page.evaluate(() => document.querySelectorAll('#nodes .node.item').length);
-  expect(n).toBe(8);
+  expect(n).toBe(DM_MISSING);
   await page.selectOption('#f-exp', 'all');
   await page.check('#f-strat');
   await page.waitForTimeout(150);
@@ -195,7 +197,7 @@ test('data-map n°7 — tableau de bord : indicateurs calculés depuis le JSON a
   expect(r.total).toBe(exp.total);
   expect(r.strategic).toBe(exp.strat);
   expect(Math.abs(r.taux - exp.taux)).toBeLessThan(1e-9);
-  expect(r.cards).toBe(8);
+  expect(r.cards).toBe(8); // 8 cartes KPI du tableau de bord (fixes, indépendantes du nb de familles)
   expect(r.bars).toBeGreaterThanOrEqual(13); // 5 niveaux + top sources
   expect(r.dash).toContain(exp.tauxTxt);
   expect(r.dash).toContain('Règles de calcul');

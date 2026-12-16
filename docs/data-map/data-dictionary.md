@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v5.9.6 — commit `1f701d61152ed8dcacd2e0ba361eb579947cee35` — analyse du 2026-12-16T19:04:06Z
+- **Version analysée** : v6.0.0 — commit `0ec3f0253223869e6fee506e4a3ae78204c50ddf` — analyse du 2026-12-16T20:41:49Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -17,6 +17,7 @@
 - [F6 — Métriques, diagnostic & qualité](#f6) (7 items)
 - [F7 — Projet & dépôt Git (code, tests, CI, docs, libs)](#f7) (8 items)
 - [F8 — Services externes (API, CDN, hébergement)](#f8) (7 items)
+- [F9 — Objectifs & indicateurs SMART (v6.0.0)](#f9) (8 items)
 
 ---
 
@@ -1471,6 +1472,187 @@ Dépendances réseau : API Gemini, API GitHub, CDN jsdelivr/cdnjs, Hugging Face 
 | Potentiel d'exploitation | routeur multi-fournisseurs (rotation multi-clés déjà en place) ; sélection auto du fournisseur selon zone/confidentialité souhaitée |
 | Recommandations | pré-réglages avec avertissement US/UE ; jamais de vraies données RH sans validation SI ; vérifier les quotas dans la console du fournisseur (ils changent souvent) |
 | Traçabilité (liens GitHub) | [rate-limits](https://console.groq.com/docs/rate-limits) · [docs](https://openrouter.ai/docs) · [](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) · [](https://www.scaleway.com/en/generative-apis/) |
+
+
+## F9 — Objectifs & indicateurs SMART (v6.0.0)
+
+Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits des documents, indicateurs, propositions futures, analyse historique. Stockage local isolé par dossier × perspective ; 1 appel IA explicite pour l'extraction, 0 appel à la navigation.
+
+### D59 — Schéma versionné Objectifs & SMART v1.0.0 (docs/objectifs-smart/schema-v1.0.0.json) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `JSON Schema draft-07 + règles métier ; SMART_SCHEMA_VERSION='1.0.0' (app L3664)` |
+| Description / finalité | Modèle de données des objectifs historiques (20 champs), indicateurs (6 types × 5 sens), propositions futures, journal d'extraction. Règles : jamais de valeur inventée (missing[]), année d'entretien ≠ exercice évalué (règle RPC), absence de résultat ≠ échec. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | docs/objectifs-smart/ + app L3663-3829 |
+| Type | schéma JSON versionné |
+| Format / unité | .json |
+| Valeurs possibles / contraintes | statuts: documente/atteint/partiellement_atteint/non_atteint/abandonne/reformule/non_documente ; fiabilite: haute/moyenne/faible/a_verifier |
+| Fréquence d'actualisation | à chaque évolution du schéma (versionnage) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | extraction IA (D61) ; validation (app) ; tests e2e-600 (D65) ; futurs générateur/atelier/tableau de bord (v6.x) |
+| Relations avec d'autres données | D60 ; D61 ; D62 ; D63 |
+| Règles de transformation / calcul | validateObjectif600/validateIndicateur600 (app L3700/L3690) : rejet des incohérences, missing[] obligatoire |
+| Qualité / fiabilité | haute : test de cohérence schéma ↔ dictionnaire automatisé (e2e-600) |
+| Potentiel d'exploitation | générateur intelligent de propositions (v6.x) ; atelier interactif ; tableau de bord annuel |
+| Recommandations | préparer v6.1 : générateur de propositions branché sur ce schéma |
+| Traçabilité (liens GitHub) | [objectifs-smart](https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart) · [AssistRH-v6_0_0.html#L3664](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3664) |
+
+### D60 — Store localStorage 'eap_objectifs600' — objectifs historiques extraits par dossier × perspective 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `OBJ_KEY600='eap_objectifs600' (app L3665) ; readLocal410/writeLocal410 (L1095/L1098) ; {sigHash553(dossierSignature()): {employee: data, manager: data}}` |
+| Description / finalité | Persistance locale des objectifs extraits, propositions et journal d'extraction (plafond 10). Isolation dossier (empreinte contenu, aucun nom en clair) × perspective (employee/manager). Purgé par « Tout effacer » (wipeAllDevice593 L7990, liste known L7995). JAMAIS dans l'export coffre. |
+| Source | navigateur-localStorage — Navigateur — localStorage |
+| Emplacement dans le dépôt | app — objStore600/objLoad600/objSave600 (L3671-3684) |
+| Type | objet JSON sérialisé |
+| Format / unité | localStorage |
+| Valeurs possibles / contraintes | clé racine eap_objectifs600 ; sous-clés = empreinte dossier ; rôles employee/manager |
+| Fréquence d'actualisation | à chaque extraction IA explicite (bouton #obj-extract600) ou saisie manuelle |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | analyse historique (D64) ; UI panneau Dossier #objpanel600 (L543-548) ; tests e2e-600 |
+| Relations avec d'autres données | D01 ; D02 ; D35 ; D10 ; D11 |
+| Règles de transformation / calcul | objSave600 : sérialisation + schemaVersion forcé ; purge par wipeAllDevice593 (préfixe eap_) |
+| Qualité / fiabilité | bonne : séparation dossier × perspective testée (e2e-600) ; pas de chiffrement au repos (cohérent app, cf. M08) |
+| Potentiel d'exploitation | chiffrement au repos optionnel (M08) ; export coffre des objectifs (hors clés) sur demande explicite |
+| Recommandations | v6.1 : UI de consultation/édition des objectifs extraits dans le panneau Dossier |
+| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3665](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3665) · [AssistRH-v6_0_0.html#L543](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L543) |
+
+### D61 — Extraction IA des objectifs — job 'objectifs600' (1 appel explicite, 0 appel à la navigation) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `extraireObjectifs600() (app L3789) ; promptObjectifs600() (L3784) ; routeGemini/trackReq439/geminiIndexOnce ou engine.chat.completions.create (local) ; bouton #obj-extract600` |
+| Description / finalité | Extraction factuelle STRICT (7 règles absolues dans le prompt) depuis les documents DÉJÀ parsés (pick(), tronqués 6000 car/doc) : aucun re-parse, aucune relecture fichier, aucun appel IA lors d'une simple navigation. Compatible Gemini, NVIDIA NIM, endpoint perso, WebLLM local ; bloquée en hors ligne strict. |
+| Source | ia-gemini — IA externe — API Google Gemini |
+| Emplacement dans le dépôt | app — L3784-3827, bloc #objpanel600 L543 |
+| Type | texte JSON (réponse IA) → objets validés |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | 1 appel par clic explicite ; résultat mis en cache dans D60 |
+| Fréquence d'actualisation | manuelle (clic bouton) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | D59 (validation) ; D60 (stockage) ; D01/D29 (contexte réutilisé) |
+| Relations avec d'autres données | D01 ; D29 ; D23 ; D57 ; D58 |
+| Règles de transformation / calcul | contexteExtraction600() : pick() sans re-parse ; parsing JSON tolérant (fence ```json, extraction {…}) ; validateObjectif600 : rejets journalisés dans extractions[].erreurs |
+| Qualité / fiabilité | bonne : tests E2E avec routeGemini stubé (exactement 1 appel, compté) ; rejets tracés |
+| Potentiel d'exploitation | extraction incrémentale (seuls les nouveaux documents) ; extraction locale peu fiable sur petit matériel (cf. limites) |
+| Recommandations | v6.1 : relance ciblée sur documents modifiés uniquement |
+| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3789](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3789) · [AssistRH-v6_0_0.html#L3784](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3784) |
+
+### D62 — Indicateurs (6 types × 5 sens) + validation individuelle 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `IND_TYPES600 (resultat/realisation/qualite/delai/qualitatif/progression), IND_SENS600 (hausse/baisse/plage/jalon/qualitatif) — app L3668-3669 ; validateIndicateur600 (L3690)` |
+| Description / finalité | Chaque indicateur : définition, unité, formule, source de mesure, fréquence, valeur initiale, cible (ou jalon), sens d'évolution. Au moins une mesure requise. Indicateur sans cible signalé par l'analyse (non bloquant). |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — L3668-3693 ; schéma D59 |
+| Type | sous-objet objectif/proposition |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | types et sens énumérés ; cible optionnelle |
+| Fréquence d'actualisation | avec l'objectif parent |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | analyse historique (D64) : indicateursSansCible ; futur tableau de bord annuel |
+| Relations avec d'autres données | D59 ; D60 ; D64 |
+| Règles de transformation / calcul | validateIndicateur600 : type requis, sens valide, ≥1 mesure |
+| Qualité / fiabilité | bonne : couverte par le fixture (objectif sans indicateur, indicateur sans cible, qualitatif, multi-indicateurs) |
+| Potentiel d'exploitation | formules de calcul exécutables (pas seulement textuelles) ; seuils d'alerte sur dérive |
+| Recommandations | v6.2 : seuils et alertes de dérive sur indicateurs |
+| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3668](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3668) |
+
+### D63 — Propositions d'objectifs futurs (modèle distinct : origine ia/utilisateur, statuts, engagement, justifications, SMART) 🟠 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `nouvelleProposition600/validerProposition600 (app L3763-3764) ; PROP_ORIGINES600/PROP_STATUTS600 (L3670-3671) ; smartCritere600 (L3729)` |
+| Description / finalité | Modèle DISTINCT des objectifs historiques : proposition IA jamais présentée comme engagement (engagement=false forcé), statuts proposee/editee/convenue/validee_manuellement, justifications documentaires {doc, extrait, note}, critères SMART individuels (A et R toujours 'inconnu'). Qualité de formulation SMART ≠ évaluation de performance. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — L3670-3771 ; schéma D59 |
+| Type | sous-objet data.propositions |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | origine: ia/utilisateur ; statut: proposee/editee/convenue/validee_manuellement ; engagement: bool |
+| Fréquence d'actualisation | à la création/validation d'une proposition |
+| Niveau d'exploitation | 🟠 Sous-exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | futur générateur intelligent (v6.1+) ; tests e2e-600 |
+| Relations avec d'autres données | D59 ; D60 ; D61 |
+| Règles de transformation / calcul | nouvelleProposition600 : engagement=false si origine=ia ; smart=smartCritere600 automatique |
+| Qualité / fiabilité | bonne : modèle posé et testé ; PAS encore d'UI de génération (v6.1) |
+| Potentiel d'exploitation | générateur intelligent de propositions (v6.1) ; atelier interactif de validation ; confrontation proposition IA ↔ historique |
+| Recommandations | v6.1 — Quick Win : bouton « Proposer des objectifs » branché sur ce modèle |
+| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3763](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3763) |
+
+### D64 — Analyse historique structurée (récurrents, évolutions, contradictions, sans résultat…) 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `analyseHistorique600() (app L3743) ; _norm600 (L3687) ; affichage dans #obj-status600 (L3824)` |
+| Description / finalité | Calcul local (0 appel IA) : objectifs récurrents/reconduits (titre normalisé), évolution des cibles et résultats par exercice, atteintes (atteint/partiel/non atteint/non documenté), abandonnés/reformulés, contradictions (même id, cible/résultat divergents), objectifs sans indicateur, indicateurs sans cible, moyens, sans résultat documenté (≠ échec). |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — L3743-3761 |
+| Type | objet d'analyse |
+| Format / unité | JSON (calcul local) |
+| Valeurs possibles / contraintes | — |
+| Fréquence d'actualisation | calcul à la demande (à l'extraction) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | #obj-status600 (résumé chiffré) ; futur tableau de bord annuel |
+| Relations avec d'autres données | D60 ; D62 |
+| Règles de transformation / calcul | regroupement par titre normalisé (_norm600) ; détection de contradictions par id + comparaison cible/résultat |
+| Qualité / fiabilité | bonne : résultats attendus figés dans le fixture (attendus) et vérifiés en E2E |
+| Potentiel d'exploitation | visualisations (courbes de cibles/résultats par exercice) ; détection d'engagements sans suite |
+| Recommandations | v6.2 : visualisation de l'évolution des cibles |
+| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3743](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3743) |
+
+### D65 — Fixtures synthétiques + tests E2E du socle Objectifs & SMART 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `docs/objectifs-smart/fixtures/objectifs-fixture.json ; tests/e2e-600.spec.js (n°123-131)` |
+| Description / finalité | Jeu de données 100 % fictif (9 objectifs : multi-années, reconduit, sans indicateur, indicateur sans cible, qualitatif, multi-indicateurs, résultat non documenté, contradictoire, abandonné, RPC) + cas invalides + attendus ; tests : validation, RPC, perspectives, extraction stubée (1 appel), 0 appel à la navigation, hors ligne strict, source supprimée, Tout effacer, schéma↔dictionnaire. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | dépôt — docs/objectifs-smart/fixtures/ + tests/e2e-600.spec.js |
+| Type | JSON + code JS Playwright |
+| Format / unité | .json/.js |
+| Valeurs possibles / contraintes | documents fictifs uniquement |
+| Fréquence d'actualisation | à chaque PR (CI) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | CI (D47) ; D59 ; D60 |
+| Relations avec d'autres données | D46 ; D47 ; D59 |
+| Règles de transformation / calcul | routeGemini stubé (compteur d'appels) ; docs[] injectés en mémoire (pick()) |
+| Qualité / fiabilité | haute : scénarios de la spec rejoués à chaque CI |
+| Potentiel d'exploitation | tests de charge du store objectifs ; scénarios multi-dossiers simultanés |
+| Recommandations | étendre le fixture si nouveau champ ajouté au schéma |
+| Traçabilité (liens GitHub) | [tests](https://github.com/FFF3347/EAP/tree/main/tests) · [fixtures](https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart/fixtures) |
+
+### D66 — Limites & informations non extractibles (rapport) ⚪
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `docs/objectifs-smart/limites.md` |
+| Description / finalité | Ce qui ne peut pas être extrait ou fiable : absence de résultat ≠ échec ; appréciations orales non tracées ; troncature 6000 car/doc ; A et R toujours 'inconnu' ; qualité de formulation ≠ performance ; cibles IA ≠ engagements ; stockage localStorage non chiffré ; source documentaire supprimée → citation orpheline signalée, objectif conservé. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | docs/objectifs-smart/limites.md |
+| Type | rapport Markdown |
+| Format / unité | .md |
+| Valeurs possibles / contraintes | — |
+| Fréquence d'actualisation | à chaque version du socle |
+| Niveau d'exploitation | ⚪ À qualifier |
+| Criticité | standard · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | utilisateur (lecture) ; data-map (référencement) |
+| Relations avec d'autres données | D59 ; D60 ; D63 |
+| Règles de transformation / calcul | — |
+| Qualité / fiabilité | à qualifier métier : certaines limites dépendent du contexte entreprise (ex. ce qui est « acté » ou non) |
+| Potentiel d'exploitation | ajouter des exemples concrets issus de dossiers fictifs enrichis |
+| Recommandations | revoir à chaque version |
+| Traçabilité (liens GitHub) | [limites.md](https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/limites.md) |
 
 
 ---

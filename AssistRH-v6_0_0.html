@@ -540,6 +540,12 @@ body:not(.adv-on520) .adv520{display:none!important}
        <p class="note">Les fiches déjà enregistrées dans ce navigateur sont réutilisées lorsque les documents correspondent. Les nouvelles fiches sont traitées avec Gemini et enregistrées après chaque extrait. L’analyse Gemini utilise son propre relevé commun, créé une seule fois pour les pièces sélectionnées.</p>
        <button id="buildindex" type="button" class="primary" style="width:100%;margin-top:8px">▶ Indexer / reprendre automatiquement</button>
        <p id="indexstat" class="note" aria-live="polite">Index non créé.</p>
+       <div id="objpanel600" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
+         <b>🎯 Objectifs &amp; indicateurs SMART (v6.0.0 — socle de données)</b>
+         <p class="note">Extraction des objectifs historiques déjà présents dans les documents (1 appel IA <b>explicite</b>, résultat en cache local par dossier et par perspective ; <b>aucun appel IA à la simple navigation</b>). Schéma versionné : <code>docs/objectifs-smart/schema-v1.0.0.json</code>. Aucune valeur manquante n’est inventée (champ <code>missing</code>) ; année d’entretien ≠ exercice évalué (règle RPC).</p>
+         <button id="obj-extract600" type="button" style="width:100%;margin-top:8px">🎯 Extraire les objectifs historiques (1 appel IA)</button>
+         <p id="obj-status600" class="note" aria-live="polite">Non extrait.</p>
+       </div>
        <details id="indexoptions" style="margin-top:8px">
          <summary>⚙ Options avancées (facultatif)</summary>
          <label for="indexprovider">Moteur d’indexation</label>
@@ -2255,7 +2261,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='5.9.6';
+const APP_VERSION='6.0.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3654,6 +3660,175 @@ const CPRESET596={ // v5.9.6 : pré-réglages fournisseurs (base URL + modèle p
 };
 window.isOaic595=isOaic595; // v5.9.6 : exposé pour les tests
 /* ================= fin bloc v5.9.6 endpoint perso ================= */
+/* ================= v6.0.0 : socle de données Objectifs & Indicateurs SMART ================= */
+const SMART_SCHEMA_VERSION='1.0.0';
+const OBJ_KEY600='eap_objectifs600'; // localStorage : {sigHash: {employee:{…}, manager:{…}}} — séparation dossier × perspective
+const OBJ_STATUTS600=['documente','atteint','partiellement_atteint','non_atteint','abandonne','reformule','non_documente'];
+const OBJ_FIAB600=['haute','moyenne','faible','a_verifier'];
+const IND_TYPES600=['resultat','realisation','qualite','delai','qualitatif','progression'];
+const IND_SENS600=['hausse','baisse','plage','jalon','qualitatif'];
+const PROP_ORIGINES600=['ia','utilisateur'];
+const PROP_STATUTS600=['proposee','editee','convenue','validee_manuellement'];
+const OBJ_FIELDS_MONITORED600=['description','famille','dateEntretien','echeance','ponderation','moyens','dependances','appreciationSalarie','appreciationManager','resultat','fiabilite'];
+function objStore600(){try{return readLocal410(OBJ_KEY600,{});}catch(e){return {};}}
+function objSig600(){try{return sigHash553(String(dossierSignature()));}catch(e){return 'nosig';}}
+function objLoad600(role){
+ const r=role||currentRole; const s=objStore600(); const h=objSig600();
+ const d=(s[h]&&s[h][r])||null;
+ return d||{schemaVersion:SMART_SCHEMA_VERSION,objectifs:[],propositions:[],extractions:[]};
+}
+function objSave600(data,role){
+ const r=role||currentRole; const s=objStore600(); const h=objSig600();
+ if(!s[h])s[h]={};
+ data.schemaVersion=SMART_SCHEMA_VERSION; s[h][r]=data;
+ writeLocal410(OBJ_KEY600,s); return data;
+}
+function exerciceEvalue600(anneeEntretien){
+ const a=parseInt(anneeEntretien,10); if(!Number.isInteger(a))return null;
+ let rpc=true; try{rpc=payOptions432().rpc!==false;}catch(e){}
+ return rpc?(a-1):a; // v5.9.4 : case RPC cochée par défaut → l'entretien de l'année N évalue l'exercice N-1
+}
+function _norm600(t){return String(t||'').toLocaleLowerCase('fr-FR').replace(/[^a-z0-9àâäéèêëîïôöùûüç]+/g,' ').trim().replace(/\s+/g,' ');}
+function validateIndicateur600(ind){
+ const errors=[];
+ if(!ind||typeof ind!=='object')return {ok:false,errors:['indicateur non objet']};
+ if(!ind.type||!IND_TYPES600.includes(ind.type))errors.push('type requis parmi '+IND_TYPES600.join('/'));
+ if(ind.sens&&!IND_SENS600.includes(ind.sens))errors.push('sens inconnu: '+ind.sens);
+ if(ind.valeurInitiale===undefined&&ind.cible===undefined&&ind.jalon===undefined)errors.push('aucune mesure (valeurInitiale/cible/jalon)');
+ return {ok:errors.length===0,errors:errors};
+}
+function validateObjectif600(o){
+ const errors=[]; const missing=[];
+ if(!o||typeof o!=='object')return {ok:false,errors:['objectif non objet'],missing:missing};
+ if(!o.id||typeof o.id!=='string')errors.push('id requis');
+ if(!Number.isInteger(o.anneeEntretien))errors.push('anneeEntretien requis (entier)');
+ if(!Number.isInteger(o.exerciceEvalue))errors.push('exerciceEvalue requis (entier)');
+ if(Number.isInteger(o.anneeEntretien)&&Number.isInteger(o.exerciceEvalue)){
+  const att=exerciceEvalue600(o.anneeEntretien);
+  const futurDocumente=(o.statut==='documente'&&att!==null&&o.exerciceEvalue>att); // objectif déjà acté pour un exercice ultérieur : la cible n'est pas l'exercice évalué
+  if(att!==null&&o.exerciceEvalue!==att&&!futurDocumente)errors.push('exerciceEvalue incohérent avec le réglage RPC (attendu '+att+')');
+ }
+ if(!o.intitule||typeof o.intitule!=='string')errors.push('intitule requis');
+ if(o.statut&&!OBJ_STATUTS600.includes(o.statut))errors.push('statut inconnu: '+o.statut);
+ if(o.fiabilite&&!OBJ_FIAB600.includes(o.fiabilite))errors.push('fiabilite inconnue: '+o.fiabilite);
+ if(o.indicateurs!==undefined){
+  if(!Array.isArray(o.indicateurs))errors.push('indicateurs doit être un tableau');
+  else o.indicateurs.forEach((ind,i)=>{const e=validateIndicateur600(ind);if(!e.ok)errors.push('indicateurs['+i+']: '+e.errors.join(', '));});
+ }
+ if(o.sources!==undefined){ if(!Array.isArray(o.sources))errors.push('sources doit être un tableau');
+  else o.sources.forEach((src,i)=>{if(!src||!src.doc)errors.push('sources['+i+'].doc requis');}); }
+ // NE JAMAIS INVENTER : tout champ surveillé absent/null doit être déclaré dans missing[]
+ const miss=Array.isArray(o.missing)?o.missing:[];
+ for(const f of OBJ_FIELDS_MONITORED600){
+  if(o[f]===null||o[f]===undefined||o[f]===''){ if(!miss.includes(f))errors.push('champ absent non déclaré dans missing: '+f); else missing.push(f); }
+  else if(miss.includes(f))errors.push('missing déclare '+f+' mais une valeur existe (contradiction)');
+ }
+ // absence de résultat documenté ≠ échec
+ if((o.statut==='atteint'||o.statut==='non_atteint'||o.statut==='partiellement_atteint')&&!o.resultat)errors.push('statut de résultat sans resultat documenté → passer en non_documente');
+ return {ok:errors.length===0,errors:errors,missing:missing};
+}
+function smartCritere600(o){
+ // état par critère SMART : ok | ko | inconnu — qualité de FORMULATION uniquement, jamais évaluation de la performance
+ const t=String((o&&o.intitule)||'')+' '+String((o&&o.description)||'');
+ const hasCible=!!(o&&((o.cible!==undefined&&o.cible!==null)||(Array.isArray(o.indicateurs)&&o.indicateurs.some(i=>i&&(i.cible!==undefined&&i.cible!==null)||i.jalon!==undefined))));
+ const hasUnite=!!(o&&(o.unite||(Array.isArray(o.indicateurs)&&o.indicateurs.some(i=>i&&i.unite))));
+ const hasDelai=!!(o&&(o.echeance||o.dateEntretien||o.anneeEntretien));
+ return [
+  {code:'S',etat:(t.trim().length>=10?'ok':'inconnu'),justification:'intitulé précis'},
+  {code:'M',etat:(hasCible&&hasUnite?'ok':(hasCible||hasUnite?'inconnu':'ko')),justification:'mesure chiffrée (cible + unité)'},
+  {code:'A',etat:'inconnu',justification:'atteignable : à confirmer avec le manager'},
+  {code:'R',etat:'inconnu',justification:'réaliste / pertinent : à confirmer'},
+  {code:'T',etat:(hasDelai?'ok':'ko'),justification:'échéance / durée'}
+ ];
+}
+function analyseHistorique600(objectifs){
+ const objs=Array.isArray(objectifs)?objectifs:[];
+ const byNorm=new Map();
+ for(const o of objs){const n=_norm600(o.intitule);if(!byNorm.has(n))byNorm.set(n,[]);byNorm.get(n).push(o);}
+ const recurrents=[...byNorm.entries()].filter(e=>e[1].length>1).map(e=>({titre:e[0],nb:e[1].length,exercices:e[1].map(o=>o.exerciceEvalue).sort()}));
+ const reconduits=recurrents.filter(r=>new Set(r.exercices).size>=2); // reconduit = reporté sur un AUTRE exercice (pas un doublon même année)
+ const evolutions=recurrents.map(r=>{const parEx=r.exercices.map(x=>{const o=byNorm.get(r.titre).find(o=>o.exerciceEvalue===x);return {exercice:x,cible:(o&&o.cible!==undefined)?o.cible:null,resultat:(o&&o.resultat)?o.resultat.valeur:null,statut:o&&o.statut};}).sort((a,b)=>a.exercice-b.exercice);return {titre:r.titre,parExercice:parEx};});
+ const atteintes={atteint:objs.filter(o=>o.statut==='atteint').length,partiel:objs.filter(o=>o.statut==='partiellement_atteint').length,nonAtteint:objs.filter(o=>o.statut==='non_atteint').length,nonDocumente:objs.filter(o=>!o.statut||o.statut==='non_documente').length};
+ const abandonnes=objs.filter(o=>o.statut==='abandonne'||o.statut==='reformule');
+ const byId=new Map(); for(const o of objs){if(!o.id)continue;if(!byId.has(o.id))byId.set(o.id,[]);byId.get(o.id).push(o);}
+ const contradictions=[];
+ for(const [id,list] of byId){ if(list.length>1){ const sig0=JSON.stringify(list[0].cible??null)+'|'+JSON.stringify(list[0].resultat??null);
+  if(list.some(o=>JSON.stringify(o.cible??null)+'|'+JSON.stringify(o.resultat??null)!==sig0)) contradictions.push({id:id,divergences:list.map(o=>({exercice:o.exerciceEvalue,cible:(o.cible!==undefined)?o.cible:null,resultat:(o.resultat)?o.resultat.valeur:null,source:((o.sources&&o.sources[0]&&o.sources[0].doc)||'')}))}); } }
+ const sansIndicateur=objs.filter(o=>!Array.isArray(o.indicateurs)||!o.indicateurs.length).map(o=>o.id);
+ const indSansCible=[];
+ for(const o of objs)for(const i of (o.indicateurs||[]))if(i&&i.cible===undefined&&i.jalon===undefined)indSansCible.push({objectif:o.id,type:i.type||'?',libelle:i.libelle||''});
+ const moyens=objs.filter(o=>o.moyens).map(o=>({id:o.id,moyens:o.moyens}));
+ const sansResultatDocumente=objs.filter(o=>!o.resultat).map(o=>o.id); // absence ≠ échec
+ return {recurrents:recurrents,reconduits:reconduits,evolutions:evolutions,atteintes:atteintes,abandonnes:abandonnes.length,contradictions:contradictions,sansIndicateur:sansIndicateur,indicateursSansCible:indSansCible,moyens:moyens,sansResultatDocumente:sansResultatDocumente};
+}
+function nouvelleProposition600(champs){
+ const p=Object.assign({id:'P'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),origine:'utilisateur',statut:'proposee',engagement:false,intitule:'',description:'',famille:'',exerciceCible:null,indicateurs:[],justifications:[],dateCreation:new Date().toISOString()},champs||{});
+ if(p.origine==='ia')p.engagement=false; // une cible suggérée par l'IA n'est JAMAIS un engagement acté
+ p.smart=smartCritere600(p);
+ return p;
+}
+function validerProposition600(p){p.statut='validee_manuellement';p.dateValidation=new Date().toISOString();return p;}
+function objectifsSourcesCassees600(data){
+ const ids=new Set(); try{for(const d of docs)ids.add(d.id);}catch(e){}
+ const casses=[];
+ for(const o of ((data&&data.objectifs)||[]))for(const src of (o.sources||[]))if(src&&src.doc&&!ids.has(src.doc))casses.push({objectif:o.id,doc:src.doc});
+ return casses;
+}
+function contexteExtraction600(){
+ // réutilise les documents déjà parsés (aucun re-parse, aucune lecture IA à la navigation) ; tronçonne pour le contexte
+ const out=[];
+ for(const d of pick()){ out.push({doc:d.id,type:d.type,year:d.year||'',name:d.name,text:String(d.text||'').slice(0,6000)}); }
+ return out;
+}
+function promptObjectifs600(){
+ let rpc={rpc:true,rpcYear:''}; try{rpc=payOptions432();}catch(e){}
+ const sys='Tu es un extracteur factuel STRICT pour des documents RH français (EA/EP/EAP, C01, PIF, fiches de poste, CERNE, historique RPC). Tu réponds UNIQUEMENT par un objet JSON, sans aucun texte autour.\n\nSchéma (schemaVersion "'+SMART_SCHEMA_VERSION+'") : {"objectifs":[…]}. Chaque objectif : id (stable, ex. "OBJ-2025-1"), anneeEntretien (entier), exerciceEvalue (entier), dateEntretien, intitule, description, famille, indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens}], unite, valeurInitiale, cible, resultat:{valeur,date,source}|null, echeance, ponderation, moyens, dependances, appreciationSalarie, appreciationManager, statut, sources:[{doc,extrait}], missing:[…], fiabilite.\nstatut ∈ '+JSON.stringify(OBJ_STATUTS600)+' ; fiabilite ∈ '+JSON.stringify(OBJ_FIAB600)+' ; type indicateur ∈ '+JSON.stringify(IND_TYPES600)+' ; sens ∈ '+JSON.stringify(IND_SENS600)+'.\n\nRÈGLES ABSOLUES :\n1. NE JAMAIS INVENTER de valeur. Tout champ non documentable = null ET listé dans missing[].\n2. Distingue anneeEntretien (année de l\u2019entretien) et exerciceEvalue (exercice évalué). Règle RPC du dossier : '+(rpc.rpc!==false?'OUI — l\u2019entretien de l\u2019année N porte sur l\u2019exercice N-1':'NON — exercice = année de l\u2019entretien')+'. Applique-la strictement.\n3. Une absence de résultat documenté n\u2019est PAS un échec : statut "non_documente", resultat null, "resultat" dans missing.\n4. statut atteint / non_atteint / partiellement_atteint exige un resultat documenté avec sa source.\n5. sources:[{doc: id du document, extrait: passage exact}] — jamais de source imaginaire.\n6. fiabilite : haute = plusieurs documents concordants ; moyenne = un seul document ; faible = recoupement partiel ; a_verifier = contradiction détectée.\n7. Objectifs déjà rédigés pour l\u2019année à venir dans les documents = statut "documente" (pas de champ "propositions" ici).';
+ const ctx=contexteExtraction600();
+ const user='Documents du dossier (id, type, année, extrait tronqué) :\n\n'+ctx.map(c=>'DOC '+c.doc+' | type='+c.type+' | annee='+(c.year||'n/c')+' | fichier='+c.name+'\n'+c.text).join('\n\n---\n\n')+'\n\nExtrais TOUS les objectifs (historiques et documentés pour l\u2019année à venir) au format JSON strict. Aucun objectif documenté → {"objectifs":[]}.';
+ return [{role:'system',content:sys},{role:'user',content:user}];
+}
+async function extraireObjectifs600(){
+ const st=$('obj-status600');
+ const setSt=t=>{if(st)st.textContent=t;};
+ if(!pick().length){setSt('Ajoute d\u2019abord des documents au dossier.');return null;}
+ if(typeof strictOffline571==='function'&&strictOffline571()){setSt('Mode hors ligne strict : extraction IA désactivée (les données déjà extraites restent disponibles localement).');return null;}
+ if(!anyKeyConfigured427()&&$('prov').value!=='local'){setSt('Renseigne une clé API (ou passe en IA locale) dans Réglages.');return null;}
+ setSt('Extraction en cours… (1 appel IA explicite, résultat mis en cache local par dossier et perspective)');
+ const messages=promptObjectifs600();
+ let raw='',model='',provider='';
+ if($('prov').value==='local'){
+  if(!engine)throw new Error('Mode IA locale : charge d\u2019abord le modèle local (« Charger le modèle »).');
+  const r=await engine.chat.completions.create({messages:messages,max_tokens:16000,temperature:0});
+  raw=(r.choices&&r.choices[0]&&r.choices[0].message&&r.choices[0].message.content)||''; model=$('lmodel').value; provider='local';
+ }else{
+  const call=await routeGemini('objectifs600',(mdl,signal)=>trackReq439(mdl,'objectifs600',messages,geminiIndexOnce(messages,16000,mdl,signal)),ctrl?.signal);
+  raw=call.result||''; model=call.model||''; provider=modelProvider427();
+ }
+ let j=null;
+ try{j=JSON.parse(raw);}catch(e){
+  const m=raw.match(/```(?:json)?\s*([\s\S]*?)```/i); if(m){try{j=JSON.parse(m[1]);}catch(e2){}}
+  if(!j){const a=raw.indexOf('{'),b=raw.lastIndexOf('}'); if(a>=0&&b>a){try{j=JSON.parse(raw.slice(a,b+1));}catch(e3){}}}
+ }
+ if(!j||!Array.isArray(j.objectifs)){setSt('Réponse IA non parsable (JSON attendu) — rien d\u2019enregistré. Relance après indexation.');return null;}
+ const data=objLoad600();
+ const rapport={at:new Date().toISOString(),model:model,provider:provider,octets:raw.length,total:j.objectifs.length,valides:0,rejetes:0,erreurs:[]};
+ const objectifs=[];
+ for(const o of j.objectifs){
+  const v=validateObjectif600(o);
+  if(v.ok){objectifs.push(o);rapport.valides++;}
+  else{rapport.rejetes++;rapport.erreurs.push({id:o&&o.id,erreurs:v.errors});}
+ }
+ data.objectifs=objectifs;
+ data.extractions.push(rapport); if(data.extractions.length>10)data.extractions.shift();
+ objSave600(data);
+ const an=analyseHistorique600(objectifs);
+ setSt(objectifs.length+' objectif(s) enregistré(s) ('+rapport.valides+' valides, '+rapport.rejetes+' rejeté(s)) · '+an.recurrents.length+' récurrent(s) · '+an.contradictions.length+' contradiction(s) · '+an.sansResultatDocumente.length+' sans résultat documenté (≠ échec) · schéma v'+SMART_SCHEMA_VERSION+'.');
+ return {objectifs:objectifs,rapport:rapport,analyse:an};
+}
+try{$('obj-extract600').addEventListener('click',()=>{extraireObjectifs600().catch(e=>{const st=$('obj-status600');if(st)st.textContent='Erreur : '+(e&&e.message||e);});});}catch(e){}
+window.__EAP600={SCHEMA_VERSION:SMART_SCHEMA_VERSION,OBJ_KEY600:OBJ_KEY600,objLoad600:objLoad600,objSave600:objSave600,validateObjectif600:validateObjectif600,validateIndicateur600:validateIndicateur600,smartCritere600:smartCritere600,analyseHistorique600:analyseHistorique600,nouvelleProposition600:nouvelleProposition600,validerProposition600:validerProposition600,objectifsSourcesCassees600:objectifsSourcesCassees600,exerciceEvalue600:exerciceEvalue600,extraireObjectifs600:extraireObjectifs600,promptObjectifs600:promptObjectifs600,OBJ_STATUTS:OBJ_STATUTS600,IND_TYPES:IND_TYPES600,IND_SENS:IND_SENS600,PROP_STATUTS:PROP_STATUTS600,PROP_ORIGINES:PROP_ORIGINES600};
+/* ================= fin bloc v6.0.0 Objectifs & SMART ================= */
+
 
 async function routeGemini(job,request,signal=ctrl?.signal,progress){
  if(typeof strictOffline571==='function'&&strictOffline571())throw new Error('Mode hors ligne strict : aucun appel à '+providerLabel427()+' n’est autorisé (même la liste des modèles). Utilise l’IA locale (WebLLM) ou désactive le mode strict.'); // v5.9.5
@@ -7818,7 +7993,7 @@ async function wipeAllDevice593(){ // v5.9.3 : « Tout effacer (cet appareil) »
   if(!window.confirm('Dernière confirmation — aucune récupération possible. Tout effacer maintenant ?'))return;
   const echecs=[];
   try{
-    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521'];
+    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600'];
     const pref=['eap_','eap-','moulinette-','assistrh_'];
     for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.indexOf(p)===0)) localStorage.removeItem(k); }
   }catch(e){echecs.push('localStorage : '+(e&&e.message||e));}

@@ -1,0 +1,164 @@
+{
+  "$id": "https://FFF3347.github.io/EAP/docs/objectifs-smart/schema-v1.0.0.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Assist'RH — Socle de données Objectifs & Indicateurs SMART",
+  "schemaVersion": "1.0.0",
+  "appVersionIntroduced": "6.0.0",
+  "language": "fr",
+  "description": "Schéma versionné du stockage local des objectifs historiques extraits et des propositions SMART (v6.0.0, couche données uniquement). Stockage : localStorage, clé racine 'eap_objectifs600' (const OBJ_KEY600). Aucune valeur manquante n'est jamais inventée : tout champ non documentable vaut null et est listé dans 'missing'. L'année d'entretien (anneeEntretien) est distincte de l'exercice évalué (exerciceEvalue), calculé selon le réglage RPC du dossier (exerciceEvalue600).",
+  "store": {
+    "description": "Objet racine sérialisé dans localStorage sous la clé 'eap_objectifs600'. Clé = empreinte du dossier (sigHash553(dossierSignature()), aucun nom de fichier en clair). Valeur = objet dont les clés sont les perspectives ('employee', 'manager') : séparation dossier × perspective.",
+    "type": "object",
+    "patternProperties": {
+      "^[0-9]+:[0-9a-f]+:[0-9a-f]+$": { "$ref": "#/definitions/perspective" }
+    },
+    "additionalProperties": false
+  },
+  "definitions": {
+    "perspective": {
+      "type": "object",
+      "required": ["employee", "manager"],
+      "properties": {
+        "employee": { "$ref": "#/definitions/data" },
+        "manager": { "$ref": "#/definitions/data" }
+      }
+    },
+    "data": {
+      "type": "object",
+      "required": ["schemaVersion", "objectifs", "propositions", "extractions"],
+      "properties": {
+        "schemaVersion": { "const": "1.0.0" },
+        "objectifs": { "type": "array", "items": { "$ref": "#/definitions/objectif" } },
+        "propositions": { "type": "array", "items": { "$ref": "#/definitions/proposition" } },
+        "extractions": {
+          "type": "array",
+          "description": "Journal des extractions IA (plafonné à 10 entrées, la plus ancienne est retirée).",
+          "items": { "$ref": "#/definitions/extraction" }
+        }
+      }
+    },
+    "objectif": {
+      "type": "object",
+      "required": ["id", "anneeEntretien", "exerciceEvalue", "intitule", "statut", "sources", "missing", "fiabilite"],
+      "properties": {
+        "id": { "type": "string", "description": "Identifiant stable de l'objectif (ex. 'OBJ-2025-1')." },
+        "anneeEntretien": { "type": "integer", "description": "Année de l'entretien annuel (ex. 2026). Distincte de l'exercice évalué." },
+        "exerciceEvalue": { "type": "integer", "description": "Exercice effectivement évalué. Règle RPC du dossier : si rpc actif (défaut), exerciceEvalue = anneeEntretien - 1 ; sinon = anneeEntretien. Incohérence = rejetée par validateObjectif600." },
+        "dateEntretien": { "type": ["string", "null"], "description": "Date de l'entretien au format AAAA-MM-JJ, ou null si non documentée (alors 'dateEntretien' dans missing)." },
+        "intitule": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "famille": { "type": ["string", "null"], "description": "Famille métier (ex. 'Production', 'Qualité', 'Management', 'Formation')." },
+        "indicateurs": { "type": "array", "items": { "$ref": "#/definitions/indicateur" }, "description": "Un objectif peut avoir plusieurs indicateurs, ou aucun." },
+        "unite": { "type": ["string", "null"], "description": "Unité de mesure au niveau objectif (miroir de l'indicateur principal le cas échéant)." },
+        "valeurInitiale": { "type": ["number", "string", "null"] },
+        "cible": { "type": ["number", "string", "null"] },
+        "resultat": { "oneOf": [ { "$ref": "#/definitions/resultat" }, { "type": "null" } ], "description": "Résultat constaté documenté. null = non documenté (PAS un échec) : statut forcé 'non_documente' et 'resultat' dans missing." },
+        "echeance": { "type": ["string", "null"], "description": "Échéance (date ou période), ex. '2025-12-31' ou 'T4 2025'." },
+        "ponderation": { "type": ["number", "null"], "description": "Pondération éventuelle en % (0-100)." },
+        "moyens": { "type": ["string", "null"], "description": "Moyens alloués / demandés." },
+        "dependances": { "type": ["string", "null"] },
+        "appreciationSalarie": { "type": ["string", "null"] },
+        "appreciationManager": { "type": ["string", "null"] },
+        "statut": { "enum": ["documente", "atteint", "partiellement_atteint", "non_atteint", "abandonne", "reformule", "non_documente"], "description": "Statut documenté. 'atteint'/'partiellement_atteint'/'non_atteint' exigent un resultat documenté, sinon l'objectif est rejeté (passer en 'non_documente')." },
+        "sources": { "type": "array", "items": { "$ref": "#/definitions/source" }, "description": "Citations vers les documents du dossier (ids internes). Jamais de source imaginaire." },
+        "missing": { "type": "array", "items": { "type": "string" }, "description": "Liste des champs non documentés (valeur null). Toute valeur null/absente d'un champ surveillé DOIT figurer ici ; une entrée 'missing' avec une valeur présente = contradiction (objectif rejeté)." },
+        "fiabilite": { "enum": ["haute", "moyenne", "faible", "a_verifier"], "description": "haute = plusieurs documents concordants ; moyenne = un seul document ; faible = recoupement partiel ; a_verifier = contradiction détectée entre documents." }
+      }
+    },
+    "indicateur": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["resultat", "realisation", "qualite", "delai", "qualitatif", "progression"] },
+        "libelle": { "type": ["string", "null"] },
+        "definition": { "type": ["string", "null"], "description": "Définition précise de ce qui est mesuré." },
+        "unite": { "type": ["string", "null"], "description": "Unité de mesure (ex. '%', 'jours', 'note /5', 'nombre')." },
+        "formule": { "type": ["string", "null"], "description": "Formule de calcul." },
+        "sourceMesure": { "type": ["string", "null"], "description": "Source de la mesure (outil, rapport, système)." },
+        "frequence": { "type": ["string", "null"], "description": "Fréquence de mesure (ex. 'mensuelle', 'à chaque jalon')." },
+        "valeurInitiale": { "type": ["number", "string", "null"] },
+        "cible": { "type": ["number", "string", "null"], "description": "Cible visée. Absente = indicateur sans cible (signalé par l'analyse, non bloquant)." },
+        "jalon": { "type": ["string", "null"], "description": "Jalon qualitatif pour les indicateurs de type jalon/qualitatif." },
+        "sens": { "enum": ["hausse", "baisse", "plage", "jalon", "qualitatif"], "description": "Sens d'évolution souhaité : hausse souhaitée, baisse souhaitée, maintien dans une plage, jalon atteint, ou appréciation qualitative." },
+        "resultat": { "oneOf": [ { "$ref": "#/definitions/resultat" }, { "type": "null" } ] }
+      }
+    },
+    "resultat": {
+      "type": "object",
+      "required": ["valeur", "source"],
+      "properties": {
+        "valeur": { "type": ["number", "string"] },
+        "date": { "type": ["string", "null"] },
+        "source": { "type": "string", "description": "Document / passage dont est issu le résultat (id doc + extrait)." }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": ["doc"],
+      "properties": {
+        "doc": { "type": ["string", "number"], "description": "Identifiant interne du document du dossier (docs[].id)." },
+        "extrait": { "type": ["string", "null"], "description": "Passage exact cité." }
+      }
+    },
+    "proposition": {
+      "type": "object",
+      "description": "Proposition d'objectif FUTUR (année à venir). Strictement distincte des objectifs historiques documentés. Une proposition d'origine 'ia' a TOUJOURS engagement=false : une cible suggérée par l'IA n'est jamais présentée comme un engagement acté.",
+      "required": ["id", "origine", "statut", "engagement", "intitule", "indicateurs", "justifications", "smart", "dateCreation"],
+      "properties": {
+        "id": { "type": "string" },
+        "origine": { "enum": ["ia", "utilisateur"] },
+        "statut": { "enum": ["proposee", "editee", "convenue", "validee_manuellement"] },
+        "engagement": { "type": "boolean", "description": "true UNIQUEMENT si validée manuellement comme engagement acté." },
+        "intitule": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "famille": { "type": ["string", "null"] },
+        "exerciceCible": { "type": ["integer", "null"], "description": "Exercice auquel s'applique la proposition." },
+        "indicateurs": { "type": "array", "items": { "$ref": "#/definitions/indicateur" } },
+        "justifications": { "type": "array", "items": { "$ref": "#/definitions/justification" }, "description": "Justifications documentaires (liens vers les sources du dossier)." },
+        "smart": { "type": "array", "items": { "$ref": "#/definitions/smartCritere" }, "description": "Évaluation individuelle des critères SMART (qualité de FORMULATION uniquement, jamais évaluation de la performance professionnelle)." },
+        "dateCreation": { "type": "string", "format": "date-time" },
+        "dateValidation": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "justification": {
+      "type": "object",
+      "required": ["doc"],
+      "properties": {
+        "doc": { "type": ["string", "number"] },
+        "extrait": { "type": ["string", "null"] },
+        "note": { "type": ["string", "null"], "description": "Pourquoi ce document justifie la proposition." }
+      }
+    },
+    "smartCritere": {
+      "type": "object",
+      "required": ["code", "etat", "justification"],
+      "properties": {
+        "code": { "enum": ["S", "M", "A", "R", "T"] },
+        "etat": { "enum": ["ok", "ko", "inconnu"], "description": "A et R sont toujours 'inconnu' (à confirmer avec le manager) : l'atteignabilité et la pertinence métier ne se déduisent pas d'un texte." },
+        "justification": { "type": "string" }
+      }
+    },
+    "extraction": {
+      "type": "object",
+      "required": ["at", "model", "provider", "octets", "total", "valides", "rejetes", "erreurs"],
+      "properties": {
+        "at": { "type": "string", "format": "date-time" },
+        "model": { "type": "string" },
+        "provider": { "type": "string", "description": "gemini | nvidia | custom | local" },
+        "octets": { "type": "integer" },
+        "total": { "type": "integer", "description": "Objectifs reçus de l'IA avant validation." },
+        "valides": { "type": "integer" },
+        "rejetes": { "type": "integer" },
+        "erreurs": { "type": "array", "items": { "$ref": "#/definitions/erreur" } }
+      }
+    },
+    "erreur": {
+      "type": "object",
+      "required": ["id", "erreurs"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "erreurs": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

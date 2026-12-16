@@ -1,0 +1,35 @@
+# Objectifs & Indicateurs SMART — socle de données v6.0.0
+
+> **Couche données uniquement.** Pas de générateur intelligent, d'atelier interactif ni de tableau de bord annuel dans cette version — ils feront l'objet des versions suivantes. Ici : modèle versionné, extraction, validation, analyse historique, persistance isolée.
+
+## Contenu
+
+| Fichier | Rôle |
+|---|---|
+| `schema-v1.0.0.json` | **Schéma versionné** du stockage (JSON Schema draft-07 + règles métier en français). |
+| `dictionnaire.md` | **Dictionnaire des champs** (vérifié automatiquement contre le schéma par `tests/e2e-600.spec.js`). |
+| `mapping.md` | **Matrice de correspondance** avec le patrimoine de données existant (data-map D01/D29/D35…). |
+| `audit-existant.md` | **Audit de l'existant** (🟢🟠🟣) : chapitre « Préparer le prochain EAP », prompts SMART, relevés, RPC/CERNE, citations/cache/isolation. |
+| `limites.md` | **Rapport de limites** : ce qui n'est pas extractible, fiabilité, règles de prudence. |
+| `fixtures/objectifs-fixture.json` | **Jeu de données 100 % fictif** représentatif (9 objectifs + 2 propositions + réponses IA de test + cas invalides + résultats attendus). |
+
+## Principes intangibles
+
+1. **Jamais de valeur inventée** : champ non documenté = `null` + entrée dans `missing[]` ; contradiction `missing`/valeur → objectif rejeté.
+2. **Année d'entretien ≠ exercice évalué** : `anneeEntretien` et `exerciceEvalue` sont deux champs ; `exerciceEvalue` est calculé selon le réglage RPC du dossier (défaut : exercice N-1 pour l'entretien de l'année N).
+3. **Absence de résultat documenté ≠ échec** : statut `non_documente`, jamais `non_atteint` sans preuve.
+4. **Cibles proposées par l'IA ≠ engagements actés** : `proposition.engagement` est structurellement `false` pour toute origine `ia`.
+5. **Qualité de formulation SMART ≠ performance professionnelle** : critères SMART évalués individuellement, `A`/`R` toujours `inconnu`.
+6. **0 appel IA à la simple navigation** : l'extraction est un **1 appel explicite** ; les documents déjà parsés sont réutilisés (`pick()`), aucun re-parse.
+7. **Compatible tous fournisseurs** (Gemini, NVIDIA NIM, endpoint OpenAI-compatible perso, WebLLM local) et **hors ligne strict** (extraction IA bloquée, données locales lisibles).
+8. **Isolation dossier × perspective** : `eap_objectifs600[sigHash][employee|manager]` ; purgé par « Tout effacer » ; **jamais dans l'export coffre** (pas de clés ni de données RH dans le vault).
+
+## Utilisation dans l'app
+
+Panneau **Dossier** (sous l'index) → bloc « 🎯 Objectifs & indicateurs SMART (v6.0.0) » → bouton **« Extraire les objectifs historiques (1 appel IA) »**. Résultat mis en cache local par dossier et par perspective.
+
+## Tests
+
+- `tests/e2e-600.spec.js` (n°123–131) : version, UI, validation (cas valides/invalides du fixture), règle RPC, séparation perspectives, extraction stubée (exactement 1 appel `objectifs600`), 0 appel IA à la navigation, hors ligne strict, source documentaire supprimée, « Tout effacer », cohérence schéma ↔ dictionnaire.
+- Données de test : `fixtures/objectifs-fixture.json` uniquement (100 % synthétique).
+- Suite complète : `npm test` (Playwright) + `node tests/check-html.js`.
