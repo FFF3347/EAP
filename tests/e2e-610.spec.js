@@ -169,7 +169,7 @@ test('v6.1.0 n°135 — génération : 1 appel IA, 4 valides/1 rejetée, engagem
     // changement de paramètre = 0 appel IA
     document.getElementById('gen-nb610').value = '3'; document.getElementById('gen-nb610').dispatchEvent(new Event('change'));
     const callsApresParam = window.__calls;
-    const paramsLs = JSON.parse(localStorage.getItem('eap_gen610'));
+    const paramsLs = (JSON.parse(localStorage.getItem('eap_gen610'))[E.objSig600()] || {}).employee || JSON.parse(localStorage.getItem('eap_gen610')).__defaut; // v6.1.1 : store imbriqué dossier × perspective
     // 2e clic mêmes params (remettre nb=5) → cache hit, 0 appel
     document.getElementById('gen-nb610').value = '5'; document.getElementById('gen-nb610').dispatchEvent(new Event('change'));
     document.getElementById('gen-go610').click();
