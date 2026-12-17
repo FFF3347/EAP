@@ -47,3 +47,11 @@ Validation exclusivement sur **données fictives** (`fixtures/objectifs-fixture.
 - **Hors ligne strict** : l'IA en ligne est bloquée, l'IA locale (WebLLM) reste autorisée si le modèle est chargé ; aucun basculement automatique vers le cloud. En local, la qualité dépend du modèle chargé (contexte court, qualité inférieure au cloud sur petit matériel).
 - **Métriques** : les chiffres affichés en CI sont **simulés** (stubs) ; voir `benchmark-v610.md`.
 - **Atelier d'édition/validation complet, tableau de bord annuel, bilan de fin d'année** : volontairement hors v6.1.0 (v6.2.0+).
+
+## v6.1.1 — limites GPEC & compétences
+
+- Le référentiel 10+10 par défaut est **fictif et interne** : le référentiel APA (dépôt privé) n'est ni repris ni validé ; aucun référentiel non validé n'est présenté comme officiel.
+- Échelle 0–4 : **0 = non renseigné**, jamais interprété comme un niveau de maîtrise (distinct du niveau 1) et exclu des moyennes/radar.
+- L'IA **n'attribue jamais de niveau de maîtrise** (`niveauxCompetences` supprimé à la validation) ; une compétence n'est jamais une habilitation ; un quiz n'est pas une habilitation non plus.
+- Données legacy globales (`assitrh_autoeval501`) : réaffectation manuelle uniquement (jamais rattachées automatiquement à un autre salarié).
+- Les évaluations GPEC restent locales (jamais dans le coffre, jamais envoyées à l'IA hors bloc « compétences » explicitement sélectionné, lui-même minimisé).

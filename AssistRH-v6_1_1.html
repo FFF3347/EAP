@@ -597,6 +597,15 @@ body:not(.adv-on520) .adv520{display:none!important}
       <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-progression" checked> 📈 Progression</label>
       <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-innovation" checked> 💡 Innovation</label>
       <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-developpement" checked> 🌱 Développement</label>
+    
+      <div style="margin-top:6px">
+        <span class="note">Compétences prises en compte par le générateur (sélection explicite — 0 appel IA au changement) :</span>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-poste610"> du poste</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-ecarts610"> écarts documentés</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-besoins610"> besoins de professionnalisation</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-maintenir610"> à maintenir / renforcer</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-aspirations610"> aspirations déclarées</label>
+      </div>
     </fieldset>
     <label class="note" style="display:block;margin-top:6px">Contexte complémentaire (facultatif)
       <textarea id="gen-ctx610" rows="2" style="width:100%" placeholder="Priorités, contraintes, projets en cours…"></textarea></label>
@@ -950,6 +959,38 @@ Localisation / mobilité | 15
       <button id="ae-dl501" type="button" disabled>💾 Télécharger (.txt)</button>
     </div>
     <div id="ae-out501" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le bilan d’auto-évaluation apparaîtra ici — modifiable avant copie / téléchargement."></div>
+  <section id="sec-gpec611" class="adv520">
+    <h2>🧩 GPEC &amp; compétences (v6.1.1)</h2>
+    <p class="note">Enrichit l’auto-évaluation existante (D33) — <b>pas de second module</b>. Référentiel <b>interne éditable</b> (10+10 par défaut, exemples <b>fictifs</b>, statut « interne — non officiel » : le référentiel APA 10+10 n’est pas validé et aucun contenu privé n’est repris). Échelle <b>0–4</b> : 0 = non renseigné, jamais interprété comme un niveau de maîtrise (distinct du niveau 1). Évaluations isolées par dossier × perspective et historisées par campagne. Une compétence n’est <b>jamais une habilitation</b> ; l’IA n’attribue <b>jamais</b> de niveau de maîtrise.</p>
+    <div class="warn" id="gpec-legacy611" hidden>Données GPEC anciennes (non rattachées à un dossier) détectées. Réaffectation <b>manuelle</b> uniquement — jamais automatique vers un autre salarié. <button id="gpec-legacy-ok611" type="button">Réaffecter vers CE dossier</button> <button id="gpec-legacy-ko611" type="button">Laisser de côté</button></div>
+    <div class="row" style="flex-wrap:wrap">
+      <button id="gpec-tab-ref611" type="button" class="primary">Référentiel</button>
+      <button id="gpec-tab-eval611" type="button">Évaluations</button>
+      <button id="gpec-tab-radar611" type="button">Radar</button>
+    </div>
+    <div id="gpec-view-ref611">
+      <p class="note" id="gpec-ref-statut611"></p>
+      <div id="gpec-ref-list611"></div>
+      <div class="row" style="flex-wrap:wrap;margin-top:6px">
+        <button id="gpec-ref-add611" type="button">+ Ajouter une compétence</button>
+        <button id="gpec-ref-export611" type="button">⬇ Exporter le référentiel (JSON)</button>
+        <button id="gpec-ref-import611" type="button">⬆ Importer un référentiel (JSON local)</button>
+        <input id="gpec-ref-file611" type="file" accept=".json,application/json" hidden>
+      </div>
+    </div>
+    <div id="gpec-view-eval611" hidden>
+      <div class="row" style="flex-wrap:wrap;align-items:end">
+        <label class="note" style="margin:0">Campagne <input id="gpec-eval-campagne611" type="text" style="width:110px" placeholder="2026"></label>
+        <button id="gpec-eval-save611" type="button">💾 Enregistrer la campagne (historise)</button>
+      </div>
+      <div id="gpec-eval-list611" style="margin-top:6px"></div>
+    </div>
+    <div id="gpec-view-radar611" hidden>
+      <label class="note">Vue <select id="gpec-radar-vue611"><option value="transverse">Compétences transverses</option><option value="metier">Compétences métier</option></select></label>
+      <div id="gpec-radar-host611"></div>
+      <p class="note" id="gpec-radar-moy611"></p>
+    </div>
+    <p class="note" id="gpec-status611" role="status" aria-live="polite"></p>
   </section>
   </div>
 </aside>
@@ -2290,7 +2331,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.1.0';
+const APP_VERSION='6.1.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3725,7 +3766,7 @@ const CPRESET596={ // v5.9.6 : pré-réglages fournisseurs (base URL + modèle p
 window.isOaic595=isOaic595; // v5.9.6 : exposé pour les tests
 /* ================= fin bloc v5.9.6 endpoint perso ================= */
 /* ================= v6.0.0 : socle de données Objectifs & Indicateurs SMART ================= */
-const SMART_SCHEMA_VERSION='1.1.0'; // v6.1.0 : migration non destructive depuis 1.0.0 (migrerData600)
+const SMART_SCHEMA_VERSION='1.2.0'; // v6.1.1 : + competences[] sur objectifs/propositions (lien GPEC), migration non destructive : migration non destructive depuis 1.0.0 (migrerData600)
 const OBJ_KEY600='eap_objectifs600'; // localStorage : {sigHash: {employee:{…}, manager:{…}}} — séparation dossier × perspective
 const OBJ_STATUTS600=['documente','atteint','partiellement_atteint','non_atteint','abandonne','reformule','non_documente'];
 const OBJ_FIAB600=['haute','moyenne','faible','a_verifier'];
@@ -3748,6 +3789,8 @@ function migrerData600(d){
  if(!Array.isArray(d.suppressions))d.suppressions=[]; // v6.1.0
  if(!d.parametres||typeof d.parametres!=='object'){let rpc=true;try{rpc=payOptions432().rpc!==false;}catch(e){}d.parametres={rpc:rpc};}
  d.schemaVersion=SMART_SCHEMA_VERSION;
+ for(const o of d.objectifs)if(o&&!Array.isArray(o.competences))o.competences=[]; // v6.1.1 : lien compétences (GPEC)
+ for(const p of d.propositions)if(p&&!Array.isArray(p.competences))p.competences=[]; // v6.1.1
  return d;
 }
 function objLoad600(role,sig){
@@ -4035,7 +4078,8 @@ function params610(sig,role){
   nb:[3,5,7].includes(+mm.nb)?+mm.nb:5,
   strategies:Array.isArray(mm.strategies)&&mm.strategies.length?mm.strategies.filter(x=>STRATEGIES610.includes(x)):STRATEGIES610.slice(),
   ambition:AMBITIONS610.includes(mm.ambition)?mm.ambition:'equilibree',
-  ctx:String(mm.ctx||'')
+  ctx:String(mm.ctx||''),
+  comps:Object.assign({poste:false,ecarts:false,besoins:false,maintenir:false,aspirations:false},(mm.comps&&typeof mm.comps==='object')?mm.comps:{}) // v6.1.1 : sélection explicite des compétences pour le générateur
  };
 }
 function paramsSave610(p,sig,role){
@@ -4055,8 +4099,8 @@ function promptPropositions610(params,data,ctx){
  if(typeof minimiserInline600==='function')hist=minimiserInline600(hist); // v6.1.1 : historique minimisé avant envoi (JSON)
  const docsTxt=ctx.docs.map(c=>'DOC '+c.doc+' | '+c.type+' | '+(c.year||'n/c')+' | '+c.name+'\n'+c.texte).join('\n\n---\n\n');
  const roleTxt=currentRole==='manager'?'MANAGER : tu prépares les objectifs du collaborateur (missions et résultats documentés, moyens d’accompagnement, critères transparents, distinguer ce qui est maîtrisable par le collaborateur des dépendances collectives)':'SALARIÉ : tu prépares TES objectifs (valoriser réalisations et compétences, tenir compte des aspirations, identifier les moyens à demander, préparer les points à discuter en entretien)';
- const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[]}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).';
- const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
+ const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[]}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).\n10. JAMAIS de champ niveau/niveauCompetence : l’IA n’attribue JAMAIS un niveau de maîtrise ; une compétence n’est jamais une habilitation.';
+ const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\n'+compsPrompt611(params)+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
  return [{role:'system',content:sys},{role:'user',content:user}];
 }
 function extraitVerifiable600(extrait,docText){
@@ -4092,6 +4136,8 @@ function validateProposition610(p,idsDocs,params,docsById){
  }
  if(p.variantes&&!Array.isArray(p.variantes))errors.push('variantes doit être un tableau');
  else if(Array.isArray(p.variantes))for(const v of p.variantes)if(v&&v.niveau&&!['consolidation','progression','ambition_renforcee'].includes(v.niveau))errors.push('variante niveau inconnu: '+v.niveau);
+ if(Array.isArray(p.competences)){const rids=(typeof refLoad611==='function')?new Set((refLoad611().competences||[]).map(c=>c.id)):null; for(const cid of p.competences)if(rids&&!rids.has(String(cid)))warnings.push('compétence inconnue du référentiel: '+cid);}
+ if(p.niveauxCompetences)warnings.push('niveaux de maîtrise ignorés — l’IA n’attribue jamais de niveau (compétence ≠ habilitation)');
  return {ok:errors.length===0,errors:errors,warnings:warnings};
 }
 function esc610(x){return String(x===null||x===undefined?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
@@ -4188,6 +4234,8 @@ async function genererPropositions610(forcer){
    p.moyens=p0.moyens||null; p.dependances=p0.dependances||null;
    p.risques=Array.isArray(p0.risques)?p0.risques:[]; p.aConfirmer=Array.isArray(p0.aConfirmer)?p0.aConfirmer:[];
    p.variantes=Array.isArray(p0.variantes)?p0.variantes:[];
+   p.competences=Array.isArray(p0.competences)?p0.competences.filter(x=>typeof x==='string'):[]; // v6.1.1 : lien compétences (ids du référentiel)
+   if(p0.niveauxCompetences)delete p0.niveauxCompetences; // v6.1.1 : jamais de niveau attribué par l'IA
    p.generationId=genId; p.smart=smartCritere600(p); // v6.1.1 : diagnostic SMART recalculé APRÈS affectation échéance/jalons (jamais périmé)
    p.conservee=false; p.labelStatut='Proposition IA — à discuter';
    props.push(p);
@@ -4228,6 +4276,7 @@ function majParamsUI610(){ // v6.1.1 : affiche les paramètres de la partition c
   const am=$('gen-amb610'); if(am)am.value=p.ambition;
   const cx=$('gen-ctx610'); if(cx)cx.value=p.ctx;
   for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.checked=p.strategies.includes(st);}
+  const cp=p.comps||{}; for(const k of ['poste','ecarts','besoins','maintenir','aspirations']){const c=$('gen-comp-'+k+'610'); if(c)c.checked=!!cp[k];}
  }catch(e){}
 }
 function initGen610(){
@@ -4238,10 +4287,10 @@ function initGen610(){
  const cx=$('gen-ctx610'); if(cx)cx.value=p.ctx;
  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.checked=p.strategies.includes(st);}
  const save=()=>{ // v6.1.0 : 0 appel IA lors d'une modification des paramètres
-  const okP=paramsSave610({exercice:parseInt($('gen-exercice610').value,10)||new Date().getFullYear(),nb:parseInt($('gen-nb610').value,10)||5,ambition:$('gen-amb610').value,strategies:STRATEGIES610.filter(st=>{const c=$('gen-strat-'+st);return c&&c.checked;}),ctx:$('gen-ctx610').value},objSig600(),currentRole); // v6.1.1 : isolé dossier × perspective
+  const okP=paramsSave610({exercice:parseInt($('gen-exercice610').value,10)||new Date().getFullYear(),nb:parseInt($('gen-nb610').value,10)||5,ambition:$('gen-amb610').value,strategies:STRATEGIES610.filter(st=>{const c=$('gen-strat-'+st);return c&&c.checked;}),ctx:$('gen-ctx610').value,comps:{poste:!!$('gen-comp-poste610').checked,ecarts:!!$('gen-comp-ecarts610').checked,besoins:!!$('gen-comp-besoins610').checked,maintenir:!!$('gen-comp-maintenir610').checked,aspirations:!!$('gen-comp-aspirations610').checked}},objSig600(),currentRole); // v6.1.1 : isolé dossier × perspective
    if(!okP)try{toast432('Paramètres non enregistrés (stockage plein ?)','err');}catch(e){} // v6.1.1 : retour d'écriture vérifié
  };
- for(const id of ['gen-exercice610','gen-nb610','gen-amb610','gen-ctx610']){const el=$(id); if(el){el.addEventListener('input',save); el.addEventListener('change',save);}}
+ for(const id of ['gen-exercice610','gen-nb610','gen-amb610','gen-ctx610','gen-comp-poste610','gen-comp-ecarts610','gen-comp-besoins610','gen-comp-maintenir610','gen-comp-aspirations610']){const el=$(id); if(el){el.addEventListener('input',save); el.addEventListener('change',save);}}
  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.addEventListener('change',save);}
  const go=$('gen-go610'); if(go)go.addEventListener('click',()=>{genererPropositions610(false).catch(()=>{});});
  const rg=$('gen-regen610'); if(rg)rg.addEventListener('click',()=>{genererPropositions610(true).catch(()=>{});});
@@ -4270,6 +4319,218 @@ function initGen610(){
 }
 try{initGen610();}catch(e){}
 window.__EAP610={GEN_KEY610:GEN_KEY610,params610:params610,paramsSave610:paramsSave610,promptPropositions610:promptPropositions610,validateProposition610:validateProposition610,genererPropositions610:genererPropositions610,rendrePropositions610:rendrePropositions610,majLabelRole610:majLabelRole610,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610};
+/* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */
+const REF_KEY611='eap_refcomps611';     // référentiel = bibliothèque (global, PAS de données personnelles)
+const COMP_KEY611='eap_competences611'; // évaluations isolées {sigHash:{employee:{…},manager:{…}}}
+const ECHELLE611={min:0,max:4,zero:'non_renseigne',libelles:['— (non renseigné)','1 · notions','2 · occasionnel','3 · régulier','4 · expert/référent']};
+function refDefault611(){
+ const tr=['Pilotage de projet','Communication','Travail en équipe','Gestion des priorités','Adaptabilité','Résolution de problèmes','Orientation client','Rigueur et qualité','Sécurité','Conduite du changement'];
+ const me=['Conduite et exploitation du réseau','Maintenance et travaux','Études et ingénierie','Relation clients et fournisseurs','Pilotage de projets','Management et encadrement','Qualité, sécurité, environnement','Systèmes d’information et données','Ressources humaines et formation','Contrôle de gestion et finances'];
+ return {schemaVersion:'1.0.0',echelle:ECHELLE611,statutValidation:'interne-non-officiel',
+  source:'interne — exemples FICTIFS (référentiel APA 10+10 non validé, aucun contenu privé repris)',
+  dateEdition:new Date().toISOString().slice(0,10),
+  competences:tr.map((l,i)=>({id:'CPT-TR-'+(i+1),label:l,type:'transverse',famille:'transverse'}))
+   .concat(me.map((l,i)=>({id:'CPT-ME-'+(i+1),label:l,type:'metier',famille:'métier'}))),
+  metiers:me.map((l,i)=>({id:'MET-'+(i+1),label:l})),
+  bibliotheques:{}};
+}
+function refLoad611(){try{const o=readLocal410(REF_KEY611,null);if(o&&Array.isArray(o.competences)&&o.competences.length)return o;}catch(e){}return refDefault611();}
+function refSave611(r){try{return writeLocal410(REF_KEY611,r);}catch(e){return false;}}
+function compLoad611(sig,role){
+ const h=sig||objSig600(); const r=role||currentRole;
+ let st={}; try{st=readLocal410(COMP_KEY611,{})||{};}catch(e){}
+ const d=(st[h]&&st[h][r])||null;
+ if(d&&d.evaluations)return d;
+ return {campagne:'',dateEvaluation:'',provenance:'saisie',evaluations:{}};
+}
+function compSave611(d,sig,role){
+ const h=sig||objSig600(); const r=role||currentRole;
+ let st={}; try{st=readLocal410(COMP_KEY611,{})||{};}catch(e){}
+ if(!st[h]||typeof st[h]!=='object')st[h]={};
+ st[h][r]=d;
+ try{return writeLocal410(COMP_KEY611,st);}catch(e){return false;}
+}
+function compsPrompt611(params){ // v6.1.1 : bloc compétences du prompt, UNIQUEMENT selon la sélection explicite (défaut : rien)
+ try{
+  if(!params||!params.comps)return '';
+  const f=params.comps;
+  if(!f.poste&&!f.ecarts&&!f.besoins&&!f.maintenir&&!f.aspirations)return '';
+  const ref=refLoad611(); const ev=compLoad611();
+  const byId={}; (ref.competences||[]).forEach(c=>{byId[c.id]=c;});
+  const lines=[];
+  const evs=ev.evaluations||{};
+  for(const id of Object.keys(evs)){
+   const e=evs[id]; const c=byId[id]; if(!c)continue;
+   const req=+e.requis||0, au=+e.auto||0, cib=+e.cible||0;
+   if(f.poste&&req>0)lines.push('- [poste] '+c.label+' : requis '+req+'/4'+(au>0?', auto '+au+'/4':''));
+   if((f.ecarts||f.besoins)&&req>0&&au>0&&au<req)lines.push('- ['+(f.besoins?'besoin de professionnalisation':'écart documenté')+'] '+c.label+' : requis '+req+'/4, auto '+au+'/4 → écart '+(req-au));
+   if(f.maintenir&&au>0&&(req===0||au>=req))lines.push('- [maintenir/renforcer] '+c.label+' : auto '+au+'/4'+(req>0?' ≥ requis '+req+'/4':' (hors poste)'));
+  }
+  if(f.aspirations)lines.push('- [aspirations] tenir compte des aspirations professionnelles déclarées dans les documents du dossier (fournis ci-dessous)');
+  if(!lines.length)return '';
+  const txt='COMPÉTENCES (sélection explicite de l\u2019utilisateur — campagne '+(ev.campagne||'n/c')+', au '+(ev.dateEvaluation||'n/c')+') :\n'+lines.join('\n')+'\nRÈGLE ABSOLUE : ne jamais attribuer de niveau de maîtrise ; une compétence n\u2019est jamais une habilitation.\n';
+  return (typeof minimiserInline600==='function')?minimiserInline600(txt):txt;
+ }catch(e){return '';}
+}
+function sel611(cur,label){
+ const s=document.createElement('select');
+ for(let v=0;v<=4;v++){const o=document.createElement('option');o.value=String(v);o.textContent=v===0?'— (non renseigné)':String(v)+' · '+ECHELLE611.libelles[v].split('· ')[1];if(String(v)===String(cur===undefined||cur===null?0:cur))o.selected=true;s.appendChild(o);}
+ if(label)s.setAttribute('aria-label',label);
+ return s;
+}
+function renderRef611(){
+ const host=$('gpec-ref-list611'); if(!host)return;
+ const ref=refLoad611();
+ const st=$('gpec-ref-statut611');
+ if(st)st.textContent='Référentiel v'+ref.schemaVersion+' · '+ (ref.competences||[]).length+' compétences · échelle 0–4 (0 = non renseigné) · statut : '+ref.statutValidation+' · source : '+ref.source+' · édité le '+ref.dateEdition;
+ host.replaceChildren();
+ (ref.competences||[]).forEach((c,idx)=>{
+  const row=document.createElement('div'); row.className='row'; row.style.gap='6px'; row.style.flexWrap='wrap';
+  const id=document.createElement('span'); id.className='note'; id.textContent=c.id;
+  const lab=document.createElement('input'); lab.type='text'; lab.value=c.label||''; lab.style.width='220px'; lab.setAttribute('aria-label','Libellé '+c.id);
+  lab.addEventListener('input',()=>{c.label=lab.value; ref.dateEdition=new Date().toISOString().slice(0,10); refSave611(ref);});
+  const ty=document.createElement('select'); ['transverse','metier'].forEach(t=>{const o=document.createElement('option');o.value=t;o.textContent=t;if(c.type===t)o.selected=true;ty.appendChild(o);});
+  ty.addEventListener('change',()=>{c.type=ty.value; refSave611(ref); renderRadar611();});
+  const del=document.createElement('button'); del.type='button'; del.textContent='✕'; del.title='Supprimer '+c.id;
+  del.addEventListener('click',()=>{ref.competences.splice(idx,1); refSave611(ref); renderRef611(); renderEval611();});
+  row.append(id,lab,ty,del); host.appendChild(row);
+ });
+}
+function renderEval611(){
+ const host=$('gpec-eval-list611'); if(!host)return;
+ const ref=refLoad611(); const ev=compLoad611();
+ const camp=$('gpec-eval-campagne611'); if(camp&&!camp.value)camp.value=ev.campagne||String(new Date().getFullYear());
+ host.replaceChildren();
+ const head=document.createElement('div'); head.className='ae-grid-head501';
+ head.innerHTML='<span>Compétence</span><span>Requis</span><span>Auto</span><span>Manager</span><span>Cible</span><span>Statut</span>';
+ host.appendChild(head);
+ (ref.competences||[]).forEach(c=>{
+  const e=ev.evaluations[c.id]||{};
+  const row=document.createElement('div'); row.className='row'; row.style.gap='6px'; row.style.flexWrap='wrap';
+  const lab=document.createElement('span'); lab.textContent=c.id+' · '+c.label; lab.style.minWidth='180px';
+  const mk=(key,cur)=>{const s=sel611(cur,key+' '+c.id); s.addEventListener('change',()=>{e[key]=+s.value; ev.evaluations[c.id]=e; compSave611(ev); renderRadar611();}); return s;};
+  const st=document.createElement('select'); ['a_valider','valide_humain','interne-non-officiel'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;if((e.statutValidation||'a_valider')===v)o.selected=true;st.appendChild(o);});
+  st.addEventListener('change',()=>{e.statutValidation=st.value; ev.evaluations[c.id]=e; compSave611(ev);});
+  row.append(lab,mk('requis',e.requis),mk('auto',e.auto),mk('manager',e.manager),mk('cible',e.cible),st);
+  host.appendChild(row);
+ });
+}
+function radarPath611(pts){
+ let d=''; let pen=false;
+ pts.forEach(p=>{
+  const i=p.i, n=pts.length, a=-Math.PI/2+i*2*Math.PI/n, r=p.r;
+  if(r>0){const x=270+105*(r/4)*Math.cos(a), y=150+105*(r/4)*Math.sin(a); d+=(pen?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)+' '; pen=true;}
+  else pen=false; // 0 = non renseigné → pas de point (ne déforme pas le radar)
+ });
+ return d;
+}
+function renderRadar611(){
+ const host=$('gpec-radar-host611'); if(!host)return;
+ const vue=($('gpec-radar-vue611')&&$('gpec-radar-vue611').value)||'transverse';
+ const ref=refLoad611(); const ev=compLoad611();
+ const comps=(ref.competences||[]).filter(c=>c.type===vue);
+ const n=comps.length;
+ if(!n){host.innerHTML='<p class="note">Aucune compétence de cette vue — édite le référentiel.</p>'; $('gpec-radar-moy611').textContent=''; return;}
+ const W=540,H=300,CX=270,CY=150,R=105;
+ const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n; return [CX+R*(r/4)*Math.cos(a), CY+R*(r/4)*Math.sin(a)];};
+ let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Radar GPEC '+vue+' : requis, auto-évalué, manager, cible" style="max-width:560px;width:100%">';
+ for(let ring=1;ring<=4;ring++)svg+='<circle cx="'+CX+'" cy="'+CY+'" r="'+(R*ring/4)+'" fill="none" stroke="#d2f4ff" stroke-width="1" opacity="0.5"/>';
+ comps.forEach((c,i)=>{const p=pt(i,4); svg+='<line x1="'+CX+'" y1="'+CY+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'" stroke="#d2f4ff" stroke-width="1" opacity="0.6"/>';
+  const l=pt(i,4.85); svg+='<text x="'+l[0].toFixed(1)+'" y="'+l[1].toFixed(1)+'" font-size="9" text-anchor="middle" fill="currentColor">'+String(c.label||'').slice(0,18)+'</text>';});
+ const mk=(key)=>{const pts=comps.map((c,i)=>{const e=ev.evaluations[c.id]||{}; return {i:i, r:(e[key]===undefined||e[key]===null)?0:+e[key]};}); return radarPath611(pts);};
+ svg+='<path d="'+mk('requis')+'" fill="rgba(251,146,60,.14)" stroke="#fb923c" stroke-width="2" stroke-dasharray="5 3"><title>Niveau requis</title></path>';
+ svg+='<path d="'+mk('auto')+'" fill="rgba(56,189,248,.25)" stroke="#38bdf8" stroke-width="2"><title>Auto-évaluation</title></path>';
+ svg+='<path d="'+mk('manager')+'" fill="none" stroke="#a78bfa" stroke-width="2" stroke-dasharray="2 3"><title>Niveau évalué par le manager (si renseigné)</title></path>';
+ svg+='<path d="'+mk('cible')+'" fill="none" stroke="#22c55e" stroke-width="2" stroke-dasharray="7 3"><title>Niveau cible</title></path>';
+ svg+='<text x="'+CX+'" y="'+(H-6)+'" font-size="9" text-anchor="middle" fill="currentColor">orange=requis · bleu=auto · violet=manager · vert=cible · « — » = non renseigné (non tracé, exclu des moyennes)</text></svg>';
+ host.innerHTML=svg;
+ const moy=(key)=>{const vals=comps.map(c=>{const e=ev.evaluations[c.id]||{}; return (e[key]===undefined||e[key]===null)?0:+e[key];}).filter(v=>v>0); return vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+'/4 ('+vals.length+' renseignée(s))' : '— (aucune renseignée)';};
+ $('gpec-radar-moy611').textContent='Moyennes (renseignées seules, 0 exclu) — auto : '+moy('auto')+' · requis : '+moy('requis')+' · manager : '+moy('manager')+' · cible : '+moy('cible');
+}
+function compMigrerLegacy611(){ // réaffectation MANUELLE (bouton) des anciennes données globales — jamais automatique
+ try{
+  const legacy=JSON.parse(localStorage.getItem('assitrh_autoeval501')||'null');
+  if(!legacy||!Array.isArray(legacy.comps))return false;
+  const ref=refLoad611(); const ev=compLoad611();
+  ev.campagne='avant v6.1.1 (données anciennes)'; ev.dateEvaluation=new Date().toISOString().slice(0,10); ev.provenance='legacy-manuelle';
+  legacy.comps.forEach((c,i)=>{
+   let found=ref.competences.find(x=>x.label===c.nom);
+   const id=found?found.id:('CPT-LEG-'+(i+1));
+   if(!found)ref.competences.push({id:id,label:c.nom||('Compétence '+(i+1)),type:'transverse',famille:'legacy'});
+   ev.evaluations[id]={requis:Math.min(4,Math.max(0,+c.requis||0)),auto:Math.min(4,Math.max(0,+c.auto||0)),manager:null,cible:0,justificatifs:['réaffectation manuelle depuis assitrh_autoeval501'],statutValidation:'a_valider',historique:[{campagne:ev.campagne,niveau:+c.auto||0,date:ev.dateEvaluation,provenance:'legacy-manuelle'}]};
+  });
+  refSave611(ref);
+  const ok=compSave611(ev);
+  try{localStorage.removeItem('assitrh_autoeval501');}catch(e){}
+  renderRef611(); renderEval611(); renderRadar611();
+  const st=$('gpec-status611'); if(st)st.textContent='Anciennes données GPEC réaffectées MANUELLEMENT vers ce dossier (provenance tracée « legacy-manuelle »). Clé globale supprimée.'+(ok?'':' — ATTENTION : écriture refusée (stockage plein ?)');
+  $('gpec-legacy611').hidden=true;
+  return ok;
+ }catch(e){ const st=$('gpec-status611'); if(st)st.textContent='Migration legacy interrompue : '+(e&&e.message||e); return false; }
+}
+function gpecEnregistrerCampagne611(){
+ const ev=compLoad611();
+ const camp=$('gpec-eval-campagne611'); ev.campagne=camp?camp.value:'';
+ ev.dateEvaluation=new Date().toISOString().slice(0,10); ev.provenance='saisie';
+ for(const id of Object.keys(ev.evaluations||{})){
+  const e=ev.evaluations[id]; const au=+e.auto||0;
+  if(au>0){ (e.historique=e.historique||[]).push({campagne:ev.campagne,niveau:au,date:ev.dateEvaluation,provenance:'saisie'}); if(e.historique.length>30)e.historique.shift(); }
+ }
+ const ok=compSave611(ev);
+ const st=$('gpec-status611');
+ if(st)st.textContent='Campagne « '+(ev.campagne||'n/c')+' » enregistrée au '+ev.dateEvaluation+' (historique poussé pour les niveaux renseignés) — partition dossier × perspective.'+(ok?'':' ⚠ écriture refusée (stockage plein ?)');
+ renderRadar611();
+}
+function gpecExportRef611(){
+ const ref=refLoad611();
+ const blob=new Blob([JSON.stringify(ref,null,1)],{type:'application/json'});
+ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='referentiel-competences-v'+ref.schemaVersion+'.json'; a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function gpecImportRef611(file){
+ try{
+  const txt=file.text?null:null;
+ }catch(e){}
+ const rd=new FileReader();
+ rd.onload=()=>{ try{
+   const o=JSON.parse(String(rd.result||''));
+   if(!o||!Array.isArray(o.competences)||!o.competences.length)throw new Error('JSON invalide (competences[] requis)');
+   if(!o.echelle||o.echelle.max!==4)throw new Error('échelle invalide (attendu max=4, 0=non renseigné)');
+   o.statutValidation=o.statutValidation||'interne-non-officiel';
+   o.dateEdition=new Date().toISOString().slice(0,10);
+   if(refSave611(o)){renderRef611(); renderEval611(); renderRadar611(); const st=$('gpec-status611'); if(st)st.textContent='Référentiel importé : '+(o.competences||[]).length+' compétences, statut « '+o.statutValidation+' » (jamais présenté comme officiel si non validé).';}
+   else{const st=$('gpec-status611'); if(st)st.textContent='⚠ Import refusé : écriture localStorage échouée (quota).';}
+  }catch(e){const st=$('gpec-status611'); if(st)st.textContent='Import refusé : '+(e&&e.message||e);} };
+ rd.readAsText(file);
+}
+function init611(){
+ const bRef=$('gpec-tab-ref611'), bEv=$('gpec-tab-eval611'), bRa=$('gpec-tab-radar611');
+ function show(v){
+  $('gpec-view-ref611').hidden=v!=='ref'; $('gpec-view-eval611').hidden=v!=='eval'; $('gpec-view-radar611').hidden=v!=='radar';
+  if(bRef)bRef.classList.toggle('primary',v==='ref'); if(bEv)bEv.classList.toggle('primary',v==='eval'); if(bRa)bRa.classList.toggle('primary',v==='radar');
+  if(v==='ref')renderRef611(); if(v==='eval')renderEval611(); if(v==='radar')renderRadar611();
+ }
+ if(bRef)bRef.addEventListener('click',()=>show('ref'));
+ if(bEv)bEv.addEventListener('click',()=>show('eval'));
+ if(bRa)bRa.addEventListener('click',()=>show('radar'));
+ try{const add=$('gpec-ref-add611'); if(add)add.addEventListener('click',()=>{const ref=refLoad611(); const n=ref.competences.length+1; ref.competences.push({id:'CPT-Perso-'+n,label:'Nouvelle compétence '+n,type:'transverse',famille:'perso'}); ref.dateEdition=new Date().toISOString().slice(0,10); refSave611(ref); renderRef611(); renderEval611();});}catch(e){}
+ try{const ex=$('gpec-ref-export611'); if(ex)ex.addEventListener('click',gpecExportRef611);}catch(e){}
+ try{const im=$('gpec-ref-import611'), fi=$('gpec-ref-file611'); if(im&&fi){im.addEventListener('click',()=>fi.click()); fi.addEventListener('change',()=>{if(fi.files&&fi.files[0])gpecImportRef611(fi.files[0]); fi.value='';});}}catch(e){}
+ try{const sv=$('gpec-eval-save611'); if(sv)sv.addEventListener('click',gpecEnregistrerCampagne611);}catch(e){}
+ try{const rv=$('gpec-radar-vue611'); if(rv)rv.addEventListener('change',renderRadar611);}catch(e){}
+ try{const ok=$('gpec-legacy-ok611'), ko=$('gpec-legacy-ko611'); if(ok)ok.addEventListener('click',compMigrerLegacy611); if(ko)ko.addEventListener('click',()=>{$('gpec-legacy611').hidden=true;});}catch(e){}
+ // bannière legacy : proposée, jamais appliquée automatiquement
+ try{
+  const hasLegacy=!!localStorage.getItem('assitrh_autoeval501');
+  const cur=compLoad611();
+  const empty=!Object.keys(cur.evaluations||{}).length;
+  const b=$('gpec-legacy611'); if(b&&hasLegacy&&empty)b.hidden=false;
+ }catch(e){}
+ renderRef611(); renderEval611(); renderRadar611();
+}
+try{init611();}catch(e){}
+window.__EAP611={REF_KEY611:REF_KEY611,COMP_KEY611:COMP_KEY611,ECHELLE611:ECHELLE611,refLoad611:refLoad611,refSave611:refSave611,refDefault611:refDefault611,compLoad611:compLoad611,compSave611:compSave611,compsPrompt611:compsPrompt611,renderRef611:renderRef611,renderEval611:renderEval611,renderRadar611:renderRadar611,compMigrerLegacy611:compMigrerLegacy611,gpecEnregistrerCampagne611:gpecEnregistrerCampagne611,init611:init611};
+
 /* ================= fin bloc v6.1.0 générateur SMART ================= */
 
 
@@ -8437,7 +8698,7 @@ async function wipeAllDevice593(){ // v5.9.3 : « Tout effacer (cet appareil) »
   if(!window.confirm('Dernière confirmation — aucune récupération possible. Tout effacer maintenant ?'))return;
   const echecs=[];
   try{
-    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501']; // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
+    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501','eap_refcomps611','eap_competences611']; // v6.1.1 : nouvelles clés GPEC/compétences // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
     const pref=['eap_','eap-','moulinette-','assitrh_','assistrh_']; // v6.1.1 : les deux orthographes historiques (assitrh_* et assistrh_*) sont purgées
     for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.toLowerCase().indexOf(p)===0)) localStorage.removeItem(k); } // v6.1.1 : préfixes insensibles à la casse
   }catch(e){echecs.push('localStorage : '+(e&&e.message||e));}

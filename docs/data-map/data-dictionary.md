@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v6.1.0 — commit `2dc727c90478ed0c87d37fba4c7edc3037b32af7` — analyse du 2026-12-17T04:20:30Z
+- **Version analysée** : v6.1.1 — commit `11c29ffbeec6bf136e536179b7e64c0d61b17c1d` — analyse du 2026-12-17T07:51:12Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -19,6 +19,7 @@
 - [F8 — Services externes (API, CDN, hébergement)](#f8) (7 items)
 - [F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)](#f9) (12 items)
 - [F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)](#f10) (12 items)
+- [F11 — GPEC & compétences (v6.1.1)](#f11) (6 items)
 
 ---
 
@@ -1499,7 +1500,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | haute : test de cohérence schéma ↔ dictionnaire automatisé (e2e-600) |
 | Potentiel d'exploitation | générateur intelligent de propositions (v6.x) ; atelier interactif ; tableau de bord annuel |
 | Recommandations | préparer v6.1 : générateur de propositions branché sur ce schéma |
-| Traçabilité (liens GitHub) | [objectifs-smart](https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart) · [AssistRH-v6_0_0.html#L3664](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3664) |
+| Traçabilité (liens GitHub) | [objectifs-smart](https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart) · [AssistRH-v6_1_1.html#L3664](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3664) |
 
 ### D60 — Store localStorage 'eap_objectifs600' — objectifs historiques extraits par dossier × perspective 🟢 ★
 
@@ -1521,7 +1522,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | bonne : séparation dossier × perspective testée (e2e-600) ; pas de chiffrement au repos (cohérent app, cf. M08) |
 | Potentiel d'exploitation | chiffrement au repos optionnel (M08) ; export coffre des objectifs (hors clés) sur demande explicite |
 | Recommandations | v6.1 : UI de consultation/édition des objectifs extraits dans le panneau Dossier |
-| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3665](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3665) · [AssistRH-v6_0_0.html#L543](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L543) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html#L3665](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3665) · [AssistRH-v6_1_1.html#L543](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L543) |
 
 ### D61 — Extraction IA des objectifs — job 'objectifs600' (1 appel explicite, 0 appel à la navigation) 🟢 ★
 
@@ -1543,7 +1544,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | bonne : tests E2E avec routeGemini stubé (exactement 1 appel, compté) ; rejets tracés |
 | Potentiel d'exploitation | extraction incrémentale (seuls les nouveaux documents) ; extraction locale peu fiable sur petit matériel (cf. limites) |
 | Recommandations | v6.1 : relance ciblée sur documents modifiés uniquement |
-| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3789](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3789) · [AssistRH-v6_0_0.html#L3784](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3784) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html#L3789](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3789) · [AssistRH-v6_1_1.html#L3784](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3784) |
 
 ### D62 — Indicateurs (6 types × 5 sens) + validation individuelle 🟢
 
@@ -1565,7 +1566,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | bonne : couverte par le fixture (objectif sans indicateur, indicateur sans cible, qualitatif, multi-indicateurs) |
 | Potentiel d'exploitation | formules de calcul exécutables (pas seulement textuelles) ; seuils d'alerte sur dérive |
 | Recommandations | v6.2 : seuils et alertes de dérive sur indicateurs |
-| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3668](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3668) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html#L3668](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3668) |
 
 ### D63 — Propositions d'objectifs futurs (modèle distinct : origine ia/utilisateur, statuts, engagement, justifications, SMART) 🟢 ★
 
@@ -1587,7 +1588,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | haute : générateur + correctifs testés (e2e-610 n°132–143) |
 | Potentiel d'exploitation | générateur intelligent de propositions (v6.1) ; atelier interactif de validation ; confrontation proposition IA ↔ historique |
 | Recommandations | v6.1 — Quick Win : bouton « Proposer des objectifs » branché sur ce modèle |
-| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3763](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3763) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html#L3763](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3763) |
 
 ### D64 — Analyse historique structurée (récurrents, évolutions, contradictions, sans résultat…) 🟢
 
@@ -1609,7 +1610,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | bonne : résultats attendus figés dans le fixture (attendus) et vérifiés en E2E |
 | Potentiel d'exploitation | visualisations (courbes de cibles/résultats par exercice) ; détection d'engagements sans suite |
 | Recommandations | v6.2 : visualisation de l'évolution des cibles |
-| Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3743](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3743) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html#L3743](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3743) |
 
 ### D65 — Fixtures synthétiques + tests E2E du socle Objectifs & SMART 🟢 ★
 
@@ -1675,7 +1676,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | haute : e2e-610 n°135–143 (1 appel compté, cache 0 appel, non destructif, freeze partition, strict+local) |
 | Potentiel d'exploitation | atelier d'édition/validation v6.2.0 ; génération incrémentale par stratégie |
 | Recommandations | v6.2.0 — atelier interactif sur ce socle |
-| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html) |
 
 ### D68 — Paramètres de génération persistés 'eap_gen610' (exercice cible, nb 3/5/7, stratégies, ambition, contexte libre) 🟢
 
@@ -1697,7 +1698,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | bonne : persistance testée (e2e-610 n°135), purgée par « Tout effacer » (liste known) |
 | Potentiel d'exploitation | plus de curseurs (pondération manuelle, priorités) si règles métier documentées |
 | Recommandations | v6.2.0 : reprise des paramètres du dernier exercice |
-| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html) |
 
 ### D69 — Cache des générations + métriques (generations[] : paramsHash, appels, octetsContexte, octets, dureeMs, contexte figé, nonAnalyses) 🟢 ★
 
@@ -1719,7 +1720,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | haute : testée (cache hit 0 appel n°135, persistance reload n°142) |
 | Potentiel d'exploitation | tableau de bord annuel des générations (v6.2+) |
 | Recommandations | v6.2.0 — dashboard annuel branché sur generations[] |
-| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) · [benchmark-v610.md](https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/benchmark-v610.md) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html) · [benchmark-v610.md](https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/benchmark-v610.md) |
 
 ### D70 — Cartes de propositions + actions conserver/écarter (conservee, statut ecartee) + journal suppressions[] 🟢
 
@@ -1741,7 +1742,7 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Qualité / fiabilité | bonne : testée (n°135 conserver puis régénérer, n°139 suppressions + wipe) |
 | Potentiel d'exploitation | édition inline de la cible/échéance (v6.2.0) ; comparaison de variantes côte à côte |
 | Recommandations | v6.2.0 — atelier interactif complet |
-| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html) |
 
 
 ## F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)
@@ -2011,6 +2012,143 @@ Sources complémentaires du propriétaire (dépôts FFF3347) cartographiées com
 | Potentiel d'exploitation | graphe interprojets sans duplication (carte 03) |
 | Recommandations | valider l'architecture cible avant 6.1.1 [À VALIDER] |
 | Traçabilité (liens GitHub) | [03-carte-interconnexions.mermaid.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/03-carte-interconnexions.mermaid.md) · [04-feuille-de-route-v6-v7.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/04-feuille-de-route-v6-v7.md) · [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) |
+
+
+## F11 — GPEC & compétences (v6.1.1)
+
+Module __EAP611 : enrichit la GPEC existante (D33) sans second module — référentiel interne éditable 10+10 (fictif, non officiel), évaluations historisées isolées dossier × perspective, lien competences[] avec le schéma SMART v1.2.0, radar 4 séries. Contre-audit Phase 1 intégré (minimisation IA, isolation eap_gen610, purge assitrh_*).
+
+### D83 — Évaluations GPEC par compétence, isolées dossier × perspective 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `store localStorage 'eap_competences611' = {sigHash:{employee|manager:{campagne,dateEvaluation,provenance,evaluations:{cptId:{requis,auto,manager,cible,justificatifs[],statutValidation,historique[]}}}}}` |
+| Description / finalité | Évaluations historisées par campagne (niveaux requis/auto/manager/cible, échelle 0–4 avec 0 = non renseigné distinct du niveau 1). Jamais dans le coffre ; purgé par « Tout effacer ». |
+| Source | navigateur-localStorage — Navigateur — localStorage |
+| Emplacement dans le dépôt | app — module __EAP611 (compLoad611/compSave611), branche vibe/gpec-competences-611-04aa88 |
+| Type | JSON localStorage |
+| Format / unité | JSON schéma implicite v1.0.0 |
+| Valeurs possibles / contraintes | niveaux 0–4 (0=non renseigné) ; statut a_valider/valide_humain/interne-non-officiel |
+| Fréquence d'actualisation | à chaque campagne enregistrée |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | module GPEC 611 (radar, grille) ; générateur SMART (sélection explicite) |
+| Relations avec d'autres données | D84 ; D85 ; D60 ; D68 |
+| Règles de transformation / calcul | historisation par campagne (push + plafond 30) ; moyennes/radar excluent les 0 |
+| Qualité / fiabilité | haute : partition sigHash × rôle, retour d'écriture vérifié (writeLocal410 false = échec tracé) |
+| Potentiel d'exploitation | croisement avec objectifs SMART (competences[]) |
+| Recommandations | 611 : persistance OK ; ne jamais rattacher automatiquement des données legacy à un autre salarié |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html) |
+
+### D84 — Référentiel de compétences interne éditable (10+10 fictif) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `store localStorage 'eap_refcomps611' = {schemaVersion,echelle{min:0,max:4,zero},statutValidation,source,competences[{id,label,type}],metiers[],bibliotheques{}}` |
+| Description / finalité | Bibliothèque GLOBALE (pas de données perso) : 10 transverses + 10 métier par défaut, exemples FICTIFS, statut 'interne-non-officiel' (le 10+10 APA privé n'est ni repris ni validé). Édition, ajout/suppression, import/export JSON local, ids stables CPT-… |
+| Source | navigateur-localStorage — Navigateur — localStorage |
+| Emplacement dans le dépôt | app — module __EAP611 (refLoad611/refSave611/refDefault611) |
+| Type | JSON localStorage |
+| Format / unité | JSON schéma v1.0.0 |
+| Valeurs possibles / contraintes | 20 compétences par défaut ; type transverse/metier |
+| Fréquence d'actualisation | à chaque édition/import |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | grille évaluations ; radar ; générateur SMART (liens competences[]) |
+| Relations avec d'autres données | D83 ; D85 |
+| Règles de transformation / calcul | validation import (competences[] requis, echelle max=4) ; export JSON téléchargeable |
+| Qualité / fiabilité | haute : schéma versionné, import validé, statut affiché |
+| Potentiel d'exploitation | bibliothèques par métier (APA/QF — voir F10, à valider) |
+| Recommandations | ne jamais présenter un référentiel non validé comme officiel ; quiz ≠ habilitation |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html) |
+
+### D85 — Lien compétences ↔ objectifs/propositions SMART 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `champ competences[] (ids CPT-…) sur objectif et proposition — schéma SMART v1.2.0` |
+| Description / finalité | Lien multiple sans duplication entre le graphe GPEC (D83/D84) et les objectifs SMART. L'IA propose des liens, jamais des niveaux de maîtrise ; compétence ≠ habilitation. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — schema-v1.2.0.json + migrerData600 (ajout non destructif) |
+| Type | tableau d'ids |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | ids CPT-* du référentiel |
+| Fréquence d'actualisation | à chaque sauvegarde |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | cartes propositions (lien affiché) ; générateur (justification) |
+| Relations avec d'autres données | D83 ; D84 ; D59 |
+| Règles de transformation / calcul | migration v1.1.0→v1.2.0 : competences:[] ajouté si absent |
+| Qualité / fiabilité | haute : schéma versionné, migration non destructive testée (n°156) |
+| Potentiel d'exploitation | atelier SMART v6.2.0 (édition des liens) |
+| Recommandations | valider les ids contre le référentiel (warning si inconnu) |
+| Traçabilité (liens GitHub) | [schema-v1.2.0.json](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/docs/objectifs-smart/schema-v1.2.0.json) |
+
+### D86 — Sélection explicite « compétences » du générateur 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `params.comps {poste,ecarts,besoins,maintenir,aspirations} dans eap_gen610[sig][role]` |
+| Description / finalité | Cases à cocher dans #sec-gen610 : seules les cases cochées alimentent le bloc COMPÉTENCES du prompt (0 appel IA au changement). Par défaut : aucune. |
+| Source | navigateur-localStorage — Navigateur — localStorage |
+| Emplacement dans le dépôt | app — params610/save + compsPrompt611 |
+| Type | JSON (dans eap_gen610) |
+| Format / unité | 5 booléens |
+| Valeurs possibles / contraintes | défaut tout false |
+| Fréquence d'actualisation | au changement de case (persisté, 0 appel IA) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | promptPropositions610 (bloc conditionnel minimisé) |
+| Relations avec d'autres données | D68 ; D83 |
+| Règles de transformation / calcul | minimiserInline600 appliqué au bloc prompt |
+| Qualité / fiabilité | haute : isolé dossier × perspective (contre-audit Phase 1) |
+| Potentiel d'exploitation | étendre à d'autres dimensions explicites |
+| Recommandations | 0 appel IA au changement testé (n°155) |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html) |
+
+### D87 — Migration manuelle des données GPEC legacy 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `bannière #gpec-legacy611 + compMigrerLegacy611 (bouton 'Réaffecter vers CE dossier')` |
+| Description / finalité | Anciennes données globales assitrh_autoeval501 (propriétaire non identifiable) : proposées à la réaffectation MANUELLE vers le dossier courant (provenance 'legacy-manuelle', clé legacy supprimée après), JAMAIS rattachées automatiquement à un autre salarié. |
+| Source | navigateur-localStorage — Navigateur — localStorage |
+| Emplacement dans le dépôt | app — init611/compMigrerLegacy611 + clé legacy assitrh_autoeval501 |
+| Type | JSON localStorage |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | — |
+| Fréquence d'actualisation | à l'init si legacy présente et partition vide |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | module GPEC 611 |
+| Relations avec d'autres données | D33 ; D83 |
+| Règles de transformation / calcul | copie tracée + suppression de la clé legacy après réaffectation manuelle |
+| Qualité / fiabilité | haute : bouton explicite, jamais automatique (testé n°154) |
+| Potentiel d'exploitation | — |
+| Recommandations | ne jamais auto-attacher des données à un autre salarié |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html) |
+
+### D88 — Radar GPEC enrichi (4 séries, vues transverse/métier) 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `renderRadar611 — SVG requis/auto/manager/cible` |
+| Description / finalité | Radar avec niveaux actuel (auto), requis, manager, cible ; vues transverse et métier distinctes ; les compétences non renseignées (0) ne sont pas tracées et sont exclues des moyennes affichées. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — renderRadar611 (#gpec-radar-host611) |
+| Type | SVG généré |
+| Format / unité | SVG |
+| Valeurs possibles / contraintes | 0–4 par axe |
+| Fréquence d'actualisation | à chaque rendu (0 appel IA) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | module GPEC 611 (onglet Radar) |
+| Relations avec d'autres données | D83 ; D84 |
+| Règles de transformation / calcul | radarPath611 : les 0 créent un trou (pas de point au centre) |
+| Qualité / fiabilité | haute : 0 exclu des moyennes (testé n°153/n°157) |
+| Potentiel d'exploitation | évolution temporelle (historique[]) en courbe |
+| Recommandations | une compétence non renseignée ne déforme jamais le radar ni la moyenne |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html) |
 
 
 ---

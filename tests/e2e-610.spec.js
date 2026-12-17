@@ -7,7 +7,7 @@ const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[
 const appUrl = '/' + appFile;
 const FIX = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'fixtures', 'objectifs-fixture.json'), 'utf8'));
 const FIXP = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'fixtures', 'propositions-fixture-v1.1.0.json'), 'utf8'));
-const SCHEMA11 = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'schema-v1.1.0.json'), 'utf8'));
+const SCHEMA11 = JSON.parse(fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'schema-v1.2.0.json'), 'utf8'));
 const DICT = fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'dictionnaire.md'), 'utf8');
 const KEY = 'CLE-FICTIVE-TEST-0123456789abcdef'; // fictive, format non détectable
 
@@ -70,15 +70,15 @@ test('v6.1.0 n°132 — version 6.1.0, schéma 1.1.0, UI #sec-gen610, migration 
     return out;
   }, FIX);
   console.log('V610', JSON.stringify({ ver: r.ver, schema: r.schema, migre: r.migre }));
-  expect(r.ver).toBe('6.1.0');
-  expect(r.schema).toBe('1.1.0');
+  expect(r.ver).toBe('6.1.1');
+  expect(r.schema).toBe('1.2.0');
   expect(r.schema).toBe(SCHEMA11.schemaVersion);
   expect(r.gen).toBe(true);
   expect(r.strategies).toEqual(['continuite', 'progression', 'innovation', 'developpement']);
   expect(r.ambitions).toEqual(['consolidation', 'equilibree', 'renforcee']);
   expect(r.panel && r.ids && r.tab).toBe(true);
   expect(r.labelSalarie).toMatch(/Proposer mes objectifs/);
-  expect(r.migre).toEqual({ schema: '1.1.0', hasGen: true, hasSup: true, hasPar: true, nbObj: 1, rpc: true });
+  expect(r.migre).toEqual({ schema: '1.2.0', hasGen: true, hasSup: true, hasPar: true, nbObj: 1, rpc: true });
 });
 
 // n°133 : contexte exhaustif — objectif après 6000 car. capté (fenêtre mot-clé + fin), non analysés signalés
