@@ -29,7 +29,7 @@ Légende : **[FAIT]** · **[PROPOSITION]** · **[À VALIDER]**.
       "referentielStatut": "interne-non-officiel | a-valider | verifie-source-officielle",
       "famille": "metier | transverse",
       "niveau": 3,
-      "echelle": { "min": 1, "max": 5, "libelles": ["..."] },
+      "echelle": { "min": 0, "max": 4, "zero": "non_renseigne", "libelles": ["— (non renseigné)", "notions", "occasionnel", "régulier", "expert/référent"] }, // échelle RÉELLE de l'app (D33) : 0 = non renseigné, distinct du niveau 1
       "campagneId": "2026",
       "provenance": "auto-evaluation | manager | document:<docId>",
       "confiance": "haute | moyenne | basse",

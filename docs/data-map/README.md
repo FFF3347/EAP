@@ -19,6 +19,8 @@ Outil de pilotage du patrimoine de données du projet, **100 % local et autonome
 | `data-audit.md` | Audit qualité & gouvernance (anomalies avérées vs risques, preuves) |
 | `data-roadmap.md` | Opportunités évaluées, Quick Wins, feuille de route priorisée + pérennisation |
 
+> 📊 **Double taux d'exploitation** : le tableau de bord distingue le taux global (85,6 % — inclut les items F10 « non implémentés ») du **taux produit réel (90,6 %, hors F10)** pour éviter une baisse artificielle de l'indicateur.
+
 > 🎯 **Cadrage stratégique V6/V7** (branche `vibe/roadmap-v6v7-docs-04aa88`, mission du 2026-12-17) : la famille **F10** de `data-map.json` (items D71–D82, tous `missing`/`toQualify`) distingue les **fonctionnalités actuelles** (F1–F9) des **opportunités futures** issues des autres dépôts du propriétaire — audit complet dans [`docs/strategic-v6v7/`](../strategic-v6v7/README.md) (audit des sources, matrice de correspondance, carte d'interconnexions, feuille de route V6/V7, évolutions de schéma v1.2+, matrice valeur/complexité/risque, quick wins, charge, prérequis/validations). Aucun contenu de dépôt privé n'y est publié.
 
 ## Utiliser la carte (`index.html`)

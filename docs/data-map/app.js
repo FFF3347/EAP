@@ -434,12 +434,19 @@ function stats() {
   var exploited = byExp.exploited || 0;
   var under = byExp.underexploited || 0;
   var denom = total - missing;
+  var famLabel = {}; (d.families || []).forEach(function (f) { famLabel[f.id] = f.label || ""; });
+  var prod = items.filter(function (it) { return !/NON impl/i.test(famLabel[it.family] || ""); }); // produit réel (hors opportunités futures F10)
+  var missP = prod.filter(function (i) { return i.exploitation === "missing"; }).length;
+  var expP = prod.filter(function (i) { return i.exploitation === "exploited"; }).length;
+  var undP = prod.filter(function (i) { return i.exploitation === "underexploited"; }).length;
+  var tauxProd = (prod.length - missP) > 0 ? (expP + 0.5 * undP) / (prod.length - missP) : null;
   return {
     total: total,
     strategic: items.filter(function (i) { return i.strategic; }).length,
     byExp: byExp, bySrc: bySrc,
     missing: missing,
     taux: denom > 0 ? (exploited + 0.5 * under) / denom : 0,
+    tauxProd: tauxProd, // taux du produit réel hors familles « NON implémenté » (F10)
     risks: d.risks
   };
 }
@@ -468,11 +475,11 @@ function renderDash() {
     '<h2>📊 Tableau de bord synthétique — maturité données</h2>' +
     '<p style="font-size:12px;color:var(--muted)">Projet ' + esc(d.meta.project) + ' · v' + esc(d.meta.version) + ' · commit <code>' + esc(d.meta.commit.slice(0, 10)) + '</code> · analyse du ' + esc(d.meta.analyzedAt) + '</p>' +
     '<p style="font-size:12px;background:#fff8e1;border:1px solid #fde68a;border-radius:8px;padding:6px 10px"><b>Règles de calcul (aucun indicateur estimé présenté comme vérifié) :</b> ' + esc(d.meta.countingRules) +
-    ' Taux d\'exploitation = (🟢 + 0,5 × 🟠) / (total − 🟣 manquantes) = (' + (s.byExp.exploited || 0) + ' + 0,5 × ' + (s.byExp.underexploited || 0) + ') / ' + (s.total - s.missing) + ' = <b>' + Math.round(s.taux * 1000) / 10 + ' %</b>.</p>' +
+    ' Taux d\'exploitation = (🟢 + 0,5 × 🟠) / (total − 🟣 manquantes) = (' + (s.byExp.exploited || 0) + ' + 0,5 × ' + (s.byExp.underexploited || 0) + ') / ' + (s.total - s.missing) + ' = <b>' + Math.round(s.taux * 1000) / 10 + ' %</b>' + (s.tauxProd != null && Math.abs(s.tauxProd - s.taux) > 0.0001 ? ' · <b>taux produit hors opportunités futures</b> (familles « NON implémenté », ex. F10) = <b>' + Math.round(s.tauxProd * 1000) / 10 + ' %</b>' : '') + '.</p>' +
     '<div class="cards">' +
     card(s.total, 'données recensées', '1 item = 1 donnée ou groupe homogène (items[])') +
     card(s.strategic, '★ stratégiques', 'champ strategic=true dans data-map.json') +
-    card(Math.round(s.taux * 1000) / 10 + ' %', "taux d'exploitation", '(🟢+0,5×🟠)/(total−🟣), règle ci-dessus') +
+    card(Math.round(s.taux * 1000) / 10 + ' %', "taux d'exploitation", '(🟢+0,5×🟠)/(total−🟣), règle ci-dessus' + (s.tauxProd != null && Math.abs(s.tauxProd - s.taux) > 0.0001 ? ' · produit: ' + Math.round(s.tauxProd * 1000) / 10 + ' %' : '')) +
     card(s.missing, '🟣 manquantes identifiées', 'exploitation=missing') +
     card((s.byExp.unused || 0), '🔴 non exploitées', 'exploitation=unused (0 = dépôt resserré)') +
     card(d.families.length, 'familles', 'families[]') +

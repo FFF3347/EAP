@@ -15,6 +15,7 @@ Méthode : inspection directe du dépôt (code, config, workflows, historique) +
 | 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 7 items ⚪ à qualifier (D32, D50, D66 + D74, D75, D81, D82) |
 | 🟣 manquantes | 16 (dont 8 de la famille F10 = opportunités futures documentées, ex. référentiels externes non importés) | `exploitation=missing` |
 | Taux d'exploitation | (59 + 0,5×7) / (89−16) = **85.6 %** | règle affichée dans le tableau de bord |
+| Taux d'exploitation **produit** (hors F10) | (59 + 0,5×7) / (77−8) = **90.6 %** | items hors famille F10 « NON implémenté » — le tableau de bord affiche les deux taux (la famille F10 est une opportunité documentée, pas une donnée perdue) |
 | Flux cartographiés | 6 | `flows[]` |
 | Risques/anomalies | 12 (4 hautes/moyennes marquantes ci-dessous) | `risks[]` |
 
