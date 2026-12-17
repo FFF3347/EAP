@@ -1,0 +1,43 @@
+# 4️⃣ Feuille de route V6/V7 actualisée et priorisée
+
+Confrontation de **l'hypothèse de travail du propriétaire** (message `312ce3d6-…`) avec la **feuille de route réelle du dépôt** (README, branche v6.1.0) et le travail déjà effectué (PR #89 v6.0.0, PR #90 v6.1.0 — toutes deux en brouillon, non mergées).
+
+Légende : **[FAIT]** vérifié · **[PROPOSITION]** · **[À VALIDER]**.
+
+## État réel constaté [FAIT]
+
+- `main` = v5.9.6 (`0ec3f02`, PR #88 mergée). PR #89 (v6.0.0, socle SMART) et PR #90 (v6.1.0, générateur) : **brouillons, CI verte, non mergées**. Aucun merge sans « GO PROD ».
+- La demande v6.0.0 actait explicitement : « Ne pas anticiper le générateur intelligent, l'atelier interactif ou le tableau de bord annuel. » ; la demande v6.1.0 : « Ne pas anticiper l'atelier interactif complet, le tableau de bord annuel ou le bilan de fin d'année. » → l'hypothèse V6/V7 respecte ces arbitrages.
+- Roadmap README réelle à ce jour : v6.1.0 en cours, v6.0.0 en revue, puis v5.9.6 et antérieures livrées. **Aucun calendrier chiffré n'est acté** dans le dépôt.
+
+## Hypothèse du propriétaire vs proposition ajustée
+
+| Version | Hypothèse propriétaire | Proposition ajustée | Justification (valeur métier / dépendances / impact technique) |
+|---|---|---|---|
+| 6.0.0 | Socle de données SMART | ✅ **inchangé — en revue (PR #89)** | Livré ; ne pas toucher [FAIT] |
+| 6.1.0 | Générateur intelligent d'objectifs | ✅ **inchangé — en finalisation (PR #90)** | Ne pas interrompre [FAIT = priorité absolue de la demande] |
+| 6.1.1 | Enrichissement GPEC + bibliothèque 10+10 | ✅ conservé, **avec garde-fou** : référentiel 10+10 d'APA_Cockpit est privé/non validé → prévoir un **référentiel interne éditable** comme socle, enrichi quand la validation arrivera | Dépendance externe [À VALIDER] ; évite de bloquer la version sur une validation tierce. Ne jamais présenter le 10+10 comme officiel [FAIT = règle]. Ne pas dupliquer D33 : enrichir l'existant [PROPOSITION] |
+| 6.2.0 | Atelier interactif SMART | ✅ conservé, après 6.1.1 | Dépend du socle v6.0.0 + générateur v6.1.0 (édition des propositions conservées) ; l'ordre 6.1.0 → 6.2.0 est acté par la demande v6.1.0 [FAIT] |
+| 6.3.0 | Plan annuel et exports | ✅ conservé | S'appuie sur l'atelier (6.2.0) ; exports A4/PDF existants à étendre, jamais de données SMART dans le coffre (règle v6.0.0 [FAIT]) |
+| 6.4.0 | Tableau de bord de suivi | ✅ conservé | Nécessite résultats saisis au fil de l'eau (6.3.0) ; 0 appel IA à la navigation (règle v6.0.0 [FAIT]) |
+| 6.5.0 | Bilan de fin d'année | ✅ conservé | Ferme la boucle 6.0.0→6.4.0 (analyse historique existante, D64) |
+| 6.6.0 | Bibliothèques métiers (APA, QF, Agences Interventions) | ✅ conservé, **conditionné** : bloqué tant que licences/validations non obtenues (CapsulesQFPourTous & CartoBasOP sans LICENSE ; APA_Cockpit privé) [FAIT 01] | Quick win possible avant : importer un référentiel JSON **local** avec statuts de validation (voir 07), sans attendre les licences pour la *logique* |
+| 6.7.0 | Parcours personnalisés de professionnalisation | ✅ conservé, après 6.6.0 | Dépend des bibliothèques (6.6.0) + profils métiers (Temp-Perso, privé [À VALIDER]) |
+| 6.8.0 | Audit global et stabilisation | ✅ conservé | Avant toute montée en version majeure ; rejouer la suite E2E complète + audit data-map (pattern v6.1.0 : 40 correctifs) |
+| 7.0.0 | Vision carrière étendue + passerelle retraite IEG **facultative** | ✅ conservé, **opt-in isolé** : module séparé (`eap_ieg_*`), jamais de fusion d'apps, jamais de données IEG dans le coffre EAP ni envoyées à l'IA avec le dossier ; « seule la CNIEG fait foi » affiché ; CC BY-NC 4.0 → usage interne à arbitrer [À VALIDER] | Respecte l'autonomie d'Assist'RH [FAIT = principe acté] ; passerelle = réutilisation de **logique** (extracteurs C01/CRI/CET, pattern provenance/confiance, projection NR), pas de dépendance réseau [PROPOSITION] |
+
+## Ordre retenu [PROPOSITION]
+
+**6.0.0 → 6.1.0 (en cours) → 6.1.1 → 6.2.0 → 6.3.0 → 6.4.0 → 6.5.0 → 6.6.0 → 6.7.0 → 6.8.0 → 7.0.0** — identique à l'hypothèse, aucune réorganisation majeure proposée. Seuls ajustements : (a) garde-fou licence/validation sur 6.1.1 et 6.6.0, (b) 6.6.0 peut démarrer en « logique seule » (quick wins 07) avant les contenus externes, (c) 7.0.0 en module isolé opt-in.
+
+Toute modification ultérieure de cet ordre devra être justifiée par valeur métier, dépendances et impact technique — et par un « GO » explicite du propriétaire (aucun merge/déploiement sans GO PROD [FAIT = règle permanente]).
+
+## Jalons de validation entre versions [PROPOSITION]
+
+| Jalon | Critère de sortie |
+|---|---|
+| 6.1.0 → merge | PR #90 verte + GO PROD ; 0 régression (suite E2E complète) |
+| 6.1.1 | Référentiel GPEC interne éditable opérationnel ; si 10+10 validé entre-temps, import avec `statutValidation` affiché [À VALIDER] |
+| 6.2.0 | Atelier d'édition non destructif (conservations v6.1.0 préservées) |
+| 6.6.0 | Licence/autorisation écrite pour chaque source externe [À VALIDER] ; statuts V01–V12 affichés ; quiz ≠ habilitation affiché |
+| 7.0.0 | Arbitrage juridique CC BY-NC (usage interne) [À VALIDER] ; module désactivé par défaut ; test « aucune donnée IEG dans le coffre/dossier EAP » |
