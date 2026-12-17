@@ -1,14 +1,16 @@
 # Ordre d'intégration des PR empilées (anti-conflits)
 
-État au 2026-12-17 — 4 PR **brouillon**, aucune mergée sans « GO PROD » explicite. Les branches sont empilées ; GitHub recalcule automatiquement le diff d'une PR quand sa base avance, mais **l'ordre de merge ci-dessous doit être respecté** pour garder chaque diff lisible et les conflits triviaux.
+État au 2026-12-17 — PR #89→#94 **mergées** dans `main` (squash, via « GO PROD » ; dernier : `a6915ab` = v6.1.2, PR #94). Une seule PR en cours : **#95 brouillon** (v6.1.3), aucune mergée sans « GO PROD » explicite. GitHub recalcule automatiquement le diff d'une PR quand sa base avance, mais **l'ordre de merge ci-dessous doit être respecté** pour garder chaque diff lisible et les conflits triviaux.
 
 | Ordre | PR | Branche | Base | Contenu | Action au merge |
 |---|---|---|---|---|---|
-| 1 | #89 | `vibe/objectifs-smart-600-04aa88` | `main` | v6.0.0 — socle données SMART | merge squash → `main` ; puis rebase des PR suivantes |
-| 2 | #90 | `vibe/generateur-smart-610-04aa88` | `main` (était la branche de #89) | v6.1.0 — générateur intelligent | après #89 : `git rebase --empty=drop main` sur la branche, push `--force-with-lease`, CI reverte, merge squash |
-| 3 | #91 | `vibe/roadmap-v6v7-docs-04aa88` | `main` (depuis la tête #90) | cadrage stratégique V6/V7 — **docs uniquement** (`docs/strategic-v6v7/`, data-map F10) | après #90 : rebase `--empty=drop main`, force-with-lease, CI, merge squash (peut aussi merger avant #90 : contenu documentaire indépendant, mais la data-map F10 référence la branche — préférer après) |
-| 4 | #92 | `vibe/contre-audit-611-04aa88` | `main` (depuis la tête #90) | contre-audit v6.1.0 — correctifs confidentialité/isolation/fiabilité + tests n°144–151 + rapport | après #90 (et #91 si doc) : rebase, force-with-lease, CI, merge squash |
-| 5 | #93 | `vibe/gpec-competences-611-04aa88` | `main` (depuis la tête #92) | v6.1.1 — GPEC & compétences (référentiel éditable, historisation, lien SMART, radar, schéma v1.2.0) | après #92 : rebase, force-with-lease, CI, merge squash |
+| 1 | #89 | `vibe/objectifs-smart-600-04aa88` | `main` | v6.0.0 — socle données SMART | merge squash ✅ `bd1c97c` |
+| 2 | #90 | `vibe/generateur-smart-610-04aa88` | `main` | v6.1.0 — générateur intelligent | merge squash ✅ `cbfd010` |
+| 3 | #91 | `vibe/roadmap-v6v7-docs-04aa88` | `main` | cadrage stratégique V6/V7 — **docs uniquement** (`docs/strategic-v6v7/`, data-map F10) | merge squash ✅ `d08061f` |
+| 4 | #92 | `vibe/contre-audit-611-04aa88` | `main` | contre-audit v6.1.0 — correctifs confidentialité/isolation/fiabilité + tests n°144–151 + rapport | merge squash ✅ `11c29ff` |
+| 5 | #93 | `vibe/gpec-competences-611-04aa88` | `main` (depuis la tête #92) | v6.1.1 — GPEC & compétences (référentiel éditable, historisation, lien SMART, radar, schéma v1.2.0) | merge squash ✅ `fca1b6c` |
+| 6 | #94 | `vibe/nvidia-relay-cors-612-04aa88` | `main` (depuis la tête #93) | v6.1.2 — relais CORS local NVIDIA + libellés UI dynamiques par fournisseur | merge squash ✅ `a6915ab` |
+| 7 | **#95** | `vibe/stabilisation-ux-613-04aa88` | `main` (@ `a6915ab`) | **v6.1.3 — stabilisation & simplification UX** : correctifs C01–C04 (isolation `ctx` SMART, minimisation IA renforcée + alias + aperçu, migration GPEC non destructive, contrôle des valeurs dans les citations) + UX (un seul espace « Mes compétences », générateur 1 bouton principal, libellés utilisateur, 0 débordement 390 px) + `docs/UX_PRINCIPLES.md` + `docs/audit-ux-v613.md` + `docs/rapport-v613.md` + tests n°165–172 | **brouillon** : après merge éventuel d'une PR antérieure, rebase `--empty=drop main`, push `--force-with-lease`, CI verte, puis merge squash sur « GO PROD » |
 
 ## Règles opérationnelles
 

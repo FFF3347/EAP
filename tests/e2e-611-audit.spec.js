@@ -92,20 +92,22 @@ test('contre-audit n°144 — minimisation des payloads IA en ligne : lignes sen
   expect(r.aId).toBe(true);
   expect(r.proConserve).toBe(true);
   expect(r.min1.lignesExclues).toBeGreaterThanOrEqual(3);
-  expect(r.min1.identifiants).toBeGreaterThanOrEqual(3);
+  expect(r.min1.identifiants).toBeGreaterThanOrEqual(2); // v6.1.3 C02 : ligne NNI exclue ENTIÈRE (catégorie identifiant) avant masquage ; restent mail + tél
   expect(r.min1.mode).toBe('online');
   expect(r.min2.lignesExclues).toBeGreaterThanOrEqual(3);
   expect(r.metriques).toMatch(/masquage/);
 });
 
-// n°145 : filet de sécurité minimiserInline600 + mode local = aucun masquage (rien ne quitte l'appareil, 0 appel cloud)
-test('contre-audit n°145 — minimiserInline600 masque en ligne ; en mode local le texte reste intégral et aucun appel cloud', async ({ page }) => {
+// n°145 : filet de sécurité minimiserInline600 (tous modes) + mode local = 0 appel cloud, données sensibles exclues PARTOUT, identifiants masqués uniquement en ligne (v6.1.3 C02)
+test('contre-audit n°145 — minimiserInline600 exclut les sensibles dans tous les modes ; en local : 0 appel cloud, sensibles exclues, identifiants laissés tels quels', async ({ page }) => {
   await pushDocs(page, DOC_SENS);
   const r = await page.evaluate(async (docSens) => {
     const E = window.__EAP600;
     document.getElementById('prov').value = 'gemini';
-    const inline = E.minimiserInline600('{"a":"MDPH notifiée, NNI 1 80 01 15 123 456 78, mail jean.dupont@example.com"}');
-    // mode local : aucun masquage, moteur local seul
+    document.getElementById('anon').checked = false;
+    const inline = E.minimiserInline600('{"a":"pro 99 %"}\nDiagnostic : PATHOLOGIE_FICTIVE\nNNI 1 80 01 15 123 456 78, mail jean.dupont@example.com');
+    const jsonOk = (() => { try { return JSON.parse(inline.split('\n')[0]).a === 'pro 99 %'; } catch (e) { return false; } })();
+    // mode local : moteur local seul, 0 appel cloud
     document.getElementById('prov').value = 'local';
     window.__localCaps = [];
     window.__calls = 0;
@@ -114,21 +116,36 @@ test('contre-audit n°145 — minimiserInline600 masque en ligne ; en mode local
     const res = await E.extraireObjectifs600();
     const localPayload = window.__localCaps.join('\n');
     const minLocal = E.minimiser600(docSens);
+    const minLocVal = E.minimiser600('Diagnostic : PATHOLOGIE_FICTIVE');
     return {
-      inlineOk: !inline.includes('MDPH') && !inline.includes('1 80 01 15') && inline.includes('[identifiant]') && inline.includes('[exclu]'),
+      inlineSensExclue: !inline.includes('PATHOLOGIE_FICTIVE') && !inline.includes('1 80 01 15') && !inline.includes('jean.dupont'),
+      inlineMarqueur: inline.includes('[exclu]') || inline.includes('[ligne exclue'),
+      jsonOk,
       callsCloud: window.__calls,
-      localRaw: localPayload.includes('MDPH notifiée') && localPayload.includes('1 80 01 15 123 456 78'),
+      localPro: localPayload.includes('99,1') || localPayload.includes('98,2'),
+      localSensExclue: !localPayload.includes('MDPH') && !localPayload.includes('1 80 01 15') && !localPayload.includes('enfants à charge'),
+      localEmailRaw: localPayload.includes('jean.dupont@example.com'), // local : identifiants NON masqués (rien ne quitte l'appareil)
       minLocalMode: minLocal.stats.mode,
-      minLocalRaw: minLocal.texte.includes('MDPH notifiée'),
+      minLocalSensExclue: !minLocal.texte.includes('MDPH') && !minLocal.texte.includes('1 80 01 15'),
+      minLocalVal: !minLocVal.texte.includes('PATHOLOGIE_FICTIVE'), // C02 : la valeur après « Diagnostic : » ne survit plus
+      minLocalIdRaw: minLocal.texte.includes('jean.dupont@example.com'),
+      minLocalLignes: minLocal.stats.lignesExclues,
       resOk: !!res
     };
   }, DOC_SENS);
-  console.log('LOC611', JSON.stringify(r));
-  expect(r.inlineOk).toBe(true);
-  expect(r.callsCloud).toBe(0);      // aucun appel cloud en mode local
-  expect(r.localRaw).toBe(true);    // texte intégral en local (rien ne quitte l'appareil)
+  console.log('LOC613', JSON.stringify(r));
+  expect(r.inlineSensExclue).toBe(true);
+  expect(r.inlineMarqueur).toBe(true);
+  expect(r.jsonOk).toBe(true);
+  expect(r.callsCloud).toBe(0);          // aucun appel cloud en mode local
+  expect(r.localPro).toBe(true);         // données professionnelles conservées
+  expect(r.localSensExclue).toBe(true);  // C02 : médical/famille/NNI exclus même en IA locale
+  expect(r.localEmailRaw).toBe(true);    // identifiants masqués UNIQUEMENT en ligne
   expect(r.minLocalMode).toBe('local');
-  expect(r.minLocalRaw).toBe(true);
+  expect(r.minLocalSensExclue).toBe(true);
+  expect(r.minLocalVal).toBe(true);      // C02 : « Diagnostic : X » ne laisse plus X
+  expect(r.minLocalIdRaw).toBe(true);
+  expect(r.minLocalLignes).toBeGreaterThanOrEqual(3);
   expect(r.resOk).toBe(true);
 });
 
@@ -157,14 +174,14 @@ test('contre-audit n°146 — eap_gen610 isolé dossier × perspective, migratio
     };
   });
   console.log('ISO611', JSON.stringify(r));
-  expect(r.defCtx).toBe('LEGACY');
+  expect(r.defCtx).toBe(''); // v6.1.3 C01 : jamais d'héritage auto du texte libre (récupérable via ctxLegacy613, cf. e2e-613 n°165)
   expect(r.defEx).toBe(2027);
   expect(r.hasDefaut).toBe(true);
   expect(r.hasSigA).toBe(true);
   expect(r.pACtx).toBe('CTX-A');
   expect(r.pAEx).toBe(2028);
-  expect(r.pAMgrCtx).toBe('LEGACY');
-  expect(r.pBCtx).toBe('LEGACY');
+  expect(r.pAMgrCtx).toBe(''); // C01 : idem, aucune pollution par perspective
+  expect(r.pBCtx).toBe(''); // C01 : idem, autre dossier
   expect(r.pB2Ctx).toBe('CTX-B');
 });
 

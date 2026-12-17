@@ -2,9 +2,9 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "6.1.2",
-  "commit": "fca1b6c3f77a95d658f89a3adbc59c8abc6cb1da",
-  "analyzedAt": "2026-12-17T15:25:08Z",
+  "version": "6.1.3",
+  "commit": "a6915ab73b46de5aa71984ad38508c7696e353e7",
+  "analyzedAt": "2026-12-17T21:05:43Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v6_1_2.html",
-   "appVersion": "6.1.2",
-   "commit": "fca1b6c3f77a95d658f89a3adbc59c8abc6cb1da",
+   "appFile": "AssistRH-v6_1_3.html",
+   "appVersion": "6.1.3",
+   "commit": "a6915ab73b46de5aa71984ad38508c7696e353e7",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -170,7 +170,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-17T15:25:08Z",
+   "generatedAt": "2026-12-17T21:05:43Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -232,6 +232,12 @@
     "date": "2026-12-17T15:25:08Z",
     "commit": "fca1b6c3f77a95d658f89a3adbc59c8abc6cb1da",
     "version": "6.1.2",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-17T21:05:43Z",
+    "commit": "a6915ab73b46de5aa71984ad38508c7696e353e7",
+    "version": "6.1.3",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]

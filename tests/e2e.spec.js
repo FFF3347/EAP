@@ -164,7 +164,7 @@ test('mode Assistant ON (défaut) : onglet Évolution pro docké + bascule OFF (
   await expect(page.locator('.eap-tabs410 button[data-k360]')).toBeVisible();
   const tab = page.locator('.eap-tabs410 button[data-evo440]');
   await expect(tab).toBeVisible();
-  await expect(tab).toContainText('Ma carrière'); // v5.2.3 : emoji corrigé + libellé aligné
+  await expect(tab).toContainText('Mon évolution'); // v5.2.3 : emoji corrigé + libellé aligné
   await tab.click();
   await expect(page.locator('#eap-evopro-screen440')).toBeVisible();
   await expect(page.locator('#cv-generate440')).toBeVisible();
@@ -242,7 +242,7 @@ test('v5.2.0 : interface simplifiée — onglets renommés, guide 3 étapes, bas
   // onglets renommés (labels visibles)
   await expect(page.locator('.tabs [data-tab="accueil"]')).toContainText('Accueil');
   await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('entretien'); // v5.5.1 : libellés par perspective (Mon entretien)
-  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Ma carrière');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Mon évolution');
   // carte guide 3 étapes visible en haut de l'accueil + aide « ? » sur les titres
   await expect(page.locator('#sec-guide520')).toBeVisible();
   await expect(page.locator('#g520-key')).not.toHaveClass(/done/);
@@ -1609,9 +1609,9 @@ test('v5.5.1 : accueil salarié — états du hero AUTO-actualisés (sans render
   await page.reload();
   // accueil + hero + onglets (libellés perspective salarié)
   await expect(page.locator('.tabpane[data-tabpane="accueil"]')).toBeVisible();
-  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier');
-  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('entretien');
-  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('carrière');
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Mes documents');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer mon entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Mon évolution');
   await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
   const cards = page.locator('#hero-cards550 .hero-card550');
   await expect(cards).toHaveCount(4);
@@ -1643,16 +1643,16 @@ test('v5.5.1 : accueil salarié — états du hero AUTO-actualisés (sans render
   await page.locator('.tabs [data-tab="accueil"]').click();
   await page.locator('#persp-manager550').click();
   await expect(page.locator('#persp-badge550')).toContainText('Vision manager'); // auto
-  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier du collaborateur');
-  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Son entretien');
-  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Son parcours');
-  await expect(cards.nth(0)).toContainText('Dossier du collaborateur');
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Ses documents');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer son entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Son évolution');
+  await expect(cards.nth(0)).toContainText('Ses documents');
   await expect(cards.nth(1)).toContainText('Bilan, objectifs et compétences');
   await expect(cards.nth(2)).toContainText('Accompagnement et développement');
-  await expect(cards.nth(3)).toContainText('Son parcours');
+  await expect(cards.nth(3)).toContainText('Son évolution');
   await page.locator('#persp-employee550').click();
   await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
-  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Mon entretien');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer mon entretien');
   // navigation par les cartes (fonctionnalités existantes, pas de duplication)
   await page.locator('#hero-cards550 .hero-card550').nth(0).click();
   await expect(page.locator('.tabpane[data-tabpane="dossier"]')).toBeVisible();
@@ -1754,16 +1754,16 @@ test('v5.5.1 : perspective manager — onglets et cartes métier manager, violet
   console.log('HERO551 manager --primary =', primary);
   expect(primary).toBe('#7c3aed');
   // onglets manager
-  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier du collaborateur');
-  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Son entretien');
-  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Son parcours');
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Ses documents');
+  await expect(page.locator('.tabs [data-tab="analyser"]')).toContainText('Préparer son entretien');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Son évolution');
   // 4 cartes manager
   const cards = page.locator('#hero-cards550 .hero-card550');
   await expect(cards).toHaveCount(4);
-  await expect(cards.nth(0)).toContainText('Dossier du collaborateur');
+  await expect(cards.nth(0)).toContainText('Ses documents');
   await expect(cards.nth(1)).toContainText('Bilan, objectifs et compétences du collaborateur');
   await expect(cards.nth(2)).toContainText('Accompagnement et développement');
-  await expect(cards.nth(3)).toContainText('Son parcours (NEXUS)');
+  await expect(cards.nth(3)).toContainText('Son évolution');
   // CTA état vide + navigation
   await expect(page.locator('#hero-cta550')).toContainText('Constituer le dossier');
   await page.locator('#hero-cta550').click();
@@ -1793,8 +1793,8 @@ test('v5.5.1 : perspective manager — onglets et cartes métier manager, violet
   // retour salarié : onglets + cartes reviennent
   await page.locator('#persp-employee550').click();
   await expect(page.locator('#persp-badge550')).toContainText('Vision salarié');
-  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Dossier');
-  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Ma carrière');
+  await expect(page.locator('.tabs [data-tab="dossier"]')).toContainText('Mes documents');
+  await expect(page.locator('.tabs [data-tab="evopro"]')).toContainText('Mon évolution');
   await expect(cards.nth(0)).toContainText('Mon dossier professionnel');
 });
 
