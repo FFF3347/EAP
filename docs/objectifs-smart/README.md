@@ -12,6 +12,7 @@
 | `audit-existant.md` | **Audit de l'existant** (🟢🟠🟣) : chapitre « Préparer le prochain EAP », prompts SMART, relevés, RPC/CERNE, citations/cache/isolation. |
 | `limites.md` | **Rapport de limites** : ce qui n'est pas extractible, fiabilité, règles de prudence. |
 | `fixtures/objectifs-fixture.json` | **Jeu de données 100 % fictif** représentatif (9 objectifs + 2 propositions + réponses IA de test + cas invalides + résultats attendus). |
+| `contre-audit-v611.md` | **Rapport de contre-audit v6.1.0** (branche `vibe/contre-audit-611-04aa88`) : minimisation avant envoi IA (exclusion structurelle données médicales/handicap/familiales + identifiants), isolation `eap_gen610` dossier × perspective, `objSave600` (retour `false` sans exception), purge effective `assitrh_autoeval501` (double orthographe `assitrh_`/`assistrh_`), `validateProposition610` renforcé (justification documentaire obligatoire + extrait vérifiable + exercice/nb), recalcul SMART après échéance/jalons — tests n°144–151. |
 
 ## Principes intangibles
 

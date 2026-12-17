@@ -3174,6 +3174,7 @@ async function docRecordLookup560(d){ // v5.6.0 : v2 d'abord, repli v1 (migratio
 function renderIndexStatus(){const n=docs.filter(d=>docIndex.has(d.id)).length; $('indexstat').textContent=(indexing?'Indexation en cours — ':'')+n+'/'+docs.length+' document(s) indexé(s).'+(docs.length>n?' Les documents non indexés ne sont pas considérés comme analysés.':'');}
 function splitChunks(t, size=6500, overlap=450){const a=[];let pos=0;while(pos<t.length){let end=Math.min(t.length,pos+size);if(end<t.length){const cut=t.lastIndexOf('\n',end);if(cut>pos+size*.65)end=cut;}a.push(t.slice(pos,end));if(end>=t.length)break;pos=Math.max(pos+1,end-overlap);}return a;}
 async function geminiIndexOnce(messages, maxOut, model, signal){
+ if(Array.isArray(messages)&&typeof minimiserInline600==='function')messages=messages.map(m=>m&&typeof m.content==='string'?{role:m.role,content:minimiserInline600(m.content)}:m); // v6.1.1 : filet de sécurité minimisation (chemin cloud uniquement)
  if(typeof provKind595==='function'&&isOaic595())return nvidiaIndexOnce595(messages,maxOut,model,signal); // v5.9.5
  const key=geminiKey439();if(!key)throw new Error('Clé API Gemini manquante.');
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{
@@ -3261,7 +3262,40 @@ function anon(t) {
   if (!$("anon").checked || $("prov").value === "local") return t; // v5.9.5 : masquage pour tout fournisseur EN LIGNE (Gemini + NVIDIA), pas en local
   return t.replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, "[e-mail]")
           .replace(/(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}/g, "[téléphone]")
-          .replace(/\b(?:NNI|matricule|n° ?agent)\s*:?\s*\w+/gi, "[identifiant]");
+          .replace(/\b[12]\s?\d{2}[ .\-]?\d{2}[ .\-]?\d{2}[ .\-]?\d{3}[ .\-]?\d{3}[ .\-]?\d{2}\b/g, "[NNI]") // v6.1.1 : n° sécu complet AVANT le libellé
+          .replace(/\b(?:NNI|matricule|n° ?agent)\s*:?\s*[A-Za-z][\w-]*/gi, "[identifiant]");
+}
+// v6.1.1 contre-audit : minimisation AVANT toute transmission à un fournisseur IA EN LIGNE.
+// - masquerIdentifiants600 : e-mails, téléphones, NNI (y compris n° sécu complet en clair), matricules —
+//   appliqué dans les traitements SMART pour TOUT fournisseur en ligne, même si la case « anon » est décochée.
+// - masquerLignesSensibles600 : exclusion STRUCTURALE (ligne entière remplacée) des données médicales,
+//   de handicap, de situation familiale et identifiants — jamais transmises, avec compteurs (prévisualisation).
+// - En mode IA locale, rien ne quitte l'appareil : aucun masquage (intégrité du texte préservée).
+const RX_NNI600=/\b[12]\s?\d{2}[ .\-]?\d{2}[ .\-]?\d{2}[ .\-]?\d{3}[ .\-]?\d{3}[ .\-]?\d{2}\b/g; // n° sécu complet en clair (AVANT le libellé NNI)
+const RX_ID600=/[\w.+-]+@[\w-]+\.[\w.-]+|(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}|\b(?:NNI|matricule|n° ?agent)\s*:?\s*[A-Za-z][\w-]*/gi;
+const RX_SENS_LIGNE600=[['medical',/\bmdph\b|\brqth\b|\bmaladie\b|arrêt maladie|\bdiagnostic\b|état de santé|inaptitude|invalidité/gi],['handicap',/\bmdph\b|\brqth\b|handicap|invalidité|inaptitude/gi],['famille',/congé (maternité|paternité|parental|adoption)|situation familiale|enfants? à charge|nom de naissance|adresse personnelle|\bdomicile\b/gi],['identifiant',/numéro de sécurité sociale|\bnni\b|\b[12]\s?\d{2}[ .\-]?\d{2}[ .\-]?\d{2}[ .\-]?\d{3}[ .\-]?\d{3}[ .\-]?\d{2}\b/gi]];
+const RX_SENS_INLINE600=new RegExp(RX_SENS_LIGNE600.map(x=>x[1].source).join('|'),'gi');
+function masquerIdentifiants600(t){const s=String(t||'');RX_NNI600.lastIndex=0;const nNNI=(s.match(RX_NNI600)||[]).length;const s1=s.replace(RX_NNI600,'[NNI]');RX_ID600.lastIndex=0;const n=(s1.match(RX_ID600)||[]).length;RX_ID600.lastIndex=0;return {texte:s1.replace(RX_ID600,'[identifiant]'),nb:n+nNNI};}
+function masquerLignesSensibles600(text){
+ const stats={lignesExclues:0,categories:{}};
+ const lignes=String(text||'').split('\n');
+ const out=lignes.map(l=>{for(const pair of RX_SENS_LIGNE600){const rx=pair[1];rx.lastIndex=0;if(rx.test(l)){stats.lignesExclues++;stats.categories[pair[0]]=(stats.categories[pair[0]]||0)+1;return '[ligne exclue — donnée '+pair[0]+' non transmise à l\u2019IA]';}}return l;});
+ return {texte:out.join('\n'),stats:stats};
+}
+function providerEnLigne(){try{return !!$('prov')&&$('prov').value!=='local';}catch(e){return true;}}
+function minimiser600(text){ // texte de document (libre) : identifiants masqués + lignes sensibles exclues ENTIÈREMENT
+ const t=String(text||'');
+ if(!providerEnLigne())return {texte:t,stats:{mode:'local',lignesExclues:0,identifiants:0,categories:{}}};
+ const id=masquerIdentifiants600(t);
+ const res=masquerLignesSensibles600(id.texte);
+ res.stats.identifiants=id.nb;res.stats.mode='online';
+ return res;
+}
+function minimiserInline600(text){ // JSON / contexte saisi : masquage en ligne (ne casse pas la structure)
+ const t=String(text||'');
+ if(!providerEnLigne())return t;
+ RX_SENS_INLINE600.lastIndex=0;
+ return masquerIdentifiants600(t).texte.replace(RX_SENS_INLINE600,'[exclu]');
 }
 let truncated = false;
 function allocate(lens, total) {
@@ -3601,6 +3635,7 @@ async function nvidiaStream595(model,body,onText,signal){ // v5.9.5 : flux SSE c
  finally{clearTimeout(timer);if(signal)signal.removeEventListener('abort',forwardAbort);}
 }
 async function nvidiaIndexOnce595(messages,maxOut,model,signal){ // v5.9.5 : appel non stream (indexation)
+ if(Array.isArray(messages)&&typeof minimiserInline600==='function')messages=messages.map(m=>m&&typeof m.content==='string'?{role:m.role,content:minimiserInline600(m.content)}:m); // v6.1.1 : filet de sécurité minimisation (chemin cloud uniquement)
  const key=geminiKey439();if(!key)throw new Error('Clé API manquante ('+providerLabel427()+').');
  const r=await fetch(provBase595()+'/chat/completions',{method:'POST',signal:sigAny443([signal,sigTimeout443(90000)].filter(Boolean)),headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model:model,messages:messages,max_tokens:maxOut,temperature:0.1})}).catch(err=>{if(err.name==='TimeoutError')err.status=408;throw err;});
  if(!r.ok){let j={};try{j=await r.json();}catch(e){}const e=new Error((j.error&&j.error.message)||('NVIDIA HTTP '+r.status));e.status=r.status;e.data=j;const retry=r.headers.get('retry-after');if(retry)e.retryAfter=retry;e.key=key;throw e;}
@@ -3724,8 +3759,9 @@ function objSave600(data,role,sig){
  const r=role||currentRole; const st=objStore600(); const h=sig||objSig600();
  if(!st[h])st[h]={};
  migrerData600(data); st[h][r]=data;
- try{writeLocal410(OBJ_KEY600,st); window.__errStockage600=null; return {ok:true};}
- catch(e){ window.__errStockage600=String(e&&e.message||e); try{toast432('Stockage local indisponible : '+window.__errStockage600,'err');}catch(e2){} return {ok:false,error:window.__errStockage600}; }
+ let okW=false; try{ okW=writeLocal410(OBJ_KEY600,st); }catch(e){ okW=false; window.__errStockage600=String(e&&e.message||e); }
+ if(!okW){ if(!window.__errStockage600)window.__errStockage600='writeLocal410 a retourné false (quota localStorage dépassé ?)'; try{toast432('Stockage local indisponible : '+window.__errStockage600,'err');}catch(e2){} return {ok:false,error:window.__errStockage600}; } // v6.1.1 : false sans exception = échec réel
+ window.__errStockage600=null; return {ok:true};
 }
 function alerteParametres600(data){
  // v6.1.0 : les parametres RPC participent a la validite du cache
@@ -3735,12 +3771,12 @@ function alerteParametres600(data){
 }
 function supprimerObjectif600(id){
  const data=objLoad600(); const i=(data.objectifs||[]).findIndex(o=>o.id===id);
- if(i>=0){data.objectifs.splice(i,1); (data.suppressions=data.suppressions||[]).push({type:'objectif',id:id,at:new Date().toISOString()}); if(data.suppressions.length>20)data.suppressions.shift(); objSave600(data);}
+ if(i>=0){data.objectifs.splice(i,1); (data.suppressions=data.suppressions||[]).push({type:'objectif',id:id,at:new Date().toISOString()}); if(data.suppressions.length>20)data.suppressions.shift(); const rr=objSave600(data); if(!rr||!rr.ok)try{toast432('Suppression non enregistrée (stockage plein ?)','err');}catch(e){}}
  return data;
 }
 function supprimerProposition600(id){
  const data=objLoad600(); const i=(data.propositions||[]).findIndex(p=>p.id===id);
- if(i>=0){data.propositions.splice(i,1); (data.suppressions=data.suppressions||[]).push({type:'proposition',id:id,at:new Date().toISOString()}); if(data.suppressions.length>20)data.suppressions.shift(); objSave600(data);}
+ if(i>=0){data.propositions.splice(i,1); (data.suppressions=data.suppressions||[]).push({type:'proposition',id:id,at:new Date().toISOString()}); if(data.suppressions.length>20)data.suppressions.shift(); const rr=objSave600(data); if(!rr||!rr.ok)try{toast432('Suppression non enregistrée (stockage plein ?)','err');}catch(e){}}
  return data;
 }
 function exerciceEvalue600(anneeEntretien){
@@ -3860,14 +3896,17 @@ function extraitCible600(text){
 function contexteDetail600(){
  // v6.1.0 : réutilise les documents DÉJÀ parsés (pick(), aucun re-parse) ; budget explicite ; non analysés listés
  const nonAnalyses=[]; const out=[]; let budget=CONTEXTE_MAX_TOTAL600;
+ const minTot={mode:(typeof providerEnLigne==='function'&&providerEnLigne())?'online':'local',lignesExclues:0,identifiants:0,categories:{}}; // v6.1.1 : compteurs de minimisation (prévisualisation)
  for(const d of pick()){
   if(budget<=0){nonAnalyses.push({doc:String(d.id),name:d.name,raison:'budget de contexte IA dépassé — document NON transmis à l’IA'});continue;}
-  const ex=extraitCible600(d.text||'');
+  const min=(typeof minimiser600==='function')?minimiser600(d.text||''):{texte:String(d.text||''),stats:{lignesExclues:0,identifiants:0,categories:{}}}; // v6.1.1 : minimisation AVANT extraction (jamais en local)
+  const ex=extraitCible600(min.texte);
   if(ex.tronque)nonAnalyses.push({doc:String(d.id),name:d.name,raison:'document > '+CONTEXTE_MAX_DOC600+' car. : transmis par fenêtres mots-clés + tête/fin ; passages hors fenêtres non transmis',taille:(d.text||'').length});
   out.push({doc:String(d.id),type:d.type,year:d.year||'',name:d.name,texte:ex.texte});
   budget-=ex.texte.length;
+  minTot.lignesExclues+=(min.stats.lignesExclues||0); minTot.identifiants+=(min.stats.identifiants||0); for(const k of Object.keys(min.stats.categories||{}))minTot.categories[k]=(minTot.categories[k]||0)+min.stats.categories[k];
  }
- return {docs:out,nonAnalyses:nonAnalyses};
+ return {docs:out,nonAnalyses:nonAnalyses,minimisation:minTot}; // v6.1.1 : stats de minimisation retournées (prévisualisation + rapport)
 }
 function contexteExtraction600(){return contexteDetail600().docs;} // compat v6.0.0
 function verifierSources600(data){
@@ -3942,12 +3981,12 @@ async function extraireObjectifs600(){
    if(!j){const a=raw.indexOf('{'),b=raw.lastIndexOf('}'); if(a>=0&&b>a){try{j=JSON.parse(raw.slice(a,b+1));}catch(e3){}}}
   }
   const data=objLoad600(snapshot.role,snapshot.sig);
-  const rapport={at:snapshot.at,model:model,provider:provider,octets:raw.length,total:(j&&Array.isArray(j.objectifs))?j.objectifs.length:0,valides:0,rejetes:0,erreurs:[],contexte:snapshot,nonAnalyses:ctx.nonAnalyses,dureeMs:Date.now()-t0,octetsContexte:octetsContexte};
+  const rapport={at:snapshot.at,model:model,provider:provider,octets:raw.length,total:(j&&Array.isArray(j.objectifs))?j.objectifs.length:0,valides:0,rejetes:0,erreurs:[],contexte:snapshot,nonAnalyses:ctx.nonAnalyses,minimisation:ctx.minimisation||null,dureeMs:Date.now()-t0,octetsContexte:octetsContexte};
   if(!j||!Array.isArray(j.objectifs)){
    rapport.erreurs.push('réponse IA non parsable ou tronquée (JSON attendu) — RIEN de remplacé');
    rapport.note='extraction invalide : historique existant CONSERVÉ (mise à jour non destructive)';
    data.extractions.push(rapport); if(data.extractions.length>10)data.extractions.shift();
-   try{objSave600(data,snapshot.role,snapshot.sig);}catch(e){}
+   try{const r=objSave600(data,snapshot.role,snapshot.sig); if(!r||!r.ok)window.__errStockage600=window.__errStockage600||'écriture refusée';}catch(e){window.__errStockage600=String(e&&e.message||e);}
    setSt('Réponse IA non parsable/tronquée — aucun objectif modifié (historique conservé). '+ctx.nonAnalyses.length+' document(s)/passage(s) non analysé(s) signalé(s).');
    return null;
   }
@@ -3959,12 +3998,12 @@ async function extraireObjectifs600(){
   rapport.sources=verifierSources600(data); // v6.1.0 : vérification des citations (docs existants + extraits conformes)
   data.parametres={rpc:snapshot.rpc};
   data.extractions.push(rapport); if(data.extractions.length>10)data.extractions.shift();
-  let saved=true; try{objSave600(data,snapshot.role,snapshot.sig);}catch(e){saved=false;}
+  let saved=true; try{const r=objSave600(data,snapshot.role,snapshot.sig); if(!r||!r.ok)saved=false;}catch(e){saved=false;}
   if(window.__errStockage600){setSt('Erreur de stockage local : '+window.__errStockage600);}
   else{
    const sigApres=objSig600();
    let msg=fusion.objectifs.length+' objectif(s) au total ('+rapport.valides+' nouveaux valides, '+rapport.rejetes+' rejeté(s), +'+fusion.ajoutes+' ajoutés, '+fusion.completes+' complétés, '+rapport.sources.docsInexistants.length+' source(s) de doc inexistant, '+rapport.sources.sourcesInverifiables.length+' extrait(s) non conforme(s)) · '+ctx.nonAnalyses.length+' non analysé(s) signalé(s) · schéma v'+SMART_SCHEMA_VERSION+' · '+rapport.dureeMs+' ms';
-   if(sigApres!==snapshot.sig)msg='⚠ Dossier changé pendant l’extraction : résultat enregistré dans la partition d’ORIGINE (jamais un autre dossier). '+msg;
+   if(sigApres!==snapshot.sig||currentRole!==snapshot.role)msg='⚠ Dossier changé pendant l’extraction : résultat enregistré dans la partition d’ORIGINE (jamais un autre dossier). '+msg;
    setSt(msg);
   }
   const an=analyseHistorique600(fusion.objectifs);
@@ -3975,46 +4014,90 @@ async function extraireObjectifs600(){
  }finally{window.__busy600=false;}
 }
 try{$('obj-extract600').addEventListener('click',()=>{extraireObjectifs600().catch(e=>{const st=$('obj-status600');if(st)st.textContent='Erreur : '+(e&&e.message||e);});});}catch(e){}
-window.__EAP600={SCHEMA_VERSION:SMART_SCHEMA_VERSION,OBJ_KEY600:OBJ_KEY600,migrerData600:migrerData600,contexteDetail600:contexteDetail600,verifierSources600:verifierSources600,fusionObjectifs600:fusionObjectifs600,supprimerObjectif600:supprimerObjectif600,supprimerProposition600:supprimerProposition600,alerteParametres600:alerteParametres600,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610,objLoad600:objLoad600,objSave600:objSave600,validateObjectif600:validateObjectif600,validateIndicateur600:validateIndicateur600,smartCritere600:smartCritere600,analyseHistorique600:analyseHistorique600,nouvelleProposition600:nouvelleProposition600,validerProposition600:validerProposition600,objectifsSourcesCassees600:objectifsSourcesCassees600,exerciceEvalue600:exerciceEvalue600,extraireObjectifs600:extraireObjectifs600,promptObjectifs600:promptObjectifs600,OBJ_STATUTS:OBJ_STATUTS600,IND_TYPES:IND_TYPES600,IND_SENS:IND_SENS600,PROP_STATUTS:PROP_STATUTS600,PROP_ORIGINES:PROP_ORIGINES600};
+window.__EAP600={SCHEMA_VERSION:SMART_SCHEMA_VERSION,objSig600:objSig600,minimiser600:minimiser600,minimiserInline600:minimiserInline600,masquerLignesSensibles600:masquerLignesSensibles600,masquerIdentifiants600:masquerIdentifiants600,extraitVerifiable600:extraitVerifiable600,OBJ_KEY600:OBJ_KEY600,migrerData600:migrerData600,contexteDetail600:contexteDetail600,verifierSources600:verifierSources600,fusionObjectifs600:fusionObjectifs600,supprimerObjectif600:supprimerObjectif600,supprimerProposition600:supprimerProposition600,alerteParametres600:alerteParametres600,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610,objLoad600:objLoad600,objSave600:objSave600,validateObjectif600:validateObjectif600,validateIndicateur600:validateIndicateur600,smartCritere600:smartCritere600,analyseHistorique600:analyseHistorique600,nouvelleProposition600:nouvelleProposition600,validerProposition600:validerProposition600,objectifsSourcesCassees600:objectifsSourcesCassees600,exerciceEvalue600:exerciceEvalue600,extraireObjectifs600:extraireObjectifs600,promptObjectifs600:promptObjectifs600,OBJ_STATUTS:OBJ_STATUTS600,IND_TYPES:IND_TYPES600,IND_SENS:IND_SENS600,PROP_STATUTS:PROP_STATUTS600,PROP_ORIGINES:PROP_ORIGINES600};
 /* ================= fin bloc v6.0.0 Objectifs & SMART ================= */
 /* ================= v6.1.0 : générateur intelligent d'objectifs & indicateurs SMART ================= */
 const GEN_KEY610='eap_gen610'; // localStorage : paramètres de génération (jamais de secrets)
-function params610(){
+function params610(sig,role){
+ // v6.1.1 contre-audit : paramètres de génération ISOLÉS par dossier (sigHash) × perspective.
+ // Store : {__defaut:{...}, [sig]:{[role]:{...}}} — l'ancien format plat sert de valeurs par défaut (migration non destructive).
  let p={}; try{p=readLocal410(GEN_KEY610,{})||{};}catch(e){}
+ const h=sig||objSig600(); const r=role||currentRole;
+ let base={};
+ if(p&&typeof p==='object'){
+  if(p.__defaut&&typeof p.__defaut==='object')base=p.__defaut;
+  else if(p.exercice!==undefined||p.nb!==undefined||p.ctx!==undefined||p.strategies!==undefined||p.ambition!==undefined)base=p; // legacy plat
+ }
+ const cur=((p&&p[h]&&typeof p[h]==='object'&&p[h][r])||{});
+ const mm=Object.assign({},base,cur);
  return {
-  exercice:Number.isInteger(p.exercice)?p.exercice:new Date().getFullYear(),
-  nb:[3,5,7].includes(+p.nb)?+p.nb:5,
-  strategies:Array.isArray(p.strategies)&&p.strategies.length?p.strategies.filter(x=>STRATEGIES610.includes(x)):STRATEGIES610.slice(),
-  ambition:AMBITIONS610.includes(p.ambition)?p.ambition:'equilibree',
-  ctx:String(p.ctx||'')
+  exercice:Number.isInteger(mm.exercice)?mm.exercice:new Date().getFullYear(),
+  nb:[3,5,7].includes(+mm.nb)?+mm.nb:5,
+  strategies:Array.isArray(mm.strategies)&&mm.strategies.length?mm.strategies.filter(x=>STRATEGIES610.includes(x)):STRATEGIES610.slice(),
+  ambition:AMBITIONS610.includes(mm.ambition)?mm.ambition:'equilibree',
+  ctx:String(mm.ctx||'')
  };
 }
-function paramsSave610(p){try{writeLocal410(GEN_KEY610,p);}catch(e){}}
+function paramsSave610(p,sig,role){
+ // v6.1.1 : écriture isolée dossier × perspective ; migration de l'ancien format plat vers __defaut ; retourne le succès réel de writeLocal410
+ const h=sig||objSig600(); const r=role||currentRole;
+ let all={}; try{all=readLocal410(GEN_KEY610,{})||{};}catch(e){}
+ if(all&&typeof all==='object'&&all.__defaut===undefined&&(all.exercice!==undefined||all.nb!==undefined||all.ctx!==undefined||all.strategies!==undefined||all.ambition!==undefined))all={__defaut:all};
+ if(!all[h]||typeof all[h]!=='object')all[h]={};
+ all[h][r]=p;
+ try{return writeLocal410(GEN_KEY610,all);}catch(e){return false;}
+}
+
 function promptPropositions610(params,data,ctx){
  const analyse=analyseHistorique600(data.objectifs||[]);
+ const ctxU=(typeof minimiserInline600==='function')?minimiserInline600(params.ctx||''):String(params.ctx||''); // v6.1.1 : contexte saisi minimisé avant envoi
  let hist=''; try{hist=JSON.stringify({schemaVersion:SMART_SCHEMA_VERSION,parametres:data.parametres||{},objectifs:data.objectifs||[],analyse:analyse},null,1).slice(0,60000);}catch(e){hist='(historique illisible)';}
+ if(typeof minimiserInline600==='function')hist=minimiserInline600(hist); // v6.1.1 : historique minimisé avant envoi (JSON)
  const docsTxt=ctx.docs.map(c=>'DOC '+c.doc+' | '+c.type+' | '+(c.year||'n/c')+' | '+c.name+'\n'+c.texte).join('\n\n---\n\n');
  const roleTxt=currentRole==='manager'?'MANAGER : tu prépares les objectifs du collaborateur (missions et résultats documentés, moyens d’accompagnement, critères transparents, distinguer ce qui est maîtrisable par le collaborateur des dépendances collectives)':'SALARIÉ : tu prépares TES objectifs (valoriser réalisations et compétences, tenir compte des aspirations, identifier les moyens à demander, préparer les points à discuter en entretien)';
  const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[]}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).';
- const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(params.ctx||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
+ const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
  return [{role:'system',content:sys},{role:'user',content:user}];
 }
-function validateProposition610(p,idsDocs){
- const errors=[];
- if(!p||typeof p!=='object')return {ok:false,errors:['proposition non objet']};
+function extraitVerifiable600(extrait,docText){
+ // v6.1.1 : extrait vérifiable = au moins 60 % de ses mots significatifs (>= 3 car.) présents dans le texte source normalisé
+ const toks=_norm600(String(extrait||'')).split(' ').filter(w=>w.length>=3);
+ if(!toks.length)return false;
+ const docW=new Set(_norm600(String(docText||'')).split(' '));
+ const hits=toks.filter(w=>docW.has(w)).length;
+ return hits/toks.length>=0.6;
+}
+function validateProposition610(p,idsDocs,params,docsById){
+ // v6.1.1 contre-audit : AU MOINS une justification documentaire obligatoire (doc existant DANS le contexte analysé
+ // + extrait vérifiable) ; citation absente/inventée/non vérifiable = rejet ; exercice cible et nb respectés.
+ const errors=[]; const warnings=[];
+ if(!idsDocs){idsDocs=new Set(); try{for(const d of docs)idsDocs.add(String(d.id));}catch(e){}}
+ if(!docsById){docsById=new Map(); try{for(const d of docs)docsById.set(String(d.id),d);}catch(e){}}
+ if(!p||typeof p!=='object')return {ok:false,errors:['proposition non objet'],warnings:warnings};
  if(!p.intitule||String(p.intitule).trim().length<5)errors.push('intitule requis');
+ if(!p.justification||String(p.justification).trim().length<10)errors.push('justification textuelle requise (personnalisée, citant les faits du dossier)');
  if(!p.strategie||!STRATEGIES610.includes(p.strategie))errors.push('strategie requise parmi '+STRATEGIES610.join('/'));
  if(!Number.isInteger(p.exerciceCible))errors.push('exerciceCible requis (entier)');
+ else if(params&&Number.isInteger(params.exercice)&&p.exerciceCible!==params.exercice)warnings.push('exerciceCible '+p.exerciceCible+' != demandé '+params.exercice+' (sera normalisé)');
  if(!Array.isArray(p.indicateurs)||!p.indicateurs.length)errors.push('au moins un indicateur requis');
  else p.indicateurs.forEach((ind,i)=>{const e=validateIndicateur600(ind); if(!e.ok)errors.push('indicateurs['+i+']: '+e.errors.join(', '));});
- if(p.justifications)for(const j of p.justifications)if(j&&j.doc!==undefined&&j.doc!==null&&!idsDocs.has(String(j.doc)))errors.push('justification vers un document INEXISTANT: '+j.doc);
+ const js=Array.isArray(p.justifications)?p.justifications:[];
+ if(!js.length)errors.push('au moins une justification documentaire obligatoire (doc existant + extrait vérifiable)');
+ for(const j of js){
+  if(!j||j.doc===undefined||j.doc===null){errors.push('justification sans doc');continue;}
+  if(!idsDocs.has(String(j.doc))){errors.push('justification vers un document INEXISTANT: '+j.doc);continue;}
+  const d=docsById.get(String(j.doc));
+  if(d&&j.extrait){ j.verifie=extraitVerifiable600(j.extrait,d.text||''); if(!j.verifie)errors.push('extrait non vérifiable pour DOC '+j.doc+' — citation rejetée'); }
+  else if(d)warnings.push('justification DOC '+j.doc+' sans extrait (non vérifiable)');
+ }
  if(p.variantes&&!Array.isArray(p.variantes))errors.push('variantes doit être un tableau');
  else if(Array.isArray(p.variantes))for(const v of p.variantes)if(v&&v.niveau&&!['consolidation','progression','ambition_renforcee'].includes(v.niveau))errors.push('variante niveau inconnu: '+v.niveau);
- return {ok:errors.length===0,errors:errors};
+ return {ok:errors.length===0,errors:errors,warnings:warnings};
 }
 function esc610(x){return String(x===null||x===undefined?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function smartBadges610(p){
- return (p.smart||smartCritere600(p)).map(c=>'<span class="badge600 '+({'ok':'ok600','ko':'ko600','inconnu':'inc600'}[c.etat]||'inc600')+'" title="'+esc610(c.justification)+'">'+c.code+'·'+c.etat+'</span>').join(' ');
+ return smartCritere600(p).map( // v6.1.1 : recalcul systématique à l'affichage (jamais de diagnostic périmé)
+ c=>'<span class="badge600 '+({'ok':'ok600','ko':'ko600','inconnu':'inc600'}[c.etat]||'inc600')+'" title="'+esc610(c.justification)+'">'+c.code+'·'+c.etat+'</span>').join(' ');
 }
 function rendrePropositions610(props,rapport){
  const el=$('proplist610'); if(!el)return;
@@ -4049,7 +4132,7 @@ async function genererPropositions610(forcer){
  const pv=$('prov').value;
  if(typeof strictOffline571==='function'&&strictOffline571()&&pv!=='local'){setSt('Hors ligne strict : génération IA en ligne bloquée ; l’IA locale (WebLLM) reste autorisée si le modèle est chargé. Aucun basculement automatique vers un fournisseur cloud.');return null;}
  if(!anyKeyConfigured427()&&pv!=='local'){setSt('Renseigne une clé API (ou passe en IA locale) dans Réglages.');return null;}
- const params=params610();
+ const params=params610(objSig600(),currentRole); // v6.1.1 : paramètres isolés par dossier × perspective
  const t0=Date.now();
  const snapshot={sig:objSig600(),role:currentRole,rpc:(payOptions432().rpc!==false),provider:pv,model:pv==='local'?String($('lmodel').value||''):''};
  const paramsHash=sigHash553(JSON.stringify({sig:snapshot.sig,role:snapshot.role,rpc:snapshot.rpc,params:params}));
@@ -4059,7 +4142,8 @@ async function genererPropositions610(forcer){
   if(gen){
    const props=(data.propositions||[]).filter(p=>p.generationId===gen.id);
    setSt('Propositions en cache pour ce dossier × perspective × paramètres (0 appel IA). '+props.length+' proposition(s). « 🔁 Régénérer » force un nouvel appel.');
-   rendrePropositions610(data.propositions||[], gen);
+   const dataUI=objLoad600(currentRole,objSig600()); // v6.1.1 : partition courante
+   rendrePropositions610(dataUI.propositions||[], gen);
    return {props:props,rapport:gen,cache:true};
   }
  }
@@ -4068,6 +4152,7 @@ async function genererPropositions610(forcer){
  try{
   const ctx=contexteDetail600();
   const idsDocs=new Set(); try{for(const d of docs)idsDocs.add(String(d.id));}catch(e){}
+  const docsById=new Map(); try{for(const d of docs)docsById.set(String(d.id),d);}catch(e){}
   const messages=promptPropositions610(params,data,ctx);
   const octetsContexte=messages.reduce((n,m)=>n+String(m.content||'').length,0);
   let raw='',model='',provider='';
@@ -4089,37 +4174,41 @@ async function genererPropositions610(forcer){
    return null;
   }
   const genId='G'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
-  const props=[]; const erreurs=[];
+  const props=[]; const erreurs=[]; let ecartsExercice=0; // v6.1.1
   for(const p0 of j.propositions){
-   const v=validateProposition610(p0,idsDocs);
+   const v=validateProposition610(p0,idsDocs,params,docsById);
    if(!v.ok){erreurs.push({intitule:p0&&p0.intitule,erreurs:v.errors});continue;}
    const p=nouvelleProposition600({
     origine:'ia',statut:'proposee',engagement:false, // JAMAIS un engagement acté
     intitule:String(p0.intitule),description:p0.description||'',famille:p0.famille||'',
     exerciceCible:p0.exerciceCible,indicateurs:p0.indicateurs||[],justifications:p0.justifications||[]});
    p.strategie=p0.strategie; p.justification=p0.justification||'';
+   if(Number.isInteger(params.exercice)&&Number.isInteger(p.exerciceCible)&&p.exerciceCible!==params.exercice){p.exerciceCible=params.exercice; ecartsExercice++;} // v6.1.1 : exercice cible demandé respecté (écart tracé)
    p.echeance=p0.echeance||null; p.jalons=Array.isArray(p0.jalons)?p0.jalons:[];
    p.moyens=p0.moyens||null; p.dependances=p0.dependances||null;
    p.risques=Array.isArray(p0.risques)?p0.risques:[]; p.aConfirmer=Array.isArray(p0.aConfirmer)?p0.aConfirmer:[];
    p.variantes=Array.isArray(p0.variantes)?p0.variantes:[];
-   p.generationId=genId; p.conservee=false; p.labelStatut='Proposition IA — à discuter';
+   p.generationId=genId; p.smart=smartCritere600(p); // v6.1.1 : diagnostic SMART recalculé APRÈS affectation échéance/jalons (jamais périmé)
+   p.conservee=false; p.labelStatut='Proposition IA — à discuter';
    props.push(p);
   }
-  const rapport={id:genId,at:new Date().toISOString(),paramsHash:paramsHash,params:params,nbDemande:params.nb,nbPropositions:props.length,valides:props.length,rejetes:erreurs.length,erreurs:erreurs,provider:provider,model:model,appels:1,octetsContexte:octetsContexte,octets:raw.length,dureeMs:Date.now()-t0,contexte:snapshot,nonAnalyses:ctx.nonAnalyses,sig:snapshot.sig,role:snapshot.role,rpc:snapshot.rpc};
+  const nbTronque=Math.max(0,props.length-params.nb); if(props.length>params.nb)props.length=params.nb; // v6.1.1 : respecte le nombre de propositions demandé
+ const rapport={id:genId,at:new Date().toISOString(),paramsHash:paramsHash,params:params,nbDemande:params.nb,nbTronque:nbTronque,nbPropositions:props.length,valides:props.length,rejetes:erreurs.length,ecartsExercice:ecartsExercice,erreurs:erreurs,provider:provider,model:model,appels:1,octetsContexte:octetsContexte,octets:raw.length,dureeMs:Date.now()-t0,contexte:snapshot,nonAnalyses:ctx.nonAnalyses,minimisation:ctx.minimisation||null,sig:snapshot.sig,role:snapshot.role,rpc:snapshot.rpc};
   // v6.1.0 : non destructif — on AJOUTE ; les propositions existantes (conservées/éditées/écartées) ne sont jamais écrasées
   data.propositions=(data.propositions||[]).concat(props);
   data.generations=data.generations||[]; data.generations.push(rapport); if(data.generations.length>5)data.generations.shift();
   data.parametres={rpc:snapshot.rpc};
-  try{objSave600(data,snapshot.role,snapshot.sig);}catch(e){}
+  try{const r=objSave600(data,snapshot.role,snapshot.sig); if(!r||!r.ok)window.__errStockage600=window.__errStockage600||'écriture refusée';}catch(e){window.__errStockage600=String(e&&e.message||e);}
   if(window.__errStockage600)setSt('Erreur de stockage local : '+window.__errStockage600);
   else{
    const sigApres=objSig600();
    let msg=props.length+' proposition(s) générées (1 appel IA, '+rapport.dureeMs+' ms, contexte ~'+Math.round(octetsContexte/1000)+' kcar) · '+erreurs.length+' rejetée(s) · '+ctx.nonAnalyses.length+' non analysé(s) signalé(s) · cache '+paramsHash.slice(0,10);
-   if(sigApres!==snapshot.sig)msg='⚠ Dossier/perspective changé pendant la génération : enregistré dans la partition d’ORIGINE. '+msg;
+   if(sigApres!==snapshot.sig||currentRole!==snapshot.role)msg='⚠ Dossier/perspective changé pendant la génération : enregistré dans la partition d’ORIGINE. '+msg;
    setSt(msg);
   }
-  const met=$('gen-metriques610'); if(met)met.textContent='Dernier appel IA : '+rapport.appels+' · contexte ~'+Math.round(octetsContexte/1000)+' kcar · réponse '+Math.round(raw.length/1000)+' kcar · '+rapport.dureeMs+' ms · '+provider+'/'+(model||'?')+' · non analysés : '+ctx.nonAnalyses.length+(ctx.nonAnalyses.length?' ('+ctx.nonAnalyses.map(n=>n.name||n.doc).join(', ')+')':'');
-  rendrePropositions610(data.propositions||[], rapport);
+  const met=$('gen-metriques610'); if(met)met.textContent='Dernier appel IA : '+rapport.appels+' · contexte ~'+Math.round(octetsContexte/1000)+' kcar · réponse '+Math.round(raw.length/1000)+' kcar · '+rapport.dureeMs+' ms · '+provider+'/'+(model||'?')+' · non analysés : '+ctx.nonAnalyses.length+(ctx.nonAnalyses.length?' ('+ctx.nonAnalyses.map(n=>n.name||n.doc).join(', ')+')':'')+(ctx.minimisation?' · masquage: '+ctx.minimisation.lignesExclues+' ligne(s) exclue(s), '+ctx.minimisation.identifiants+' id. masqué(s)':'') // v6.1.1 : prévisualisation du masquage;
+  const dataUI=objLoad600(currentRole,objSig600()); // v6.1.1 : affichage TOUJOURS de la partition COURANTE (jamais celle d'origine si dossier/perspective changé en cours)
+  rendrePropositions610(dataUI.propositions||[], (dataUI.generations||[]).slice(-1)[0]||rapport);
   return {props:props,rapport:rapport,cache:false};
  }catch(e){
   if(e&&e.name==='AbortError'){setSt('Génération interrompue — les propositions précédentes sont conservées.');return null;}
@@ -4127,18 +4216,30 @@ async function genererPropositions610(forcer){
  }finally{window.__busy600=false;}
 }
 function majLabelRole610(){
- const b=$('gen-go610'); if(b)b.textContent=currentRole==='manager'?'🎯 Proposer les objectifs du collaborateur (1 appel IA)':'🎯 Proposer mes objectifs (1 appel IA)';
- const h=document.querySelector('#sec-gen610 h2'); if(h)h.textContent=currentRole==='manager'?'🎯 Proposer les objectifs du collaborateur (v6.1.0)':'🎯 Proposer mes objectifs SMART (v6.1.0)';
+ const b=$('gen-go610'); if(b)b.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur (1 appel IA)':'\ud83c\udfaf Proposer mes objectifs (1 appel IA)';
+ const h=document.querySelector('#sec-gen610 h2'); if(h)h.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur (v6.1.0)':'\ud83c\udfaf Proposer mes objectifs SMART (v6.1.0)';
+ if(typeof majParamsUI610==='function')majParamsUI610(); // v6.1.1 : recharge les paramètres de la perspective courante (isolés dossier × perspective)
+}
+function majParamsUI610(){ // v6.1.1 : affiche les paramètres de la partition courante
+ try{
+  const p=params610(objSig600(),currentRole);
+  const ex=$('gen-exercice610'); if(ex)ex.value=String(p.exercice);
+  const nb=$('gen-nb610'); if(nb)nb.value=String(p.nb);
+  const am=$('gen-amb610'); if(am)am.value=p.ambition;
+  const cx=$('gen-ctx610'); if(cx)cx.value=p.ctx;
+  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.checked=p.strategies.includes(st);}
+ }catch(e){}
 }
 function initGen610(){
- const p=params610();
+ const p=params610(objSig600(),currentRole); // v6.1.1 : paramètres de la partition courante (dossier × perspective)
  const ex=$('gen-exercice610'); if(ex)ex.value=String(p.exercice);
  const nb=$('gen-nb610'); if(nb)nb.value=String(p.nb);
  const am=$('gen-amb610'); if(am)am.value=p.ambition;
  const cx=$('gen-ctx610'); if(cx)cx.value=p.ctx;
  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.checked=p.strategies.includes(st);}
  const save=()=>{ // v6.1.0 : 0 appel IA lors d'une modification des paramètres
-  paramsSave610({exercice:parseInt($('gen-exercice610').value,10)||new Date().getFullYear(),nb:parseInt($('gen-nb610').value,10)||5,ambition:$('gen-amb610').value,strategies:STRATEGIES610.filter(st=>{const c=$('gen-strat-'+st);return c&&c.checked;}),ctx:$('gen-ctx610').value});
+  const okP=paramsSave610({exercice:parseInt($('gen-exercice610').value,10)||new Date().getFullYear(),nb:parseInt($('gen-nb610').value,10)||5,ambition:$('gen-amb610').value,strategies:STRATEGIES610.filter(st=>{const c=$('gen-strat-'+st);return c&&c.checked;}),ctx:$('gen-ctx610').value},objSig600(),currentRole); // v6.1.1 : isolé dossier × perspective
+   if(!okP)try{toast432('Paramètres non enregistrés (stockage plein ?)','err');}catch(e){} // v6.1.1 : retour d'écriture vérifié
  };
  for(const id of ['gen-exercice610','gen-nb610','gen-amb610','gen-ctx610']){const el=$(id); if(el){el.addEventListener('input',save); el.addEventListener('change',save);}}
  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.addEventListener('change',save);}
@@ -8329,16 +8430,16 @@ renderProgression510();renderSnap510();
 /* ================= v5.2.2 : mode discret (minimisation des données sur le poste) + journal des consentements ================= */
 (function(){
  const SKEY='eap_discret521';
- const appKey=/^(eap|moulinette|assitrh|LH82)/i;
+ const appKey=/^(eap|moulinette|assis?trh|LH82)/i; // v6.1.1 : couvre assitrh_* ET assistrh_* (coquille historique)
  function discret521(){try{return sessionStorage.getItem(SKEY)==='1';}catch(e){return false;}}
 async function wipeAllDevice593(){ // v5.9.3 : « Tout effacer (cet appareil) » — double confirmation, purge localStorage app + IndexedDB de l'app (connexions fermées d'abord), puis rechargement
   if(!window.confirm('TOUT EFFACER sur cet appareil ?\n\nDocuments, index, relevés, snapshots, cache OCR, brouillons (fiche A4 comprise), historique, résultats, réglages et préférences seront supprimés définitivement (stockage local + IndexedDB). Continuer ?'))return;
   if(!window.confirm('Dernière confirmation — aucune récupération possible. Tout effacer maintenant ?'))return;
   const echecs=[];
   try{
-    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610'];
-    const pref=['eap_','eap-','moulinette-','assistrh_'];
-    for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.indexOf(p)===0)) localStorage.removeItem(k); }
+    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501']; // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
+    const pref=['eap_','eap-','moulinette-','assitrh_','assistrh_']; // v6.1.1 : les deux orthographes historiques (assitrh_* et assistrh_*) sont purgées
+    for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.toLowerCase().indexOf(p)===0)) localStorage.removeItem(k); } // v6.1.1 : préfixes insensibles à la casse
   }catch(e){echecs.push('localStorage : '+(e&&e.message||e));}
   try{ // fermer les connexions ouvertes avant deleteDatabase (sinon onblocked)
     if(typeof IDB_CONNS560!=='undefined'){ for(const pair of IDB_CONNS560){ try{ const db=await pair[1]; db.close(); }catch(e){} } IDB_CONNS560.clear(); }
