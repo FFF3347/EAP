@@ -1,4 +1,4 @@
-# Audit qualité & gouvernance des données — Assist'RH v5.9.6
+# Audit qualité & gouvernance des données — Assist'RH v6.0.0
 
 Analyse du **2026-12-16** — commit `f382824ab335f60c8be9f6be40712a859f13b04e`.
 Méthode : inspection directe du dépôt (code, config, workflows, historique) + inventaire outillé (`tools/inventory-data.py`). **Faits vérifiés** (avec preuve) distingués des **risques** (potentiels). Aucun secret, clé API ou donnée personnelle n'est reproduit ici.
@@ -7,14 +7,14 @@ Méthode : inspection directe du dépôt (code, config, workflows, historique) +
 
 | Indicateur | Valeur | Règle de calcul |
 |---|---|---|
-| Items recensés | **65** (57 présents + 8 manquantes 🟣) | `items[]` |
-| Familles | 8 | `families[]` |
-| ★ stratégiques | 34 | `strategic=true` |
-| 🟢 exploitées | 48 (73,8 %) | `exploitation=exploited` / 65 |
-| 🟠 sous-exploitées | 7 (11,1 %) | idem |
-| 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 2 items ⚪ à qualifier (D32, D50) |
+| Items recensés | **73** (65 présents + 8 manquantes 🟣) | `items[]` |
+| Familles | 9 | `families[]` |
+| ★ stratégiques | 39 | `strategic=true` |
+| 🟢 exploitées | 54 (74.0 % de 73) | `exploitation=exploited` / 73 |
+| 🟠 sous-exploitées | 8 (11.0 %) | idem |
+| 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 3 items ⚪ à qualifier (D32, D50, D66) |
 | 🟣 manquantes | 8 | `exploitation=missing` |
-| Taux d'exploitation | (48 + 0,5×7) / (65−8) = **90,4 %** | règle affichée dans le tableau de bord |
+| Taux d'exploitation | (54 + 0,5×8) / (73−8) = **89.2 %** | règle affichée dans le tableau de bord |
 | Flux cartographiés | 6 | `flows[]` |
 | Risques/anomalies | 12 (4 hautes/moyennes marquantes ci-dessous) | `risks[]` |
 

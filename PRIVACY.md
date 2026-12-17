@@ -1,6 +1,6 @@
 # Confidentialité & RGPD — Assist’RH
 
-Dernière mise à jour : v5.9.6 (endpoint OpenAI-compatible personnalisé : Groq, OpenRouter, Cloudflare, OVHcloud, Scaleway, Cerebras… ; v5.9.5 : fournisseur NVIDIA NIM + avertissement journalisation essai ; v5.7.1 : mode hors ligne strict, confidentialité Gemini corrigée, ressources locales).
+Dernière mise à jour : v6.0.0 (socle de données Objectifs & Indicateurs SMART : stockage local `eap_objectifs600`, purgé par « Tout effacer », jamais dans l’export coffre ; extraction = 1 appel IA explicite, 0 appel à la navigation ; v5.9.6 : endpoint OpenAI-compatible personnalisé Groq/OpenRouter/Cloudflare/OVHcloud/Scaleway/Cerebras… ; v5.9.5 : NVIDIA NIM + avertissement journalisation essai ; v5.7.1 : hors ligne strict, confidentialité Gemini corrigée, ressources locales).
 
 ## 1. Principe général
 
@@ -17,6 +17,7 @@ Uniquement **dans ton navigateur** (profil utilisateur) :
 | Documents importés (PDF/texte…) | mémoire + cache IndexedDB | non (sauf analyse, §3) |
 | Cache OCR / index documentaire | IndexedDB | non (sauf ré-indexation, §3) |
 | Réglages, identité, échéances, historique, snapshots | localStorage | non |
+| Objectifs & indicateurs SMART extraits (v6.0.0, `eap_objectifs600`) | localStorage, isolé par dossier × perspective | non (jamais dans l’export coffre ; purgé par « Tout effacer ») |
 | Clés API | sessionStorage par défaut ; localStorage **uniquement** si tu coches « Mémoriser » (opt-in) | jamais exportées (le coffre chiffré n’inclut pas les clés) |
 
 **Suppression / droit à l’effacement** : vider les « données de site » du navigateur pour `FFF3347.github.io`

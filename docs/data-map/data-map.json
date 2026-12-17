@@ -2,9 +2,9 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "5.9.6",
-  "commit": "1f701d61152ed8dcacd2e0ba361eb579947cee35",
-  "analyzedAt": "2026-12-16T19:04:06Z",
+  "version": "6.0.0",
+  "commit": "d744e5f0bd5c580159716f0216097ecffee8636a",
+  "analyzedAt": "2026-12-16T21:15:57Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py)",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v5_9_6.html",
-   "appVersion": "5.9.6",
-   "commit": "1f701d61152ed8dcacd2e0ba361eb579947cee35",
+   "appFile": "AssistRH-v6_0_0.html",
+   "appVersion": "6.0.0",
+   "commit": "d744e5f0bd5c580159716f0216097ecffee8636a",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -110,6 +110,7 @@
     "INDEX_DB": "moulinette-eap-index-v2",
     "LAUNCH_KEY580": "eap_launch_mode580",
     "MODELS_CACHE561": "eap_models561",
+    "OBJ_KEY600": "eap_objectifs600",
     "OCR_DB": "moulinette-eap-ocr",
     "PERF_KEY": "assitrh_perf531",
     "SKEY": "eap_discret521",
@@ -164,7 +165,7 @@
     "AssistRH_rapport.doc",
     "moulinette-coffre-"
    ],
-   "generatedAt": "2026-12-16T19:04:06Z",
+   "generatedAt": "2026-12-16T21:15:57Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -184,6 +185,18 @@
     "date": "2026-12-16T19:04:06Z",
     "commit": "1f701d61152ed8dcacd2e0ba361eb579947cee35",
     "version": "5.9.6",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-16T20:41:49Z",
+    "commit": "0ec3f0253223869e6fee506e4a3ae78204c50ddf",
+    "version": "6.0.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-16T21:15:57Z",
+    "commit": "d744e5f0bd5c580159716f0216097ecffee8636a",
+    "version": "6.0.0",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]
@@ -236,6 +249,12 @@
    "label": "Services externes (API, CDN, hébergement)",
    "color": "#ef4444",
    "desc": "Dépendances réseau : API Gemini, API GitHub, CDN jsdelivr/cdnjs, Hugging Face (poids), GitHub Pages."
+  },
+  {
+   "id": "F9",
+   "label": "Objectifs & indicateurs SMART (v6.0.0)",
+   "color": "#a855f7",
+   "desc": "Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits des documents, indicateurs, propositions futures, analyse historique. Stockage local isolé par dossier × perspective ; 1 appel IA explicite pour l'extraction, 0 appel à la navigation."
   }
  ],
  "items": [
@@ -2799,6 +2818,345 @@
     "https://developers.cloudflare.com/workers-ai/platform/pricing/",
     "https://www.ovhcloud.com/en/public-cloud/ai-endpoints/",
     "https://www.scaleway.com/en/generative-apis/"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D59",
+   "family": "F9",
+   "label": "Schéma versionné Objectifs & SMART v1.0.0 (docs/objectifs-smart/schema-v1.0.0.json)",
+   "tech": "JSON Schema draft-07 + règles métier ; SMART_SCHEMA_VERSION='1.0.0' (app L3664)",
+   "desc": "Modèle de données des objectifs historiques (20 champs), indicateurs (6 types × 5 sens), propositions futures, journal d'extraction. Règles : jamais de valeur inventée (missing[]), année d'entretien ≠ exercice évalué (règle RPC), absence de résultat ≠ échec.",
+   "source": "depot-git",
+   "location": "docs/objectifs-smart/ + app L3663-3829",
+   "type": "schéma JSON versionné",
+   "format": ".json",
+   "values": "statuts: documente/atteint/partiellement_atteint/non_atteint/abandonne/reformule/non_documente ; fiabilite: haute/moyenne/faible/a_verifier",
+   "refresh": "à chaque évolution du schéma (versionnage)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "extraction IA (D61)",
+    "validation (app)",
+    "tests e2e-600 (D65)",
+    "futurs générateur/atelier/tableau de bord (v6.x)"
+   ],
+   "relations": [
+    "D60",
+    "D61",
+    "D62",
+    "D63"
+   ],
+   "transforms": [
+    "validateObjectif600/validateIndicateur600 (app L3700/L3690) : rejet des incohérences, missing[] obligatoire"
+   ],
+   "quality": "haute : test de cohérence schéma ↔ dictionnaire automatisé (e2e-600)",
+   "potential": [
+    "générateur intelligent de propositions (v6.x)",
+    "atelier interactif",
+    "tableau de bord annuel"
+   ],
+   "recommendations": [
+    "préparer v6.1 : générateur de propositions branché sur ce schéma"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3664"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D60",
+   "family": "F9",
+   "label": "Store localStorage 'eap_objectifs600' — objectifs historiques extraits par dossier × perspective",
+   "tech": "OBJ_KEY600='eap_objectifs600' (app L3665) ; readLocal410/writeLocal410 (L1095/L1098) ; {sigHash553(dossierSignature()): {employee: data, manager: data}}",
+   "desc": "Persistance locale des objectifs extraits, propositions et journal d'extraction (plafond 10). Isolation dossier (empreinte contenu, aucun nom en clair) × perspective (employee/manager). Purgé par « Tout effacer » (wipeAllDevice593 L7990, liste known L7995). JAMAIS dans l'export coffre.",
+   "source": "navigateur-localStorage",
+   "location": "app — objStore600/objLoad600/objSave600 (L3671-3684)",
+   "type": "objet JSON sérialisé",
+   "format": "localStorage",
+   "values": "clé racine eap_objectifs600 ; sous-clés = empreinte dossier ; rôles employee/manager",
+   "refresh": "à chaque extraction IA explicite (bouton #obj-extract600) ou saisie manuelle",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "analyse historique (D64)",
+    "UI panneau Dossier #objpanel600 (L543-548)",
+    "tests e2e-600"
+   ],
+   "relations": [
+    "D01",
+    "D02",
+    "D35",
+    "D10",
+    "D11"
+   ],
+   "transforms": [
+    "objSave600 : sérialisation + schemaVersion forcé",
+    "purge par wipeAllDevice593 (préfixe eap_)"
+   ],
+   "quality": "bonne : séparation dossier × perspective testée (e2e-600) ; pas de chiffrement au repos (cohérent app, cf. M08)",
+   "potential": [
+    "chiffrement au repos optionnel (M08)",
+    "export coffre des objectifs (hors clés) sur demande explicite"
+   ],
+   "recommendations": [
+    "v6.1 : UI de consultation/édition des objectifs extraits dans le panneau Dossier"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3665",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L543"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D61",
+   "family": "F9",
+   "label": "Extraction IA des objectifs — job 'objectifs600' (1 appel explicite, 0 appel à la navigation)",
+   "tech": "extraireObjectifs600() (app L3789) ; promptObjectifs600() (L3784) ; routeGemini/trackReq439/geminiIndexOnce ou engine.chat.completions.create (local) ; bouton #obj-extract600",
+   "desc": "Extraction factuelle STRICT (7 règles absolues dans le prompt) depuis les documents DÉJÀ parsés (pick(), tronqués 6000 car/doc) : aucun re-parse, aucune relecture fichier, aucun appel IA lors d'une simple navigation. Compatible Gemini, NVIDIA NIM, endpoint perso, WebLLM local ; bloquée en hors ligne strict.",
+   "source": "ia-gemini",
+   "location": "app — L3784-3827, bloc #objpanel600 L543",
+   "type": "texte JSON (réponse IA) → objets validés",
+   "format": "JSON",
+   "values": "1 appel par clic explicite ; résultat mis en cache dans D60",
+   "refresh": "manuelle (clic bouton)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "D59 (validation)",
+    "D60 (stockage)",
+    "D01/D29 (contexte réutilisé)"
+   ],
+   "relations": [
+    "D01",
+    "D29",
+    "D23",
+    "D57",
+    "D58"
+   ],
+   "transforms": [
+    "contexteExtraction600() : pick() sans re-parse",
+    "parsing JSON tolérant (fence ```json, extraction {…})",
+    "validateObjectif600 : rejets journalisés dans extractions[].erreurs"
+   ],
+   "quality": "bonne : tests E2E avec routeGemini stubé (exactement 1 appel, compté) ; rejets tracés",
+   "potential": [
+    "extraction incrémentale (seuls les nouveaux documents)",
+    "extraction locale peu fiable sur petit matériel (cf. limites)"
+   ],
+   "recommendations": [
+    "v6.1 : relance ciblée sur documents modifiés uniquement"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3789",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3784"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D62",
+   "family": "F9",
+   "label": "Indicateurs (6 types × 5 sens) + validation individuelle",
+   "tech": "IND_TYPES600 (resultat/realisation/qualite/delai/qualitatif/progression), IND_SENS600 (hausse/baisse/plage/jalon/qualitatif) — app L3668-3669 ; validateIndicateur600 (L3690)",
+   "desc": "Chaque indicateur : définition, unité, formule, source de mesure, fréquence, valeur initiale, cible (ou jalon), sens d'évolution. Au moins une mesure requise. Indicateur sans cible signalé par l'analyse (non bloquant).",
+   "source": "calcul-local",
+   "location": "app — L3668-3693 ; schéma D59",
+   "type": "sous-objet objectif/proposition",
+   "format": "JSON",
+   "values": "types et sens énumérés ; cible optionnelle",
+   "refresh": "avec l'objectif parent",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "analyse historique (D64) : indicateursSansCible",
+    "futur tableau de bord annuel"
+   ],
+   "relations": [
+    "D59",
+    "D60",
+    "D64"
+   ],
+   "transforms": [
+    "validateIndicateur600 : type requis, sens valide, ≥1 mesure"
+   ],
+   "quality": "bonne : couverte par le fixture (objectif sans indicateur, indicateur sans cible, qualitatif, multi-indicateurs)",
+   "potential": [
+    "formules de calcul exécutables (pas seulement textuelles)",
+    "seuils d'alerte sur dérive"
+   ],
+   "recommendations": [
+    "v6.2 : seuils et alertes de dérive sur indicateurs"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3668"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D63",
+   "family": "F9",
+   "label": "Propositions d'objectifs futurs (modèle distinct : origine ia/utilisateur, statuts, engagement, justifications, SMART)",
+   "tech": "nouvelleProposition600/validerProposition600 (app L3763-3764) ; PROP_ORIGINES600/PROP_STATUTS600 (L3670-3671) ; smartCritere600 (L3729)",
+   "desc": "Modèle DISTINCT des objectifs historiques : proposition IA jamais présentée comme engagement (engagement=false forcé), statuts proposee/editee/convenue/validee_manuellement, justifications documentaires {doc, extrait, note}, critères SMART individuels (A et R toujours 'inconnu'). Qualité de formulation SMART ≠ évaluation de performance.",
+   "source": "calcul-local",
+   "location": "app — L3670-3771 ; schéma D59",
+   "type": "sous-objet data.propositions",
+   "format": "JSON",
+   "values": "origine: ia/utilisateur ; statut: proposee/editee/convenue/validee_manuellement ; engagement: bool",
+   "refresh": "à la création/validation d'une proposition",
+   "exploitation": "underexploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "futur générateur intelligent (v6.1+)",
+    "tests e2e-600"
+   ],
+   "relations": [
+    "D59",
+    "D60",
+    "D61"
+   ],
+   "transforms": [
+    "nouvelleProposition600 : engagement=false si origine=ia ; smart=smartCritere600 automatique"
+   ],
+   "quality": "bonne : modèle posé et testé ; PAS encore d'UI de génération (v6.1)",
+   "potential": [
+    "générateur intelligent de propositions (v6.1)",
+    "atelier interactif de validation",
+    "confrontation proposition IA ↔ historique"
+   ],
+   "recommendations": [
+    "v6.1 — Quick Win : bouton « Proposer des objectifs » branché sur ce modèle"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3763"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D64",
+   "family": "F9",
+   "label": "Analyse historique structurée (récurrents, évolutions, contradictions, sans résultat…)",
+   "tech": "analyseHistorique600() (app L3743) ; _norm600 (L3687) ; affichage dans #obj-status600 (L3824)",
+   "desc": "Calcul local (0 appel IA) : objectifs récurrents/reconduits (titre normalisé), évolution des cibles et résultats par exercice, atteintes (atteint/partiel/non atteint/non documenté), abandonnés/reformulés, contradictions (même id, cible/résultat divergents), objectifs sans indicateur, indicateurs sans cible, moyens, sans résultat documenté (≠ échec).",
+   "source": "calcul-local",
+   "location": "app — L3743-3761",
+   "type": "objet d'analyse",
+   "format": "JSON (calcul local)",
+   "values": "—",
+   "refresh": "calcul à la demande (à l'extraction)",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "#obj-status600 (résumé chiffré)",
+    "futur tableau de bord annuel"
+   ],
+   "relations": [
+    "D60",
+    "D62"
+   ],
+   "transforms": [
+    "regroupement par titre normalisé (_norm600)",
+    "détection de contradictions par id + comparaison cible/résultat"
+   ],
+   "quality": "bonne : résultats attendus figés dans le fixture (attendus) et vérifiés en E2E",
+   "potential": [
+    "visualisations (courbes de cibles/résultats par exercice)",
+    "détection d'engagements sans suite"
+   ],
+   "recommendations": [
+    "v6.2 : visualisation de l'évolution des cibles"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3743"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D65",
+   "family": "F9",
+   "label": "Fixtures synthétiques + tests E2E du socle Objectifs & SMART",
+   "tech": "docs/objectifs-smart/fixtures/objectifs-fixture.json ; tests/e2e-600.spec.js (n°123-131)",
+   "desc": "Jeu de données 100 % fictif (9 objectifs : multi-années, reconduit, sans indicateur, indicateur sans cible, qualitatif, multi-indicateurs, résultat non documenté, contradictoire, abandonné, RPC) + cas invalides + attendus ; tests : validation, RPC, perspectives, extraction stubée (1 appel), 0 appel à la navigation, hors ligne strict, source supprimée, Tout effacer, schéma↔dictionnaire.",
+   "source": "depot-git",
+   "location": "dépôt — docs/objectifs-smart/fixtures/ + tests/e2e-600.spec.js",
+   "type": "JSON + code JS Playwright",
+   "format": ".json/.js",
+   "values": "documents fictifs uniquement",
+   "refresh": "à chaque PR (CI)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "CI (D47)",
+    "D59",
+    "D60"
+   ],
+   "relations": [
+    "D46",
+    "D47",
+    "D59"
+   ],
+   "transforms": [
+    "routeGemini stubé (compteur d'appels)",
+    "docs[] injectés en mémoire (pick())"
+   ],
+   "quality": "haute : scénarios de la spec rejoués à chaque CI",
+   "potential": [
+    "tests de charge du store objectifs",
+    "scénarios multi-dossiers simultanés"
+   ],
+   "recommendations": [
+    "étendre le fixture si nouveau champ ajouté au schéma"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/tree/main/tests",
+    "https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart/fixtures"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D66",
+   "family": "F9",
+   "label": "Limites & informations non extractibles (rapport)",
+   "tech": "docs/objectifs-smart/limites.md",
+   "desc": "Ce qui ne peut pas être extrait ou fiable : absence de résultat ≠ échec ; appréciations orales non tracées ; troncature 6000 car/doc ; A et R toujours 'inconnu' ; qualité de formulation ≠ performance ; cibles IA ≠ engagements ; stockage localStorage non chiffré ; source documentaire supprimée → citation orpheline signalée, objectif conservé.",
+   "source": "depot-git",
+   "location": "docs/objectifs-smart/limites.md",
+   "type": "rapport Markdown",
+   "format": ".md",
+   "values": "—",
+   "refresh": "à chaque version du socle",
+   "exploitation": "toQualify",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "utilisateur (lecture)",
+    "data-map (référencement)"
+   ],
+   "relations": [
+    "D59",
+    "D60",
+    "D63"
+   ],
+   "transforms": [
+    "—"
+   ],
+   "quality": "à qualifier métier : certaines limites dépendent du contexte entreprise (ex. ce qui est « acté » ou non)",
+   "potential": [
+    "ajouter des exemples concrets issus de dossiers fictifs enrichis"
+   ],
+   "recommendations": [
+    "revoir à chaque version"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/limites.md"
    ],
    "auto": false
   }

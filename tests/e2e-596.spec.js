@@ -47,7 +47,7 @@ test('v5.9.6 n°118 — fournisseur « endpoint perso » : option, bloc #custom-
     ver: typeof APP_VERSION !== 'undefined' ? APP_VERSION : window.APP_VERSION,
   }));
   expect(r.opts).toEqual(['local', 'gemini', 'nvidia', 'custom']);
-  expect(r.ver).toBe('5.9.6');
+  expect(r.ver).toBe(appFile.replace(/^.*-v([\d_]+)\.html$/, '$1').replace(/_/g, '.')); // version courante (fichier app)
   await setProviderCustom(page, BASE, MODEL);
   const r2 = await page.evaluate(() => ({
     box: !document.getElementById('custom-box596').hidden,

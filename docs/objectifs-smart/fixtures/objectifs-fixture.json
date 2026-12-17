@@ -1,0 +1,794 @@
+{
+ "meta": {
+  "fictif": true,
+  "description": "Jeu de données 100 % SYNTHÉTIQUE pour tests du socle Objectifs & SMART v6.0.0. Aucun nom réel, aucune donnée RH réelle. Dossier fictif 'Dossier fictif — tests v6.0.0' avec réglage RPC actif (défaut v5.9.4) : l'entretien de l'année N porte sur l'exercice N-1.",
+  "schemaVersion": "1.0.0",
+  "appVersion": "6.0.0",
+  "rpc": true,
+  "regleExercice": "exerciceEvalue = anneeEntretien - 1 (rpc actif)",
+  "documents": [
+   {
+    "id": "DOC1",
+    "name": "EA 2025 fictif.pdf",
+    "type": "EA",
+    "year": "2025"
+   },
+   {
+    "id": "DOC2",
+    "name": "EA 2026 fictif.pdf",
+    "type": "EA",
+    "year": "2026"
+   },
+   {
+    "id": "DOC3",
+    "name": "EP 2026 fictif.pdf",
+    "type": "EP",
+    "year": "2026"
+   },
+   {
+    "id": "DOC4",
+    "name": "Fiche de poste fictive.pdf",
+    "type": "Fiche de poste",
+    "year": "2026"
+   }
+  ]
+ },
+ "store": {
+  "11:1a2b3c:4d5e6f": {
+   "employee": {
+    "schemaVersion": "1.0.0",
+    "objectifs": [
+     {
+      "id": "OBJ-2024-1",
+      "anneeEntretien": 2025,
+      "exerciceEvalue": 2024,
+      "dateEntretien": "2025-01-15",
+      "intitule": "Améliorer le taux de disponibilité des lignes de production",
+      "description": "Passer de 96,5 % à au moins 98 % de disponibilité moyenne annuelle des lignes A et B.",
+      "famille": "Production",
+      "indicateurs": [
+       {
+        "type": "resultat",
+        "libelle": "Taux de disponibilité moyen annuel",
+        "definition": "Somme des heures de production effective / heures planifiées, lignes A et B.",
+        "unite": "%",
+        "formule": "(heures effectives / heures planifiées) × 100",
+        "sourceMesure": "Rapport mensuel de production (GMAO)",
+        "frequence": "mensuelle, consolidée annuelle",
+        "valeurInitiale": 96.5,
+        "cible": 98,
+        "sens": "hausse",
+        "resultat": {
+         "valeur": 98.2,
+         "date": "2024-12-20",
+         "source": "DOC1 — bilan annuel ligne A/B"
+        }
+       }
+      ],
+      "unite": "%",
+      "valeurInitiale": 96.5,
+      "cible": 98,
+      "resultat": {
+       "valeur": 98.2,
+       "date": "2024-12-20",
+       "source": "DOC1"
+      },
+      "echeance": "2024-12-31",
+      "ponderation": 40,
+      "moyens": "2 techniciens de maintenance supplémentaires, budget 45 k€",
+      "dependances": "Plan de maintenance préventive revu ; fournisseurs de pièces détachées",
+      "appreciationSalarie": "Objectif tenable, les moyens ont été obtenus.",
+      "appreciationManager": "Résultat conforme à la cible, bonne appropriation.",
+      "statut": "atteint",
+      "sources": [
+       {
+        "doc": "DOC1",
+        "extrait": "EA 2025 : objectif disponibilité ≥ 98 % ; constaté 98,2 % au 20/12/2024."
+       }
+      ],
+      "missing": [],
+      "fiabilite": "haute"
+     },
+     {
+      "id": "OBJ-2025-1",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2025,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Améliorer le taux de disponibilité des lignes de production",
+      "description": "Objectif reconduit pour l'exercice 2025 avec une cible relevée.",
+      "famille": "Production",
+      "indicateurs": [
+       {
+        "type": "resultat",
+        "libelle": "Taux de disponibilité moyen annuel",
+        "unite": "%",
+        "formule": "(heures effectives / heures planifiées) × 100",
+        "sourceMesure": "Rapport mensuel de production (GMAO)",
+        "frequence": "mensuelle",
+        "valeurInitiale": 98.2,
+        "cible": 99,
+        "sens": "hausse"
+       }
+      ],
+      "unite": "%",
+      "valeurInitiale": 98.2,
+      "cible": 99,
+      "resultat": {
+       "valeur": 99.1,
+       "date": "2025-12-18",
+       "source": "DOC2"
+      },
+      "echeance": "2025-12-31",
+      "ponderation": 40,
+      "moyens": "Maintien des 2 techniciens",
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": "Cible atteinte.",
+      "statut": "atteint",
+      "sources": [
+       {
+        "doc": "DOC2",
+        "extrait": "EA 2026 : reconduction, cible 99 %, constaté 99,1 %."
+       }
+      ],
+      "missing": [
+       "dependances",
+       "appreciationSalarie"
+      ],
+      "fiabilite": "moyenne"
+     },
+     {
+      "id": "OBJ-2025-2",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2025,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Réduire les non-conformités client",
+      "description": "Diminuer les réclamations clients traitées par le service.",
+      "famille": "Qualité",
+      "indicateurs": [],
+      "unite": null,
+      "valeurInitiale": null,
+      "cible": null,
+      "resultat": null,
+      "echeance": "2025-12-31",
+      "ponderation": null,
+      "moyens": null,
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": null,
+      "statut": "non_documente",
+      "sources": [
+       {
+        "doc": "DOC2",
+        "extrait": "EA 2026 : objectif cité sans indicateur ni résultat chiffré."
+       }
+      ],
+      "missing": [
+       "unite",
+       "valeurInitiale",
+       "cible",
+       "resultat",
+       "ponderation",
+       "moyens",
+       "dependances",
+       "appreciationSalarie",
+       "appreciationManager"
+      ],
+      "fiabilite": "faible"
+     },
+     {
+      "id": "OBJ-2026-2",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2026,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Réduire les non-conformités client",
+      "description": "Objectif reconduit en 2026 ; aucun indicateur redéfini.",
+      "famille": "Qualité",
+      "indicateurs": [],
+      "unite": null,
+      "valeurInitiale": null,
+      "cible": null,
+      "resultat": null,
+      "echeance": "2026-12-31",
+      "ponderation": 20,
+      "moyens": null,
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": null,
+      "statut": "documente",
+      "sources": [
+       {
+        "doc": "DOC3",
+        "extrait": "EP 2026 : reconduction de l'objectif qualité client pour 2026."
+       }
+      ],
+      "missing": [
+       "unite",
+       "valeurInitiale",
+       "cible",
+       "resultat",
+       "moyens",
+       "dependances",
+       "appreciationSalarie",
+       "appreciationManager"
+      ],
+      "fiabilite": "moyenne"
+     },
+     {
+      "id": "OBJ-2025-3",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2025,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Améliorer la satisfaction des équipes",
+      "description": "Mener les entretiens annuels dans les délais et recueillir un taux de satisfaction.",
+      "famille": "Management",
+      "indicateurs": [
+       {
+        "type": "qualite",
+        "libelle": "Satisfaction équipe (enquête interne)",
+        "definition": "Score moyen de l'enquête interne annuelle (1 à 5).",
+        "unite": "note /5",
+        "formule": "moyenne des réponses",
+        "sourceMesure": "Enquête interne anonyme",
+        "frequence": "annuelle",
+        "valeurInitiale": 3.4
+       },
+       {
+        "type": "delai",
+        "libelle": "Entretiens annuels réalisés avant le 31/03",
+        "unite": "%",
+        "sourceMesure": "Planning RH",
+        "frequence": "trimestrielle",
+        "valeurInitiale": 82,
+        "cible": 100,
+        "sens": "hausse"
+       }
+      ],
+      "unite": null,
+      "valeurInitiale": null,
+      "cible": null,
+      "resultat": {
+       "valeur": "4,1/5 ; 97 % des entretiens faits au 28/02/2026",
+       "date": "2026-02-28",
+       "source": "DOC3"
+      },
+      "echeance": "2026-03-31",
+      "ponderation": 20,
+      "moyens": null,
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": "Bons résultats.",
+      "statut": "partiellement_atteint",
+      "sources": [
+       {
+        "doc": "DOC3",
+        "extrait": "EP 2026 : satisfaction 4,1/5 ; 97 % d'entretiens réalisés — cible délai non atteinte à 100 %."
+       }
+      ],
+      "missing": [
+       "unite",
+       "valeurInitiale",
+       "cible",
+       "moyens",
+       "dependances",
+       "appreciationSalarie"
+      ],
+      "fiabilite": "haute"
+     },
+     {
+      "id": "OBJ-2026-4",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2025,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Développer la polyvalence de l'équipe",
+      "description": "Objectif qualitatif : chaque membre de l'équipe maîtrise au moins deux postes.",
+      "famille": "Management",
+      "indicateurs": [
+       {
+        "type": "qualitatif",
+        "libelle": "Polyvalence de l'équipe",
+        "unite": null,
+        "jalon": "Matrice de polyvalence à jour, chaque membre couvre ≥ 2 postes",
+        "sens": "qualitatif"
+       }
+      ],
+      "unite": null,
+      "valeurInitiale": null,
+      "cible": null,
+      "resultat": null,
+      "echeance": "2026-06-30",
+      "ponderation": 10,
+      "moyens": "Plan de formation interne",
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": null,
+      "statut": "non_documente",
+      "sources": [
+       {
+        "doc": "DOC3",
+        "extrait": "EP 2026 : objectif qualitatif polyvalence, aucun résultat documenté à ce stade."
+       }
+      ],
+      "missing": [
+       "unite",
+       "valeurInitiale",
+       "cible",
+       "resultat",
+       "dependances",
+       "appreciationSalarie",
+       "appreciationManager"
+      ],
+      "fiabilite": "moyenne"
+     },
+     {
+      "id": "OBJ-2025-9",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2025,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Limiter les heures supplémentaires",
+      "description": "Version documentée dans l'EA 2026.",
+      "famille": "Organisation",
+      "indicateurs": [
+       {
+        "type": "resultat",
+        "libelle": "Heures supplémentaires annuelles",
+        "unite": "h",
+        "valeurInitiale": 1200,
+        "cible": 900,
+        "sens": "baisse"
+       }
+      ],
+      "unite": "h",
+      "valeurInitiale": 1200,
+      "cible": 900,
+      "resultat": {
+       "valeur": 950,
+       "date": "2025-12-31",
+       "source": "DOC2"
+      },
+      "echeance": "2025-12-31",
+      "ponderation": 10,
+      "moyens": null,
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": null,
+      "statut": "partiellement_atteint",
+      "sources": [
+       {
+        "doc": "DOC2",
+        "extrait": "EA 2026 : cible 900 h, constaté 950 h."
+       }
+      ],
+      "missing": [
+       "moyens",
+       "dependances",
+       "appreciationSalarie",
+       "appreciationManager"
+      ],
+      "fiabilite": "moyenne"
+     },
+     {
+      "id": "OBJ-2025-9",
+      "anneeEntretien": 2026,
+      "exerciceEvalue": 2025,
+      "dateEntretien": "2026-01-20",
+      "intitule": "Limiter les heures supplémentaires",
+      "description": "Version contradictoire documentée dans l'EP 2026 (chiffre différent).",
+      "famille": "Organisation",
+      "indicateurs": [
+       {
+        "type": "resultat",
+        "libelle": "Heures supplémentaires annuelles",
+        "unite": "h",
+        "valeurInitiale": 1200,
+        "cible": 800,
+        "sens": "baisse"
+       }
+      ],
+      "unite": "h",
+      "valeurInitiale": 1200,
+      "cible": 800,
+      "resultat": {
+       "valeur": 880,
+       "date": "2025-12-31",
+       "source": "DOC3"
+      },
+      "echeance": "2025-12-31",
+      "ponderation": 10,
+      "moyens": null,
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": null,
+      "statut": "non_atteint",
+      "sources": [
+       {
+        "doc": "DOC3",
+        "extrait": "EP 2026 : cible 800 h, constaté 880 h — contredit l'EA 2026 (cible 900 h, constaté 950 h)."
+       }
+      ],
+      "missing": [
+       "moyens",
+       "dependances",
+       "appreciationSalarie",
+       "appreciationManager"
+      ],
+      "fiabilite": "a_verifier"
+     },
+     {
+      "id": "OBJ-2024-2",
+      "anneeEntretien": 2025,
+      "exerciceEvalue": 2024,
+      "dateEntretien": "2025-01-15",
+      "intitule": "Déployer le nouvel outil de planification",
+      "description": "Objectif abandonné en cours d'exercice (outil remplacé).",
+      "famille": "Organisation",
+      "indicateurs": [
+       {
+        "type": "realisation",
+        "libelle": "Taux de déploiement",
+        "unite": "%",
+        "valeurInitiale": 0,
+        "cible": 100,
+        "sens": "hausse"
+       }
+      ],
+      "unite": "%",
+      "valeurInitiale": 0,
+      "cible": 100,
+      "resultat": null,
+      "echeance": "2024-09-30",
+      "ponderation": 10,
+      "moyens": null,
+      "dependances": null,
+      "appreciationSalarie": null,
+      "appreciationManager": "Objectif abandonné : outil remplacé par la solution groupe.",
+      "statut": "abandonne",
+      "sources": [
+       {
+        "doc": "DOC1",
+        "extrait": "EA 2025 : déploiement abandonné, outil remplacé."
+       }
+      ],
+      "missing": [
+       "resultat",
+       "moyens",
+       "dependances",
+       "appreciationSalarie"
+      ],
+      "fiabilite": "moyenne"
+     }
+    ],
+    "propositions": [
+     {
+      "id": "P-fictif-001",
+      "origine": "ia",
+      "statut": "proposee",
+      "engagement": false,
+      "intitule": "Poursuivre la hausse de disponibilité des lignes (≥ 99,5 %)",
+      "description": "Proposition générée à partir de l'historique 2024-2025.",
+      "famille": "Production",
+      "exerciceCible": 2026,
+      "indicateurs": [
+       {
+        "type": "resultat",
+        "libelle": "Disponibilité annuelle",
+        "unite": "%",
+        "valeurInitiale": 99.1,
+        "cible": 99.5,
+        "sens": "hausse",
+        "sourceMesure": "GMAO",
+        "frequence": "mensuelle"
+       }
+      ],
+      "justifications": [
+       {
+        "doc": "DOC2",
+        "extrait": "98,2 % puis 99,1 % sur deux exercices",
+        "note": "progression constatée, tendance haussière"
+       }
+      ],
+      "smart": [
+       {
+        "code": "S",
+        "etat": "ok",
+        "justification": "intitulé précis"
+       },
+       {
+        "code": "M",
+        "etat": "ok",
+        "justification": "cible 99,5 % chiffrée"
+       },
+       {
+        "code": "A",
+        "etat": "inconnu",
+        "justification": "atteignable : à confirmer avec le manager"
+       },
+       {
+        "code": "R",
+        "etat": "inconnu",
+        "justification": "réaliste / pertinent : à confirmer"
+       },
+       {
+        "code": "T",
+        "etat": "ok",
+        "justification": "exercice 2026"
+       }
+      ],
+      "dateCreation": "2026-12-16T10:00:00Z",
+      "dateValidation": null
+     },
+     {
+      "id": "P-fictif-002",
+      "origine": "utilisateur",
+      "statut": "validee_manuellement",
+      "engagement": true,
+      "intitule": "Former 100 % de l'équipe aux nouveaux postes clés",
+      "description": "Objectif convenu et validé manuellement lors de l'entretien.",
+      "famille": "Formation",
+      "exerciceCible": 2026,
+      "indicateurs": [
+       {
+        "type": "realisation",
+        "libelle": "Personnes formées",
+        "unite": "%",
+        "valeurInitiale": 60,
+        "cible": 100,
+        "sens": "hausse",
+        "sourceMesure": "Suivi formation RH",
+        "frequence": "trimestrielle"
+       }
+      ],
+      "justifications": [
+       {
+        "doc": "DOC4",
+        "extrait": "fiche de poste : postes clés identifiés",
+        "note": "alignement poste / compétences"
+       }
+      ],
+      "smart": [
+       {
+        "code": "S",
+        "etat": "ok",
+        "justification": "intitulé précis"
+       },
+       {
+        "code": "M",
+        "etat": "ok",
+        "justification": "cible 100 %"
+       },
+       {
+        "code": "A",
+        "etat": "inconnu",
+        "justification": "atteignable : à confirmer avec le manager"
+       },
+       {
+        "code": "R",
+        "etat": "inconnu",
+        "justification": "réaliste / pertinent : à confirmer"
+       },
+       {
+        "code": "T",
+        "etat": "ok",
+        "justification": "exercice 2026"
+       }
+      ],
+      "dateCreation": "2026-12-16T10:05:00Z",
+      "dateValidation": "2026-12-16T10:30:00Z"
+     }
+    ],
+    "extractions": [
+     {
+      "at": "2026-12-16T10:00:00Z",
+      "model": "modele-fictif-test",
+      "provider": "gemini",
+      "octets": 4210,
+      "total": 8,
+      "valides": 8,
+      "rejetes": 0,
+      "erreurs": []
+     }
+    ]
+   },
+   "manager": {
+    "schemaVersion": "1.0.0",
+    "objectifs": [],
+    "propositions": [],
+    "extractions": []
+   }
+  }
+ },
+ "objectifsReponseIA": {
+  "description": "Réponse JSON fictive renvoyée par le stub de routeGemini dans les tests E2E (1 appel 'objectifs600').",
+  "objectifs": [
+   {
+    "id": "OBJ-2026-T1",
+    "anneeEntretien": 2026,
+    "exerciceEvalue": 2025,
+    "dateEntretien": "2026-01-20",
+    "intitule": "Sécuriser la qualité des livraisons",
+    "description": "Objectif fictif extrait pour test E2E.",
+    "famille": "Qualité",
+    "indicateurs": [
+     {
+      "type": "resultat",
+      "libelle": "Taux de livraisons conformes",
+      "unite": "%",
+      "valeurInitiale": 97,
+      "cible": 99.5,
+      "sens": "hausse",
+      "sourceMesure": "Rapport qualité",
+      "frequence": "mensuelle",
+      "formule": "livraisons conformes / livraisons totales × 100",
+      "definition": "Part des livraisons sans réclamation."
+     }
+    ],
+    "unite": "%",
+    "valeurInitiale": 97,
+    "cible": 99.5,
+    "resultat": {
+     "valeur": 99.6,
+     "date": "2025-12-15",
+     "source": "DOC2"
+    },
+    "echeance": "2025-12-31",
+    "ponderation": 30,
+    "moyens": "Contrôle renforcé à réception",
+    "dependances": null,
+    "appreciationSalarie": null,
+    "appreciationManager": "Cible dépassée.",
+    "statut": "atteint",
+    "sources": [
+     {
+      "doc": "DOC2",
+      "extrait": "constaté 99,6 % vs cible 99,5 %"
+     }
+    ],
+    "missing": [
+     "dependances",
+     "appreciationSalarie"
+    ],
+    "fiabilite": "moyenne"
+   },
+   {
+    "id": "OBJ-2026-T2",
+    "anneeEntretien": 2026,
+    "exerciceEvalue": 2025,
+    "dateEntretien": null,
+    "intitule": "Animer la réunion mensuelle d'équipe",
+    "description": null,
+    "famille": "Management",
+    "indicateurs": [
+     {
+      "type": "qualitatif",
+      "libelle": "Tenue des réunions mensuelles",
+      "jalon": "12 réunions tenues avec compte rendu",
+      "sens": "qualitatif"
+     }
+    ],
+    "unite": null,
+    "valeurInitiale": null,
+    "cible": null,
+    "resultat": null,
+    "echeance": "2026-12-31",
+    "ponderation": null,
+    "moyens": null,
+    "dependances": null,
+    "appreciationSalarie": null,
+    "appreciationManager": null,
+    "statut": "non_documente",
+    "sources": [
+     {
+      "doc": "DOC3",
+      "extrait": "objectif cité sans suivi documenté"
+     }
+    ],
+    "missing": [
+     "dateEntretien",
+     "description",
+     "unite",
+     "valeurInitiale",
+     "cible",
+     "resultat",
+     "ponderation",
+     "moyens",
+     "dependances",
+     "appreciationSalarie",
+     "appreciationManager"
+    ],
+    "fiabilite": "faible"
+   }
+  ]
+ },
+ "objectifsInvalides": {
+  "statutAtteintSansResultat": {
+   "id": "BAD-1",
+   "anneeEntretien": 2026,
+   "exerciceEvalue": 2025,
+   "intitule": "Test statut atteint sans résultat",
+   "statut": "atteint",
+   "resultat": null,
+   "sources": [],
+   "missing": [],
+   "fiabilite": "moyenne",
+   "erreurAttendue": "statut de résultat sans resultat documenté"
+  },
+  "exerciceIncoherentRPC": {
+   "id": "BAD-2",
+   "anneeEntretien": 2026,
+   "exerciceEvalue": 2026,
+   "intitule": "Test exercice = année d'entretien alors que RPC actif",
+   "statut": "non_documente",
+   "sources": [],
+   "missing": [
+    "resultat"
+   ],
+   "fiabilite": "moyenne",
+   "erreurAttendue": "exerciceEvalue incohérent avec le réglage RPC (attendu 2025)"
+  },
+  "missingContradictoire": {
+   "id": "BAD-3",
+   "anneeEntretien": 2026,
+   "exerciceEvalue": 2025,
+   "intitule": "Test missing déclare un champ qui a une valeur",
+   "statut": "documente",
+   "moyens": "budget dédié",
+   "resultat": null,
+   "sources": [],
+   "missing": [
+    "resultat",
+    "moyens"
+   ],
+   "fiabilite": "moyenne",
+   "erreurAttendue": "missing déclare moyens mais une valeur existe (contradiction)"
+  },
+  "champAbsentNonDeclare": {
+   "id": "BAD-4",
+   "anneeEntretien": 2026,
+   "exerciceEvalue": 2025,
+   "intitule": "Test champ absent non déclaré dans missing",
+   "statut": "documente",
+   "moyens": null,
+   "resultat": null,
+   "sources": [],
+   "missing": [
+    "resultat"
+   ],
+   "fiabilite": "moyenne",
+   "erreurAttendue": "champ absent non déclaré dans missing: moyens"
+  },
+  "_note": "Entrées volontairement invalides pour tester validateObjectif600 (rejet attendu)."
+ },
+ "attendus": {
+  "description": "Résultats attendus de analyseHistorique600 sur store['11:1a2b3c:4d5e6f'].employee.objectifs.",
+  "recurrentsNb": 3,
+  "titresRecurrents": [
+   "améliorer le taux de disponibilité des lignes de production",
+   "réduire les non conformités client",
+   "limiter les heures supplémentaires"
+  ],
+  "reconduitsNb": 2,
+  "contradictionsNb": 1,
+  "idContradiction": "OBJ-2025-9",
+  "atteint": 2,
+  "partiellementAtteint": 2,
+  "nonAtteint": 1,
+  "nonDocumente": 2,
+  "abandonnesOuReformules": 1,
+  "sansIndicateur": [
+   "OBJ-2025-2",
+   "OBJ-2026-2"
+  ],
+  "indicateursSansCible": [
+   {
+    "objectif": "OBJ-2025-3",
+    "type": "qualite"
+   }
+  ],
+  "sansResultatDocumente": [
+   "OBJ-2025-2",
+   "OBJ-2026-2",
+   "OBJ-2026-4",
+   "OBJ-2024-2"
+  ]
+ }
+}
