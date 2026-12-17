@@ -1,6 +1,6 @@
 # Feuille de route données — Assist'RH (à partir de la cartographie v1)
 
-Analyse du **2026-12-16** — branche `vibe/objectifs-smart-600-04aa88` (PR v6.0.0), version v6.0.0. Chaque proposition est reliée aux items de `data-map.json` et évaluée selon : valeur métier · intérêt utilisateur · faisabilité · complexité · dépendances · risques · priorité. **Aucune modification de fonctionnalité existante** n'est proposée ici sans validation ; aucun merge/déploiement sans « GO PROD ».
+Analyse du **2026-12-16** — branche `vibe/generateur-smart-610-04aa88` (PR v6.1.0, stackée sur #89), version v6.1.0. Chaque proposition est reliée aux items de `data-map.json` et évaluée selon : valeur métier · intérêt utilisateur · faisabilité · complexité · dépendances · risques · priorité. **Aucune modification de fonctionnalité existante** n'est proposée ici sans validation ; aucun merge/déploiement sans « GO PROD ».
 
 ## Quick Wins (forte valeur, faible effort)
 

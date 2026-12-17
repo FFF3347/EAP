@@ -36,3 +36,17 @@ JSON brut ──► validateObjectif600 / validateIndicateur600 ──► store 
 ## 3. Ce qui est volontairement ABSENT (reporté aux versions suivantes)
 
 Générateur intelligent de propositions, atelier interactif, tableau de bord annuel : **non construits en v6.0.0** (couche données uniquement), mais le modèle `proposition` est déjà prévu pour les alimenter.
+
+---
+
+# v6.1.0 — Générateur intelligent (compléments)
+
+| Nouveau (v6.1.0) | S'appuie sur | Mécanisme | Ce qui est NEUF |
+|---|---|---|---|
+| Générateur de propositions (`genererPropositions610`, job `propositions610`) | D61 (extraction), D60 (store), D64 (analyse historique), D68 (params `eap_gen610`) | 1 appel IA pour toutes les propositions ; prompt = historique structuré + documents (fenêtres mots-clés) + params ; validation locale (`validateProposition610`) | stratégies ×4, variantes d'ambition, justification personnalisée, cache `paramsHash` |
+| Contexte exhaustif (`contexteDetail600`/`extraitCible600`) | D01 documents parsés (`pick()`, 0 re-parse) | texte intégral ≤ 30 000 car./doc, sinon fenêtres mots-clés + tête/fin ; budget 120 000 car. ; `nonAnalyses[]` explicite | fin de la troncature silencieuse à 6 000 car. |
+| Vérification des sources (`verifierSources600`) | D01 + D60 | chaque `sources[].doc` doit exister dans `docs[]` et l'extrait doit correspondre au texte source ; sinon `fiabilite=a_verifier` | rejet/marquage des citations invalides ; contradictions conservées (`fusionObjectifs600` garde les doublons conflictuels) |
+| Snapshot figé + anti double lancement + non destructif | D02/D04 signature + D35 RPC | `snapshot={sig,role,rpc,provider,model}` ; `objSave600(data,role,sig)` ; `window.__busy600` ; `fusionObjectifs600` (jamais d'écrasement) ; `migrerData600` (schéma 1.0.0→1.1.0) | réponses jamais enregistrées dans un autre dossier ; historique valide jamais remplacé par une extraction vide/invalide |
+| Cartes + conserver/écarter | D60 | `rendrePropositions610` (0 appel IA) ; `conservee` / statut `ecartee` ; `suppressions[]` journalisé | ergonomie des résultats (atelier complet en v6.2.0) |
+| Métriques | D69 | `generations[]` : appels, octetsContexte, octets, dureeMs, nonAnalyses — affiché dans `#gen-metriques610` | benchmark simulé vs réel documenté (`benchmark-v610.md`) |
+| Hors ligne strict + local | v5.7.1 `strictOffline571()` | cloud bloqué, IA locale (WebLLM) autorisée si modèle chargé ; aucun basculement auto | génération/extraction possibles 100 % local |

@@ -1,0 +1,181 @@
+{
+  "meta": {
+    "fictif": true,
+    "description": "Réponse JSON 100 % fictive du générateur v6.1.0 (stub de routeGemini dans tests/e2e-610.spec.js) + attendus. Basée sur le fixture v1.0.0 (dossier fictif, 9 objectifs historiques).",
+    "schemaVersion": "1.1.0",
+    "appVersion": "6.1.0",
+    "params": { "exercice": 2027, "nb": 5, "strategies": ["continuite", "progression", "innovation", "developpement"], "ambition": "equilibree", "ctx": "Projet de nouvelle ligne automatisée en 2027 (fictif)." }
+  },
+  "reponseIA": {
+    "propositions": [
+      {
+        "id": "IA-1",
+        "intitule": "Poursuivre la hausse de disponibilité des lignes (≥ 99,5 %)",
+        "description": "Consolider le gain 2024-2025 (96,5 % → 98,2 % → 99,1 %) vers 99,5 % en sécurisant la maintenance préventive.",
+        "famille": "Production",
+        "strategie": "progression",
+        "exerciceCible": 2027,
+        "justification": "Tendance documentée sur deux exercices (EA 2025 : 98,2 % ; EA 2026 : 99,1 %, cible 99 % atteinte) — progression raisonnable de +0,4 pt, sans extrapolation mécanique.",
+        "justifications": [
+          { "doc": "DOC1", "extrait": "EA 2025 : constaté 98,2 % au 20/12/2024", "note": "valeur initiale documentée" },
+          { "doc": "DOC2", "extrait": "EA 2026 : reconduction, cible 99 %, constaté 99,1 %", "note": "résultat historique" }
+        ],
+        "indicateurs": [
+          {
+            "type": "resultat",
+            "libelle": "Taux de disponibilité moyen annuel des lignes A et B",
+            "definition": "Heures de production effective / heures planifiées × 100, lignes A et B.",
+            "unite": "%",
+            "formule": "(heures effectives / heures planifiées) × 100",
+            "sourceMesure": "Rapport mensuel de production (GMAO)",
+            "frequence": "mensuelle, consolidée annuelle",
+            "valeurInitiale": 99.1,
+            "cible": 99.5,
+            "sens": "hausse"
+          }
+        ],
+        "echeance": "2027-12-31",
+        "jalons": ["T2 2027 : disponibilité ≥ 99,2 %", "T4 2027 : bilan annuel"],
+        "moyens": "Maintien des 2 techniciens de maintenance ; revue du plan préventif",
+        "dependances": "Fournisseurs de pièces détachées ; arrêt annuel planifié",
+        "risques": ["Panne majeure non anticipée", "Retard fournisseur de pièces"],
+        "aConfirmer": ["Budget maintenance 2027", "Calendrier des arrêts annuels"],
+        "variantes": [
+          { "niveau": "consolidation", "cible": 99.2, "justification": "Sécuriser le niveau 2026 sans viser plus haut.", "hypotheses": "Moyens maintenus à l'identique.", "moyens": "Équipe actuelle", "dependances": "Aucune nouvelle" },
+          { "niveau": "progression", "cible": 99.5, "justification": "+0,4 pt, cohérent avec la tendance 2024-2026.", "hypotheses": "Plan préventif revu, pièces disponibles.", "moyens": "2 techniciens maintenus", "dependances": "Fournisseurs" },
+          { "niveau": "ambition_renforcee", "cible": 99.8, "justification": "Visée haute si la nouvelle ligne automatisée (projet 2027) décharge les lignes A/B.", "hypotheses": "Mise en service de la ligne automatisée au S1 2027.", "moyens": "+1 ETP temporaire", "dependances": "Projet ligne automatisée validé et financé" }
+        ]
+      },
+      {
+        "id": "IA-2",
+        "intitule": "Définir un indicateur chiffré pour la qualité client et le suivre",
+        "description": "L'objectif « réduire les non-conformités client » est reconduit depuis 2025 sans indicateur ni cible définie : le formaliser avec un taux de réclamations suivable.",
+        "famille": "Qualité",
+        "strategie": "continuite",
+        "exerciceCible": 2027,
+        "justification": "Objectif récurrent sans indicateur (analyse historique : sansIndicateur = OBJ-2025-2, OBJ-2026-2) — le rendre mesurable plutôt que le reconduire tel quel.",
+        "justifications": [
+          { "doc": "DOC2", "extrait": "EA 2026 : objectif cité sans indicateur ni résultat chiffré", "note": "constat d'absence" },
+          { "doc": "DOC3", "extrait": "EP 2026 : reconduction de l'objectif qualité client pour 2026", "note": "récurrence documentée" }
+        ],
+        "indicateurs": [
+          {
+            "type": "resultat",
+            "libelle": "Taux de réclamations clients par millier de livraisons",
+            "definition": "Nombre de réclamations reçues et validées / nombre de livraisons × 1000.",
+            "unite": "‰",
+            "formule": "(réclamations validées / livraisons) × 1000",
+            "sourceMesure": "Registre qualité / CRM",
+            "frequence": "mensuelle",
+            "valeurInitiale": null,
+            "cible": 5,
+            "sens": "baisse"
+          }
+        ],
+        "echeance": "2027-12-31",
+        "jalons": ["S1 2027 : registre fiabilisé (valeur initiale mesurée)"],
+        "moyens": "Accès au registre qualité consolidé",
+        "dependances": "Fiabilité du CRM (dédoublonnage des réclamations)",
+        "risques": ["Valeur initiale inconnue : la cible 5‰ est à caler après 3 mois de mesure"],
+        "aConfirmer": ["Valeur initiale (aucun chiffre documenté)", "Cible 5‰ à valider avec le manager"],
+        "variantes": []
+      },
+      {
+        "id": "IA-3",
+        "intitule": "Développer la polyvalence de l'équipe sur les postes clés",
+        "description": "Objectif qualitatif reconduit : chaque membre couvre au moins deux postes, avec une matrice de polyvalence à jour et des jalons observables.",
+        "famille": "Management",
+        "strategie": "developpement",
+        "exerciceCible": 2027,
+        "justification": "Objectif qualitatif documenté (EP 2026) sans résultat documenté — le rendre vérifiable par jalons plutôt que par un pourcentage artificiel ; en phase avec l'aspiration de montée en autonomie.",
+        "justifications": [
+          { "doc": "DOC3", "extrait": "EP 2026 : objectif qualitatif polyvalence, aucun résultat documenté à ce stade", "note": "objectif qualitatif" },
+          { "doc": "DOC4", "extrait": "Fiche de poste : postes clés identifiés", "note": "périmètre" }
+        ],
+        "indicateurs": [
+          {
+            "type": "qualitatif",
+            "libelle": "Matrice de polyvalence",
+            "definition": "Chaque membre de l'équipe couvre au moins 2 postes clés, tracé dans la matrice à jour.",
+            "jalon": "Matrice à jour au 30/06/2027 avec 100 % des membres couverts sur ≥ 2 postes",
+            "sens": "qualitatif",
+            "sourceMesure": "Matrice de polyvalence (fichier RH)",
+            "frequence": "revue trimestrielle"
+          }
+        ],
+        "echeance": "2027-06-30",
+        "jalons": ["T1 2027 : audit des compétences réalisé", "T2 2027 : plan de formation signé", "T3 2027 : matrice à jour"],
+        "moyens": "Plan de formation interne ; 2 jours de formation croisée par membre",
+        "dependances": "Disponibilité des référents de postes",
+        "risques": ["Départ d'un référent non remplacé"],
+        "aConfirmer": ["Budget formation 2027"],
+        "variantes": []
+      },
+      {
+        "id": "IA-4",
+        "intitule": "Préparer la montée en charge de la nouvelle ligne automatisée",
+        "description": "Innovation : former l'équipe à la conduite et à la supervision de la nouvelle ligne (projet 2027 saisi en contexte complémentaire).",
+        "famille": "Production",
+        "strategie": "innovation",
+        "exerciceCible": 2027,
+        "justification": "Projet documenté dans le contexte complémentaire saisi par l'utilisateur + objectif de déploiement abandonné en 2024 (outil remplacé) : anticiper la conduite du nouvel équipement.",
+        "justifications": [
+          { "doc": "DOC1", "extrait": "EA 2025 : déploiement abandonné, outil remplacé par la solution groupe", "note": "leçon historique : anticiper la conduite" }
+        ],
+        "indicateurs": [
+          {
+            "type": "realisation",
+            "libelle": "Personnes formées à la conduite de la ligne automatisée",
+            "unite": "%",
+            "sourceMesure": "Suivi formation RH",
+            "frequence": "mensuelle jusqu'à mise en service",
+            "valeurInitiale": 0,
+            "cible": 100,
+            "sens": "hausse"
+          },
+          {
+            "type": "qualite",
+            "libelle": "Disponibilité de la ligne après mise en service",
+            "unite": "%",
+            "sourceMesure": "GMAO",
+            "frequence": "mensuelle",
+            "valeurInitiale": null,
+            "cible": 95,
+            "sens": "hausse"
+          }
+        ],
+        "echeance": "2027-09-30",
+        "jalons": ["Mise en service : 2027-06-30"],
+        "moyens": "Formation fournisseur incluse dans le contrat d'achat",
+        "dependances": "Livraison et recette de la ligne",
+        "risques": ["Retard de livraison", "Sous-estimation du besoin de formation"],
+        "aConfirmer": ["Date de livraison confirmée par le fournisseur"],
+        "variantes": []
+      },
+      {
+        "id": "BAD-CITATION",
+        "intitule": "Objectif avec une citation inventée (doit être rejeté)",
+        "description": "Test de rejet : justifications vers un document inexistant.",
+        "famille": "Qualité",
+        "strategie": "continuite",
+        "exerciceCible": 2027,
+        "justification": "Cite un document qui n'existe pas.",
+        "justifications": [ { "doc": "DOC999-INEXISTANT", "extrait": "rien" } ],
+        "indicateurs": [ { "type": "resultat", "libelle": "x", "unite": "%", "cible": 1, "sens": "hausse" } ],
+        "echeance": "2027-12-31"
+      }
+    ]
+  },
+  "attendus": {
+    "description": "Après validation locale de reponseIA par validateProposition610 (docs = DOC1..DOC4).",
+    "valides": 4,
+    "rejetes": 1,
+    "idRejete": "BAD-CITATION (document inexistant)",
+    "strategiesPresentes": ["progression", "continuite", "developpement", "innovation"],
+    "variantesSurIA1": 3,
+    "engagementToutesFalse": true,
+    "statutToutesProposee": true,
+    "labelStatut": "Proposition IA — à discuter",
+    "smartARInconnu": true
+  }
+}

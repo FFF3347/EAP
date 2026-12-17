@@ -141,3 +141,25 @@ Un indicateur doit comporter au moins une mesure (`valeurInitiale`, `cible` ou `
 ## Analyse historique (`analyseHistorique600`) — champs produits
 
 `recurrents` (titres normalisés présents ≥ 2 fois), `reconduits` (≥ 2 exercices), `evolutions` (cible/résultat par exercice), `atteintes` (`atteint` / `partiel` / `nonAtteint` / `nonDocumente`), `abandonnes`, `contradictions` (même `id`, cible ou résultat divergent), `sansIndicateur`, `indicateursSansCible`, `moyens`, `sansResultatDocumente` (**absence de résultat documenté ≠ échec**).
+
+---
+
+# Évolutions schéma v1.1.0 (v6.1.0) — migration non destructive (`migrerData600`)
+
+Nouveaux champs de `data` :
+
+| Champ | Type | Description |
+|---|---|---|
+| `generations` | array de `generation` | Journal des générations IA (plafonné à 5) : cache + métriques. |
+| `suppressions` | array de `suppression` | Journal des effacements individuels (plafonné à 20). |
+| `parametres` | `parametres` | Paramètres figés à l'enregistrement : `rpc` (booléen) — un changement de RPC invalide le cache (`alerteParametres600`). |
+
+Champs de `generation` : `id`, `at`, `paramsHash` (empreinte dossier × perspective × RPC × paramètres — hit = **0 appel IA**), `params` (`paramsGen` : `exercice`, `nb`, `strategies`, `ambition`, `ctx`), `nbDemande`, `nbPropositions`, `valides`, `rejetes`, `erreurs`, `provider`, `model`, `appels` (toujours **1**), `octetsContexte`, `octets`, `dureeMs`, `contexte` (snapshot figé : `sig`, `role`, `rpc`, `provider`, `model`, `at`), `nonAnalyses` (items : `doc`, `name`, `raison`, `taille`), `sig`, `role`, `rpc`.
+
+Champs de `suppression` : `type` (`objectif`/`proposition`), `id`, `at`.
+
+Nouveaux champs de `proposition` (v6.1.0) : `strategie` (`continuite`/`progression`/`innovation`/`developpement`), `justification`, `echeance`, `jalons` (array), `moyens`, `dependances`, `risques` (array), `aConfirmer` (array), `variantes` (array de `variante` : `niveau` = `consolidation`/`progression`/`ambition_renforcee`, `cible`, `justification`, `hypotheses`, `moyens`, `dependances`), `generationId`, `conservee` (bool — jamais écrasée par une régénération), `labelStatut` (« Proposition IA — à discuter »). Le statut `ecartee` est ajouté à l'enum.
+
+Nouveaux champs de `extraction` (v6.1.0) : `contexte` (snapshot), `nonAnalyses`, `dureeMs`, `octetsContexte`, `fusion` (compteurs `ajoutes`/`completes`), `sources` (rapport `verifierSources600`), `note`.
+
+Règles v6.1.0 : plus de troncature silencieuse à 6 000 car. (fenêtres mots-clés + tête/fin, passages non transmis **signalés** dans `nonAnalyses`) ; vérification des sources (`verifierSources600` : doc existant + extrait conforme, sinon `fiabilite=a_verifier`) ; contexte figé au lancement (`sig`, `role`, `rpc`, `provider`, `model`) ; fusion non destructive (`fusionObjectifs600` : jamais d'écrasement, un historique valide n'est jamais remplacé par une extraction vide/invalide) ; anti double lancement ; hors ligne strict = IA en ligne bloquée, **IA locale autorisée** ; effacements journalisés dans `suppressions`.

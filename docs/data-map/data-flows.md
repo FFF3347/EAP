@@ -1,4 +1,4 @@
-# Cartographie des flux de données — Assist'RH v6.0.0
+# Cartographie des flux de données — Assist'RH v6.1.0
 
 Analyse du **2026-12-16** — commit `f382824ab335f60c8be9f6be40712a859f13b04e`.
 Les ID (D01…D56, M01…M08, FL1…FL6, R01…R12) renvoient à `data-map.json` / `data-dictionary.md`.

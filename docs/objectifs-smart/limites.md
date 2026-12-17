@@ -35,3 +35,15 @@ Ce socle de données extrait des **faits documentés**. Les éléments suivants 
 ## 5. Tests
 
 Validation exclusivement sur **données fictives** (`fixtures/objectifs-fixture.json`, 9 objectifs couvrant : multi-années, reconduit, sans indicateur, indicateur sans cible, qualitatif, multi-indicateurs, résultat non documenté, contradictoire, abandonné, année d'entretien ≠ exercice). Scénarios E2E : `tests/e2e-600.spec.js` (n°123–131) + suite complète existante.
+
+---
+
+# Mises à jour v6.1.0 (générateur)
+
+- **Contexte IA** : plus de troncature silencieuse à 6 000 car. ; au-delà de 30 000 car./document, seules les fenêtres mots-clés + tête/fin sont transmises et le reste est **signalé** dans `nonAnalyses` (budget total 120 000 car. ; au-delà, les documents restants sont listés comme non transmis). Un objectif situé hors fenêtre peut donc être manqué → il est compté dans `nonAnalyses`, jamais ignoré silencieusement.
+- **Génération** : 1 appel IA produit toutes les propositions ; la validation locale rejette les citations de documents inexistants (`rejetes`). Une réponse illisible/tronquée n'écrase **rien**.
+- **Cache** : `paramsHash` = dossier × perspective × RPC × paramètres. Un changement de réglage RPC invalide le cache et déclenche une alerte (`alerteParametres600`).
+- **Variantes d'ambition** : proposées uniquement si justifiables par le dossier ; sinon « non justifiables ». Aucune extrapolation mécanique des tendances.
+- **Hors ligne strict** : l'IA en ligne est bloquée, l'IA locale (WebLLM) reste autorisée si le modèle est chargé ; aucun basculement automatique vers le cloud. En local, la qualité dépend du modèle chargé (contexte court, qualité inférieure au cloud sur petit matériel).
+- **Métriques** : les chiffres affichés en CI sont **simulés** (stubs) ; voir `benchmark-v610.md`.
+- **Atelier d'édition/validation complet, tableau de bord annuel, bilan de fin d'année** : volontairement hors v6.1.0 (v6.2.0+).
