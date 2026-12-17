@@ -112,3 +112,16 @@ Depuis la v5.2.2, l’app propose dans **Réglages** :
 
 **Shadow IA** : si la politique de ton employeur interdit les IA « shadow », aucune fonctionnalité de l’app ne permet
 de contourner cette règle ; recueille d’abord l’autorisation écrite, puis utilise l’outil dans ce périmètre.
+
+## 9. Minimisation avant envoi IA (v6.1.1, contre-audit) et données GPEC/compétences
+
+Depuis la v6.1.1 (contre-audit de la v6.1.0), les traitements **Objectifs & SMART** appliquent une **minimisation structurelle avant toute transmission à un fournisseur IA en ligne**, même si la case « masquer e-mails/téléphones/matricules » est décochée :
+
+- **lignes entières exclues** (remplacées par un marqueur) : données médicales, de handicap (MDPH/RQTH…), de situation familiale (congés familiaux, enfants à charge, domicile…) et identifiants (n° de sécurité sociale/NNI complet, etc.) — ce n'est ni une consigne dans le prompt ni une simple liste de mots-clés côté IA : la donnée ne quitte jamais l'appareil ;
+- **identifiants masqués** : e-mails, téléphones, NNI, matricules → `[identifiant]` / `[NNI]` ;
+- **prévisualisation** : compteurs affichés (rapport + métriques « masquage : X ligne(s) exclue(s), Y id. masqué(s) ») pour voir ce qui a été exclu ;
+- **en mode IA locale (WebLLM) et hors ligne strict**, aucun masquage n'est appliqué (rien ne quitte l'appareil) et aucun appel cloud n'est tenté.
+
+Le masquage n'est **pas une anonymisation complète** (les noms restent visibles) : ne transmets que ce qui est nécessaire et pertinent, conformément à la politique SI/RSSI/DPO de ton employeur.
+
+**GPEC & compétences (v6.1.1)** : le référentiel (`eap_refcomps611`) et les évaluations (`eap_competences611`) restent **100 % locaux**, isolés par dossier × perspective, purgés par « Tout effacer », **jamais exportés dans le coffre** et jamais envoyés à l'IA hors du bloc « compétences » explicitement sélectionné (lui-même minimisé). Les données médicales/handicap/familiales restent exclues des objectifs et de toute évaluation professionnelle. Une compétence n'est jamais une habilitation ; un quiz non plus ; l'IA n'attribue jamais de niveau de maîtrise.

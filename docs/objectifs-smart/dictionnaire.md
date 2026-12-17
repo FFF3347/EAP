@@ -163,3 +163,11 @@ Nouveaux champs de `proposition` (v6.1.0) : `strategie` (`continuite`/`progressi
 Nouveaux champs de `extraction` (v6.1.0) : `contexte` (snapshot), `nonAnalyses`, `dureeMs`, `octetsContexte`, `fusion` (compteurs `ajoutes`/`completes`), `sources` (rapport `verifierSources600`), `note`.
 
 Règles v6.1.0 : plus de troncature silencieuse à 6 000 car. (fenêtres mots-clés + tête/fin, passages non transmis **signalés** dans `nonAnalyses`) ; vérification des sources (`verifierSources600` : doc existant + extrait conforme, sinon `fiabilite=a_verifier`) ; contexte figé au lancement (`sig`, `role`, `rpc`, `provider`, `model`) ; fusion non destructive (`fusionObjectifs600` : jamais d'écrasement, un historique valide n'est jamais remplacé par une extraction vide/invalide) ; anti double lancement ; hors ligne strict = IA en ligne bloquée, **IA locale autorisée** ; effacements journalisés dans `suppressions`.
+
+## v1.2.0 (v6.1.1) — lien GPEC ↔ SMART
+
+| Champ | Où | Description |
+|---|---|---|
+| `competences` | `objectif.competences[]`, `proposition.competences[]` | Tableau d'ids stables du référentiel de compétences (`CPT-…`, schéma `eap_refcomps611`). Lien multiple sans duplication. Une compétence n'est jamais une habilitation ; l'IA propose des liens, jamais des niveaux de maîtrise. Migration non destructive depuis v1.1.0 (tableau vide ajouté si absent). |
+
+Nouvelles clés de stockage (v6.1.1) : `eap_refcomps611` (référentiel, bibliothèque globale — pas de données personnelles ; statut `interne-non-officiel` ; exemples fictifs) et `eap_competences611` (évaluations isolées `{sigHash:{employee|manager:{campagne,dateEvaluation,provenance,evaluations:{cptId:{requis,auto,manager,cible,justificatifs,statutValidation,historique[]}}}}}` — purgées par « Tout effacer », jamais dans le coffre). Échelle 0–4, 0 = non renseigné (distinct du niveau 1). Anciennes données globales `assitrh_autoeval501` : proposées à la réaffectation **manuelle** uniquement.

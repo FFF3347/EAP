@@ -1,4 +1,4 @@
-# Objectifs & Indicateurs SMART — socle de données v6.0.0
+# Objectifs & Indicateurs SMART — v6.0.0 → v6.1.0 → v6.1.1 (GPEC & compétences)
 
 > **Couche données uniquement.** Pas de générateur intelligent, d'atelier interactif ni de tableau de bord annuel dans cette version — ils feront l'objet des versions suivantes. Ici : modèle versionné, extraction, validation, analyse historique, persistance isolée.
 
@@ -13,6 +13,7 @@
 | `limites.md` | **Rapport de limites** : ce qui n'est pas extractible, fiabilité, règles de prudence. |
 | `fixtures/objectifs-fixture.json` | **Jeu de données 100 % fictif** représentatif (9 objectifs + 2 propositions + réponses IA de test + cas invalides + résultats attendus). |
 | `contre-audit-v611.md` | **Rapport de contre-audit v6.1.0** (branche `vibe/contre-audit-611-04aa88`) : minimisation avant envoi IA (exclusion structurelle données médicales/handicap/familiales + identifiants), isolation `eap_gen610` dossier × perspective, `objSave600` (retour `false` sans exception), purge effective `assitrh_autoeval501` (double orthographe `assitrh_`/`assistrh_`), `validateProposition610` renforcé (justification documentaire obligatoire + extrait vérifiable + exercice/nb), recalcul SMART après échéance/jalons — tests n°144–151. |
+| `rapport-v611.md` | **Rapport de correction et de recette v6.1.1** (branche `vibe/gpec-competences-611-04aa88`, PR #93) : Phase 1 (contre-audit, tests n°144–151) + Phase 2 GPEC & compétences (référentiel interne éditable 10+10 fictif, historisation, migration manuelle legacy, lien SMART explicite, radar 4 séries, schéma v1.2.0) — tests n°152–160. |
 
 ## Principes intangibles
 

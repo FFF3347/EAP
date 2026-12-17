@@ -2,10 +2,10 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "6.1.0",
-  "commit": "2dc727c90478ed0c87d37fba4c7edc3037b32af7",
-  "analyzedAt": "2026-12-17T04:20:30Z",
-  "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/",
+  "version": "6.1.1",
+  "commit": "11c29ffbeec6bf136e536179b7e64c0d61b17c1d",
+  "analyzedAt": "2026-12-17T07:51:12Z",
+  "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
   "exploitationLevels": {
@@ -49,12 +49,13 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v6_1_0.html",
-   "appVersion": "6.1.0",
-   "commit": "2dc727c90478ed0c87d37fba4c7edc3037b32af7",
+   "appFile": "AssistRH-v6_1_1.html",
+   "appVersion": "6.1.1",
+   "commit": "11c29ffbeec6bf136e536179b7e64c0d61b17c1d",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
+    "assitrh_autoeval501",
     "eap_adv439",
     "eap_adv520",
     "eap_alias_auto",
@@ -103,6 +104,7 @@
     "AE_KEY501": "assitrh_autoeval501",
     "BATCH_KEY": "moulinette-eap-v400-batch",
     "CKEY": "assitrh_consent521",
+    "COMP_KEY611": "eap_competences611",
     "DOCKEY_V2": "eap-docindex-v2",
     "DOSSIER_FERME_KEY": "assitrh_dossier_ferme541",
     "EAP_TAB_KEY": "eap_tab_v1",
@@ -114,6 +116,7 @@
     "OBJ_KEY600": "eap_objectifs600",
     "OCR_DB": "moulinette-eap-ocr",
     "PERF_KEY": "assitrh_perf531",
+    "REF_KEY611": "eap_refcomps611",
     "SKEY": "eap_discret521",
     "V31_HISTORY": "moulinette-eap-v400-reports",
     "c01FieldsStorage436": "eap436-c01-fields",
@@ -164,9 +167,10 @@
    "downloadNames": [
     "AssistRH_dossier_",
     "AssistRH_rapport.doc",
-    "moulinette-coffre-"
+    "moulinette-coffre-",
+    "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-17T04:20:30Z",
+   "generatedAt": "2026-12-17T07:51:12Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -216,6 +220,12 @@
     "date": "2026-12-17T04:20:30Z",
     "commit": "2dc727c90478ed0c87d37fba4c7edc3037b32af7",
     "version": "6.1.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-17T07:51:12Z",
+    "commit": "11c29ffbeec6bf136e536179b7e64c0d61b17c1d",
+    "version": "6.1.1",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]
@@ -280,6 +290,12 @@
    "label": "Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)",
    "color": "#0d9488",
    "desc": "Sources complémentaires du propriétaire (dépôts FFF3347) cartographiées comme opportunités FUTURES : aucun de ces items n'existe dans l'app v6.1.0 (exploitation = missing ou toQualify, jamais 'exploited'). Cadrage : docs/strategic-v6v7/ (branche vibe/roadmap-v6v7-docs-04aa88). Règles : licences à valider avant toute reprise de contenu (CapsulesQFPourTous et CartoBasOP publics sans LICENSE ; MoulinetteRetraiteIEG CC BY-NC 4.0 ; APA_Cockpit/Temp-Perso/CartoBase privés = à valider, contenu non publiable) ; données médicales/handicap/familiales exclues du générateur d'objectifs ; quiz ≠ habilitation ; aucune dépendance réseau inter-dépôts ; pas de fusion d'apps."
+  },
+  {
+   "id": "F11",
+   "label": "GPEC & compétences (v6.1.1)",
+   "color": "#7c3aed",
+   "desc": "Module __EAP611 : enrichit la GPEC existante (D33) sans second module — référentiel interne éditable 10+10 (fictif, non officiel), évaluations historisées isolées dossier × perspective, lien competences[] avec le schéma SMART v1.2.0, radar 4 séries. Contre-audit Phase 1 intégré (minimisation IA, isolation eap_gen610, purge assitrh_*)."
   }
  ],
  "items": [
@@ -2887,7 +2903,7 @@
    ],
    "links": [
     "https://github.com/FFF3347/EAP/tree/main/docs/objectifs-smart",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3664"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3664"
    ],
    "auto": false
   },
@@ -2931,8 +2947,8 @@
     "v6.1 : UI de consultation/édition des objectifs extraits dans le panneau Dossier"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3665",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L543"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3665",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L543"
    ],
    "auto": false
   },
@@ -2977,8 +2993,8 @@
     "v6.1 : relance ciblée sur documents modifiés uniquement"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3789",
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3784"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3789",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3784"
    ],
    "auto": false
   },
@@ -3018,7 +3034,7 @@
     "v6.2 : seuils et alertes de dérive sur indicateurs"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3668"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3668"
    ],
    "auto": false
   },
@@ -3059,7 +3075,7 @@
     "v6.1 — Quick Win : bouton « Proposer des objectifs » branché sur ce modèle"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3763"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3763"
    ],
    "auto": false
   },
@@ -3099,7 +3115,7 @@
     "v6.2 : visualisation de l'évolution des cibles"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3743"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html#L3743"
    ],
    "auto": false
   },
@@ -3229,7 +3245,7 @@
     "v6.2.0 — atelier interactif sur ce socle"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html"
    ],
    "auto": false
   },
@@ -3269,7 +3285,7 @@
     "v6.2.0 : reprise des paramètres du dernier exercice"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html"
    ],
    "auto": false
   },
@@ -3309,7 +3325,7 @@
     "v6.2.0 — dashboard annuel branché sur generations[]"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html",
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html",
     "https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/benchmark-v610.md"
    ],
    "auto": false
@@ -3351,7 +3367,7 @@
     "v6.2.0 — atelier interactif complet"
    ],
    "links": [
-    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html"
+    "https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_1.html"
    ],
    "auto": false
   },
@@ -3812,6 +3828,237 @@
     "https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/03-carte-interconnexions.mermaid.md",
     "https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/04-feuille-de-route-v6-v7.md",
     "https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D83",
+   "family": "F11",
+   "label": "Évaluations GPEC par compétence, isolées dossier × perspective",
+   "tech": "store localStorage 'eap_competences611' = {sigHash:{employee|manager:{campagne,dateEvaluation,provenance,evaluations:{cptId:{requis,auto,manager,cible,justificatifs[],statutValidation,historique[]}}}}}",
+   "desc": "Évaluations historisées par campagne (niveaux requis/auto/manager/cible, échelle 0–4 avec 0 = non renseigné distinct du niveau 1). Jamais dans le coffre ; purgé par « Tout effacer ».",
+   "source": "navigateur-localStorage",
+   "location": "app — module __EAP611 (compLoad611/compSave611), branche vibe/gpec-competences-611-04aa88",
+   "type": "JSON localStorage",
+   "format": "JSON schéma implicite v1.0.0",
+   "values": "niveaux 0–4 (0=non renseigné) ; statut a_valider/valide_humain/interne-non-officiel",
+   "refresh": "à chaque campagne enregistrée",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "module GPEC 611 (radar, grille)",
+    "générateur SMART (sélection explicite)"
+   ],
+   "relations": [
+    "D84",
+    "D85",
+    "D60",
+    "D68"
+   ],
+   "transforms": [
+    "historisation par campagne (push + plafond 30)",
+    "moyennes/radar excluent les 0"
+   ],
+   "quality": "haute : partition sigHash × rôle, retour d'écriture vérifié (writeLocal410 false = échec tracé)",
+   "potential": [
+    "croisement avec objectifs SMART (competences[])"
+   ],
+   "recommendations": [
+    "611 : persistance OK ; ne jamais rattacher automatiquement des données legacy à un autre salarié"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D84",
+   "family": "F11",
+   "label": "Référentiel de compétences interne éditable (10+10 fictif)",
+   "tech": "store localStorage 'eap_refcomps611' = {schemaVersion,echelle{min:0,max:4,zero},statutValidation,source,competences[{id,label,type}],metiers[],bibliotheques{}}",
+   "desc": "Bibliothèque GLOBALE (pas de données perso) : 10 transverses + 10 métier par défaut, exemples FICTIFS, statut 'interne-non-officiel' (le 10+10 APA privé n'est ni repris ni validé). Édition, ajout/suppression, import/export JSON local, ids stables CPT-…",
+   "source": "navigateur-localStorage",
+   "location": "app — module __EAP611 (refLoad611/refSave611/refDefault611)",
+   "type": "JSON localStorage",
+   "format": "JSON schéma v1.0.0",
+   "values": "20 compétences par défaut ; type transverse/metier",
+   "refresh": "à chaque édition/import",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "interne",
+   "consumers": [
+    "grille évaluations",
+    "radar",
+    "générateur SMART (liens competences[])"
+   ],
+   "relations": [
+    "D83",
+    "D85"
+   ],
+   "transforms": [
+    "validation import (competences[] requis, echelle max=4)",
+    "export JSON téléchargeable"
+   ],
+   "quality": "haute : schéma versionné, import validé, statut affiché",
+   "potential": [
+    "bibliothèques par métier (APA/QF — voir F10, à valider)"
+   ],
+   "recommendations": [
+    "ne jamais présenter un référentiel non validé comme officiel ; quiz ≠ habilitation"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D85",
+   "family": "F11",
+   "label": "Lien compétences ↔ objectifs/propositions SMART",
+   "tech": "champ competences[] (ids CPT-…) sur objectif et proposition — schéma SMART v1.2.0",
+   "desc": "Lien multiple sans duplication entre le graphe GPEC (D83/D84) et les objectifs SMART. L'IA propose des liens, jamais des niveaux de maîtrise ; compétence ≠ habilitation.",
+   "source": "calcul-local",
+   "location": "app — schema-v1.2.0.json + migrerData600 (ajout non destructif)",
+   "type": "tableau d'ids",
+   "format": "JSON",
+   "values": "ids CPT-* du référentiel",
+   "refresh": "à chaque sauvegarde",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "cartes propositions (lien affiché)",
+    "générateur (justification)"
+   ],
+   "relations": [
+    "D83",
+    "D84",
+    "D59"
+   ],
+   "transforms": [
+    "migration v1.1.0→v1.2.0 : competences:[] ajouté si absent"
+   ],
+   "quality": "haute : schéma versionné, migration non destructive testée (n°156)",
+   "potential": [
+    "atelier SMART v6.2.0 (édition des liens)"
+   ],
+   "recommendations": [
+    "valider les ids contre le référentiel (warning si inconnu)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/docs/objectifs-smart/schema-v1.2.0.json"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D86",
+   "family": "F11",
+   "label": "Sélection explicite « compétences » du générateur",
+   "tech": "params.comps {poste,ecarts,besoins,maintenir,aspirations} dans eap_gen610[sig][role]",
+   "desc": "Cases à cocher dans #sec-gen610 : seules les cases cochées alimentent le bloc COMPÉTENCES du prompt (0 appel IA au changement). Par défaut : aucune.",
+   "source": "navigateur-localStorage",
+   "location": "app — params610/save + compsPrompt611",
+   "type": "JSON (dans eap_gen610)",
+   "format": "5 booléens",
+   "values": "défaut tout false",
+   "refresh": "au changement de case (persisté, 0 appel IA)",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "promptPropositions610 (bloc conditionnel minimisé)"
+   ],
+   "relations": [
+    "D68",
+    "D83"
+   ],
+   "transforms": [
+    "minimiserInline600 appliqué au bloc prompt"
+   ],
+   "quality": "haute : isolé dossier × perspective (contre-audit Phase 1)",
+   "potential": [
+    "étendre à d'autres dimensions explicites"
+   ],
+   "recommendations": [
+    "0 appel IA au changement testé (n°155)"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D87",
+   "family": "F11",
+   "label": "Migration manuelle des données GPEC legacy",
+   "tech": "bannière #gpec-legacy611 + compMigrerLegacy611 (bouton 'Réaffecter vers CE dossier')",
+   "desc": "Anciennes données globales assitrh_autoeval501 (propriétaire non identifiable) : proposées à la réaffectation MANUELLE vers le dossier courant (provenance 'legacy-manuelle', clé legacy supprimée après), JAMAIS rattachées automatiquement à un autre salarié.",
+   "source": "navigateur-localStorage",
+   "location": "app — init611/compMigrerLegacy611 + clé legacy assitrh_autoeval501",
+   "type": "JSON localStorage",
+   "format": "JSON",
+   "values": "—",
+   "refresh": "à l'init si legacy présente et partition vide",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "module GPEC 611"
+   ],
+   "relations": [
+    "D33",
+    "D83"
+   ],
+   "transforms": [
+    "copie tracée + suppression de la clé legacy après réaffectation manuelle"
+   ],
+   "quality": "haute : bouton explicite, jamais automatique (testé n°154)",
+   "potential": [
+    "—"
+   ],
+   "recommendations": [
+    "ne jamais auto-attacher des données à un autre salarié"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html"
+   ],
+   "auto": false
+  },
+  {
+   "id": "D88",
+   "family": "F11",
+   "label": "Radar GPEC enrichi (4 séries, vues transverse/métier)",
+   "tech": "renderRadar611 — SVG requis/auto/manager/cible",
+   "desc": "Radar avec niveaux actuel (auto), requis, manager, cible ; vues transverse et métier distinctes ; les compétences non renseignées (0) ne sont pas tracées et sont exclues des moyennes affichées.",
+   "source": "calcul-local",
+   "location": "app — renderRadar611 (#gpec-radar-host611)",
+   "type": "SVG généré",
+   "format": "SVG",
+   "values": "0–4 par axe",
+   "refresh": "à chaque rendu (0 appel IA)",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "interne",
+   "consumers": [
+    "module GPEC 611 (onglet Radar)"
+   ],
+   "relations": [
+    "D83",
+    "D84"
+   ],
+   "transforms": [
+    "radarPath611 : les 0 créent un trou (pas de point au centre)"
+   ],
+   "quality": "haute : 0 exclu des moyennes (testé n°153/n°157)",
+   "potential": [
+    "évolution temporelle (historique[]) en courbe"
+   ],
+   "recommendations": [
+    "une compétence non renseignée ne déforme jamais le radar ni la moyenne"
+   ],
+   "links": [
+    "https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html"
    ],
    "auto": false
   }

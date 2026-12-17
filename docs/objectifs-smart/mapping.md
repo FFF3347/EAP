@@ -50,3 +50,12 @@ Générateur intelligent de propositions, atelier interactif, tableau de bord an
 | Cartes + conserver/écarter | D60 | `rendrePropositions610` (0 appel IA) ; `conservee` / statut `ecartee` ; `suppressions[]` journalisé | ergonomie des résultats (atelier complet en v6.2.0) |
 | Métriques | D69 | `generations[]` : appels, octetsContexte, octets, dureeMs, nonAnalyses — affiché dans `#gen-metriques610` | benchmark simulé vs réel documenté (`benchmark-v610.md`) |
 | Hors ligne strict + local | v5.7.1 `strictOffline571()` | cloud bloqué, IA locale (WebLLM) autorisée si modèle chargé ; aucun basculement auto | génération/extraction possibles 100 % local |
+
+## v6.1.1 (schéma v1.2.0) — GPEC & compétences
+
+| Nouveau | Correspondance existante |
+|---|---|
+| `competences[]` sur objectif/proposition | D33 (`assitrh_autoeval501`, auto-évaluation GPEC) enrichi — PAS de second module ; migration manuelle (bouton) des données legacy, jamais automatique |
+| `eap_refcomps611` (référentiel) | bibliothèque interne éditable ; le 10+10 APA (dépôt privé) reste « à valider » — non repris, non présenté comme officiel |
+| `eap_competences611` (évaluations) | isolé dossier × perspective comme `eap_objectifs600` ; purgé par « Tout effacer » ; jamais dans le coffre |
+| sélection explicite « compétences » du générateur (`params.comps`) | stockée dans `eap_gen610[sig][role]` (Phase 1), 0 appel IA au changement ; bloc `COMPÉTENCES` du prompt uniquement si coché |
