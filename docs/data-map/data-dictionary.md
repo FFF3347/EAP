@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v6.0.0 — commit `d744e5f0bd5c580159716f0216097ecffee8636a` — analyse du 2026-12-16T21:15:57Z
+- **Version analysée** : v6.1.0 — commit `b0d3d18f1f14bbd99de8b1050158068656dcddf5` — analyse du 2026-12-17T03:47:14Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -17,7 +17,7 @@
 - [F6 — Métriques, diagnostic & qualité](#f6) (7 items)
 - [F7 — Projet & dépôt Git (code, tests, CI, docs, libs)](#f7) (8 items)
 - [F8 — Services externes (API, CDN, hébergement)](#f8) (7 items)
-- [F9 — Objectifs & indicateurs SMART (v6.0.0)](#f9) (8 items)
+- [F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)](#f9) (12 items)
 
 ---
 
@@ -1474,16 +1474,16 @@ Dépendances réseau : API Gemini, API GitHub, CDN jsdelivr/cdnjs, Hugging Face 
 | Traçabilité (liens GitHub) | [rate-limits](https://console.groq.com/docs/rate-limits) · [docs](https://openrouter.ai/docs) · [](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) · [](https://www.scaleway.com/en/generative-apis/) |
 
 
-## F9 — Objectifs & indicateurs SMART (v6.0.0)
+## F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)
 
-Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits des documents, indicateurs, propositions futures, analyse historique. Stockage local isolé par dossier × perspective ; 1 appel IA explicite pour l'extraction, 0 appel à la navigation.
+Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits des documents, indicateurs, propositions futures, analyse historique. Stockage local isolé par dossier × perspective ; 1 appel IA explicite pour l'extraction, 0 appel à la navigation. v6.1.0 : générateur intelligent de propositions (1 appel IA, 4 stratégies, variantes d’ambition, cartes conserver/écarter), correctifs d’audit (contexte exhaustif, vérification des sources, cache figé dossier×perspective×RPC×params).
 
-### D59 — Schéma versionné Objectifs & SMART v1.0.0 (docs/objectifs-smart/schema-v1.0.0.json) 🟢 ★
+### D59 — Schéma versionné Objectifs & SMART (v1.0.0 → v1.1.0 : docs/objectifs-smart/schema-v1.1.0.json) 🟢 ★
 
 | Champ | Valeur |
 |---|---|
-| Nom technique | `JSON Schema draft-07 + règles métier ; SMART_SCHEMA_VERSION='1.0.0' (app L3664)` |
-| Description / finalité | Modèle de données des objectifs historiques (20 champs), indicateurs (6 types × 5 sens), propositions futures, journal d'extraction. Règles : jamais de valeur inventée (missing[]), année d'entretien ≠ exercice évalué (règle RPC), absence de résultat ≠ échec. |
+| Nom technique | `JSON Schema draft-07 + règles métier ; SMART_SCHEMA_VERSION='1.0.0' (app L3664) ; v6.1.0 : SMART_SCHEMA_VERSION='1.1.0' + migrerData600 (migration non destructive)` |
+| Description / finalité | Modèle de données des objectifs historiques (20 champs), indicateurs (6 types × 5 sens), propositions futures, journal d'extraction. Règles : jamais de valeur inventée (missing[]), année d'entretien ≠ exercice évalué (règle RPC), absence de résultat ≠ échec. v1.1.0 ajoute : generations (cache+métriques), suppressions, parametres.rpc, proposition enrichie (strategie, variantes, risques, aConfirmer, conservee, ecartee). |
 | Source | depot-git — Dépôt Git (code, docs, CI) |
 | Emplacement dans le dépôt | docs/objectifs-smart/ + app L3663-3829 |
 | Type | schéma JSON versionné |
@@ -1566,24 +1566,24 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Recommandations | v6.2 : seuils et alertes de dérive sur indicateurs |
 | Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3668](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3668) |
 
-### D63 — Propositions d'objectifs futurs (modèle distinct : origine ia/utilisateur, statuts, engagement, justifications, SMART) 🟠 ★
+### D63 — Propositions d'objectifs futurs (modèle distinct : origine ia/utilisateur, statuts, engagement, justifications, SMART) 🟢 ★
 
 | Champ | Valeur |
 |---|---|
 | Nom technique | `nouvelleProposition600/validerProposition600 (app L3763-3764) ; PROP_ORIGINES600/PROP_STATUTS600 (L3670-3671) ; smartCritere600 (L3729)` |
-| Description / finalité | Modèle DISTINCT des objectifs historiques : proposition IA jamais présentée comme engagement (engagement=false forcé), statuts proposee/editee/convenue/validee_manuellement, justifications documentaires {doc, extrait, note}, critères SMART individuels (A et R toujours 'inconnu'). Qualité de formulation SMART ≠ évaluation de performance. |
+| Description / finalité | Modèle DISTINCT des objectifs historiques : proposition IA jamais présentée comme engagement (engagement=false forcé), statuts proposee/editee/convenue/validee_manuellement, justifications documentaires {doc, extrait, note}, critères SMART individuels (A et R toujours 'inconnu'). Qualité de formulation SMART ≠ évaluation de performance. v6.1.0 : exploité par le générateur (cartes + conserver/écarter), plus seulement un modèle posé. |
 | Source | calcul-local — Calcul local (JS, sans appel externe) |
 | Emplacement dans le dépôt | app — L3670-3771 ; schéma D59 |
 | Type | sous-objet data.propositions |
 | Format / unité | JSON |
 | Valeurs possibles / contraintes | origine: ia/utilisateur ; statut: proposee/editee/convenue/validee_manuellement ; engagement: bool |
 | Fréquence d'actualisation | à la création/validation d'une proposition |
-| Niveau d'exploitation | 🟠 Sous-exploitée |
+| Niveau d'exploitation | 🟢 Exploitée |
 | Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
 | Fonctionnalités utilisatrices | futur générateur intelligent (v6.1+) ; tests e2e-600 |
 | Relations avec d'autres données | D59 ; D60 ; D61 |
 | Règles de transformation / calcul | nouvelleProposition600 : engagement=false si origine=ia ; smart=smartCritere600 automatique |
-| Qualité / fiabilité | bonne : modèle posé et testé ; PAS encore d'UI de génération (v6.1) |
+| Qualité / fiabilité | haute : générateur + correctifs testés (e2e-610 n°132–143) |
 | Potentiel d'exploitation | générateur intelligent de propositions (v6.1) ; atelier interactif de validation ; confrontation proposition IA ↔ historique |
 | Recommandations | v6.1 — Quick Win : bouton « Proposer des objectifs » branché sur ce modèle |
 | Traçabilité (liens GitHub) | [AssistRH-v6_0_0.html#L3763](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_0_0.html#L3763) |
@@ -1653,6 +1653,94 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Potentiel d'exploitation | ajouter des exemples concrets issus de dossiers fictifs enrichis |
 | Recommandations | revoir à chaque version |
 | Traçabilité (liens GitHub) | [limites.md](https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/limites.md) |
+
+### D67 — Générateur intelligent de propositions SMART v6.1.0 — job 'propositions610' (1 appel IA, réponse JSON validée localement) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `genererPropositions610/promptPropositions610/validateProposition610 (app bloc v6.1.0) ; routeGemini('propositions610') ou engine local ; 4 stratégies (continuite/progression/innovation/developpement) + variantes d'ambition ; anti double lancement (__busy600) ; snapshot figé (sig, role, rpc, provider, model)` |
+| Description / finalité | Génère toutes les propositions d'un coup depuis l'historique structuré v6.0.0 + documents (fenêtres mots-clés, non analysés signalés) + paramètres utilisateur. Validation locale : citation de doc inexistant = rejet. Non destructif (ajout, jamais d'écrasement). Hors ligne strict : cloud bloqué, IA locale autorisée. Jamais de basculement auto. |
+| Source | ia-gemini — IA externe — API Google Gemini |
+| Emplacement dans le dépôt | app — bloc v6.1.0 (genererPropositions610) ; UI #sec-gen610 onglet Entretien |
+| Type | JSON réponse IA → propositions validées |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | statut: proposee (jamais engagement acté, engagement=false si origine ia) ; strategie ∈ 4 valeurs |
+| Fréquence d'actualisation | 1 appel explicite par clic (cache paramsHash = 0 appel) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | cartes UI (D70) ; cache générations (D69) ; analyse historique (D64) ; extraction (D61) |
+| Relations avec d'autres données | D59 ; D60 ; D61 ; D63 ; D64 ; D69 ; D70 |
+| Règles de transformation / calcul | prompt 4 stratégies + règles absolues (pas de valeur inventée, cible 'à définir' + méthode, qualitatif = jalons observables) ; parse JSON tolérant + rejet propre si illisible (rien d'écrasé) ; validateProposition610 local |
+| Qualité / fiabilité | haute : e2e-610 n°135–143 (1 appel compté, cache 0 appel, non destructif, freeze partition, strict+local) |
+| Potentiel d'exploitation | atelier d'édition/validation v6.2.0 ; génération incrémentale par stratégie |
+| Recommandations | v6.2.0 — atelier interactif sur ce socle |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
+
+### D68 — Paramètres de génération persistés 'eap_gen610' (exercice cible, nb 3/5/7, stratégies, ambition, contexte libre) 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `GEN_KEY610='eap_gen610' ; params610/paramsSave610 (readLocal410/writeLocal410) ; UI #gen-exercice610/#gen-nb610/#gen-amb610/#gen-strat-*/#gen-ctx610` |
+| Description / finalité | Paramétrage compact de l'espace Entretien ; exercice cible proposé auto (année courante) et modifiable ; libellés adaptés à la perspective (Salarié/Manager). 0 appel IA à la modification. |
+| Source | navigateur-localStorage — Navigateur — localStorage |
+| Emplacement dans le dépôt | app — initGen610 ; onglet 'analyser' #sec-gen610 |
+| Type | objet JSON |
+| Format / unité | localStorage |
+| Valeurs possibles / contraintes | nb ∈ {3,5,7} (défaut 5) ; ambition ∈ consolidation/equilibree/renforcee ; strategies ⊆ 4 |
+| Fréquence d'actualisation | persistés à chaque changement (input/change) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | générateur (D67) ; cache paramsHash (D69) |
+| Relations avec d'autres données | D67 ; D69 ; D60 |
+| Règles de transformation / calcul | paramsSave610 sur input/change uniquement (0 appel IA) ; majLabelRole610 selon currentRole |
+| Qualité / fiabilité | bonne : persistance testée (e2e-610 n°135), purgée par « Tout effacer » (liste known) |
+| Potentiel d'exploitation | plus de curseurs (pondération manuelle, priorités) si règles métier documentées |
+| Recommandations | v6.2.0 : reprise des paramètres du dernier exercice |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
+
+### D69 — Cache des générations + métriques (generations[] : paramsHash, appels, octetsContexte, octets, dureeMs, contexte figé, nonAnalyses) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `data.generations (plafonné 5) ; paramsHash = sigHash553(sig+role+rpc+params) ; affiché dans #gen-metriques610 ; alerteParametres600 si RPC changé` |
+| Description / finalité | Cache par dossier × perspective × RPC × paramètres : hit = 0 appel IA à la consultation/navigation ; réaffichage au boot sans appel. Métriques stockées (appels, volumes, délais) — simulées en CI, réelles en production. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — data.generations ; #gen-metriques610 ; benchmark-v610.md |
+| Type | objets JSON |
+| Format / unité | localStorage (dans eap_objectifs600) |
+| Valeurs possibles / contraintes | paramsHash ; appels=1 ; nonAnalyses listés |
+| Fréquence d'actualisation | à chaque génération |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | générateur (D67) ; benchmark (docs) ; tests |
+| Relations avec d'autres données | D60 ; D67 |
+| Règles de transformation / calcul | paramsHash = empreinte contexte+params ; alerte si rpc a changé depuis l'enregistrement |
+| Qualité / fiabilité | haute : testée (cache hit 0 appel n°135, persistance reload n°142) |
+| Potentiel d'exploitation | tableau de bord annuel des générations (v6.2+) |
+| Recommandations | v6.2.0 — dashboard annuel branché sur generations[] |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) · [benchmark-v610.md](https://github.com/FFF3347/EAP/blob/main/docs/objectifs-smart/benchmark-v610.md) |
+
+### D70 — Cartes de propositions + actions conserver/écarter (conservee, statut ecartee) + journal suppressions[] 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `rendrePropositions610 (cartes compactes + <details> sources/moyens/variantes/SMART) ; délégation clic data-act keep/drop (0 appel IA) ; supprimerObjectif600/supprimerProposition600 → data.suppressions (plafonné 20)` |
+| Description / finalité | Présentation compacte : intitulé, indicateur principal, cible, échéance, justification, points à confirmer, dépliable détails ; conserver/écarter persistés ; effacements journalisés. Atelier complet d'édition en v6.2.0. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — #proplist610 ; module 600/610 |
+| Type | HTML généré + store |
+| Format / unité | localStorage (dans eap_objectifs600) |
+| Valeurs possibles / contraintes | statut + ecartee ; conservee bool |
+| Fréquence d'actualisation | à chaque action (0 appel IA) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | générateur (D67) ; effacement global (wipeAllDevice593) |
+| Relations avec d'autres données | D60 ; D67 ; D69 |
+| Règles de transformation / calcul | rendu cartes depuis le store (0 appel IA) ; suppressions journalisées |
+| Qualité / fiabilité | bonne : testée (n°135 conserver puis régénérer, n°139 suppressions + wipe) |
+| Potentiel d'exploitation | édition inline de la cible/échéance (v6.2.0) ; comparaison de variantes côte à côte |
+| Recommandations | v6.2.0 — atelier interactif complet |
+| Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
 
 
 ---

@@ -33,3 +33,14 @@ Panneau **Dossier** (sous l'index) → bloc « 🎯 Objectifs & indicateurs SMAR
 - `tests/e2e-600.spec.js` (n°123–131) : version, UI, validation (cas valides/invalides du fixture), règle RPC, séparation perspectives, extraction stubée (exactement 1 appel `objectifs600`), 0 appel IA à la navigation, hors ligne strict, source documentaire supprimée, « Tout effacer », cohérence schéma ↔ dictionnaire.
 - Données de test : `fixtures/objectifs-fixture.json` uniquement (100 % synthétique).
 - Suite complète : `npm test` (Playwright) + `node tests/check-html.js`.
+
+
+## v6.1.0 — Générateur intelligent de propositions SMART
+
+- **UI** (onglet « Préparer mon entretien », `#sec-gen610`) : exercice cible (auto, modifiable), nombre 3/5/7 (défaut 5), 4 stratégies (🔄 continuite / 📈 progression / 💡 innovation / 🌱 développement), niveau d'ambition, contexte complémentaire facultatif — **persistés** (`eap_gen610`), **0 appel IA** à la modification ; boutons « Proposer mes objectifs » (salarié) / « Proposer les objectifs du collaborateur » (manager) + « Régénérer ». Libellés adaptés à la perspective.
+- **Génération** : `genererPropositions610()` — **1 appel IA** (`propositions610`), réponse JSON validée localement (`validateProposition610` : stratégie valide, indicateur(s) valide(s), citations vers des documents existants sinon rejet), **0 appel IA** à la navigation/consultation ; cache par `paramsHash` (dossier × perspective × RPC × paramètres) ; non destructif (régénération = ajout, jamais d'écrasement des propositions conservées/éditées/écartées).
+- **Cartes** : intitulé, indicateur principal, cible, échéance, justification synthétique, points à confirmer, `<details>` (sources, moyens, risques, variantes d'ambition, diagnostic SMART) ; boutons **✔ Conserver** / **✖ Écarter** (0 appel IA). Statut affiché : « Proposition IA — à discuter », `engagement=false`.
+- **Correctifs d'audit v6.0.0** : voir `corrections-audit-v610.md` (40 points : contexte exhaustif sans troncature silencieuse, vérification des sources, contexte figé, fusion non destructive, strict+local, SMART reformulé, effacements journalisés…).
+- **Schéma v1.1.0** (`schema-v1.1.0.json`) + migration non destructive ; dictionnaire et tests de cohérence mis à jour.
+- **Docs** : `strategies.md` (4 stratégies + variantes + règles du prompt), `corrections-audit-v610.md`, `benchmark-v610.md` (métriques simulées vs réelles), `limites.md` (MAJ), captures `captures/` (2 perspectives).
+- **Tests** : `tests/e2e-610.spec.js` n°132–143 + suite complète.

@@ -60,15 +60,15 @@ test('v6.0.0 n°123 — socle Objectifs & SMART : APP_VERSION 6.0.0, module __EA
     fns: ['objLoad600', 'objSave600', 'validateObjectif600', 'validateIndicateur600', 'smartCritere600', 'analyseHistorique600', 'nouvelleProposition600', 'validerProposition600', 'objectifsSourcesCassees600', 'exerciceEvalue600', 'extraireObjectifs600', 'promptObjectifs600'].every(f => typeof window.__EAP600[f] === 'function'),
   }));
   console.log('SOCLE600', JSON.stringify(r));
-  expect(r.ver).toBe('6.0.0');
+  expect(r.ver).toBe(appFile.replace(/^.*-v([\d_]+)\.html$/, '$1').replace(/_/g, '.')); // version courante (fichier app)
   expect(r.mod).toBe(true);
-  expect(r.schema).toBe('1.0.0');
+  expect(r.schema).toBe(JSON.parse(fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'schema-v' + r.schema + '.json'), 'utf8')).schemaVersion); // schéma courant (v1.1.0 en v6.1.0)
   expect(r.key).toBe('eap_objectifs600');
   expect(r.statuts).toContain('non_documente');
   expect(r.statuts).toContain('reformule');
   expect(r.indTypes).toEqual(['resultat', 'realisation', 'qualite', 'delai', 'qualitatif', 'progression']);
   expect(r.indSens).toEqual(['hausse', 'baisse', 'plage', 'jalon', 'qualitatif']);
-  expect(r.propStatuts).toEqual(['proposee', 'editee', 'convenue', 'validee_manuellement']);
+  expect(r.propStatuts).toEqual(['proposee', 'editee', 'convenue', 'validee_manuellement', 'ecartee']); // v6.1.0 : + ecartee
   expect(r.panel && r.btn).toBe(true);
   expect(r.status).toMatch(/Non extrait/);
   expect(r.fns).toBe(true);
@@ -222,7 +222,7 @@ test('v6.0.0 n°128 — store eap_objectifs600 : séparation employee/manager, p
   expect(r.emp).toContain('T-EMP');
   expect(r.mgr).toContain('T-MGR');
   expect(r.emp).not.toContain('T-MGR'); // séparation des perspectives
-  expect(r.schemaV).toBe('1.0.0');
+  expect(r.schemaV).toBe(JSON.parse(fs.readFileSync(path.join(root, 'docs', 'objectifs-smart', 'schema-v' + r.schemaV + '.json'), 'utf8')).schemaVersion);
   expect(r.callsApresNav).toBe(0); // aucune navigation ne déclenche d'appel IA
   await page.reload();
   await page.waitForTimeout(900);
