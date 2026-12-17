@@ -2,7 +2,7 @@
 
 Outil de pilotage du patrimoine de données du projet, **100 % local et autonome** (aucun compte, aucun envoi, aucune dépendance externe).
 
-- **Version analysée** : v6.1.0 — branche `vibe/generateur-smart-610-04aa88` (PR v6.1.0, stackée sur la PR #89) — analyse du 2026-12-17.
+- **Version analysée** : v6.1.0 — branche `vibe/generateur-smart-610-04aa88` (PR v6.1.0, stackée sur la PR #89) — analyse du 2026-12-17 ; rescan F10 le 2026-12-17 sur la branche documentaire `vibe/roadmap-v6v7-docs-04aa88`.
 - **En ligne (après merge sur `main`)** : https://FFF3347.github.io/EAP/docs/data-map/
 - **En local** : depuis la racine du dépôt, `python -m http.server 8000 --bind 127.0.0.1` puis ouvrir `http://localhost:8000/docs/data-map/` (en `file://`, le navigateur bloque le chargement relatif de `data-map.json` : un bandeau l'explique).
 
@@ -13,11 +13,13 @@ Outil de pilotage du patrimoine de données du projet, **100 % local et autonome
 | Fichier | Rôle |
 |---|---|
 | `index.html` + `styles.css` + `app.js` | Interface interactive de la carte (séparation données / logique / présentation) |
-| `data-map.json` | **Source de vérité** : méta, 9 familles, 77 items, 6 flux, 12 risques |
+| `data-map.json` | **Source de vérité** : méta, 10 familles (F1–F9 produit + F10 opportunités V6/V7 non implémentées), 89 items, 6 flux, 12 risques |
 | `data-dictionary.md` / `.csv` | Dictionnaire des données (généré depuis le JSON — ne pas éditer à la main) |
 | `data-flows.md` | Flux Source → … → Restitution en diagrammes Mermaid + sources de vérité + désynchronisations |
 | `data-audit.md` | Audit qualité & gouvernance (anomalies avérées vs risques, preuves) |
 | `data-roadmap.md` | Opportunités évaluées, Quick Wins, feuille de route priorisée + pérennisation |
+
+> 🎯 **Cadrage stratégique V6/V7** (branche `vibe/roadmap-v6v7-docs-04aa88`, mission du 2026-12-17) : la famille **F10** de `data-map.json` (items D71–D82, tous `missing`/`toQualify`) distingue les **fonctionnalités actuelles** (F1–F9) des **opportunités futures** issues des autres dépôts du propriétaire — audit complet dans [`docs/strategic-v6v7/`](../strategic-v6v7/README.md) (audit des sources, matrice de correspondance, carte d'interconnexions, feuille de route V6/V7, évolutions de schéma v1.2+, matrice valeur/complexité/risque, quick wins, charge, prérequis/validations). Aucun contenu de dépôt privé n'y est publié.
 
 ## Utiliser la carte (`index.html`)
 

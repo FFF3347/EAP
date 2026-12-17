@@ -7,18 +7,18 @@ Méthode : inspection directe du dépôt (code, config, workflows, historique) +
 
 | Indicateur | Valeur | Règle de calcul |
 |---|---|---|
-| Items recensés | **77** (69 présents + 8 manquantes 🟣) | `items[]` |
-| Familles | 9 | `families[]` |
-| ★ stratégiques | 41 | `strategic=true` |
-| 🟢 exploitées | 59 (76.6 % de 77) | `exploitation=exploited` / 77 |
-| 🟠 sous-exploitées | 7 (9.1 %) | idem |
-| 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 3 items ⚪ à qualifier (D32, D50, D66) |
-| 🟣 manquantes | 8 | `exploitation=missing` |
-| Taux d'exploitation | (59 + 0,5×7) / (77−8) = **90.6 %** | règle affichée dans le tableau de bord |
+| Items recensés | **89** (73 présents + 16 manquantes 🟣) | `items[]` |
+| Familles | 10 (F1–F9 produit + **F10 opportunités interprojets V6/V7, NON implémenté**) | `families[]` |
+| ★ stratégiques | 45 | `strategic=true` |
+| 🟢 exploitées | 59 (66.3 % de 89) | `exploitation=exploited` / 89 |
+| 🟠 sous-exploitées | 7 (7.9 %) | idem |
+| 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 7 items ⚪ à qualifier (D32, D50, D66 + D74, D75, D81, D82) |
+| 🟣 manquantes | 16 (dont 8 de la famille F10 = opportunités futures documentées, ex. référentiels externes non importés) | `exploitation=missing` |
+| Taux d'exploitation | (59 + 0,5×7) / (89−16) = **85.6 %** | règle affichée dans le tableau de bord |
 | Flux cartographiés | 6 | `flows[]` |
 | Risques/anomalies | 12 (4 hautes/moyennes marquantes ci-dessous) | `risks[]` |
 
-Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donnée ou groupe homogène).
+Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donnée ou groupe homogène). La famille **F10** (ajoutée le 2026-12-17, branche `vibe/roadmap-v6v7-docs-04aa88`, mission `312ce3d6`) ne contient que des opportunités **documentées mais non implémentées** — voir `docs/strategic-v6v7/` ; elle fait baisser mécaniquement le taux d'exploitation (les items F10 sont `missing`/`toQualify` par construction) sans refléter de données perdues du produit.
 
 ## 2. Anomalies avérées (constatées, avec preuve)
 

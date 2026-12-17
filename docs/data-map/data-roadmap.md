@@ -56,3 +56,9 @@ Analyse du **2026-12-16** — branche `vibe/generateur-smart-610-04aa88` (PR v6.
 - `tools/inventory-data.py --docs` : régénère `data-dictionary.md` / `data-dictionary.csv` depuis le JSON.
 - Détectable automatiquement : clés de stockage, noms IDB/stores, URLs externes, formats acceptés, noms de téléchargements, APP_VERSION, commit courant. **Qualification métier manuelle requise** : niveau d'exploitation, criticité, sensibilité, potentiels, recommandations.
 - Historique des évolutions : `meta.history[]` (date, commit, version, note) — append-only.
+
+---
+
+## Cadrage stratégique V6/V7 (mission du 2026-12-17 — branche `vibe/roadmap-v6v7-docs-04aa88`)
+
+Ajout **documentaire uniquement** (aucune fonctionnalité développée) : la famille **F10** de `data-map.json` (D71–D82, `missing`/`toQualify`) recense les opportunités issues des autres dépôts GitHub du propriétaire, clairement séparées des fonctionnalités actuelles (F1–F9). Livrables complets dans [`docs/strategic-v6v7/`](../strategic-v6v7/README.md) : audit des sources (visibilité/licence vérifiées le 2026-12-17), matrice de correspondance interprojets, carte d'interconnexions cible, feuille de route V6/V7 confrontée à l'hypothèse du propriétaire, évolutions futures du schéma (v1.2+, non appliquées), matrice valeur/complexité/risque/dépendances, quick wins, charge relative par version, prérequis/arbitrages/validations (licences, référentiels non officiels, exclusions données sensibles, passerelle retraite facultative isolée). Aucune donnée confidentielle, aucun contenu de dépôt privé publié. Aucun merge sans « GO PROD ».

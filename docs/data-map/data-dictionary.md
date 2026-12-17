@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v6.1.0 — commit `b0d3d18f1f14bbd99de8b1050158068656dcddf5` — analyse du 2026-12-17T03:47:14Z
+- **Version analysée** : v6.1.0 — commit `2dc727c90478ed0c87d37fba4c7edc3037b32af7` — analyse du 2026-12-17T04:20:30Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -18,6 +18,7 @@
 - [F7 — Projet & dépôt Git (code, tests, CI, docs, libs)](#f7) (8 items)
 - [F8 — Services externes (API, CDN, hébergement)](#f8) (7 items)
 - [F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)](#f9) (12 items)
+- [F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)](#f10) (12 items)
 
 ---
 
@@ -1741,6 +1742,275 @@ Socle de données versionné (schéma v1.0.0) : objectifs historiques extraits d
 | Potentiel d'exploitation | édition inline de la cible/échéance (v6.2.0) ; comparaison de variantes côte à côte |
 | Recommandations | v6.2.0 — atelier interactif complet |
 | Traçabilité (liens GitHub) | [AssistRH-v6_1_0.html](https://github.com/FFF3347/EAP/blob/main/AssistRH-v6_1_0.html) |
+
+
+## F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)
+
+Sources complémentaires du propriétaire (dépôts FFF3347) cartographiées comme opportunités FUTURES : aucun de ces items n'existe dans l'app v6.1.0 (exploitation = missing ou toQualify, jamais 'exploited'). Cadrage : docs/strategic-v6v7/ (branche vibe/roadmap-v6v7-docs-04aa88). Règles : licences à valider avant toute reprise de contenu (CapsulesQFPourTous et CartoBasOP publics sans LICENSE ; MoulinetteRetraiteIEG CC BY-NC 4.0 ; APA_Cockpit/Temp-Perso/CartoBase privés = à valider, contenu non publiable) ; données médicales/handicap/familiales exclues du générateur d'objectifs ; quiz ≠ habilitation ; aucune dépendance réseau inter-dépôts ; pas de fusion d'apps.
+
+### D71 — Référentiel GPEC 10 compétences métier + 10 transverses (APA_Cockpit) 🟣 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur competences[].referentiel = 'gpec-10x10' (schéma v1.2, non appliqué)` |
+| Description / finalité | Référentiel de compétences communiqué par le propriétaire (dépôt privé APA_Cockpit : shared/apa-gpec.js, shared/apa-data.js, projets/Referentiels.html, docs/ARCHITECTURE_DONNEES_v21.md). NON importé : dépôt privé, référentiel non officiel tant que non validé — à ne jamais présenter comme officiel ni compléter en inventant des compétences. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/APA_Cockpit (privé — 404 public/API le 2026-12-17) ; doc : docs/strategic-v6v7/01…md §A |
+| Type | référentiel JSON (prévu) |
+| Format / unité | JSON versionné {id, famille, niveau, echelle, campagneId, statutValidation, source} |
+| Valeurs possibles / contraintes | 10 métier + 10 transverses |
+| Fréquence d'actualisation | à la validation du référentiel |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | ★ stratégique · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | futur enrichissement de la GPEC existante (D33) — 6.1.1 |
+| Relations avec d'autres données | D33 ; D82 |
+| Règles de transformation / calcul | import manuel d'un JSON versionné (jamais de fetch réseau) |
+| Qualité / fiabilité | inconnu — contenu privé non audité ; à valider par le propriétaire et les référents métier |
+| Potentiel d'exploitation | base du futur lien compétences↔objectifs SMART (carte 03) |
+| Recommandations | 6.1.1 avec garde-fou : référentiel interne éditable par défaut ; 10+10 uniquement si validation écrite [À VALIDER] |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [APA_Cockpit](https://github.com/FFF3347/APA_Cockpit) |
+
+### D72 — Historisation des campagnes GPEC + échelle de maîtrise 🟣
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur competences[].historique[] {campagneId, niveau, dateEvaluation}` |
+| Description / finalité | Historisation des campagnes/évaluations et échelle de maîtrise (APA_Cockpit, éléments communiqués). Côté EAP : D33 (auto-évaluations GPEC) existe sans courbe d'évolution (déjà listé QW8 dans data-roadmap.md). |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : APA_Cockpit (privé) ; côté app : D33 |
+| Type | données d'évaluation |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | niveaux 1..N selon échelle |
+| Fréquence d'actualisation | par campagne annuelle |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | GPEC existante (D33) — enrichir, ne pas dupliquer |
+| Relations avec d'autres données | D33 ; D71 |
+| Règles de transformation / calcul | courbe d'évolution locale (calcul-local) |
+| Qualité / fiabilité | D33 fiable en local ; l'historisation externe reste à valider |
+| Potentiel d'exploitation | courbe d'évolution des niveaux par compétence (QW-F) |
+| Recommandations | 6.1.1 : migrer D33 vers competences[] avec historique (migration non destructive) |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [04-feuille-de-route-v6-v7.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/04-feuille-de-route-v6-v7.md) |
+
+### D73 — 24 capsules pédagogiques QF + matrice pédagogique + simulateurs A–E + quiz 🟣 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur ressources[] (schéma v1.3, non appliqué) — ex. RES-QF-02` |
+| Description / finalité | 24 capsules QF_capsule1..24_*.html + docs/MATRICE_PEDAGOGIQUE.md (capsule→objectifs→activités→évaluation, simulateurs A–E, méga-quiz 21 q, bilan 64 q, diagnostic 11 situations) dans CapsulesQFPourTous (public, poussé 2026-12-16, SANS LICENSE). Quiz ≠ habilitation (avertissements présents dans bilan-avance.html / diagnostic.html). |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/CapsulesQFPourTous (public, sans LICENSE) |
+| Type | contenus HTML pédagogiques |
+| Format / unité | HTML + quiz JSON |
+| Valeurs possibles / contraintes | capsules 1–24 ; simulateurs A,B,C,D,E ; quiz 1–21 q |
+| Fréquence d'actualisation | selon versions du dépôt source (V2.2 RC1 constatée) |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | ★ stratégique · sensibilité : public — Publique |
+| Fonctionnalités utilisatrices | future bibliothèque de professionnalisation 6.6.0/6.7.0 |
+| Relations avec d'autres données | D74 ; D82 |
+| Règles de transformation / calcul | import manuel ; quiz stocké avec mention 'quiz ≠ habilitation' |
+| Qualité / fiabilité | contenu public mais qualité éditoriale à valider (V01–V12) ; LICENSE absente |
+| Potentiel d'exploitation | ressources reliées aux compétences et objectifs SMART (carte 03) |
+| Recommandations | 6.6.0/6.7.0 — BLOQUÉ tant que licence/autorisation écrite absente [À VALIDER] |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [MATRICE_PEDAGOGIQUE.md](https://github.com/FFF3347/CapsulesQFPourTous/blob/main/docs/MATRICE_PEDAGOGIQUE.md) |
+
+### D74 — Référentiel métier QF versionné (qf-referentiel.json v2.2) ⚪
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur referentiels[] — ex. regles[18] {id, value, unit, scope, source, validation.status} + params[14] + sources_officielles[20]` |
+| Description / finalité | src/data/qf-referentiel.json du dépôt public CapsulesQFPourTous : version 2.2, dateVerification 2026-12-13, 18 règles avec statut 'vérifié sur source officielle' / 'à valider', 14 paramètres (plage BT 207–253 V, CTB<1 s, CB 1 s–3 min, creux Ur 1–90 %, indemnisation tranches 5 h plafond 40, barème 2/3,5 €/kVA…), 20 sources officielles (Légifrance…). Format déjà versionné, réutilisable tel quel EN LOGIQUE. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/CapsulesQFPourTous/blob/main/src/data/qf-referentiel.json |
+| Type | référentiel de règles JSON |
+| Format / unité | JSON (version 2.2) |
+| Valeurs possibles / contraintes | statuts : vérifié / à valider |
+| Fréquence d'actualisation | dateVerification 2026-12-13 côté source |
+| Niveau d'exploitation | ⚪ À qualifier |
+| Criticité | standard · sensibilité : public — Publique |
+| Fonctionnalités utilisatrices | futurs indicateurs[].sourceMesure, propositions[].justification |
+| Relations avec d'autres données | D73 ; D75 |
+| Règles de transformation / calcul | aucune — import manuel du JSON local |
+| Qualité / fiabilité | haute côté source (dates de vérification par règle) ; LICENSE absente → contenu non réutilisable sans autorisation |
+| Potentiel d'exploitation | alimenter sourceMesure/formule des indicateurs SMART QF |
+| Recommandations | quick win QW-C : import manuel du JSON avec statuts affichés (logique seule d'abord) |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [qf-referentiel.json](https://github.com/FFF3347/CapsulesQFPourTous/blob/main/src/data/qf-referentiel.json) |
+
+### D75 — Points de validation métier QF V01–V12 (« à valider ») ⚪
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur ressources[].statutValidation / referentiels[].validation.status` |
+| Description / finalité | docs/VALIDATION_METIER.md (CapsulesQFPourTous) : 12 points V01–V12 explicitement 'à valider' (élagage, délais coupures, équipes internes ACIS/AARC/MOAD, seuils CMA, barème indemnisation, TURPE, directive UE 2024/2853, logos, données Linky/CNIL…). Règle source : aucun point présenté comme validé sans confirmation écrite. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/CapsulesQFPourTous/blob/main/docs/VALIDATION_METIER.md |
+| Type | liste de validations en attente |
+| Format / unité | Markdown + fiches (DOSSIER_VALIDATION_METIER.md) |
+| Valeurs possibles / contraintes | V01–V12, tous 'à valider' |
+| Fréquence d'actualisation | à chaque campagne de validation |
+| Niveau d'exploitation | ⚪ À qualifier |
+| Criticité | standard · sensibilité : public — Publique |
+| Fonctionnalités utilisatrices | gouvernance des contenus importés (6.6.0) |
+| Relations avec d'autres données | D73 ; D74 |
+| Règles de transformation / calcul | aucune |
+| Qualité / fiabilité | fiable comme liste d'attente ; aucune décision renseignée à ce jour |
+| Potentiel d'exploitation | garde-fou : statuts jamais surclassés automatiquement |
+| Recommandations | afficher tel quel dans l'UI à l'import ; validation humaine requise |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) |
+
+### D76 — Modèle de données retraite IEG (schéma donnees-ieg/0.1) — pattern provenance/confiance 🟣 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur champs {valeur, provenance, confiance} sur objectifs[].sources[] (v1.2) ; personne.numero_secu = 'NE_JAMAIS_STOCKER'` |
+| Description / finalité | data/modele-donnees.json de MoulinetteRetraiteIEG (public, LICENSE CC BY-NC 4.0) : schéma 'donnees-ieg/0.1', chaque champ extrait porte {valeur, provenance, confiance} (ex. date_naissance provenance 'c01' confiance 'haute') ; _regles_de_confidentialite : aucun envoi réseau, NNI/n° sécu masqués dès l'extraction et jamais exportés ; controle.alertes_extraction. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/MoulinetteRetraiteIEG/blob/main/data/modele-donnees.json |
+| Type | schéma JSON + règles de confidentialité |
+| Format / unité | JSON schéma 'donnees-ieg/0.1' |
+| Valeurs possibles / contraintes | confiance : haute/moyenne/basse |
+| Fréquence d'actualisation | à chaque version du dépôt source (v3.3.6 constatée) |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | ★ stratégique · sensibilité : public — Publique |
+| Fonctionnalités utilisatrices | renforcement de la traçabilité des extractions SMART v6 (D59/D60) ; futur bloc IEG isolé (7.0.0) |
+| Relations avec d'autres données | D59 ; D60 ; D82 |
+| Règles de transformation / calcul | application du pattern aux extractions existantes (migration non destructive) |
+| Qualité / fiabilité | exemplaire côté source ; réutilisation soumise à CC BY-NC 4.0 (usage interne entreprise à arbitrer) |
+| Potentiel d'exploitation | provenance/confiance sur toutes les extractions ; NE_JAMAIS_STOCKER pour les identifiants sensibles |
+| Recommandations | quick wins QW-A/QW-D en 6.1.1 (filtre dur + provenance/confiance) ; bloc IEG isolé en 7.0.0 |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [modele-donnees.json](https://github.com/FFF3347/MoulinetteRetraiteIEG/blob/main/data/modele-donnees.json) |
+
+### D77 — Règles de calcul retraite IEG (rules-ieg/0.1, 24 sources, verifie true/false) 🟣
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur store eap_ieg_* (séparé, opt-in) — jamais dans eap_objectifs600 ni le coffre` |
+| Description / finalité | data/rules.json de MoulinetteRetraiteIEG : schéma 'rules-ieg/0.1', avertissement 'outil non officiel, seule la CNIEG fait foi', 24 sources, sections (age_legal, carriere_longue, services_actifs, handicap, parent, decote_surcote, cet…), périmètre régime spécial IEG (embauches avant 2023-09-01), âges en mois, chaque règle avec source + verifie. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/MoulinetteRetraiteIEG/blob/main/data/rules.json |
+| Type | règles métiers JSON |
+| Format / unité | JSON schéma 'rules-ieg/0.1' |
+| Valeurs possibles / contraintes | verifie: true/false par règle |
+| Fréquence d'actualisation | selon mises à jour CNIEG |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | standard · sensibilité : public — Publique |
+| Fonctionnalités utilisatrices | future passerelle retraite facultative (7.0.0) |
+| Relations avec d'autres données | D76 ; D78 |
+| Règles de transformation / calcul | aucune dans le périmètre EAP (bloc IEG isolé) |
+| Qualité / fiabilité | fiable côté source avec drapeaux verifie ; CC BY-NC 4.0 |
+| Potentiel d'exploitation | simulation retraite en module isolé, 'CNIEG fait foi' affiché |
+| Recommandations | 7.0.0 — après arbitrage juridique CC BY-NC (usage interne) [À VALIDER] |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [rules.json](https://github.com/FFF3347/MoulinetteRetraiteIEG/blob/main/data/rules.json) |
+
+### D78 — Extracteurs documentaires C01/CRI/CET/MDPH + projection NR (logique mutualisable) 🟣
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur : réutilisation de logique d'auto-type PDF/OCR ; C01 déjà importé dans EAP (D01)` |
+| Description / finalité | index.html de MoulinetteRetraiteIEG : import PDF auto-typé (C01 une par contrat AA/AB/AC…, relevé de carrière, CRI extrait GTA, CET, MDPH facultatif), OCR scans, contrôles de cohérence inter-documents, courbe NR (toutes C01) + projection linéaire 60/62/64 ans, simulateur de scénarios, export A4 anonymisé. MDPH exclu du périmètre EAP (donnée handicap). |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/MoulinetteRetraiteIEG/blob/main/index.html ; côté EAP : D01 (C01 déjà auto-détecté avec ack) |
+| Type | logique d'extraction (code) |
+| Format / unité | HTML/JS mono-fichier |
+| Valeurs possibles / contraintes | types : C01, relevé, CRI, CET, MDPH |
+| Fréquence d'actualisation | selon versions du dépôt source |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | C01 déjà exploité (D01) ; CRI/CET non exploités ; passerelle 7.0.0 |
+| Relations avec d'autres données | D01 ; D76 ; D77 |
+| Règles de transformation / calcul | aucune donnée réelle transférée ; logique seule |
+| Qualité / fiabilité | extracteurs éprouvés côté source ; MDPH à exclure strictement ici |
+| Potentiel d'exploitation | cohérence inter-documents dans EAP ; projection NR en 7.0.0 |
+| Recommandations | mutualiser la logique C01/CRI/CET (pas de dépendance réseau) ; jamais de données médicales/handicap/familiales |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) |
+
+### D79 — Indicateurs génériques CartoBasOP (ratios par agent, avant/après, OSRM, vallées/cols) 🟣
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur logique de calcul avant/après sur indicateurs SMART (exercice N vs N+1)` |
+| Description / finalité | cartobasop-standalone.html (public, sans LICENSE, ~7,3 Mo) : ratios 'Ch./agent' et 'Inc./agent' avant/après (dégradé PDF), effectifs par BO, délais OSRM, vallées/cols +20 min, étude auto 'Proposer' mode limitrophe, import auto-typé (Chantiers/BO/Incidents/GeoJSON). Seule la LOGIQUE est visée — aucune donnée opérationnelle réelle transférée. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/CartoBasOP (public, sans LICENSE) |
+| Type | logique de calcul d'indicateurs |
+| Format / unité | JS (logique) |
+| Valeurs possibles / contraintes | avant/après, ratios, pénalité vallée +20 min (réglable) |
+| Fréquence d'actualisation | n/a (logique) |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | futurs indicateurs SMART avant/après (6.3.0/6.4.0) |
+| Relations avec d'autres données | D62 ; D82 |
+| Règles de transformation / calcul | calcul local avant/après ; OSRM = externe → bloqué en hors ligne strict |
+| Qualité / fiabilité | logique fiable côté source ; LICENSE absente pour le code ; données opérationnelles JAMAIS transférées |
+| Potentiel d'exploitation | comparaison exercice N/N+1, équilibre des ressources (générique) |
+| Recommandations | quick win QW-E (logique seule, S) ; contenu/code après licence [À VALIDER] |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) · [CartoBasOP](https://github.com/FFF3347/CartoBasOP) |
+
+### D80 — Fiches métiers / parcours (opérateur, programmeur, programmeur sénior) — Temp-Perso 🟣
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `futur metiers[] / parcours[] (schéma v1.4, non appliqué)` |
+| Description / finalité | Dépôt privé Temp-Perso (404 public/API le 2026-12-17) : 'Livret accueil & APA tour v4 déc 2026 - diapo 12 complétée.pptx' — descriptions GÉNÉRIQUES des métiers + parcours d'immersion (éléments communiqués par le propriétaire). Aucune donnée nominative ni info organisationnelle confidentielle à reprendre. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | source externe : github.com/FFF3347/Temp-Perso (privé — non audité, à valider) |
+| Type | contenu documentaire PPTX (générique) |
+| Format / unité | PPTX → extraction manuelle |
+| Valeurs possibles / contraintes | 3+ fiches métiers génériques |
+| Fréquence d'actualisation | selon versions du livret |
+| Niveau d'exploitation | 🟣 Manquante |
+| Criticité | standard · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | futures fiches métiers, parcours de découverte/mobilité, modèles d'objectifs par emploi (6.6.0/6.7.0) |
+| Relations avec d'autres données | D71 ; D82 |
+| Règles de transformation / calcul | extraction manuelle, jamais automatique |
+| Qualité / fiabilité | inconnu — privé ; à valider par le propriétaire (contenu générique uniquement) |
+| Potentiel d'exploitation | profil métier paramétrable du générateur (QW-H) |
+| Recommandations | 6.6.0/6.7.0 — après validation du contenu [À VALIDER] |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) |
+
+### D81 — CartoBase (dépôt privé — à rapprocher de CartoBasOP) ⚪
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `n/a — audit à réaliser par le propriétaire` |
+| Description / finalité | Dépôt privé (404 public/API le 2026-12-17). Aucune information de contenu disponible ; documenté uniquement comme 'source privée à valider'. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | github.com/FFF3347/CartoBase (privé) |
+| Type | inconnu |
+| Format / unité | inconnu |
+| Valeurs possibles / contraintes | — |
+| Fréquence d'actualisation | — |
+| Niveau d'exploitation | ⚪ À qualifier |
+| Criticité | standard · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | aucun |
+| Relations avec d'autres données | D79 |
+| Règles de transformation / calcul | aucune |
+| Qualité / fiabilité | inconnu — non audité (privé) |
+| Potentiel d'exploitation | à qualifier après audit propriétaire |
+| Recommandations | audit par le propriétaire [À VALIDER] ; ne rien publier |
+| Traçabilité (liens GitHub) | [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) |
+
+### D82 — Architecture cible d'interconnexions (JSON versionnés, ids stables, provenance, validation humaine) ⚪ ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `proposition : docs/strategic-v6v7/03-carte-interconnexions.mermaid.md + schéma v1.2+ (05) — NON appliquée à la v6.1.0` |
+| Description / finalité | Proposition d'architecture cible : Métier↔Compétences↔Objectifs SMART↔Indicateurs↔Actions↔Formations↔Résultats↔Mobilité, relations multiples sans duplication, ids stables, référentiels JSON versionnés, provenance/confiance, compatibilité ascendante, migrations non destructives, validation humaine systématique, filtre dur données sensibles. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | docs/strategic-v6v7/ (branche vibe/roadmap-v6v7-docs-04aa88) |
+| Type | spécification documentaire |
+| Format / unité | Markdown + Mermaid + JSON (aperçu) |
+| Valeurs possibles / contraintes | entités MET/CPT/OBJ/IND/ACT/FOR/RES/MOB/IEG |
+| Fréquence d'actualisation | à chaque version V6/V7 |
+| Niveau d'exploitation | ⚪ À qualifier |
+| Criticité | ★ stratégique · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | toutes les futures versions 6.1.1 → 7.0.0 |
+| Relations avec d'autres données | D59 ; D60 ; D67 ; D71 ; D73 ; D76 ; D79 ; D80 |
+| Règles de transformation / calcul | migrations non destructives (pattern migrerData600) |
+| Qualité / fiabilité | proposition documentée, non implémentée — à valider par le propriétaire |
+| Potentiel d'exploitation | graphe interprojets sans duplication (carte 03) |
+| Recommandations | valider l'architecture cible avant 6.1.1 [À VALIDER] |
+| Traçabilité (liens GitHub) | [03-carte-interconnexions.mermaid.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/03-carte-interconnexions.mermaid.md) · [04-feuille-de-route-v6-v7.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/04-feuille-de-route-v6-v7.md) · [01-audit-sources-complementaires.md](https://github.com/FFF3347/EAP/blob/vibe/roadmap-v6v7-docs-04aa88/docs/strategic-v6v7/01-audit-sources-complementaires.md) |
 
 
 ---
