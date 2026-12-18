@@ -31,6 +31,7 @@ Règles permanentes rappelées : aucune donnée RH réelle n'est transférée ni
 | 7 | [07-quick-wins.md](07-quick-wins.md) | Quick wins : forte valeur, faible effort, faible risque |
 | 8 | [08-charge-relative-par-version.md](08-charge-relative-par-version.md) | Charge relative estimée par version (S/M/L/XL), avec hypothèses |
 | 9 | [09-prerequis-arbitrages-validations.md](09-prerequis-arbitrages-validations.md) | Prérequis, arbitrages et validations nécessaires (licences, référentiels, exclusions, passerelle retraite) |
+| 10 | [10-retour-utilisateur-v621.md](10-retour-utilisateur-v621.md) | **Retour utilisateur réel 2026-12-18** : comparaison v6.1.3/v6.2.1 (33 documents) + 9 priorités intégrées à la feuille de route (6.4.0/6.5.0), principe « plus de données = restitution plus simple » |
 
 ## 🔗 Intégration à la cartographie des données
 

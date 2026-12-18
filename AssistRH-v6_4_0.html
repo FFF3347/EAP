@@ -320,6 +320,7 @@ body.launch-assiste #guide-panel{display:block!important}
 
 /* v6.1.0 : cartes propositions SMART */
 .card600{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+.pfbar640{height:8px;background:#e5e7eb;border-radius:4px;overflow:hidden;margin:4px 0;max-width:320px}.pfbar640>div{height:100%;background:var(--primary,#2563eb)} .suivi640-det{margin-top:6px} .suivi640-det>div{padding-left:4px}
 .gen-step610{margin-top:12px;padding-top:8px;border-top:1px dashed var(--line)}
 #gen-hist610 summary{cursor:pointer}
 .step610-label{font-size:13px}
@@ -2382,7 +2383,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.3.0';
+const APP_VERSION='6.4.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4226,6 +4227,7 @@ function _motsNum600(t){ // v6.1.3 C04 : mots pour le contrôle des valeurs — 
 const UNIT600=/^(%|°|€|k€|m€|h|heure|heures|jour|jours|semaine|semaines|mois|an|ans|km|kg|ml|cl|l)$/i;
 const STOP600=new Set(['le','la','les','de','des','du','un','une','et','en','à','a','au','aux','d','l','n','s','que','qui','pour','par','sur','dans','est','sont','être','avoir','plus','moins','très','tout','tous','cette','ce','ces','son','sa','ses','leur','leurs','nous','vous','ils','elles','on','mais','ou','donc','or','ni','car','ne','pas','sans','non','y','de']);
 function _seg600(t){ return String(t||'').split(/\n+|(?<=[.!?;:])\s+/).map(s=>s.trim()).filter(s=>s.length>2); }
+function _segPassage650(t){ return String(t||'').split(/\n+|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>2); } // v6.5.0 Phase 1 : passage = ligne/phrase (';' et ':' ne coupent PAS) — correspondance valeur↔indicateur au niveau du passage
 function _numsCtx600(t){ // v6.1.3 C04 : [{val,prev,next,seg}] — chaque valeur numérique avec le mot de contenu qui la précède/suit dans SON passage
  const out=[];
  for(const seg of _seg600(t)){
@@ -4325,19 +4327,21 @@ function validateProposition610(p,idsDocs,params,docsById){
    const libTokens=new Set(_norm600(String(ind.libelle||'')).split(' ').filter(w=>w.length>=4));
    const uniteInd=String(ind.unite||'').trim();
    const exCible=Number((params&&params.exercice)||0);
-   let trouve=false, lienInd=false;
+   let trouve=false;
    for(const j of js){ const d2=docsById.get(String(j&&j.doc)); if(!d2)continue;
-    const nD=new Set([..._nums600(d2.text||'')].map(v=>v.replace(',','.')));
-    const docW=new Set(_norm600(d2.text||'').split(' '));
-    if([...nV].some(v=>nD.has(v))){
-     const ctx=_numsCtx600(d2.text||''); let occOK=true;
-     for(const ne of _numsCtx600(String(ind.valeurInitiale))){ for(const oc of ctx){ const ov=oc.val.replace(',','.'); if(ov===ne.val||ov.indexOf(ne.val)===0){ const uDoc=ov.slice(ne.val.length); if(uniteInd&&uDoc&&uDoc!==uniteInd)occOK=false; } } }
-     const anneeDoc=Number(d2.year||0); const exOK=!anneeDoc||!exCible||anneeDoc<=exCible; // le doc porteur doit être historique (année ≤ exercice cible) quand l'année est connue
-     if(occOK&&exOK)trouve=true;
+    const anneeDoc=Number(d2.year||0); const exOK=!anneeDoc||!exCible||anneeDoc<=exCible; // le doc porteur doit être historique (année ≤ exercice cible) quand l'année est connue
+    if(!exOK)continue;
+    for(const seg of _segPassage650(d2.text||'')){ // v6.5.0 Phase 1 : correspondance AU NIVEAU DU PASSAGE — « disponibilité constatée : 98 %. Satisfaction constatée : 90 %. » ne vaut PAS 90 % pour la disponibilité : la valeur doit apparaître dans un passage qui parle de l'indicateur (token de libellé ≥ 4 car.), avec unité compatible
+     const segW=new Set(_norm600(seg).split(' '));
+     if(libTokens.size&&![...libTokens].some(t=>segW.has(t)))continue;
+     const ctx=_numsCtx600(seg); let valSeg=false, unitOK=true;
+     for(const nv0 of nV){ const nv=String(nv0).replace(',','.');
+      for(const oc of ctx){ const ov=oc.val.replace(',','.');
+       if(ov===nv||ov.indexOf(nv)===0||nv.indexOf(ov)===0){ valSeg=true; const uDoc=(ov.length>nv.length)?ov.slice(nv.length):''; if(uniteInd&&uDoc&&uDoc!==uniteInd.toLowerCase())unitOK=false; } } }
+     if(valSeg&&unitOK){ trouve=true; break; }
     }
-    for(const t of libTokens){ if(docW.has(t)){lienInd=true;break;} }
+    if(trouve)break;
    }
-   if(trouve&&libTokens.size&&!lienInd)trouve=false; // aucun lien indicateur dans les docs référencés → à confirmer
    ind.valeurInitialeSource=trouve?'documentee':'a_confirmer'; // v6.3.0 : distinguer valeur documentée vs à confirmer
    if(!trouve)warnings.push('indicateurs['+ii+'].valeurInitiale « '+String(ind.valeurInitiale).slice(0,40)+' » non retrouvée dans les documents transmis — résultat historique NON documenté, à confirmer (jamais inventé) ; la cible proposée reste une proposition');
   }
@@ -4445,6 +4449,11 @@ function atelierSave620(id,card){ // v6.2.1 : comparaison normalisée champ par 
  const champsModifies=[];
  for(const k of Object.keys(av)){ if(_normVal621(av[k])!==_normVal621(ap[k]))champsModifies.push({champ:k,avant:av[k],apres:ap[k]}); }
  p.historiqueModifs=p.historiqueModifs||[]; p.historiqueModifs.push({at:new Date().toISOString(),champs:champsModifies}); if(p.historiqueModifs.length>20)p.historiqueModifs.shift();
+ if(champsModifies.some(c=>['cible','unite','libelle','valeurInitiale'].includes(c.champ))){ // v6.5.0 Phase 1 : anciennes cibles conservées avec leur provenance quand la cible évolue
+  p.ciblesHist=p.ciblesHist||[];
+  p.ciblesHist.push({at:new Date().toISOString(),provenance:'edition_manuelle',champ:champsModifies.map(c=>c.champ).join(','),avant:{cible:av.cible,unite:av.unite,libelle:av.libelle,valeurInitiale:av.valeurInitiale},apres:{cible:ap.cible,unite:ap.unite,libelle:ap.libelle,valeurInitiale:ap.valeurInitiale}});
+  if(p.ciblesHist.length>20)p.ciblesHist.shift();
+ }
  const sub=champsModifies.length>0; // v6.2.1 : modification substantielle (comparaison normalisée) d'un objectif confirmé => nouvelle confirmation humaine requise
  if(sub&&p.statut==='validee_manuellement'){p.statut='editee';p.aReconfirmer=true;}
  p.smart=smartCritere600(p); // recalcul local systématique
@@ -4694,6 +4703,23 @@ function initGen610(){
    const saveDev=t=>{ if(!t||!t.dataset||!t.dataset.dev)return; const id=t.dataset.id; const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return; p.devMoyens=p.devMoyens||{}; p.devMoyens[t.dataset.dev]=(t.type==='checkbox')?!!t.checked:String(t.value||''); const rr=objSave600(data); if(rr&&!rr.ok)try{toast432('Moyen non enregistré (stockage plein ?)','err');}catch(e2){} };
    pl.addEventListener('change',e=>saveDev(e.target));
    pl.addEventListener('input',e=>{ if(e.target&&e.target.dataset&&e.target.dataset.dev==='autre')saveDev(e.target); });
+   pl.addEventListener('click',e=>{ // v6.4.0 : suivi annuel — Mettre à jour / Corriger / Enregistrer (0 appel IA)
+    const t=e.target; if(!t||!t.dataset)return;
+    if(t.dataset.suivi){ const card=t.closest('.plan-card630'); if(!card)return; const form=card.querySelector('form[data-suivi-form="'+t.dataset.ind+'"]');
+     if(form){ form.hidden=!form.hidden; const d=form.querySelector('[data-sf="at"]'); if(d&&!d.value)d.value=new Date().toISOString().slice(0,10); } return; }
+    if(t.dataset.corriger){ const card=t.closest('.plan-card630'); const pp=(objLoad600().propositions||[]).find(x=>x.id===t.dataset.corriger); if(!card||!pp)return;
+     const form=card.querySelector('form[data-suivi-form="'+t.dataset.ind+'"]'); const m=(pp.suivi||[]).find(x=>x.id===t.dataset.mid); if(!form||!m)return;
+     form.hidden=false; form.querySelector('[data-sf="corriger"]').value=m.id; form.querySelector('[data-sf="at"]').value=m.at;
+     const v=form.querySelector('[data-sf="valeur"]'); if(v)v.value=(m.valeur===null?'':String(m.valeur).replace('.',','));
+     form.querySelector('[data-sf="commentaire"]').value=m.commentaire||''; form.querySelector('[data-sf="difficulte"]').value=m.difficulte||''; return; }
+    if(t.dataset.suiviSave){ const form=t.closest('form'); if(!form)return;
+     const g=sf=>{const el=form.querySelector('[data-sf="'+sf+'"]');return el?el.value:'';};
+     const p0=(objLoad600().propositions||[]).find(x=>x.id===form.dataset.id)||{}; const ind0=(p0.indicateurs||[])[Number(t.dataset.ind||0)]||{};
+     const ok=suiviAjouter640(form.dataset.id,{at:g('at'),valeur:g('valeur'),commentaire:g('commentaire'),difficulte:g('difficulte'),ind:Number(t.dataset.ind||0),corriger:g('corriger')||null});
+     if(ok){ try{toast432('Mesure enregistrée (historique conservé).','ok');}catch(e2){} renderPlan630(); }
+     else { const vv=suiviValider640(ind0,{at:g('at'),valeur:g('valeur')});
+      try{toast432(vv&&!vv.ok&&vv.raison==='valeur_invalide'?'Valeur invalide pour cet indicateur — formulaire conservé, corrigez la saisie.':(vv&&!vv.ok?'Date invalide — formulaire conservé.':'Enregistrement impossible (stockage plein ?) — formulaire conservé.'),'err');}catch(e2){} /* PAS de re-render : la saisie reste affichée */ } }
+   });
   }
  }catch(e){}
 
@@ -4754,7 +4780,7 @@ function renderPlan630(){ // v6.3.0 : restitution des seules informations dispon
    +['formation','accompagnement','mise en pratique','immersion'].map(k=>'<label class="note" style="margin:0"><input type="checkbox" data-dev="'+k+'" data-id="'+esc610(p.id)+'"'+(dev[k]?' checked':'')+'> '+k+'</label>').join('')
    +'</div>'
    +'<label class="note">Autres moyens personnalis\u00e9s <input type="text" data-dev="autre" data-id="'+esc610(p.id)+'" value="'+esc610(dev.autre||'')+'" style="width:100%" placeholder="Pr\u00e9cisions facultatives\u2026"></label>'
-   +'</details></div>';
+   +'</details>'+suiviBloc640(p)+'</div>';
  }).join('');
 }
 function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confirmés UNIQUEMENT ; jamais de propositions écartées, données sensibles ou infos techniques IA ; structure prête pour v6.4/v6.5/v6.6
@@ -4778,7 +4804,7 @@ function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confir
       +'<td>'+indsE.map(idc=>esc(repereInd630(idc,p).split(' · ')[0])).join('<br>')+'</td>'
       +'<td>'+indsE.map(idc=>esc((idc.cible!==undefined&&idc.cible!==null)?String(idc.cible)+(idc.unite?' '+idc.unite:''):'à définir')).join('<br>')+'</td>'
       +'<td>'+esc(p.echeance||'\u00e0 d\u00e9finir')+'</td>'
-      +'<td>'+escM([p.moyens||'\u00e0 d\u00e9finir',(p.jalons&&p.jalons.length)?('Jalons : '+p.jalons.join(' ; ')):null,p.dependances?('D\u00e9pendances : '+p.dependances):null,devTxt?('D\u00e9veloppement : '+devTxt):null].filter(Boolean).join(' \u00b7 '))+'</td>'
+      +'<td>'+escM([p.moyens||'\u00e0 d\u00e9finir',(p.jalons&&p.jalons.length)?('Jalons : '+p.jalons.join(' ; ')):null,p.dependances?('D\u00e9pendances : '+p.dependances):null,devTxt?('D\u00e9veloppement : '+devTxt):null].concat(mesuresTxt640(p)).filter(Boolean).join(' \u00b7 '))+'</td>'
       +'<td>'+esc(comps.join(', ')||'\u2014')+'</td></tr>';
    }).join('')+'</table>';
  }
@@ -4807,6 +4833,126 @@ function planExport630(){ // v6.3.0 : même moteur d'export que le rapport (popu
 }
 
 window.__EAP620={repere620:repere620,smartActionnable620:smartActionnable620,statutLabel620:statutLabel620,editForm620:editForm620,atelierSave620:atelierSave620,atelierConfirm620:atelierConfirm620,atelierRestore620:atelierRestore620,majHistResume610:majHistResume610,rendrePropositions610:rendrePropositions610};
+
+/* ================= v6.4.0 : suivi annuel des objectifs (dérivé du plan v6.3.0 — 0 appel IA, 0 nouvel onglet) ================= */
+function _id640(){ return 'M'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function suiviMesures640(p, indIdx){ // mesures actives (non remplacées) d'un indicateur, ordre d'ajout
+ const s=(p&&Array.isArray(p.suivi))?p.suivi:[];
+ return s.filter(m=>!m.remplacePar&&Number(m.ind||0)===(indIdx||0));
+}
+function _plage640(s){ const m=/^\s*(\d+(?:[.,]\d+)?)\s*(?:-|–|—|à)\s*(\d+(?:[.,]\d+)?)/.exec(String(s||'')); if(!m)return null; const a=Number(m[1].replace(',','.')), b=Number(m[2].replace(',','.')); if(!Number.isFinite(a)||!Number.isFinite(b))return null; return [Math.min(a,b),Math.max(a,b)]; }
+function mesureCompatible640(p, indIdx, m){ // v6.5.0 Phase 1 : une mesure n'est utilisable que si l'indicateur (libellé/unité) n'a pas changé depuis sa saisie — jamais de réutilisation silencieuse
+ if(!m)return true; const ind=((p&&p.indicateurs)||[])[indIdx||0]||{};
+ if(m.indUnite!==undefined&&String(m.indUnite||'')!==String(ind.unite||''))return false;
+ if(m.indLibelle!==undefined&&_norm600(String(m.indLibelle||''))!==_norm600(String(ind.libelle||'')))return false;
+ return true;
+}
+function derniereMesure640(p, indIdx){ // v6.5.0 Phase 1 : dernière mesure ACTIVE et COMPATIBLE selon sa date effective (at), pas l'ordre de saisie ; égalité de date = la plus récemment saisie
+ const s=suiviMesures640(p,indIdx).filter(m=>mesureCompatible640(p,indIdx,m));
+ if(!s.length)return null; let best=s[0];
+ for(let i=1;i<s.length;i++){ const a=String(s[i].at||''), b=String(best.at||''); if(a>=b)best=s[i]; }
+ return best;
+}
+function progression640(p, indIdx){ // v6.5.0 Phase 1 : taux d'AVANCEMENT vers la cible — plages traitées explicitement (jamais parseFloat d'une plage comme nombre unique), jalons/qualitatifs = null, incohérence cible↔sens détectée, null préservé et vrai zéro valide — JAMAIS une note de performance
+ const ind=((p&&p.indicateurs)||[])[indIdx||0]||{};
+ const v0=ind.valeurInitiale, src=ind.valeurInitialeSource||'';
+ if(!(src==='documentee'||src==='saisie_manuelle'))return null; // référence non vérifiée → aucun calcul
+ if(v0===undefined||v0===null||String(v0).trim()==='')return null;
+ const c=ind.cible; if(c===undefined||c===null||String(c).trim()==='')return null;
+ const typeInd=String(ind.type||ind.nature||'').toLowerCase(); const sens=String(ind.sens||'hausse').toLowerCase();
+ if(typeInd==='jalon'||typeInd==='qualitatif'||sens==='jalon'||sens==='qualitatif'||sens==='constat')return null; // objectif qualitatif/jalon : aucune progression artificielle
+ const a=parseFloat(String(v0).replace(',','.'));
+ if(!Number.isFinite(a))return null;
+ const m=derniereMesure640(p, indIdx);
+ if(!m||typeof m.valeur!=='number'||!Number.isFinite(m.valeur))return null; // constat qualitatif = pas de % chiffré ; valeur 0 = nombre valide (préservé)
+ const l=m.valeur; let taux=null, incoherent=false;
+ const plage=_plage640(c);
+ if(plage){ // cible plage ex. « 90-95 % » : atteinte = dans la plage
+  if(sens==='baisse'){ if(l<=plage[0])taux=100; else if(l>=plage[1])taux=0; else taux=(plage[1]-l)/(plage[1]-plage[0])*100; incoherent=(a<plage[0]); }
+  else { if(l>=plage[1])taux=100; else if(l<=plage[0])taux=0; else taux=(l-plage[0])/(plage[1]-plage[0])*100; incoherent=(a>plage[1]); }
+ } else {
+  const b=parseFloat(String(c).replace(',','.'));
+  if(!Number.isFinite(b))return null; // cible textuelle → pas de % artificiel
+  if(sens==='baisse'){ incoherent=(b>a); taux=(a===b)?(l<=b?100:0):(a-l)/(a-b)*100; }
+  else { incoherent=(b<a); if(a===0){ taux=(b!==0)?(l/b*100):null; } else if(a===b){ taux=(l>=b)?100:0; } else taux=(l-a)/(b-a)*100; }
+ }
+ if(incoherent)return { taux:null, incoherent:true, label:'cible incohérente avec le sens de progression ('+sens+') — à confirmer' };
+ if(taux===null||!Number.isFinite(taux))return null;
+ taux=Math.max(0,Math.min(100,Math.round(taux*10)/10));
+ return { taux:taux, label:'avancement vers la cible : '+String(taux).replace('.',',')+' % (indicateur local — pas une évaluation de performance)' };
+}
+function suiviValider640(ind, champs){ // v6.5.0 Phase 1 : validation AVANT écriture — saisie numérique invalide ou date invalide = refus (le formulaire saisi n'est pas perdu)
+ const cb=String(ind&&ind.cible!==undefined&&ind.cible!==null?ind.cible:'').trim();
+ const cibleNum=cb!==''&&!_plage640(cb)&&Number.isFinite(parseFloat(cb.replace(',','.')));
+ const vn=String(champs&&champs.valeur!==undefined&&champs.valeur!==null?champs.valeur:'').trim();
+ if(cibleNum&&vn!==''&&!Number.isFinite(Number(vn.replace(',','.'))))return {ok:false,raison:'valeur_invalide'};
+ const at=String(champs&&champs.at||'').trim();
+ if(at&&(!/^\d{4}-\d{2}-\d{2}$/.test(at)||isNaN(Date.parse(at))))return {ok:false,raison:'date_invalide'};
+ return {ok:true};
+}
+function suiviAjouter640(id, champs){ // v6.5.0 Phase 1 : validation + identifiant STABLE d'indicateur + snapshot libellé/unité (compatibilité) ; AJOUTE une mesure — jamais d'écrasement ; correction explicite tracée ; ne touche JAMAIS au statut ni à aReconfirmer
+ const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return false;
+ const ind=((p.indicateurs)||[])[Number(champs.ind||0)]||{};
+ if(!suiviValider640(ind,champs).ok)return false; // refus AVANT toute modification : aucune perte, formulaire conservé
+ p.suivi=Array.isArray(p.suivi)?p.suivi:[];
+ const vn=String(champs.valeur===undefined||champs.valeur===null?'':champs.valeur).trim();
+ const vnN=vn===''?null:Number(vn.replace(',','.')); // '' = constat qualitatif (null préservé) ; '0' = vrai zéro valide
+ const m={ id:_id640(), at:String(champs.at||new Date().toISOString().slice(0,10)), ind:Number(champs.ind||0),
+  indId:String(ind.id||('ind'+Number(champs.ind||0)+'-'+_norm600(String(ind.libelle||'')).slice(0,24))),
+  indLibelle:String(ind.libelle||''), indUnite:String(ind.unite||''),
+  valeur:(vnN===null||!Number.isFinite(vnN))?null:vnN,
+  commentaire:String(champs.commentaire||''), difficulte:String(champs.difficulte||''), provenance:'saisie',
+  remplace:champs.corriger||null, remplacePar:null };
+ p.suivi.push(m);
+ if(champs.corriger){ const old=p.suivi.find(x=>x.id===champs.corriger); if(old)old.remplacePar=m.id; }
+ const rr=objSave600(data); return !!(rr&&rr.ok);
+}
+function mesuresTxt640(p){ // v6.5.0 Phase 1 : export = valeur chiffrée OU contenu du constat qualitatif, + commentaire + difficulté + avancement
+ const inds=(p.indicateurs&&p.indicateurs.length)?p.indicateurs:[{}]; const out=[];
+ inds.forEach((idc,ii)=>{ const dm=derniereMesure640(p,ii); if(!dm)return;
+  let s='Dernière mesure'+(inds.length>1?' ('+String(idc.libelle||'ind.').slice(0,30)+')':'')+' : '
+   +(dm.valeur===null?('constat qualitatif'+(dm.commentaire?' « '+dm.commentaire+' »':' — sans commentaire')):String(dm.valeur).replace('.',',')+(idc.unite?' '+idc.unite:''))
+   +' le '+dm.at;
+  if(dm.valeur!==null&&dm.commentaire)s+=' · '+dm.commentaire;
+  if(dm.difficulte)s+=' · difficulté : '+dm.difficulte;
+  const pg=progression640(p,ii); if(pg&&Number.isFinite(pg.taux))s+=' — avancement vers la cible '+String(pg.taux).replace('.',',')+' %';
+  out.push(s);
+ });
+ return out;
+}
+function suiviBloc640(p){ // zone suivi d'une carte plan : dernière mesure + progression + Mettre à jour + historique replié (par indicateur)
+ const inds=(p.indicateurs&&p.indicateurs.length)?p.indicateurs:[{}];
+ const auj=new Date().toISOString().slice(0,10);
+ let out='<div class="suivi640">';
+ inds.forEach((idc,ii)=>{
+  const ms=suiviMesures640(p,ii); const dm=derniereMesure640(p,ii); const pg=progression640(p,ii); const nbIncompat=ms.filter(m=>!mesureCompatible640(p,ii,m)).length;
+  const cb=String(idc.cible===undefined||idc.cible===null?'':idc.cible).trim();
+  const cibleNum=cb!==''&&Number.isFinite(parseFloat(cb.replace(',','.')));
+  out+='<details class="suivi640-det"><summary>Suivi — '+esc610(idc.libelle||'Indicateur')+(idc.unite?' ('+esc610(idc.unite)+')':'')+' ('+ms.length+' mesure'+(ms.length>1?'s':'')+')</summary><div style="padding:4px 0">';
+  if(dm)out+='<p class="note">Dernière mesure : <b>'+(dm.valeur===null?'constat':String(dm.valeur).replace('.',',')+(idc.unite?' '+esc610(idc.unite):''))+'</b> le '+esc610(dm.at)+(dm.commentaire?' · '+esc610(dm.commentaire):'')+(dm.difficulte?' · <b>difficulté</b> : '+esc610(dm.difficulte):'')+(dm.remplacePar?' · <i>remplacée</i>':'')+'</p>';
+  else out+='<p class="note">Aucune mesure constatée pour le moment.</p>';
+  if(pg&&pg.incoherent)out+='<p class="note">'+esc610(pg.label)+'</p>';
+  if(pg&&Number.isFinite(pg.taux))out+='<div class="pfbar640"><div style="width:'+pg.taux+'%"></div></div><p class="note">'+esc610(pg.label)+'</p>';
+  if(nbIncompat)out+='<p class="note">'+nbIncompat+' mesure(s) antérieure(s) incompatible(s) (indicateur ou unité modifié depuis) — non prise(s) en compte, historique conservé.</p>';
+  out+='<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0"><button type="button" data-suivi="'+esc610(p.id)+'" data-ind="'+ii+'">\u270E Mettre à jour</button></div>';
+  out+='<form data-suivi-form="'+ii+'" data-id="'+esc610(p.id)+'" hidden style="border-top:1px dashed var(--line);padding-top:6px;margin-top:4px">'
+   +'<input type="hidden" data-sf="corriger" value="">'
+   +'<div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">'
+   +'<label class="note">Date <input type="date" data-sf="at" value="'+auj+'"></label>'
+   +(cibleNum?'<label class="note">Mesure'+(idc.unite?' ('+esc610(idc.unite)+')':'')+' <input type="text" inputmode="decimal" data-sf="valeur" style="width:90px" placeholder="ex. 98,5"></label>':'')
+   +'</div>'
+   +'<label class="note">Commentaire facultatif <input type="text" data-sf="commentaire" style="width:100%" placeholder="Constat, contexte…"></label>'
+   +'<label class="note">Difficulté / besoin d\u2019accompagnement <select data-sf="difficulte"><option value="">aucune</option><option value="oui">oui — préciser en commentaire</option></select></label>'
+   +'<div class="row" style="gap:6px;margin-top:4px"><button type="button" class="primary" data-suivi-save="1" data-ind="'+ii+'">Enregistrer la mesure</button></div>'
+   +'<p class="note">Saisie locale — 0 appel IA ; la confirmation de l\u2019objectif n\u2019est pas modifiée par une mesure.</p>'
+   +'</form>';
+  if(ms.length)out+='<details><summary>Historique des mesures ('+ms.length+')</summary>'+ms.map(m=>{const ok=mesureCompatible640(p,ii,m);return '<p class="note">• '+esc610(m.at)+' — '+(m.valeur===null?'constat'+(m.commentaire?' « '+esc610(m.commentaire)+' »':''):String(m.valeur).replace('.',',')+(idc.unite?' '+esc610(idc.unite):''))+(m.commentaire&&m.valeur!==null?' · '+esc610(m.commentaire):'')+(m.difficulte?' · difficulté : '+esc610(m.difficulte):'')+(m.remplacePar?' · <i>remplacée</i>':'')+(ok?'':' · <i>incompatible (indicateur modifié) — non prise en compte</i>')+' <button type="button" data-corriger="'+esc610(p.id)+'" data-ind="'+ii+'" data-mid="'+esc610(m.id)+'">Corriger</button></p>';}).join('')+'</details>';
+  out+='</div></details>';
+ });
+ return out+'</div>';
+}
+window.__EAP640={suiviMesures640:suiviMesures640,derniereMesure640:derniereMesure640,progression640:progression640,suiviAjouter640:suiviAjouter640,suiviValider640:suiviValider640,mesureCompatible640:mesureCompatible640,_plage640:_plage640,mesuresTxt640:mesuresTxt640,suiviBloc640:suiviBloc640};
+
 window.__EAP630={planObjectifs630:planObjectifs630,renderPlan630:renderPlan630,planExportHtml630:planExportHtml630,planExport630:planExport630,competencesLabels630:competencesLabels630};
 /* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */
 const REF_KEY611='eap_refcomps611';     // référentiel = bibliothèque (global, PAS de données personnelles)

@@ -28,7 +28,7 @@ async function pushDocs(page) {
   await page.evaluate(() => {
     docs.push(
       { id: 'DOC1', type: 'EA', year: '2025', name: 'EA 2025 fictif.pdf', pdfFile: null, text: 'EA 2025 fictif : objectif disponibilité cible 98 %, constaté 98,2 % au 20/12/2024. Déploiement abandonné, outil remplacé par la solution groupe.', short: false, unsure: false, alias: '' },
-      { id: 'DOC2', type: 'EA', year: '2026', name: 'EA 2026 fictif.pdf', pdfFile: null, text: 'EA 2026 fictif : reconduction objectif qualité client ; cible 99 %, constaté 99,1 %. Objectif cité sans indicateur ni résultat chiffré.', short: false, unsure: false, alias: '' },
+      { id: 'DOC2', type: 'EA', year: '2026', name: 'EA 2026 fictif.pdf', pdfFile: null, text: 'EA 2026 fictif : reconduction objectif qualité client ; disponibilité constatée 99,1 %, cible 99 %. Objectif cité sans indicateur ni résultat chiffré.', short: false, unsure: false, alias: '' },
       { id: 'DOC3', type: 'EP', year: '2026', name: 'EP 2026 fictif.pdf', pdfFile: null, text: 'EP 2026 fictif : reconduction de l’objectif qualité client pour 2026 ; objectif qualitatif polyvalence, aucun résultat documenté à ce stade.', short: false, unsure: false, alias: '' },
       { id: 'DOC4', type: 'Fiche de poste', year: '2026', name: 'Fiche de poste fictive.pdf', pdfFile: null, text: 'Fiche de poste fictive : postes clés identifiés.', short: false, unsure: false, alias: '' }
     );
@@ -64,8 +64,8 @@ test('v6.2.0 n°178 — version 6.2.0, fichier v6_2_0, 3 temps dans #sec-gen610,
     techLabels: [...document.querySelectorAll('#sec-gen610 h2,#sec-gen610 h3,#sec-gen610 summary,#sec-gen610 button,#sec-gen610 legend')].map(e => e.textContent.trim()).filter(t => /v\d+\.\d+(\.\d+)?/.test(t)),
   }));
   console.log('V620', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_3_0\.html$/);
-  expect(r.ver).toBe('6.3.0');
+  expect(appFile).toMatch(/AssistRH-v6_4_0\.html$/);
+  expect(r.ver).toBe('6.4.0');
   expect(r.hist && r.histResume && r.ids).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.steps.length).toBe(3);

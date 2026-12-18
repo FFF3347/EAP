@@ -2,10 +2,10 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "6.3.0",
-  "commit": "d1cf552da646a9b4fd83e096c102d78a4fd4c53c",
-  "analyzedAt": "2026-12-18T14:02:12Z",
-  "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88 | F12 ajoutée (v6.3.0, branche vibe/plan-annuel-630-04aa88, mission 4d1455f4) : 5 items D89–D93 (valeurInitialeSource, devMoyens, doublons régénérations, plan annuel dérivé, export A4/PDF) — aucun nouveau stockage, tout dans eap_objectifs600 ou dérivé",
+  "version": "6.4.0",
+  "commit": "85cf7cdd24dfa57eb369bc5c17c65494b868690e",
+  "analyzedAt": "2026-12-18T18:18:13Z",
+  "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88 | F12 ajoutée (v6.3.0, branche vibe/plan-annuel-630-04aa88, mission 4d1455f4) : 5 items D89–D93 (valeurInitialeSource, devMoyens, doublons régénérations, plan annuel dérivé, export A4/PDF) — aucun nouveau stockage, tout dans eap_objectifs600 ou dérivé | F13 ajoutée (v6.4.0, branche vibe/suivi-annuel-640-04aa88, mission 2b16e3e4) : 3 items D94–D96 (suivi[], avancement calculé, corrections traçées) — dans eap_objectifs600 ou dérivés, 0 appel IA",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
   "exploitationLevels": {
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v6_3_0.html",
-   "appVersion": "6.3.0",
-   "commit": "d1cf552da646a9b4fd83e096c102d78a4fd4c53c",
+   "appFile": "AssistRH-v6_4_0.html",
+   "appVersion": "6.4.0",
+   "commit": "85cf7cdd24dfa57eb369bc5c17c65494b868690e",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -170,7 +170,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-18T14:02:12Z",
+   "generatedAt": "2026-12-18T18:18:13Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -269,6 +269,24 @@
     "commit": "d1cf552da646a9b4fd83e096c102d78a4fd4c53c",
     "version": "6.3.0",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-18T14:25:35Z",
+    "commit": "5d7a04d6ef3f02c757b2bad675c100761dde2398",
+    "version": "6.4.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-18T16:49:09Z",
+    "commit": "ae6c01d2cf666004198f6a228c92381bb2b256a3",
+    "version": "6.4.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-18T18:18:13Z",
+    "commit": "85cf7cdd24dfa57eb369bc5c17c65494b868690e",
+    "version": "6.4.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]
  },
@@ -344,6 +362,12 @@
    "label": "Plan d'action annuel & exports (v6.3.0)",
    "color": "#b45309",
    "desc": "Module __EAP630 (dérivé, 0 appel IA) : plan annuel = objectifs confirmés (validee_manuellement, pas à reconfirer) triés par échéance ; valeurInitialeSource (documentée/saisie/à confirmer) ; devMoyens facultatifs (prépare les bibliothèques v6.6.0) ; export A4/PDF (popup + impression). Structure prête v6.4.0 (suivi) / v6.5.0 (bilan) / v6.6.0 (bibliothèques) sans les développer. Stockage : aucun nouveau — tout est dans eap_objectifs600 (isolation dossier × perspective × exercice conservée) ou dérivé à la volée."
+  },
+  {
+   "id": "F13",
+   "label": "Suivi annuel des objectifs (v6.4.0)",
+   "color": "#0e7490",
+   "desc": "Module __EAP640 (dérivé du plan v6.3.0, 0 appel IA) : mesures constatées par objectif et par indicateur (p.suivi), correction explicite traçée (remplace/remplacePar, jamais d'écrasement), avancement vers la cible calculé localement (jamais présenté comme une note de performance), action « Mettre à jour » par objectif, historique replié. Stockage dans eap_objectifs600 (isolation dossier × perspective × exercice). Structure prête pour le bilan v6.5.0."
   }
  ],
  "items": [
@@ -4292,6 +4316,115 @@
    ],
    "recommendations": [
     "ne jamais exporter les écartées ni les métadonnées IA"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D94",
+   "family": "F13",
+   "label": "Mesures constatées d'un objectif (suivi[])",
+   "tech": "champ p.suivi[] : {id, at (date), ind (index indicateur), valeur (nombre|null), commentaire, difficulte, provenance:'saisie', remplace, remplacePar}",
+   "desc": "Historisation des mesures successives par objectif confirmé et par indicateur : date (préremplie au jour courant), mesure ou constat (qualitatif = valeur null, pas de nombre artificiel), commentaire facultatif, difficulté/besoin d'accompagnement. Ajout uniquement — jamais d'écrasement ; correction explicite traçée (remplace/remplacePar). La saisie d'une mesure ne modifie JAMAIS le statut ni aReconfirmer. 0 appel IA.",
+   "source": "utilisateur-local",
+   "location": "app — suiviAjouter640 / plan annuel (eap_objectifs600, champ p.suivi)",
+   "type": "tableau d'objets horodatés",
+   "format": "JSON",
+   "values": "valeur nombre ou null (constat) ; ind = index dans indicateurs[]",
+   "refresh": "à chaque mesure enregistrée",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "carte plan (dernière mesure + historique replié)",
+    "export A4/PDF (ligne « Dernière mesure »)"
+   ],
+   "relations": [
+    "D59",
+    "D92",
+    "D89",
+    "D90"
+   ],
+   "transforms": [
+    "migration non destructive : props sans suivi = liste vide (n°218)"
+   ],
+   "quality": "haute : testée n°211 (UI), n°213 (correction traçable), n°217 (échec save = false, 0 perte), n°220 (qualitatif)",
+   "potential": [
+    "v6.5.0 : bilan de fin d'année alimenté par ces mesures"
+   ],
+   "recommendations": [
+    "ne jamais écraser ; correction = nouvelle entrée tracée"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D95",
+   "family": "F13",
+   "label": "Avancement vers la cible (calculé, non stocké)",
+   "tech": "progression640(p, indIdx) : taux 0–100 % depuis valeurInitiale (source vérifiée uniquement), dernière mesure, cible, sens hausse/baisse ; v0=0 géré ; multi-indicateurs ; recalculé sur changement de cible",
+   "desc": "Taux d'avancement vers la cible, distinct d'une variation de l'indicateur et JAMAIS présenté comme une note de performance du salarié (libellé explicite). Aucun calcul sur référence non vérifiée (a_confirmer), sans mesure, ou objectif qualitatif/plage. Barre visuelle compacte dans la carte plan.",
+   "source": "calcul-local",
+   "location": "app — progression640 (__EAP640), affiché dans le plan ; résumé dans l'export",
+   "type": "indicateur calculé",
+   "format": "pourcentage 0–100 ou null",
+   "values": "0–100 % ou absent",
+   "refresh": "à chaque rendu du plan",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "confidential",
+   "consumers": [
+    "carte plan (barre + libellé)",
+    "export A4/PDF (ligne avancement)"
+   ],
+   "relations": [
+    "D94",
+    "D89",
+    "D92"
+   ],
+   "transforms": [
+    "borné [0,100] ; null si données insuffisantes"
+   ],
+   "quality": "haute : testée n°212 (hausse/baisse/v0=0/multi/cible changée/manquants/incertains/qualitatif)",
+   "potential": [
+    "v6.5.0 : trajectoire d'avancement sur l'année"
+   ],
+   "recommendations": [
+    "toujours accompagner du libellé « pas une évaluation de performance » en UI"
+   ],
+   "links": [],
+   "auto": false
+  },
+  {
+   "id": "D96",
+   "family": "F13",
+   "label": "Correction traçable des mesures",
+   "tech": "champs remplace / remplacePar sur les entrées de p.suivi[]",
+   "desc": "Toute correction de mesure crée une NOUVELLE entrée avec remplace=<id ancien> et marque l'ancienne remplacePar=<id nouveau> — l'historique complet est conservé et consultable (replié), aucune mesure n'est jamais supprimée.",
+   "source": "calcul-local",
+   "location": "app — suiviAjouter640 (champ corriger) + historique UI",
+   "type": "lien entre entrées",
+   "format": "JSON",
+   "values": "ids de mesures M…",
+   "refresh": "à chaque correction",
+   "exploitation": "exploited",
+   "strategic": false,
+   "sensitivity": "confidential",
+   "consumers": [
+    "historique des mesures (bouton Corriger)"
+   ],
+   "relations": [
+    "D94"
+   ],
+   "transforms": [
+    "la mesure active = dernière sans remplacePar"
+   ],
+   "quality": "haute : testée n°213 (2 entrées conservées, lien bidirectionnel, active = corrigée)",
+   "potential": [
+    "v6.5.0 : audit des corrections"
+   ],
+   "recommendations": [
+    "jamais de suppression même corrigée"
    ],
    "links": [],
    "auto": false
