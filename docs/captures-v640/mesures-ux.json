@@ -1,0 +1,23 @@
+{
+  "version": "6.4.0",
+  "genereLe": "2026-12-18T14:23:56.783Z",
+  "desktop": {
+    "visibles": 14,
+    "nbCards": 2,
+    "hauteurCarte": 448
+  },
+  "desktopPlanOuvert": {
+    "visibles": 18,
+    "planCards": 2,
+    "suiviDet": 2,
+    "barre": true,
+    "mesure": true,
+    "avancement": true
+  },
+  "mobile": {
+    "visiblesPlanOuvert": 18,
+    "sw": 390,
+    "cw": 390,
+    "planCards": 2
+  }
+}

@@ -13,13 +13,13 @@ Outil de pilotage du patrimoine de données du projet, **100 % local et autonome
 | Fichier | Rôle |
 |---|---|
 | `index.html` + `styles.css` + `app.js` | Interface interactive de la carte (séparation données / logique / présentation) |
-| `data-map.json` | **Source de vérité** : méta, 12 familles (F1–F9 produit + F10 opportunités V6/V7 non implémentées + F11 GPEC v6.1.1 + F12 plan annuel & exports v6.3.0), 100 items, 6 flux, 12 risques |
+| `data-map.json` | **Source de vérité** : méta, 13 familles (F1–F9 produit + F10 opportunités V6/V7 non implémentées + F11 GPEC v6.1.1 + F12 plan annuel & exports v6.3.0 + F13 suivi annuel v6.4.0), 103 items, 6 flux, 12 risques |
 | `data-dictionary.md` / `.csv` | Dictionnaire des données (généré depuis le JSON — ne pas éditer à la main) |
 | `data-flows.md` | Flux Source → … → Restitution en diagrammes Mermaid + sources de vérité + désynchronisations |
 | `data-audit.md` | Audit qualité & gouvernance (anomalies avérées vs risques, preuves) |
 | `data-roadmap.md` | Opportunités évaluées, Quick Wins, feuille de route priorisée + pérennisation |
 
-> 📊 **Double taux d'exploitation** : le tableau de bord distingue le taux global (87,5 % — inclut les items F10 « non implémentés ») du **taux produit réel (91,9 %, hors F10)** pour éviter une baisse artificielle de l'indicateur.
+> 📊 **Double taux d'exploitation** : le tableau de bord distingue le taux global (87,9 % — inclut les items F10 « non implémentés ») du **taux produit réel (92,2 %, hors F10)** pour éviter une baisse artificielle de l'indicateur.
 
 > 🎯 **Cadrage stratégique V6/V7** (branche `vibe/roadmap-v6v7-docs-04aa88`, mission du 2026-12-17) : la famille **F10** de `data-map.json` (items D71–D82, tous `missing`/`toQualify`) distingue les **fonctionnalités actuelles** (F1–F9) des **opportunités futures** issues des autres dépôts du propriétaire — audit complet dans [`docs/strategic-v6v7/`](../strategic-v6v7/README.md) (audit des sources, matrice de correspondance, carte d'interconnexions, feuille de route V6/V7, évolutions de schéma v1.2+, matrice valeur/complexité/risque, quick wins, charge, prérequis/validations). Aucun contenu de dépôt privé n'y est publié.
 
