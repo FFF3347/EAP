@@ -1,0 +1,52 @@
+{
+  "avant_v620": {
+    "ver": "6.2.0",
+    "nbCards": 4,
+    "visibles": 39,
+    "boutons": 19,
+    "champs": 14,
+    "replis": 6,
+    "btnVisiblesCard0": [
+      "edit",
+      "confirm",
+      "keep",
+      "drop"
+    ],
+    "hauteurCarte": 712,
+    "hauteurSec": 3862,
+    "scrollH": 720,
+    "goLabel": "🎯 Proposer mes objectifs"
+  },
+  "apres_v621": {
+    "ver": "6.2.1",
+    "nbCards": 8,
+    "visibles": 29,
+    "boutons": 17,
+    "champs": 2,
+    "replis": 10,
+    "btnVisiblesCard0": [
+      "edit",
+      "confirm"
+    ],
+    "hauteurCarte": 448,
+    "hauteurSec": 4436,
+    "scrollH": 720,
+    "goLabel": "🄄 Régénérer mes objectifs"
+  },
+  "mobile_apres": {
+    "ver": "6.2.1",
+    "nbCards": 8,
+    "visibles": 29,
+    "boutons": 17,
+    "champs": 2,
+    "replis": 10,
+    "btnVisiblesCard0": [
+      "edit",
+      "confirm"
+    ],
+    "hauteurCarte": 383,
+    "hauteurSec": 3866,
+    "scrollH": 22687,
+    "goLabel": "🄄 Régénérer mes objectifs"
+  }
+}

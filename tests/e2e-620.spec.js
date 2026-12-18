@@ -64,8 +64,8 @@ test('v6.2.0 n°178 — version 6.2.0, fichier v6_2_0, 3 temps dans #sec-gen610,
     techLabels: [...document.querySelectorAll('#sec-gen610 h2,#sec-gen610 h3,#sec-gen610 summary,#sec-gen610 button,#sec-gen610 legend')].map(e => e.textContent.trim()).filter(t => /v\d+\.\d+(\.\d+)?/.test(t)),
   }));
   console.log('V620', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_2_0\.html$/);
-  expect(r.ver).toBe('6.2.0');
+  expect(appFile).toMatch(/AssistRH-v6_2_1\.html$/);
+  expect(r.ver).toBe('6.2.1');
   expect(r.hist && r.histResume && r.ids).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.steps.length).toBe(3);
@@ -106,10 +106,11 @@ test('v6.2.0 n°179 — génération : 1 appel IA, cartes avec Modifier/Confirme
   expect(r.nbProps).toBeGreaterThanOrEqual(4);
   expect(r.iaOriginal).toBe(true);
   expect(r.histModifsVide).toBe(true);
-  expect(r.acts).toEqual(['edit', 'confirm', 'keep', 'drop']);
+  expect(r.acts.sort()).toEqual(['confirm', 'drop', 'edit', 'keep']); // v6.2.1 : Modifier/Confirmer visibles, Conserver/Écarter dans « Comprendre cette proposition »
   expect(r.repere).toContain('dernière valeur connue : 99.1 %');
   expect(r.repere).toContain('cible proposée : 99.5 %');
-  expect(r.repere).toContain('écart : +0.4 %');
+  expect(r.repere).toContain('progression de +0,4 points de pourcentage'); // v6.2.1 : points de pourcentage, pas variation relative
+  expect(r.repere).not.toContain('écart : +0.4 %');
   expect(r.repere).not.toContain('ambitieuse'); // écart faible
   expect(r.actsSmart).toEqual([]); // proposition complète (échéance + valeur + mesure)
   expect(r.resume).toMatch(/proposition\(s\)/);
@@ -171,7 +172,7 @@ test('v6.2.0 n°180 — atelier : Modifier → Enregistrer le brouillon (0 appel
   expect(r.repere).toContain('valeur de départ à confirmer'); // plus de valeur initiale → jamais inventée
   expect(r.repere).toContain('cible proposée : 99.7 %');
   expect(r.formFerme).toBe(true);
-  expect(r.actsApres).toEqual(['edit', 'confirm', 'keep', 'drop']);
+  expect(r.actsApres.sort()).toEqual(['confirm', 'drop', 'edit', 'keep']);
 });
 
 // ---------- n°181 : confirmer puis modifier → nouvelle confirmation humaine requise ----------

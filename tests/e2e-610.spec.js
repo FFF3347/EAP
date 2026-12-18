@@ -70,7 +70,7 @@ test('v6.1.0 n°132 — version 6.1.0, schéma 1.1.0, UI #sec-gen610, migration 
     return out;
   }, FIX);
   console.log('V610', JSON.stringify({ ver: r.ver, schema: r.schema, migre: r.migre }));
-  expect(r.ver).toBe('6.2.0');
+  expect(r.ver).toBe('6.2.1');
   expect(r.schema).toBe('1.2.0');
   expect(r.schema).toBe(SCHEMA11.schemaVersion);
   expect(r.gen).toBe(true);
@@ -172,7 +172,7 @@ test('v6.1.0 n°135 — génération : 1 appel IA, 4 valides/1 rejetée, engagem
     const paramsLs = (JSON.parse(localStorage.getItem('eap_gen610'))[E.objSig600()] || {}).employee || JSON.parse(localStorage.getItem('eap_gen610')).__defaut; // v6.1.1 : store imbriqué dossier × perspective
     // 2e clic mêmes params (remettre nb=5) → cache hit, 0 appel
     document.getElementById('gen-nb610').value = '5'; document.getElementById('gen-nb610').dispatchEvent(new Event('change'));
-    document.getElementById('gen-go610').click();
+    await window.__EAP610.genererPropositions610(false); // v6.2.1 : le bouton principal est contextuel (Régénérer = forcé) ; le cache hit se teste par appel direct
     await new Promise(res => { const t = setInterval(() => { if (window.__busy600 === false && /cache|proposition/i.test(document.getElementById('gen-status610').textContent)) { clearInterval(t); res(); } }, 100); });
     const st2 = document.getElementById('gen-status610').textContent;
     const calls2 = window.__calls;

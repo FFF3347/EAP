@@ -18,6 +18,8 @@
 
 | `rapport-v620.md` | **Rapport v6.2.0 — atelier interactif SMART** (branche `vibe/atelier-smart-620-04aa88`, PR #96 brouillon, basée sur #95) : 3 temps + devise, édition/brouillon/restauration/confirmation, repère local, SMART actionnable recalculé en local, 0 appel IA hors génération, mesures UX avant/après, captures, limites restantes, tests n°178–184 |
 
+| `rapport-v621.md` | **Rapport v6.2.1 — fiabilisation & simplification de l'atelier** (branche `vibe/fiabilisation-atelier-621-04aa88`, PR #97 brouillon, basée sur #96) : citations contradictoires, re-confirmation, migration GPEC campagne, comparatif UX v6.2.0/v6.2.1 + captures, tests n°185–193 |
+
 ## Principes intangibles
 
 1. **Jamais de valeur inventée** : champ non documenté = `null` + entrée dans `missing[]` ; contradiction `missing`/valeur → objectif rejeté.
