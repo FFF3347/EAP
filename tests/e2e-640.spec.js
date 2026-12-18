@@ -50,8 +50,8 @@ async function genStub(page, resp) {
   }, resp || RESP_GEN);
 }
 
-// ---------- n°210 : v6.4.0 — version, module suivi exposé, devise exacte, aucun nouvel onglet, plan toujours 2 boutons ----------
-test('v6.4.0 n°210 — version 6.4.0, fichier v6_4_0, __EAP640 exposé, devise exacte conservée, 2 boutons plan, aucun nouvel onglet', async ({ page }) => {
+// ---------- n°210 : v6.5.0 — version, module suivi exposé, devise exacte, aucun nouvel onglet, plan toujours 2 boutons ----------
+test('v6.5.0 n°210 — version 6.5.0, fichier v6_5_0, __EAP640 exposé, devise exacte conservée, 2 boutons plan, aucun nouvel onglet', async ({ page }) => {
   const r = await page.evaluate(() => ({
     ver: APP_VERSION,
     e640: !!window.__EAP640 && ['suiviMesures640', 'derniereMesure640', 'progression640', 'suiviAjouter640', 'suiviBloc640', 'mesuresTxt640'].every(k => typeof window.__EAP640[k] === 'function'),
@@ -60,8 +60,8 @@ test('v6.4.0 n°210 — version 6.4.0, fichier v6_4_0, __EAP640 exposé, devise 
     tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab')),
   }));
   console.log('V640', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_4_0\.html$/);
-  expect(r.ver).toBe('6.4.0');
+  expect(appFile).toMatch(/AssistRH-v6_5_0\.html$/);
+  expect(r.ver).toBe('6.5.0');
   expect(r.e640).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.btnPlan.sort()).toEqual(['plan-export630', 'plan-view630']);
@@ -69,7 +69,7 @@ test('v6.4.0 n°210 — version 6.4.0, fichier v6_4_0, __EAP640 exposé, devise 
 });
 
 // ---------- n°211 : parcours complet objectif confirmé → plan → mesure via UI (date préremplie au jour courant), 0 appel IA, confirmation préservée ----------
-test('v6.4.0 n°211 — parcours confirmé → plan → « Mettre à jour » : mesure enregistrée (date du jour préremplie), dernière mesure + progression affichées, historique, statut confirmé intact, 0 appel IA', async ({ page }) => {
+test('v6.5.0 n°211 — parcours confirmé → plan → « Mettre à jour » : mesure enregistrée (date du jour préremplie), dernière mesure + progression affichées, historique, statut confirmé intact, 0 appel IA', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -127,7 +127,7 @@ test('v6.4.0 n°211 — parcours confirmé → plan → « Mettre à jour » : m
 });
 
 // ---------- n°212 : progression — hausse/baisse, départ à zéro, multi-indicateurs, changement de cible, valeurs manquantes, source incertaine ----------
-test('v6.4.0 n°212 — progression640 : hausse 50 %, baisse, v0=0, multi-indicateurs, changement de cible recalculé, manquants/incertains = null (jamais de % artificiel)', async ({ page }) => {
+test('v6.5.0 n°212 — progression640 : hausse 50 %, baisse, v0=0, multi-indicateurs, changement de cible recalculé, manquants/incertains = null (jamais de % artificiel)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const S = window.__EAP640;
     const mk = (ind, suivi) => ({ indicateurs: [ind], suivi: suivi || [] });
@@ -166,7 +166,7 @@ test('v6.4.0 n°212 — progression640 : hausse 50 %, baisse, v0=0, multi-indica
 });
 
 // ---------- n°213 : correction d'une mesure avec traçabilité, sans perte d'historique ----------
-test('v6.4.0 n°213 — correction explicite d’une mesure : nouvelle entrée tracée (remplace/remplacePar), ancienne jamais supprimée, dernière mesure = corrigée', async ({ page }) => {
+test('v6.5.0 n°213 — correction explicite d’une mesure : nouvelle entrée tracée (remplace/remplacePar), ancienne jamais supprimée, dernière mesure = corrigée', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -202,7 +202,7 @@ test('v6.4.0 n°213 — correction explicite d’une mesure : nouvelle entrée t
 });
 
 // ---------- n°214 : la saisie d'une mesure ne touche pas à la confirmation ; mais modifier la cible oui (re-confirmation) ----------
-test('v6.4.0 n°214 — mesure = pas de re-confirmation ; modification de la cible = editee + aReconfirmer + exclu du plan', async ({ page }) => {
+test('v6.5.0 n°214 — mesure = pas de re-confirmation ; modification de la cible = editee + aReconfirmer + exclu du plan', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -241,7 +241,7 @@ test('v6.4.0 n°214 — mesure = pas de re-confirmation ; modification de la cib
 });
 
 // ---------- n°215 : export PDF inclut la dernière mesure + avancement ; 0 appel IA ; écartee absente ----------
-test('v6.4.0 n°215 — export annuel : dernière mesure + avancement dans le PDF, proposition écartée absente, 0 appel IA', async ({ page }) => {
+test('v6.5.0 n°215 — export annuel : dernière mesure + avancement dans le PDF, proposition écartée absente, 0 appel IA', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -268,7 +268,7 @@ test('v6.4.0 n°215 — export annuel : dernière mesure + avancement dans le PD
 });
 
 // ---------- n°216 : isolation dossier × perspective × exercice préservée avec le suivi ----------
-test('v6.4.0 n°216 — suivi isolé par perspective : mesure enregistrée côté salarié invisible côté manager ; exercices séparés', async ({ page }) => {
+test('v6.5.0 n°216 — suivi isolé par perspective : mesure enregistrée côté salarié invisible côté manager ; exercices séparés', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -299,7 +299,7 @@ test('v6.4.0 n°216 — suivi isolé par perspective : mesure enregistrée côt�
 });
 
 // ---------- n°217 : échec de sauvegarde = false, aucune perte ----------
-test('v6.4.0 n°217 — échec d’écriture (writeLocal410 → false) : suiviAjouter640 retourne false, la mesure n’est pas perdue en mémoire ni ajoutée', async ({ page }) => {
+test('v6.5.0 n°217 — échec d’écriture (writeLocal410 → false) : suiviAjouter640 retourne false, la mesure n’est pas perdue en mémoire ni ajoutée', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -323,7 +323,7 @@ test('v6.4.0 n°217 — échec d’écriture (writeLocal410 → false) : suiviAj
 });
 
 // ---------- n°218 : migration non destructive — props sans suivi = liste vide ; 0 appel IA à la navigation ----------
-test('v6.4.0 n°218 — props legacy sans champ suivi : suiviMesures640 = [], aucune erreur ; 0 appel IA à la navigation/consultation', async ({ page }) => {
+test('v6.5.0 n°218 — props legacy sans champ suivi : suiviMesures640 = [], aucune erreur ; 0 appel IA à la navigation/consultation', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -349,7 +349,7 @@ test('v6.4.0 n°218 — props legacy sans champ suivi : suiviMesures640 = [], au
 });
 
 // ---------- n°219 : mobile 390 px + clavier + métriques UX ----------
-test('v6.4.0 n°219 — mobile 390 px : plan + suivi (mesure enregistrée) sans débordement, boutons atteignables au clavier, commandes visibles mesurées', async ({ page }) => {
+test('v6.5.0 n°219 — mobile 390 px : plan + suivi (mesure enregistrée) sans débordement, boutons atteignables au clavier, commandes visibles mesurées', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
   await pushDocs(page);
@@ -398,13 +398,13 @@ test('v6.4.0 n°219 — mobile 390 px : plan + suivi (mesure enregistrée) sans 
   expect(r.barre).toBe(true);
   expect(r.mesureUI).toBe(true);
   expect(r.visiblesAtelier).toBeLessThanOrEqual(24); // atelier inchangé (v6.2.1 : ≤ 24)
-  expect(r.visiblesPlanOuvert).toBeLessThanOrEqual(26); // plan ouvert avec suivi replié
+  expect(r.visiblesPlanOuvert).toBeLessThanOrEqual(27); // plan ouvert avec suivi replié (v6.5.0 : +1 bouton bilan)
   expect(r.focusBv).toBe(true);
   expect(atteint).toBe(true);
 });
 
 // ---------- n°220 : objectif qualitatif suivi par constats/jalons (pas de mesure numérique forcée) ----------
-test('v6.4.0 n°220 — objectif qualitatif : formulaire sans champ valeur numérique, constat/jalon historisé, aucune progression affichée', async ({ page }) => {
+test('v6.5.0 n°220 — objectif qualitatif : formulaire sans champ valeur numérique, constat/jalon historisé, aucune progression affichée', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
