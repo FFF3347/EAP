@@ -28,7 +28,7 @@ async function pushDocs(page) {
   await page.evaluate(() => {
     docs.push(
       { id: 'DOC1', type: 'EA', year: '2025', name: 'EA 2025 fictif.pdf', pdfFile: null, text: 'EA 2025 fictif : objectif disponibilité cible 98 %, constaté 98,2 % au 20/12/2024. Déploiement abandonné, outil remplacé par la solution groupe.', short: false, unsure: false, alias: '' },
-      { id: 'DOC2', type: 'EA', year: '2026', name: 'EA 2026 fictif.pdf', pdfFile: null, text: 'EA 2026 fictif : reconduction objectif qualité client ; cible 99 %, constaté 99,1 %. Objectif cité sans indicateur ni résultat chiffré.', short: false, unsure: false, alias: '' },
+      { id: 'DOC2', type: 'EA', year: '2026', name: 'EA 2026 fictif.pdf', pdfFile: null, text: 'EA 2026 fictif : reconduction objectif qualité client ; disponibilité constatée 99,1 %, cible 99 %. Objectif cité sans indicateur ni résultat chiffré.', short: false, unsure: false, alias: '' },
       { id: 'DOC3', type: 'EP', year: '2026', name: 'EP 2026 fictif.pdf', pdfFile: null, text: 'EP 2026 fictif : reconduction de l’objectif qualité client pour 2026 ; objectif qualitatif polyvalence, aucun résultat documenté à ce stade.', short: false, unsure: false, alias: '' },
       { id: 'DOC4', type: 'Fiche de poste', year: '2026', name: 'Fiche de poste fictive.pdf', pdfFile: null, text: 'Fiche de poste fictive : postes clés identifiés.', short: false, unsure: false, alias: '' }
     );
@@ -436,4 +436,223 @@ test('v6.4.0 n°220 — objectif qualitatif : formulaire sans champ valeur numé
   expect(r.prog).toBeNull();                    // aucune barre de progression
   expect(r.ui).toContain('constat');
   expect(r.ui).not.toContain('avancement vers la cible');
+});
+
+// ================= v6.5.0 Phase 1 — correctifs contre-audit #98/#99 =================
+
+// ---------- n°221 : dernière mesure = date EFFECTIVE (pas l'ordre de saisie) ; égalité de date ; correction ----------
+test('v6.5.0-P1 n°221 — derniereMesure640 : date effective (rétrospective, même date, correction)', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const S = window.__EAP640;
+    const m = (id, v, at, extra) => Object.assign({ id, at, ind: 0, valeur: v, commentaire: '', difficulte: '', provenance: 'saisie', remplace: null, remplacePar: null }, extra || {});
+    const p = { indicateurs: [{ libelle: 'Disponibilité', unite: '%', valeurInitiale: 98, valeurInitialeSource: 'documentee', cible: 99, sens: 'hausse' }],
+      suivi: [ m('m1', 98.5, '2026-03-01'), m('m2', 98.2, '2026-01-15'), m('m3', 98.8, '2026-06-30') ] };
+    const dm1 = S.derniereMesure640(p, 0);
+    p.suivi.push(m('m4', 98.9, '2026-06-30')); // même date que m3, saisie après
+    const dm2 = S.derniereMesure640(p, 0);
+    p.suivi.push(m('m5', 98.1, '2026-02-01', { remplace: 'm1' })); p.suivi.find(x => x.id === 'm1').remplacePar = 'm5'; // correction de m1
+    const dm3 = S.derniereMesure640(p, 0);
+    const actives = S.suiviMesures640(p, 0).map(x => x.id);
+    return { dm1: dm1 && dm1.id, dm2: dm2 && dm2.id, dm3: dm3 && dm3.id, actives };
+  });
+  console.log('DATE640', JSON.stringify(r));
+  expect(r.dm1).toBe('m3');   // date max (2026-06-30), pas la dernière saisie (m3 était 3e)
+  expect(r.dm2).toBe('m4');   // égalité de date : la plus récemment saisie gagne
+  expect(r.dm3).toBe('m4');   // la correction de m1 (2026-02-01) ne change pas la dernière
+  expect(r.actives).toEqual(['m2', 'm3', 'm4', 'm5']); // m1 remplacée exclue
+});
+
+// ---------- n°222 : progression640 — plages, incohérence cible↔sens, zéro, qualitatif ----------
+test('v6.5.0-P1 n°222 — progression640 : plage jamais parseFloat, incohérence sens, v0=0, mesure 0, qualitatif', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const S = window.__EAP640;
+    const m = (v, at) => ({ id: 'm' + String(v) + at, at: at || '2026-06-30', ind: 0, valeur: v, provenance: 'saisie' });
+    const mk = (ind, suivi) => ({ indicateurs: [ind], suivi: suivi || [] });
+    const pPlage = mk({ libelle: 'Dispo', valeurInitiale: 80, valeurInitialeSource: 'documentee', cible: '90-95', unite: '%', sens: 'hausse' }, [m(92)]);
+    const pPlageBas = mk({ libelle: 'Dispo', valeurInitiale: 80, valeurInitialeSource: 'documentee', cible: '90-95', unite: '%', sens: 'hausse' }, [m(85)]);
+    const pPlageDans = mk({ libelle: 'Dispo', valeurInitiale: 80, valeurInitialeSource: 'documentee', cible: '90-95', unite: '%', sens: 'hausse' }, [m(93)]);
+    const pIncohHausse = mk({ libelle: 'X', valeurInitiale: 99, valeurInitialeSource: 'documentee', cible: 95, unite: '%', sens: 'hausse' }, [m(97)]);
+    const pIncohBaisse = mk({ libelle: 'X', valeurInitiale: 5, valeurInitialeSource: 'saisie_manuelle', cible: 8, unite: 'h', sens: 'baisse' }, [m(6)]);
+    const pZero = mk({ libelle: 'X', valeurInitiale: 0, valeurInitialeSource: 'documentee', cible: 10, unite: '%', sens: 'hausse' }, [m(0)]);
+    const pQual = mk({ libelle: 'Polyvalence', type: 'qualitatif', cible: null }, [{ id: 'mq', at: '2026-06-30', ind: 0, valeur: null, commentaire: 'constat fictif', provenance: 'saisie' }]);
+    return {
+      plage: S.progression640(pPlage, 0), plageBas: S.progression640(pPlageBas, 0), plageDans: S.progression640(pPlageDans, 0),
+      incohH: S.progression640(pIncohHausse, 0), incohB: S.progression640(pIncohBaisse, 0),
+      zero: S.progression640(pZero, 0), qual: S.progression640(pQual, 0),
+      plageParse: S._plage640('90-95 %'), plageNon: S._plage640('99'),
+    };
+  });
+  console.log('PROGP1', JSON.stringify(r));
+  expect(r.plageParse).toEqual([90, 95]);
+  expect(r.plageNon).toBeNull();
+  expect(r.plage.taux).toBe(40);        // (92-90)/(95-90) — PAS 100 (qui serait le cas si parseFloat('90-95')=90)
+  expect(r.plageBas.taux).toBe(0);      // sous la plage
+  expect(r.plageDans.taux).toBe(60);    // (93-90)/5
+  expect(r.incohH.incoherent).toBe(true); expect(r.incohH.taux).toBeNull(); // hausse avec cible < v0
+  expect(r.incohB.incoherent).toBe(true); expect(r.incohB.taux).toBeNull(); // baisse avec cible > v0
+  expect(r.zero.taux).toBe(0);          // mesure 0 = vrai zéro, pas null
+  expect(r.qual).toBeNull();            // qualitatif : aucune progression artificielle
+});
+
+// ---------- n°223 : saisie invalide refusée sans perte (API) ----------
+test('v6.5.0-P1 n°223 — suiviValider640/suiviAjouter640 : valeur invalide, date invalide, zéro et constat null', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  await genStub(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620, S = window.__EAP640;
+    const d0 = E.objLoad600('employee');
+    const id1 = d0.propositions.find(p => p.intitule.includes('disponibilit')).id;
+    M.atelierConfirm620(id1);
+    const ind = E.objLoad600('employee').propositions.find(p => p.id === id1).indicateurs[0];
+    const v1 = S.suiviAjouter640(id1, { at: '2026-06-30', valeur: 'abc', ind: 0 });
+    const v2 = S.suiviAjouter640(id1, { at: '2026-13-99', valeur: '98,5', ind: 0 });
+    const v3 = S.suiviAjouter640(id1, { at: '2026-06-30', valeur: '0', ind: 0 });
+    const v4 = S.suiviAjouter640(id1, { at: '2026-07-01', valeur: '', commentaire: 'constat qualitatif fictif', ind: 0 });
+    const p2 = E.objLoad600('employee').propositions.find(p => p.id === id1);
+    return {
+      v1, v2, v3, v4,
+      val1: S.suiviValider640(ind, { valeur: 'abc' }), val2: S.suiviValider640(ind, { at: '2026-13-99', valeur: '98,5' }), valOk: S.suiviValider640(ind, { at: '2026-06-30', valeur: '98,5' }),
+      nb: p2.suivi.length, vals: p2.suivi.map(m => m.valeur), indId: p2.suivi[0] && p2.suivi[0].indId, indLibelle: p2.suivi[0] && p2.suivi[0].indLibelle, indUnite: p2.suivi[0] && p2.suivi[0].indUnite,
+    };
+  });
+  console.log('VAL640', JSON.stringify(r));
+  expect(r.v1).toBe(false); expect(r.val1).toEqual({ ok: false, raison: 'valeur_invalide' });
+  expect(r.v2).toBe(false); expect(r.val2).toEqual({ ok: false, raison: 'date_invalide' });
+  expect(r.valOk.ok).toBe(true);
+  expect(r.v3).toBe(true); expect(r.v4).toBe(true);
+  expect(r.nb).toBe(2);                       // seules les 2 saisies valides sont enregistrées
+  expect(r.vals).toEqual([0, null]);          // vrai zéro préservé ; constat = null
+  expect(typeof r.indId).toBe('string'); expect(r.indId.length).toBeGreaterThan(3);
+  expect(r.indLibelle).toBeTruthy(); expect(r.indUnite).toBe('%');
+});
+
+// ---------- n°224 : UI — saisie invalide : formulaire conservé, aucune mesure ----------
+test('v6.5.0-P1 n°224 — UI : valeur invalide = toast + formulaire conservé (saisie non perdue), puis saisie valide enregistrée', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  await genStub(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620;
+    const id1 = E.objLoad600('employee').propositions.find(p => p.intitule.includes('disponibilit')).id;
+    M.atelierConfirm620(id1);
+    document.getElementById('plan-view630').click();
+    const card = document.querySelector('#planannuel630 .plan-card630[data-id="' + id1 + '"]');
+    card.querySelector('button[data-suivi]').click();
+    const form = card.querySelector('form[data-suivi-form="0"]');
+    form.querySelector('[data-sf="valeur"]').value = 'abc';
+    form.querySelector('[data-sf="commentaire"]').value = 'saisie à conserver fictive';
+    form.querySelector('button[data-suivi-save]').click();
+    const apresInvalide = {
+      formVisible: !form.hidden,
+      valeur: form.querySelector('[data-sf="valeur"]').value,
+      commentaire: form.querySelector('[data-sf="commentaire"]').value,
+      nb: E.objLoad600('employee').propositions.flatMap(p => p.suivi || []).length,
+    };
+    form.querySelector('[data-sf="valeur"]').value = '98,5';
+    form.querySelector('button[data-suivi-save]').click();
+    const ps = E.objLoad600('employee').propositions;
+    const apresValide = { nb: ps.flatMap(p => p.suivi || []).length, v: (ps.flatMap(p => p.suivi || [])[0] || {}).valeur };
+    return { apresInvalide, apresValide };
+  });
+  console.log('UI640', JSON.stringify(r));
+  expect(r.apresInvalide.formVisible).toBe(true);
+  expect(r.apresInvalide.valeur).toBe('abc');
+  expect(r.apresInvalide.commentaire).toContain('conserver');
+  expect(r.apresInvalide.nb).toBe(0);
+  expect(r.apresValide.nb).toBe(1);
+  expect(r.apresValide.v).toBe(98.5);
+});
+
+// ---------- n°225 : modification de l'indicateur → mesures devenues incompatibles non réutilisées ----------
+test('v6.5.0-P1 n°225 — mesure liée à un id stable d\'indicateur ; après modif unité/libellé, mesures incompatibles exclues (dernière mesure + progression = null), historique conservé', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  await genStub(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620, S = window.__EAP640;
+    const d0 = E.objLoad600('employee');
+    const id1 = d0.propositions.find(p => p.intitule.includes('disponibilit')).id;
+    M.atelierConfirm620(id1);
+    S.suiviAjouter640(id1, { at: '2026-06-30', valeur: '98,7', ind: 0 });
+    const p1 = E.objLoad600('employee').propositions.find(p => p.id === id1);
+    const dmAvant = S.derniereMesure640(p1, 0);
+    const pgAvant = S.progression640(p1, 0);
+    // modification de l'unité de l'indicateur (édition atelier)
+    const card = document.querySelector('#proplist610 .card600[data-id="' + id1 + '"]');
+    card.querySelector('button[data-act="edit"]').click();
+    const cardE = document.querySelector('#proplist610 .card600[data-id="' + id1 + '"]');
+    cardE.querySelector('[data-f="ind-unite"]').value = 'points';
+    cardE.querySelector('button[data-act="save"]').click();
+    const p2 = E.objLoad600('employee').propositions.find(p => p.id === id1);
+    return {
+      indId: (p2.suivi[0] || {}).indId, indUniteMesure: (p2.suivi[0] || {}).indUnite, uniteActuelle: p2.indicateurs[0].unite,
+      compat: S.mesureCompatible640(p2, 0, p2.suivi[0]),
+      dmApres: S.derniereMesure640(p2, 0), pgApres: S.progression640(p2, 0),
+      nbHistorique: p2.suivi.length,
+      htmlBloc: S.suiviBloc640(p2),
+      dmAvant: dmAvant && dmAvant.valeur, pgAvant: pgAvant && pgAvant.taux,
+      ciblesHist: (p2.ciblesHist || []).length, prov: (p2.ciblesHist || [])[0] && p2.ciblesHist[0].provenance,
+      avantCible: (p2.ciblesHist || [])[0] && p2.ciblesHist[0].avant && p2.ciblesHist[0].avant.unite,
+    };
+  });
+  console.log('COMPAT640', JSON.stringify(r));
+  expect(r.dmAvant).toBe(98.7); expect(Number.isFinite(r.pgAvant)).toBe(true); // pgAvant = taux (0, borné : 98,7 < 99,1)
+  expect(r.compat).toBe(false);                 // mesure devenue incompatible
+  expect(r.dmApres).toBeNull();                 // plus de « dernière mesure » silencieuse
+  expect(r.pgApres).toBeNull();                 // plus de progression calculée dessus
+  expect(r.nbHistorique).toBe(1);               // historique conservé
+  expect(r.htmlBloc).toContain('incompatible'); // note affichée
+  expect(r.ciblesHist).toBe(1);                 // ancienne cible/unité conservée avec provenance
+  expect(r.prov).toBe('edition_manuelle');
+  expect(r.avantCible).toBe('%');
+});
+
+// ---------- n°226 : export — constats qualitatifs restitués (mesuresTxt640) ----------
+test('v6.5.0-P1 n°226 — export : constat qualitatif + commentaire + difficulté restitués dans mesuresTxt640', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const S = window.__EAP640;
+    const p = { indicateurs: [
+      { libelle: 'Disponibilité', unite: '%', valeurInitiale: 98, valeurInitialeSource: 'documentee', cible: 99, sens: 'hausse' },
+      { libelle: 'Polyvalence', type: 'qualitatif', cible: null }],
+      suivi: [
+        { id: 'm1', at: '2026-06-30', ind: 0, valeur: 98.6, commentaire: 'mesure estivale fictive', difficulte: 'oui', provenance: 'saisie', remplace: null, remplacePar: null, indLibelle: 'Disponibilité', indUnite: '%' },
+        { id: 'm2', at: '2026-07-15', ind: 1, valeur: null, commentaire: 'Jalon T2 atteint sur site fictif', provenance: 'saisie', remplace: null, remplacePar: null, indLibelle: 'Polyvalence', indUnite: '' } ] };
+    return S.mesuresTxt640(p);
+  });
+  console.log('TXT640', JSON.stringify(r));
+  expect(r.length).toBe(2);
+  expect(r[0]).toContain('98,6 %');
+  expect(r[0]).toContain('mesure estivale fictive');
+  expect(r[0]).toContain('difficulté : oui');
+  expect(r[1]).toContain('constat qualitatif');
+  expect(r[1]).toContain('Jalon T2 atteint');
+});
+
+// ---------- n°227 : valeurInitialeSource — correspondance AU NIVEAU DU PASSAGE (dispo 98 % vs satisfaction 90 %) ----------
+test('v6.5.0-P1 n°227 — validateProposition610 : « disponibilité 98 % / satisfaction 90 % » ne documente PAS 90 % pour la disponibilité', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    docs.push({ id: 'DOC5', type: 'Bilan', year: '2026', name: 'Bilan fictif.pdf', pdfFile: null,
+      text: 'Bilan 2026 fictif.\nDisponibilité constatée : 98 %.\nSatisfaction constatée : 90 %.', short: false, unsure: false, alias: '' });
+    const G = window.__EAP610;
+    const ids = new Set(['DOC1', 'DOC2', 'DOC3', 'DOC4', 'DOC5']);
+    const docsById = new Map(docs.map(d => [String(d.id), d]));
+    const mk = (valeur) => ({ id: 'P-DISPO', intitule: 'Disponibilit\u00e9 syst\u00e8me fictive', justification: 'Bilan document\u00e9.', strategie: 'progression', exerciceCible: 2027,
+      indicateurs: [{ type: 'resultat', libelle: 'Disponibilit\u00e9 syst\u00e8me', unite: '%', cible: 99, sens: 'hausse', valeurInitiale: valeur }],
+      justifications: [{ doc: 'DOC5', extrait: 'Disponibilit\u00e9 constat\u00e9e : 98 %' }] });
+    const p90 = mk(90); const p98 = mk(98);
+    const params = { exercice: 2027, nb: 5 };
+    G.validateProposition610(p90, ids, params, docsById);
+    G.validateProposition610(p98, ids, params, docsById);
+    return { src90: p90.indicateurs[0].valeurInitialeSource, src98: p98.indicateurs[0].valeurInitialeSource,
+      w90: G.validateProposition610(mk(90), ids, params, docsById).warnings.join(' ') };
+  });
+  console.log('PASSAGE640', JSON.stringify(r));
+  expect(r.src90).toBe('a_confirmer');   // 90 % appartient au passage « satisfaction », pas « disponibilité »
+  expect(r.src98).toBe('documentee');    // 98 % est bien dans le passage « disponibilité constatée : 98 % »
+  expect(r.w90).toMatch(/NON document/);
 });
