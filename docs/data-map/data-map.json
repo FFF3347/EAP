@@ -3,8 +3,8 @@
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
   "version": "6.2.1",
-  "commit": "17cb31152a8b8fac96d27f3f8167cff2bea264b5",
-  "analyzedAt": "2026-12-18T08:18:39Z",
+  "commit": "d691e11fe1d2c24deb6777bbeb068458f026a77e",
+  "analyzedAt": "2026-12-18T16:47:02Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -51,7 +51,7 @@
   "auto": {
    "appFile": "AssistRH-v6_2_1.html",
    "appVersion": "6.2.1",
-   "commit": "17cb31152a8b8fac96d27f3f8167cff2bea264b5",
+   "commit": "d691e11fe1d2c24deb6777bbeb068458f026a77e",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -170,7 +170,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-18T08:18:39Z",
+   "generatedAt": "2026-12-18T16:47:02Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -255,6 +255,12 @@
    {
     "date": "2026-12-18T08:18:39Z",
     "commit": "17cb31152a8b8fac96d27f3f8167cff2bea264b5",
+    "version": "6.2.1",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-18T16:47:02Z",
+    "commit": "d691e11fe1d2c24deb6777bbeb068458f026a77e",
     "version": "6.2.1",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
