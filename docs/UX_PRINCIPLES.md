@@ -11,6 +11,13 @@ fonctionnalités s'enrichissent.** Aucun ajout de complexité sans justification
 (valeur utilisateur apportée vs complexité ajoutée, mesurée : voir `docs/audit-ux-v613.md`
 pour la méthode et les chiffres de référence).
 
+**Complément acté le 2026-12-18 (retour utilisateur réel v6.2.1, 33 documents — voir
+`docs/strategic-v6v7/10-retour-utilisateur-v621.md`) : *plus Assist'RH exploite de données,
+plus sa restitution doit être simple.* La richesse analytique (v6.2.1 : 22→29 pages,
+6→14 objectifs analysés) est conservée, mais la restitution (rapport, exports, PDF) doit
+devenir sensiblement plus rapide à lire : socle commun de faits, anti-répétition, 3 niveaux
+de restitution, pagination propre — sans nouvel appel IA.
+
 ## 2. Principes permanents
 
 1. **Simplicité par défaut** — l'interface par défaut montre l'essentiel ; la puissance
@@ -76,5 +83,7 @@ Méthode de mesure reproductible : compte des contrôles interactifs **visibles*
 - Bilan v6.2.1 (fiabilisation atelier) : comparatif v6.2.0/v6.2.1 dans `docs/objectifs-smart/rapport-v621.md` + captures `docs/captures-v621/` — à périmètre égal (4 cartes) : 39 → 17 commandes visibles (−56 %, objectif ≤ 24 atteint), hauteur de carte 712 → 448 px, 2 actions visibles par carte, replis réels, bouton principal contextuel ; principe permanent renforcé : **toute version doit réduire ou maintenir la charge visible** (la v6.2.0 avait augmenté 24→29 — corrigé en v6.2.1).
 - Bilan v6.3.0 (plan annuel & exports) : mesures dans `docs/objectifs-smart/rapport-v630.md` + captures `docs/captures-v630/` — à périmètre égal (2 objectifs confirmés, plan ouvert) : **22 commandes visibles** dans `#sec-gen610` (v6.2.1 : 17 avec 4 cartes ; +2 boutons plan +1 case annexe, objectif ≤ 24 maintenu), 0 débordement horizontal à 390 px, boutons plan focusables au clavier, replis du plan fermés par défaut, aucun nouvel onglet, devise « Le passé est utile pour éclairer l'avenir » conservée, 0 appel IA pour consulter/modifier/exporter le plan.
 - Bilan v6.4.0 (suivi annuel) : mesures dans `docs/objectifs-smart/rapport-v640.md` + `docs/captures-v640/mesures-ux.json` — atelier inchangé (**≤ 24 commandes visibles**, n°219), plan ouvert avec suivi replié : **≤ 26** (2 cartes × 2 replis suivi/historique), 0 débordement 390 px plan+suivi ouverts, barre d'avancement compacte avec libellé « pas une évaluation de performance », 0 appel IA pour consulter/saisir/corriger, 1 action principale « Mettre à jour » par objectif.
+- Retour utilisateur réel v6.2.1 (comparaison v6.1.3/v6.2.1 + 9 priorités 6.4.0/6.5.0) :
+  `docs/strategic-v6v7/10-retour-utilisateur-v621.md`.
 - Rapport de recette v6.1.3 : `docs/rapport-v613.md`.
 - Contre-audit v6.1.0 (correctifs confidentialité/isolation) : `docs/objectifs-smart/contre-audit-v611.md`.
