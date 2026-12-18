@@ -320,6 +320,13 @@ body.launch-assiste #guide-panel{display:block!important}
 
 /* v6.1.0 : cartes propositions SMART */
 .card600{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
+.gen-step610{margin-top:12px;padding-top:8px;border-top:1px dashed var(--line)}
+#gen-hist610 summary{cursor:pointer}
+.step610-label{font-size:13px}
+.repere620{font-size:12px}
+.smart-act620{font-size:12px;margin:4px 0}
+.edit620 label.note{display:block;margin-top:6px}
+.edit620 .row label.note{display:block;margin-top:6px}
 .badge600{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:.75rem;margin-right:4px}
 .ok600{background:#e6f4ea}.ko600{background:#fdecea}.inc600{background:#fff7e0}.ia600{background:#e8f0fe}.strat600{background:#f3e8fd}
 @media (max-width:480px){
@@ -605,7 +612,9 @@ body:not(.adv-on520) .adv520{display:none!important}
   <section id="sec-gen610">
     <h2>🎯 Définir mes objectifs</h2>
     <p class="note">Le générateur s’appuie sur ton dossier (missions, compétences, aspirations et engagements documentés). <b>1 appel IA explicite</b> pour toutes les propositions d’un coup ; <b>0 appel IA</b> lors d’un changement de paramètre ou d’une simple navigation ; cache local par dossier × perspective. Toute proposition reste « à discuter » — jamais un engagement acté.</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
+        <details id="gen-hist610" class="gen-step610"><summary><b>1 · Comprendre mon historique</b></summary><div id="gen-hist-resume610" class="note">Chargement…</div></details>
+    <div class="gen-step610"><p class="note step610-label"><b>2 · Préparer mes futurs objectifs</b></p>
+<div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
       <label class="note" style="margin:0">Exercice cible <input id="gen-exercice610" type="number" min="2020" max="2100" style="width:90px"></label>
       <label class="note" style="margin:0;flex:1;min-width:220px">Précision libre (facultative)
         <textarea id="gen-ctx610" rows="2" style="width:100%" placeholder="Priorités, contraintes, projets en cours…"></textarea></label>
@@ -637,9 +646,12 @@ body:not(.adv-on520) .adv520{display:none!important}
         </div>
       </fieldset>
     </details>
+        </div>
+    <div class="gen-step610"><p class="note step610-label"><b>3 · Construire mes objectifs</b> — <span id="gen-motto620">Le passé est utile pour éclairer l’avenir</span></p>
     <p id="gen-status610" class="note" aria-live="polite" role="status"></p>
     <p id="gen-metriques610" class="note"></p>
     <div id="proplist610"></div>
+    </div>
   </section>
   <section>
     <h2>Préparer mon entretien</h2>
@@ -2361,7 +2373,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.1.3';
+const APP_VERSION='6.2.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4293,30 +4305,151 @@ function smartBadges610(p){
  return smartCritere600(p).map( // v6.1.1 : recalcul systématique à l'affichage (jamais de diagnostic périmé)
  c=>'<span class="badge600 '+({'ok':'ok600','ko':'ko600','inconnu':'inc600'}[c.etat]||'inc600')+'" title="'+esc610(c.justification)+'">'+c.code+'·'+c.etat+'</span>').join(' ');
 }
+function repere620(p){ // v6.2.0 : repère synthétique LOCAL (0 appel IA) — dernière valeur connue, cible, écart, unité, échéance ; jamais de valeur inventée
+ const ind=(p&&Array.isArray(p.indicateurs)&&p.indicateurs[0])||{};
+ const v=ind.valeurInitiale; const c=(ind.cible!==undefined&&ind.cible!==null)?ind.cible:((p&&p.cible!==undefined&&p.cible!==null)?p.cible:undefined);
+ const u=ind.unite||(p&&p.unite)||''; const ech=(p&&p.echeance)||'';
+ const parts=[];
+ if(v!==undefined&&v!==null&&String(v).trim()!=='')parts.push('dernière valeur connue : '+v+(u?' '+u:''));
+ else parts.push('valeur de départ à confirmer');
+ if(c!==undefined&&c!==null&&String(c).trim()!=='')parts.push('cible proposée : '+c+(u?' '+u:''));
+ const vn=parseFloat(String(v).replace(',','.')), cn=parseFloat(String(c).replace(',','.'));
+ if(Number.isFinite(vn)&&Number.isFinite(cn)&&vn!==0){
+  const ec=cn-vn; parts.push('écart : '+(ec>=0?'+':'')+String(Math.round(ec*100)/100)+(u?' '+u:''));
+  if(Math.abs(ec)>0.2*Math.abs(vn))parts.push('cible particulièrement ambitieuse');
+ }
+ if(ech)parts.push('échéance : '+ech);
+ return parts.join(' · ');
+}
+function smartActionnable620(p){ // v6.2.0 : diagnostic SMART traduit en formulations directement exploitables (recalcul local, 0 appel IA)
+ const out=[];
+ for(const c of smartCritere600(p)){
+  if(c.etat==='ok')continue;
+  if(c.code==='T')out.push('Précisez la date de réalisation.');
+  else if(c.code==='M')out.push('Comment mesurerez-vous ce résultat ?');
+  else if(c.code==='S')out.push('Décrivez l’action et le résultat attendu.');
+ }
+ const ind=(p&&Array.isArray(p.indicateurs)&&p.indicateurs[0])||{};
+ if((ind.valeurInitiale===undefined||ind.valeurInitiale===null||String(ind.valeurInitiale).trim()==='')&&out.length<3)out.push('La valeur de départ reste à confirmer.');
+ return out.slice(0,3);
+}
+function statutLabel620(p){
+ if(p.statut==='validee_manuellement')return 'Confirmée'+(p.dateValidation?' le '+String(p.dateValidation).slice(0,10):'');
+ if(p.statut==='ecartee')return 'Écartée';
+ if(p.statut==='editee')return p.aReconfirmer?'Modifiée — à reconfirmer':'Modifiée';
+ if(p.conservee)return 'Conservée';
+ return p.labelStatut||'Proposition IA — à discuter';
+}
+function editForm620(p){
+ const ind=(p.indicateurs&&p.indicateurs[0])||{};
+ const v=(x)=>esc610(x===undefined||x===null?'':x);
+ const val=(x)=>String(x===undefined||x===null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+ return '<form class="edit620" data-id="'+esc610(p.id)+'">'
+  +'<label class="note">Intitulé de l’objectif <input type="text" data-f="intitule" value="'+val(p.intitule)+'" style="width:100%"></label>'
+  +'<label class="note">Résultat attendu <textarea data-f="description" rows="2" style="width:100%">'+v(p.description||'')+'</textarea></label>'
+  +'<div class="row" style="gap:8px;flex-wrap:wrap"><label class="note" style="flex:2;min-width:180px;margin:0">Indicateur <input type="text" data-f="ind-libelle" value="'+val(ind.libelle||'')+'" style="width:100%"></label>'
+  +'<label class="note" style="flex:1;min-width:80px;margin:0">Unité <input type="text" data-f="ind-unite" value="'+val(ind.unite||p.unite||'')+'" style="width:100%"></label></div>'
+  +'<div class="row" style="gap:8px;flex-wrap:wrap"><label class="note" style="flex:1;min-width:150px;margin:0">Valeur de référence (si connue — sinon laisser vide) <input type="text" data-f="ind-valeur" value="'+val(ind.valeurInitiale!==undefined&&ind.valeurInitiale!==null?ind.valeurInitiale:'')+'" style="width:100%"></label>'
+  +'<label class="note" style="flex:1;min-width:110px;margin:0">Cible <input type="text" data-f="ind-cible" value="'+val(ind.cible!==undefined&&ind.cible!==null?ind.cible:(p.cible||''))+'" style="width:100%"></label>'
+  +'<label class="note" style="flex:1;min-width:130px;margin:0">Échéance <input type="text" data-f="echeance" value="'+val(p.echeance||'')+'" placeholder="AAAA-MM-JJ" style="width:100%"></label></div>'
+  +'<details style="margin-top:6px"><summary class="note">Moyens, jalons, dépendances, risques, compétences, justification et sources (facultatif)</summary>'
+  +'<label class="note">Moyens nécessaires <textarea data-f="moyens" rows="2" style="width:100%">'+v(p.moyens||'')+'</textarea></label>'
+  +'<label class="note">Jalons (un par ligne) <textarea data-f="jalons" rows="2" style="width:100%">'+v((p.jalons||[]).join('\n'))+'</textarea></label>'
+  +'<label class="note">Dépendances <textarea data-f="dependances" rows="1" style="width:100%">'+v(p.dependances||'')+'</textarea></label>'
+  +'<label class="note">Risques (un par ligne) <textarea data-f="risques" rows="2" style="width:100%">'+v((p.risques||[]).join('\n'))+'</textarea></label>'
+  +'<p class="note">Compétences mobilisées : '+esc610((p.competences||[]).join(', ')||'—')+' · Justification : '+esc610(p.justification||'—')+'</p>'
+  +'<p class="note">Sources historiques : '+(((p.justifications||[]).map(j=>'DOC '+esc610(j.doc)+(j.extrait?' — « '+esc610(String(j.extrait).slice(0,120))+' »':'')+'').join('<br>'))||'—')+'</p>'
+  +'</details>'
+  +'<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" class="primary" data-act="save" data-id="'+esc610(p.id)+'">💾 Enregistrer le brouillon</button>'
+  +'<button type="button" data-act="restore" data-id="'+esc610(p.id)+'">↺ Proposition initiale</button>'
+  +'<button type="button" data-act="cancel" data-id="'+esc610(p.id)+'">Annuler</button></div>'
+  +'</form>';
+}
+function _champ620(card,f){const el=card.querySelector('[data-f="'+f+'"]');return el?el.value:null;}
+function _num620(v){if(v===null||v===undefined)return null;const t=String(v).trim();if(!t)return null;const n=parseFloat(t.replace(',','.'));return Number.isFinite(n)?n:t;}
+function atelierSave620(id,card){ // v6.2.0 : brouillon local — 0 appel IA, SMART recalculé, historique des modifications conservé
+ const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return false;
+ const av={intitule:p.intitule,description:p.description,echeance:p.echeance,cible:(p.indicateurs&&p.indicateurs[0])?p.indicateurs[0].cible:p.cible,unite:(p.indicateurs&&p.indicateurs[0])?p.indicateurs[0].unite:p.unite};
+ p.intitule=String(_champ620(card,'intitule')||p.intitule||'').trim()||p.intitule;
+ p.description=String(_champ620(card,'description')||'');
+ if(!Array.isArray(p.indicateurs)||!p.indicateurs.length)p.indicateurs=[{type:'resultat',libelle:''}];
+ const ind=p.indicateurs[0];
+ ind.libelle=String(_champ620(card,'ind-libelle')||ind.libelle||'');
+ ind.unite=String(_champ620(card,'ind-unite')||'');
+ const cv=_champ620(card,'ind-cible'); if(cv!==null)ind.cible=_num620(cv); // vide = null (jamais inventé)
+ const vv=_champ620(card,'ind-valeur'); if(vv!==null)ind.valeurInitiale=_num620(vv);
+ const ec=_champ620(card,'echeance'); if(ec!==null)p.echeance=String(ec).trim()||null;
+ const mo=_champ620(card,'moyens'); if(mo!==null)p.moyens=String(mo).trim()||null;
+ const de=_champ620(card,'dependances'); if(de!==null)p.dependances=String(de).trim()||null;
+ const ja=_champ620(card,'jalons'); if(ja!==null)p.jalons=String(ja).split('\n').map(x=>x.trim()).filter(Boolean);
+ const ri=_champ620(card,'risques'); if(ri!==null)p.risques=String(ri).split('\n').map(x=>x.trim()).filter(Boolean);
+ p.historiqueModifs=p.historiqueModifs||[]; p.historiqueModifs.push({at:new Date().toISOString(),avant:av,apres:{intitule:p.intitule,description:p.description,echeance:p.echeance,cible:ind.cible,unite:ind.unite}}); if(p.historiqueModifs.length>20)p.historiqueModifs.shift();
+ const sub=JSON.stringify({i:p.intitule,c:ind.cible,e:p.echeance,u:ind.unite})!==JSON.stringify({i:av.intitule,c:av.cible,e:av.echeance,u:av.unite});
+ if(sub&&p.statut==='validee_manuellement'){p.statut='editee';p.aReconfirmer=true;} // modification substantielle d'un objectif confirmé => nouvelle confirmation humaine requise
+ p.smart=smartCritere600(p); // recalcul local systématique
+ const rr=objSave600(data); if(!rr||!rr.ok){try{toast432('Brouillon non enregistré (stockage plein ?)','err');}catch(e){}return false;}
+ window.__edit620=null; const d2=objLoad600(); rendrePropositions610(d2.propositions||[],(d2.generations||[]).slice(-1)[0]||null);
+ return true;
+}
+function atelierConfirm620(id){ // v6.2.0 : confirmation manuelle — 0 appel IA
+ const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return false;
+ p.conservee=true; validerProposition600(p); p.aReconfirmer=false;
+ const rr=objSave600(data); if(!rr||!rr.ok){try{toast432('Confirmation non enregistrée','err');}catch(e){}return false;}
+ const d2=objLoad600(); rendrePropositions610(d2.propositions||[],(d2.generations||[]).slice(-1)[0]||null); return true;
+}
+function atelierRestore620(id){ // v6.2.0 : restaure la proposition initiale générée (origine IA conservée)
+ const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p||!p.iaOriginal)return false;
+ const o=p.iaOriginal;
+ p.intitule=o.intitule; p.description=o.description; p.indicateurs=JSON.parse(JSON.stringify(o.indicateurs||[])); p.echeance=o.echeance; p.moyens=o.moyens; p.dependances=o.dependances; p.risques=o.risques||[]; p.jalons=o.jalons||[]; if(o.cible!==undefined)p.cible=o.cible; if(o.unite!==undefined)p.unite=o.unite;
+ p.historiqueModifs=p.historiqueModifs||[]; p.historiqueModifs.push({at:new Date().toISOString(),type:'restauration'}); if(p.historiqueModifs.length>20)p.historiqueModifs.shift();
+ if(p.statut==='validee_manuellement'){p.statut='editee';p.aReconfirmer=true;} // restauration = modification substantielle
+ p.smart=smartCritere600(p);
+ const rr=objSave600(data); if(!rr||!rr.ok){try{toast432('Restauration non enregistrée','err');}catch(e){}return false;}
+ window.__edit620=null; const d2=objLoad600(); rendrePropositions610(d2.propositions||[],(d2.generations||[]).slice(-1)[0]||null); return true;
+}
+function majHistResume610(){ // v6.2.0 : étape 1 « Comprendre mon historique » — résumé local, 0 appel IA
+ const el=$('gen-hist-resume610'); if(!el)return;
+ try{
+  const d=objLoad600(); const a=analyseHistorique600(d.objectifs||[]);
+  const nbObj=(d.objectifs||[]).length, nbExt=(d.extractions||[]).length, nbProp=(d.propositions||[]).length;
+  const att=a.atteintes;
+  el.innerHTML='Dossier courant (perspective active) : <b>'+nbObj+' objectif(s) documenté(s)</b> · '+nbExt+' extraction(s) · '+nbProp+' proposition(s) · résultats : '+att.atteint+' atteint(s), '+att.partiel+' partiel(s), '+att.nonAtteint+' non atteint(s), '+att.nonDocumente+' non documenté(s)'+(a.reconduits.length?' · '+a.reconduits.length+' reconduit(s) sur plusieurs exercices':'')+' · <a href="#evopro" data-goto620="evopro">voir le détail dans « Mon évolution »</a>';
+ }catch(e){ el.textContent='Historique indisponible.'; }
+}
 function rendrePropositions610(props,rapport){
  const el=$('proplist610'); if(!el)return; try{const rg=$('gen-regen610'); if(rg)rg.hidden=!(props&&props.length>0);}catch(e){} // v6.1.3 : « Régénérer » visible uniquement si des propositions existent déjà
+ try{majHistResume610();}catch(e){} // v6.2.0 : résumé de l'étape 1 (0 appel IA)
  if(!props||!props.length){el.innerHTML='<p class="note">Aucune proposition.</p>';return;}
  const stratLabel={continuite:'🔄 Continuité',progression:'📈 Progression',innovation:'💡 Innovation',developpement:'🌱 Développement'};
+ const editId=window.__edit620||null;
  el.innerHTML=props.map(p=>{
   const ind=(p.indicateurs&&p.indicateurs[0])||{};
   const cible=(ind.cible!==undefined&&ind.cible!==null)?ind.cible:(p.cible!==undefined&&p.cible!==null?p.cible:'à définir');
   const unite=ind.unite||p.unite||'';
-  return '<div class="card600" data-id="'+esc610(p.id)+'">'
-   +'<h3 style="margin:.2em 0">'+esc610(p.intitule)+' <span class="badge600 strat600">'+esc610(stratLabel[p.strategie]||p.strategie)+'</span> <span class="badge600 ia600">Proposition IA — à discuter</span></h3>'
+  const acts=smartActionnable620(p); // v6.2.0 : ce qui reste à préciser, formulé directement
+  const base='<div class="card600" data-id="'+esc610(p.id)+'">'
+   +'<h3 style="margin:.2em 0">'+esc610(p.intitule)+' <span class="badge600 strat600">'+esc610(stratLabel[p.strategie]||p.strategie)+'</span> <span class="badge600 ia600">'+esc610(statutLabel620(p))+'</span></h3>'
    +'<p class="note">Famille : '+esc610(p.famille||'—')+' · Exercice cible : <b>'+esc610(p.exerciceCible)+'</b> · Échéance : <b>'+esc610(p.echeance||'à définir')+'</b></p>'
    +'<p><b>Indicateur principal :</b> '+esc610(ind.libelle||'—')+' — cible <b>'+esc610(cible)+' '+esc610(unite)+'</b>'+(ind.sens?' ('+esc610(ind.sens)+')':'')+(ind.sourceMesure?' · source : '+esc610(ind.sourceMesure):'')+(ind.frequence?' · '+esc610(ind.frequence):'')+'</p>'
+   +'<p class="note repere620">📍 '+esc610(repere620(p))+'</p>'
+   +(acts.length?'<p class="smart-act620">À préciser : '+acts.map(esc610).join(' ')+'</p>':'')
    +'<p>'+esc610(String(p.justification||'').slice(0,280))+'</p>'
-   +'<p>'+smartBadges610(p)+'</p>'
-   +(p.aConfirmer&&p.aConfirmer.length?'<p class="note">⚠ À confirmer : '+p.aConfirmer.slice(0,5).map(esc610).join(' · ')+'</p>':'')
    +'<details><summary>Sources, moyens, risques, variantes d’ambition, SMART détaillé</summary>'
    +'<p class="note">Justifications : '+(((p.justifications||[]).map(j=>'DOC '+esc610(j.doc)+(j.extrait?' — « '+esc610(String(j.extrait).slice(0,140))+' »':'')+'').join('<br>'))||'—')+'</p>'
    +'<p class="note">Moyens : '+esc610(p.moyens||'à définir')+' · Dépendances : '+esc610(p.dependances||'—')+'</p>'
    +'<p class="note">Risques de non-réalisation : '+(((p.risques||[]).map(esc610).join(' · '))||'—')+'</p>'
    +((p.variantes&&p.variantes.length)?'<p class="note"><b>Variantes d’ambition :</b><br>'+p.variantes.map(v=>'• <b>'+esc610(v.niveau)+'</b> — cible : <b>'+esc610(v.cible||'à définir')+'</b> — '+esc610(v.justification||'')+(v.hypotheses?' (hypothèses : '+esc610(v.hypotheses)+')':'')+(v.moyens?' · moyens : '+esc610(v.moyens):'')+(v.dependances?' · dép. : '+esc610(v.dependances):'')).join('<br>')+'</p>':'<p class="note">Variantes d’ambition : non proposées (non justifiables à partir du dossier).</p>')
    +'<p>'+smartBadges610(p)+' <span class="note">(formulation uniquement, jamais performance)</span></p>'
-   +'</details>'
-   +'<div class="row" style="gap:6px;margin-top:6px"><button type="button" data-act="keep" data-id="'+esc610(p.id)+'"'+(p.conservee?' disabled':'')+'>✔ Conserver</button><button type="button" data-act="drop" data-id="'+esc610(p.id)+'"'+(p.statut==='ecartee'?' disabled':'')+'>✖ Écarter</button></div>'
-   +'</div>';
+   +((p.historiqueModifs&&p.historiqueModifs.length)?'<p class="note">Historique des modifications : '+p.historiqueModifs.length+' — dernière le '+esc610(String(p.historiqueModifs[p.historiqueModifs.length-1].at).slice(0,10))+'</p>':'')
+   +'</details>';
+  if(editId===p.id)return base+editForm620(p)+'</div>'; // v6.2.0 : mode édition de la carte
+  return base
+   +'<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">'
+   +'<button type="button" data-act="edit" data-id="'+esc610(p.id)+'">✎ Modifier</button>'
+   +'<button type="button" data-act="confirm" data-id="'+esc610(p.id)+'"'+(p.statut==='validee_manuellement'?' disabled':'')+'>✔ Confirmer</button>'
+   +'<button type="button" data-act="keep" data-id="'+esc610(p.id)+'"'+(p.conservee?' disabled':'')+'>✔ Conserver</button>'
+   +'<button type="button" data-act="drop" data-id="'+esc610(p.id)+'"'+(p.statut==='ecartee'?' disabled':'')+'>✖ Écarter</button>'
+   +'</div></div>';
  }).join('');
 }
 async function genererPropositions610(forcer){
@@ -4386,6 +4519,8 @@ async function genererPropositions610(forcer){
    if(p0.niveauxCompetences)delete p0.niveauxCompetences; // v6.1.1 : jamais de niveau attribué par l'IA
    p.generationId=genId; p.smart=smartCritere600(p); // v6.1.1 : diagnostic SMART recalculé APRÈS affectation échéance/jalons (jamais périmé)
    p.conservee=false; p.labelStatut='Proposition IA — à discuter';
+   p.iaOriginal=JSON.parse(JSON.stringify({intitule:p.intitule,description:p.description,indicateurs:p.indicateurs,echeance:p.echeance,moyens:p.moyens,dependances:p.dependances,risques:p.risques,jalons:p.jalons,cible:p.cible,unite:p.unite})); // v6.2.0 : original IA conservé (restauration possible)
+   p.historiqueModifs=[]; // v6.2.0 : historique des modifications humaines
    props.push(p);
   }
   const nbTronque=Math.max(0,props.length-params.nb); if(props.length>params.nb)props.length=params.nb; // v6.1.1 : respecte le nombre de propositions demandé
@@ -4415,6 +4550,7 @@ function majLabelRole610(){
  const b=$('gen-go610'); if(b)b.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur':'\ud83c\udfaf Proposer mes objectifs';
  const h=document.querySelector('#sec-gen610 h2'); if(h)h.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur':'\ud83c\udfaf D\u00e9finir mes objectifs';
  if(typeof majParamsUI610==='function')majParamsUI610(); // v6.1.1 : recharge les paramètres de la perspective courante (isolés dossier × perspective)
+ try{majHistResume610();}catch(e){} // v6.2.0 : résumé de l'étape 1 (historique)
 }
 function majParamsUI610(){ // v6.1.1 : affiche les paramètres de la partition courante
  try{
@@ -4446,14 +4582,27 @@ function initGen610(){
   $('role-employee').addEventListener('click',()=>setTimeout(majLabelRole610,60));
   $('role-manager').addEventListener('click',()=>setTimeout(majLabelRole610,60));
  }catch(e){}
- try{ // conserver/écarter : 0 appel IA
+ try{ // v6.2.0 atelier : conserver/écarter/modifier/confirmer/brouillon/restaurer — 0 appel IA
   $('proplist610').addEventListener('click',e=>{
    const b=e.target.closest('button[data-act]'); if(!b)return;
-   const id=b.dataset.id; const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return;
-   if(b.dataset.act==='keep')p.conservee=true;
-   if(b.dataset.act==='drop')p.statut='ecartee';
-   try{objSave600(data);}catch(err){}
-   rendrePropositions610(data.propositions||[], (data.generations||[])[(data.generations||[]).length-1]||null);
+   e.preventDefault();
+   const id=b.dataset.id; const act=b.dataset.act;
+   const card=b.closest('.card600');
+   const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return;
+   if(act==='keep'){p.conservee=true;}
+   else if(act==='drop'){p.statut='ecartee';}
+   else if(act==='edit'){window.__edit620=id; rendrePropositions610(data.propositions||[],(data.generations||[]).slice(-1)[0]||null); return;}
+   else if(act==='cancel'){window.__edit620=null; rendrePropositions610(data.propositions||[],(data.generations||[]).slice(-1)[0]||null); return;}
+   else if(act==='save'){atelierSave620(id,card); return;}
+   else if(act==='confirm'){atelierConfirm620(id); return;}
+   else if(act==='restore'){atelierRestore620(id); return;}
+   else return;
+   try{const rr=objSave600(data); if(rr&&!rr.ok)try{toast432('Non enregistré (stockage plein ?)','err');}catch(e2){}}catch(err){}
+   const d2=objLoad600(); rendrePropositions610(d2.propositions||[],(d2.generations||[]).slice(-1)[0]||null);
+  });
+  const hr=$('gen-hist-resume610'); if(hr)hr.addEventListener('click',e=>{ // v6.2.0 : lien « Mon évolution » de l'étape 1
+   const a=e.target.closest('[data-goto620]'); if(!a)return; e.preventDefault();
+   try{switchTab(a.dataset.goto620);}catch(e2){}
   });
  }catch(e){}
  majLabelRole610();
@@ -4488,6 +4637,7 @@ try{ // v6.1.3 C01 : réaffectation MANUELLE explicite d'un ancien contexte libr
 }catch(e){}
 try{ const rg0=$('gen-regen610'); if(rg0){ const d0=objLoad600(); rg0.hidden=!(d0&&d0.propositions&&d0.propositions.length>0); } }catch(e){}
 window.__EAP610={GEN_KEY610:GEN_KEY610,params610:params610,paramsSave610:paramsSave610,promptPropositions610:promptPropositions610,validateProposition610:validateProposition610,genererPropositions610:genererPropositions610,rendrePropositions610:rendrePropositions610,majLabelRole610:majLabelRole610,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610};
+window.__EAP620={repere620:repere620,smartActionnable620:smartActionnable620,statutLabel620:statutLabel620,editForm620:editForm620,atelierSave620:atelierSave620,atelierConfirm620:atelierConfirm620,atelierRestore620:atelierRestore620,majHistResume610:majHistResume610,rendrePropositions610:rendrePropositions610};
 /* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */
 const REF_KEY611='eap_refcomps611';     // référentiel = bibliothèque (global, PAS de données personnelles)
 const COMP_KEY611='eap_competences611'; // évaluations isolées {sigHash:{employee:{…},manager:{…}}}

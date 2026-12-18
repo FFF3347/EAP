@@ -16,6 +16,8 @@
 | `rapport-v611.md` | **Rapport de correction et de recette v6.1.1** (branche `vibe/gpec-competences-611-04aa88`, PR #93) : Phase 1 (contre-audit, tests n°144–151) + Phase 2 GPEC & compétences (référentiel interne éditable 10+10 fictif, historisation, migration manuelle legacy, lien SMART explicite, radar 4 séries, schéma v1.2.0) — tests n°152–160. |
 | `../rapport-v613.md` | **Rapport v6.1.3** (branche `vibe/stabilisation-ux-613-04aa88`, PR #95 brouillon) : correctifs C01–C04 (isolation `ctx`, minimisation IA + alias + aperçu de l'envoi, migration GPEC legacy non destructive + archive, contrôle des valeurs numériques dans les citations) + simplification UX (`../audit-ux-v613.md`, `../UX_PRINCIPLES.md`) — tests n°165–172. |
 
+| `rapport-v620.md` | **Rapport v6.2.0 — atelier interactif SMART** (branche `vibe/atelier-smart-620-04aa88`, PR #96 brouillon, basée sur #95) : 3 temps + devise, édition/brouillon/restauration/confirmation, repère local, SMART actionnable recalculé en local, 0 appel IA hors génération, mesures UX avant/après, captures, limites restantes, tests n°178–184 |
+
 ## Principes intangibles
 
 1. **Jamais de valeur inventée** : champ non documenté = `null` + entrée dans `missing[]` ; contradiction `missing`/valeur → objectif rejeté.

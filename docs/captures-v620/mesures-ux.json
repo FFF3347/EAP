@@ -1,0 +1,20 @@
+{
+  "avant_v613": {
+    "ver": "6.1.3",
+    "nbProps": 2,
+    "visibles": 24,
+    "boutons": 7,
+    "champs": 14,
+    "details": 3,
+    "hauteur": 2168
+  },
+  "apres_v620": {
+    "ver": "6.2.0",
+    "nbProps": 2,
+    "visibles": 29,
+    "boutons": 11,
+    "champs": 14,
+    "details": 4,
+    "hauteur": 2400
+  }
+}
