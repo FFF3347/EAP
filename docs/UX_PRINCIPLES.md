@@ -85,5 +85,6 @@ Méthode de mesure reproductible : compte des contrôles interactifs **visibles*
 - Bilan v6.4.0 (suivi annuel) : mesures dans `docs/objectifs-smart/rapport-v640.md` + `docs/captures-v640/mesures-ux.json` — atelier inchangé (**≤ 24 commandes visibles**, n°219), plan ouvert avec suivi replié : **≤ 26** (2 cartes × 2 replis suivi/historique), 0 débordement 390 px plan+suivi ouverts, barre d'avancement compacte avec libellé « pas une évaluation de performance », 0 appel IA pour consulter/saisir/corriger, 1 action principale « Mettre à jour » par objectif.
 - Retour utilisateur réel v6.2.1 (comparaison v6.1.3/v6.2.1 + 9 priorités 6.4.0/6.5.0) :
   `docs/strategic-v6v7/10-retour-utilisateur-v621.md`.
+- Bilan v6.5.0 (bilan annuel + 3 niveaux de restitution) : mesures dans `docs/objectifs-smart/rapport-v650.md` — atelier/plan inchangés (≤ 26 commandes visibles avec bilan ouvert), 1 bouton bilan + select niveau + 1 bouton export, détails repliés (« À clarifier », « Préparer le prochain EAP »), 0 nouvel onglet, 0 débordement 390 px, 0 appel IA pour consulter/exporter le bilan.
 - Rapport de recette v6.1.3 : `docs/rapport-v613.md`.
 - Contre-audit v6.1.0 (correctifs confidentialité/isolation) : `docs/objectifs-smart/contre-audit-v611.md`.
