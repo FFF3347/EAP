@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v6.2.1 — commit `d691e11fe1d2c24deb6777bbeb068458f026a77e` — analyse du 2026-12-18T16:47:02Z
+- **Version analysée** : v6.3.0 — commit `d1cf552da646a9b4fd83e096c102d78a4fd4c53c` — analyse du 2026-12-18T14:02:12Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -20,6 +20,7 @@
 - [F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)](#f9) (12 items)
 - [F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)](#f10) (12 items)
 - [F11 — GPEC & compétences (v6.1.1)](#f11) (6 items)
+- [F12 — Plan d'action annuel & exports (v6.3.0)](#f12) (5 items)
 
 ---
 
@@ -2149,6 +2150,116 @@ Module __EAP611 : enrichit la GPEC existante (D33) sans second module — réfé
 | Potentiel d'exploitation | évolution temporelle (historique[]) en courbe |
 | Recommandations | une compétence non renseignée ne déforme jamais le radar ni la moyenne |
 | Traçabilité (liens GitHub) | [AssistRH-v6_1_1.html](https://github.com/FFF3347/EAP/blob/vibe/gpec-competences-611-04aa88/AssistRH-v6_1_1.html) |
+
+
+## F12 — Plan d'action annuel & exports (v6.3.0)
+
+Module __EAP630 (dérivé, 0 appel IA) : plan annuel = objectifs confirmés (validee_manuellement, pas à reconfirer) triés par échéance ; valeurInitialeSource (documentée/saisie/à confirmer) ; devMoyens facultatifs (prépare les bibliothèques v6.6.0) ; export A4/PDF (popup + impression). Structure prête v6.4.0 (suivi) / v6.5.0 (bilan) / v6.6.0 (bibliothèques) sans les développer. Stockage : aucun nouveau — tout est dans eap_objectifs600 (isolation dossier × perspective × exercice conservée) ou dérivé à la volée.
+
+### D89 — Source de la valeur initiale d'un indicateur (valeurInitialeSource) 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `champ valeurInitialeSource sur indicateurs[0] : 'documentee' | 'saisie_manuelle' | 'a_confirmer' (v6.3.0)` |
+| Description / finalité | Distingue une valeur historique réellement retrouvée dans les documents transmis (virgule française normalisée 99,1 == 99.1), une valeur saisie manuellement dans l'atelier, et une valeur restant à confirmer. repere620 n'affiche « dernière valeur connue » que si documentée, « valeur de référence (saisie) » si saisie, « valeur de départ à confirmer » sinon — jamais d'écart ni d'ambition sur une référence non vérifiée. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — validateProposition610 / atelierSave620 / repere620 (eap_objectifs600) |
+| Type | énumération |
+| Format / unité | texte |
+| Valeurs possibles / contraintes | documentee / saisie_manuelle / a_confirmer |
+| Fréquence d'actualisation | à chaque sauvegarde de proposition |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | repère local (carte) ; plan annuel ; export A4/PDF |
+| Relations avec d'autres données | D59 ; D92 |
+| Règles de transformation / calcul | posée à la validation IA (documentée si retrouvée dans les docs transmis), 'saisie_manuelle' sur édition manuelle, défaut 'a_confirmer' |
+| Qualité / fiabilité | haute : testée n°196 (3 sources + rejet écart sur a_confirmer) |
+| Potentiel d'exploitation | v6.4.0 : suivi avec valeur constatée |
+| Recommandations | ne jamais calculer d'écart sur a_confirmer |
+
+### D90 — Moyens de développement d'une compétence (devMoyens) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `champ devMoyens sur proposition : {formation, accompagnement, 'mise en pratique', immersion, autre} — booléens + texte libre facultatif` |
+| Description / finalité | Moyens de professionnalisation facultatifs et modifiables par objectif confirmé (Phase 3 v6.3.0) : formation / accompagnement / mise en pratique / immersion / autre. Prépare la compatibilité avec les futures bibliothèques métiers v6.6.0 sans inventer de ressources (aucune bibliothèque n'est prédéfinie). |
+| Source | utilisateur-local — Saisie / import utilisateur (fichiers locaux) |
+| Emplacement dans le dépôt | app — plan annuel (eap_objectifs600, champ p.devMoyens) |
+| Type | objet facultatif |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | clés fixes + 'autre' texte libre ; tout absent = non renseigné |
+| Fréquence d'actualisation | à chaque modification dans le plan |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | plan annuel (zone repliée) ; export A4/PDF (colonne actions/moyens) |
+| Relations avec d'autres données | D85 ; D92 ; D93 |
+| Règles de transformation / calcul | persistance par délégation change/input sur #planannuel630 |
+| Qualité / fiabilité | haute : persisté et re-rendu (n°200), 0 appel IA |
+| Potentiel d'exploitation | v6.6.0 : bibliothèques métiers (ressources référencées) |
+| Recommandations | rester facultatif ; ne jamais pré-cocher |
+
+### D91 — Dédoublonnage des régénérations (doublons) 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `generations[].doublons + clé intitule normalisé|cible|unité|échéance (cle630) dans genererPropositions610` |
+| Description / finalité | Toute régénération ignore les propositions identiques déjà actives (doublons comptés dans le rapport de génération) ; les propositions modifiées/conservées/confirmées ne sont jamais écrasées ; les écartées sont regroupées dans un historique replié. Le message de statut n'affiche plus de hash de cache. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — genererPropositions610 / rendrePropositions610 (eap_objectifs600.generations) |
+| Type | compteur + clé de hachage métier |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | doublons: entier ; statut 'ecartee' pour l'historique |
+| Fréquence d'actualisation | à chaque génération |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : interne — Interne projet (pas de données RH) |
+| Fonctionnalités utilisatrices | rapport de génération ; historique des écartées (UI) |
+| Relations avec d'autres données | D59 ; D92 |
+| Règles de transformation / calcul | clé calculée sur intitule normalisé + cible + unité + échéance |
+| Qualité / fiabilité | haute : testée n°135 (4 doublons, 0 ajout) et n°198 |
+| Potentiel d'exploitation | — |
+| Recommandations | ne jamais compter les écartées comme des actives en double |
+
+### D92 — Plan d'action annuel (dérivé, non stocké) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `planObjectifs630() = propositions statut='validee_manuellement' && !aReconfirmer, triées par échéance — calculé à la volée depuis eap_objectifs600` |
+| Description / finalité | « Mon plan annuel » : synthèse automatique des objectifs confirmés localement (validation utilisateur, pas un engagement RH officiel), triés par échéance, ids existants réutilisés, aucune ressaisie. Un objectif modifié après confirmation (editee + aReconfirmer) en est exclu jusqu'à re-confirmation. 0 appel IA. Structure compatible v6.4.0 (suivi au fil de l'année) / v6.5.0 (bilan) / v6.6.0 (bibliothèques) : les champs attendus (suivi, bilan, ressources bibliothèque) sont réservés sans être développés. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — planObjectifs630 / renderPlan630 / planExportHtml630 (__EAP630) |
+| Type | vue dérivée |
+| Format / unité | JSON (en mémoire) |
+| Valeurs possibles / contraintes | sous-ensemble des propositions confirmées |
+| Fréquence d'actualisation | à chaque ouverture du plan |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | bouton « Mon plan annuel » ; export A4/PDF |
+| Relations avec d'autres données | D59 ; D89 ; D90 ; D93 |
+| Règles de transformation / calcul | aucune écriture dédiée : dérivé du store existant |
+| Qualité / fiabilité | haute : testée n°199 (tri, exclusion après modif, réintégration après re-confirmation, 0 appel IA) |
+| Potentiel d'exploitation | v6.4.0 : suivi périodique ; v6.5.0 : bilan de fin d'année |
+| Recommandations | toujours exclure aReconfirmer ; ne jamais dupliquer les ids |
+
+### D93 — Export annuel A4/PDF (document généré à la demande) 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `planExportHtml630(annexe) + planExport630() — popup window.open + window.print(), moteur d'export existant du rapport` |
+| Description / finalité | Document A4 imprimable / enregistrable en PDF : objectifs confirmés uniquement (jamais de propositions écartées, ni données sensibles, ni infos techniques IA), en-tête « validation locale — pas un engagement RH officiel — 0 appel IA », annexe sources facultative (case jamais cochée par défaut) avec seules les justifications vérifiées. Aucun appel IA. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — planExport630 (__EAP630) ; document généré dans une popup, non stocké |
+| Type | document imprimable |
+| Format / unité | HTML → PDF (A4) |
+| Valeurs possibles / contraintes | tableau A4 : n°, objectif, résultat attendu, indicateur, valeur de réf, cible, échéance, actions/moyens, compétences |
+| Fréquence d'actualisation | à chaque export demandé |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | bouton « Exporter le plan (A4/PDF) » ; impression navigateur |
+| Relations avec d'autres données | D92 ; D89 ; D90 |
+| Règles de transformation / calcul | annexe off par défaut ; justifications filtrées verifie!==false |
+| Qualité / fiabilité | haute : testée n°201 (contenu, annexe on/off, popup + impression auto, 0 appel IA) + exemple PDF dans docs/captures-v630/ |
+| Potentiel d'exploitation | v6.5.0 : bilan exporté avec le plan |
+| Recommandations | ne jamais exporter les écartées ni les métadonnées IA |
 
 
 ---

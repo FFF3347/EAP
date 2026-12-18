@@ -64,8 +64,8 @@ test('v6.2.0 n°178 — version 6.2.0, fichier v6_2_0, 3 temps dans #sec-gen610,
     techLabels: [...document.querySelectorAll('#sec-gen610 h2,#sec-gen610 h3,#sec-gen610 summary,#sec-gen610 button,#sec-gen610 legend')].map(e => e.textContent.trim()).filter(t => /v\d+\.\d+(\.\d+)?/.test(t)),
   }));
   console.log('V620', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_2_1\.html$/);
-  expect(r.ver).toBe('6.2.1');
+  expect(appFile).toMatch(/AssistRH-v6_3_0\.html$/);
+  expect(r.ver).toBe('6.3.0');
   expect(r.hist && r.histResume && r.ids).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.steps.length).toBe(3);
@@ -107,7 +107,7 @@ test('v6.2.0 n°179 — génération : 1 appel IA, cartes avec Modifier/Confirme
   expect(r.iaOriginal).toBe(true);
   expect(r.histModifsVide).toBe(true);
   expect(r.acts.sort()).toEqual(['confirm', 'drop', 'edit', 'keep']); // v6.2.1 : Modifier/Confirmer visibles, Conserver/Écarter dans « Comprendre cette proposition »
-  expect(r.repere).toContain('dernière valeur connue : 99.1 %');
+  expect(r.repere).toContain('dernière valeur connue (documentée) : 99.1 %'); // v6.3.0 : source documentée distinguée
   expect(r.repere).toContain('cible proposée : 99.5 %');
   expect(r.repere).toContain('progression de +0,4 points de pourcentage'); // v6.2.1 : points de pourcentage, pas variation relative
   expect(r.repere).not.toContain('écart : +0.4 %');
@@ -277,7 +277,7 @@ test('v6.2.0 n°183 — SMART actionnable (« Précisez la date de réalisation.
   expect(r.acts).toContain('La valeur de départ reste à confirmer.');
   expect(r.actsUI).toContain('Précisez la date de réalisation.');
   expect(r.repere).toContain('valeur de départ à confirmer'); // jamais inventée
-  expect(r.repere).not.toMatch(/dernière valeur connue : \d/);
+  expect(r.repere).not.toMatch(/derni\xe8re valeur connue/); // v6.3.0 : aucune valeur « connue » si non vérifiée
   expect(r.smartT).toBe('ko'); // pas d'échéance
 });
 

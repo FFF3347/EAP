@@ -1,0 +1,40 @@
+{
+  "version": "6.3.0",
+  "genereLe": "2026-12-18T12:23:37.554Z",
+  "desktop": {
+    "visibles": 20,
+    "boutons": 11,
+    "champs": 3,
+    "replis": 6,
+    "nbCards": 4,
+    "hauteurCarte": 448,
+    "wBv": 273,
+    "wBe": 146,
+    "memeRowAnnexe": true
+  },
+  "desktopPlanOuvert": {
+    "visibles": 22,
+    "planCards": 2,
+    "btnPlan": "📄 Mon plan annuel (2)"
+  },
+  "mobile": {
+    "visibles": 20,
+    "nbCards": 4,
+    "hauteurCarte": 358,
+    "sw": 390,
+    "cw": 390,
+    "wBv": 324,
+    "wBe": 324,
+    "hBv": 40,
+    "note": "390 px : boutons plan en pleine largeur (~324 px, 1 ligne), annexe regroupée avec Exporter, 0 débordement (mesuré n°202/n°209, 4 cartes + plan ouvert)"
+  },
+  "mobilePlanOuvert": {
+    "sw": 390,
+    "cw": 390,
+    "planCards": 2,
+    "visibles": 22,
+    "note": "plan ouvert à 390 px : 0 débordement, 22 commandes visibles (n°202)"
+  },
+  "phase1": "contre-audit PR #98 : isolation exercice, multi-indicateurs, valeurInitialeSource stricte, annexe verifie===true + masquage, échappement guillemets, pagination 2/6/10, barre plan mobile pleine largeur",
+  "pagination": "export testé à 2/6/10 objectifs (n°208 : 2/6/10 lignes) + PDF réel 10 objectifs : exemple-export-plan-annuel-10-objectifs-v630.pdf (lignes insécables tr{page-break-inside:avoid})"
+}
