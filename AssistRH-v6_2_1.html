@@ -327,6 +327,7 @@ body.launch-assiste #guide-panel{display:block!important}
 .smart-act620{font-size:12px;margin:4px 0}
 .edit620 label.note{display:block;margin-top:6px}
 .edit620 .row label.note{display:block;margin-top:6px}
+#sec-gen610 details:not([open])>*:not(summary){display:none!important} /* v6.2.1 : replis réels par défaut (options secondaires, « Comprendre cette proposition ») */
 .badge600{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:.75rem;margin-right:4px}
 .ok600{background:#e6f4ea}.ko600{background:#fdecea}.inc600{background:#fff7e0}.ia600{background:#e8f0fe}.strat600{background:#f3e8fd}
 @media (max-width:480px){
@@ -618,15 +619,16 @@ body:not(.adv-on520) .adv520{display:none!important}
       <label class="note" style="margin:0">Exercice cible <input id="gen-exercice610" type="number" min="2020" max="2100" style="width:90px"></label>
       <label class="note" style="margin:0;flex:1;min-width:220px">Précision libre (facultative)
         <textarea id="gen-ctx610" rows="2" style="width:100%" placeholder="Priorités, contraintes, projets en cours…"></textarea></label>
-      <label class="note" style="margin:0">Réaffecter un ancien contexte <select id="gen-ctx-legacy613" title="Réaffectation manuelle et explicite uniquement — jamais automatique"><option value="">— aucun —</option></select></label>
     </div>
     <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
       <button id="gen-go610" type="button" class="primary">🎯 Proposer mes objectifs</button>
       <button id="gen-regen610" type="button" hidden>🔄 Régénérer</button>
-      <button id="gen-preview610" type="button" title="Voir localement ce qui serait transmis à l’IA (contenu minimisé, noms de fichiers remplacés par des alias) — aucun envoi">👁 Aperçu de l’envoi</button>
     </div>
-    <pre id="gen-apercu610" class="note" style="display:none;white-space:pre-wrap;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px" aria-live="polite"></pre>
     <details id="gen-adv610" style="margin-top:6px"><summary>⚙ Personnaliser mes objectifs</summary>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px">      <label class="note" style="margin:0">Réaffecter un ancien contexte <select id="gen-ctx-legacy613" title="Réaffectation manuelle et explicite uniquement — jamais automatique"><option value="">— aucun —</option></select></label></div>
+      <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">      <button id="gen-preview610" type="button" title="Voir localement ce qui serait transmis à l’IA (contenu minimisé, noms de fichiers remplacés par des alias) — aucun envoi">👁 Aperçu de l’envoi</button></div>
+          <pre id="gen-apercu610" class="note" style="display:none;white-space:pre-wrap;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px" aria-live="polite"></pre>
+          <p id="gen-metriques610" class="note"></p>
       <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px">
         <label class="note" style="margin:0">Nb d’objectifs <select id="gen-nb610"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option></select></label>
         <label class="note" style="margin:0">Ambition <select id="gen-amb610"><option value="consolidation">Consolidation</option><option value="equilibree" selected>Progression équilibrée</option><option value="renforcee">Ambition renforcée</option></select></label>
@@ -649,7 +651,6 @@ body:not(.adv-on520) .adv520{display:none!important}
         </div>
     <div class="gen-step610"><p class="note step610-label"><b>3 · Construire mes objectifs</b> — <span id="gen-motto620">Le passé est utile pour éclairer l’avenir</span></p>
     <p id="gen-status610" class="note" aria-live="polite" role="status"></p>
-    <p id="gen-metriques610" class="note"></p>
     <div id="proplist610"></div>
     </div>
   </section>
@@ -2373,7 +2374,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.2.0';
+const APP_VERSION='6.2.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4233,28 +4234,49 @@ function _numsCtx600(t){ // v6.1.3 C04 : [{val,prev,next,seg}] — chaque valeur
  }
  return out;
 }
-function extraitDetail600(extrait,docText){ // v6.1.3 C04 v2 : vérification CONTEXTUALISÉE — ratio de mots >=60 % + chaque valeur numérique (nombre, signe, décimale, unité espacée/collée, date) de l'extrait doit exister dans la source AVEC un contexte compatible (mot de contenu adjacent identique) ; en cas de doute -> non vérifiable ; citation exacte = passage réellement présent après normalisation typographique
+function _hasPos621(t,term){ // v6.2.1 : terme présent SANS négation devant (non/pas/jamais/aucun/sans/ni)
+ const esc=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+ return new RegExp('(?<!'+ '(?:non|pas|jamais|aucun|aucune|sans|ni)' +'\\s+)'+esc+'(?![a-z0-9\u00e0-\u00ff])','i').test(' '+t+' ');
+}
+function _hasNeg621(t,term){ // v6.2.1 : terme précédé d'une négation
+ const esc=term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\s+/g,'\\s+');
+ return new RegExp('(?:non|pas|jamais|aucun|aucune|sans|ni)\\s+'+esc+'(?![a-z0-9\u00e0-\u00ff])','i').test(' '+t+' ');
+}
+function extraitDetail600(extrait,docText){ // v6.2.1 : « exacte » = passage RÉELLEMENT présent (normalisation typographique) UNIQUEMENT — plus de qualification exacte sur ratio lexical >=90 % ; contrôle des négations/inversions de sens ; signes/unités/dates/décimales avec contexte de passage ; doute => non vérifiable
  const ext=String(extrait||''); const doc=String(docText||'');
- const toks=_norm600(ext).split(' ').filter(w=>w.length>=3);
- const docW=new Set(_norm600(doc).split(' '));
+ const extN=_norm600(ext), docN=_norm600(doc);
+ const toks=extN.split(' ').filter(w=>w.length>=3);
+ const docW=new Set(docN.split(' '));
  const hits=toks.length?toks.filter(w=>docW.has(w)).length:0;
  const ratio=toks.length?hits/toks.length:0;
- const stripTypo=t=>_norm600(t).replace(/[^a-z0-9à-ÿ]+/g,'');
+ const stripTypo=t=>_norm600(t).replace(/[^a-z0-9\u00e0-\u00ff]+/g,'');
  const passageExact=!!stripTypo(ext)&&stripTypo(doc).includes(stripTypo(ext));
  const nE=_numsCtx600(ext), nD=_numsCtx600(doc);
- const manquantes=[], contexteKO=[];
+ const manquantes=[], contexteKO=[], contradictions=[];
  let numOk=true;
  for(const ne of nE){
-  const occ=nD.filter(nd=>nd.val===ne.val); // présence dans la source (tout le document)
+  const occ=nD.filter(nd=>nd.val===ne.val);
   if(!occ.length){ numOk=false; manquantes.push(ne.val); continue; }
-  if(ne.prev||ne.next){ // contexte : le mot de contenu adjacent doit correspondre à celui de la source
+  if(ne.prev||ne.next){
    const ctxOK=occ.some(od=>((!od.prev&&!od.next))||(ne.prev&&(od.prev===ne.prev||od.next===ne.prev))||(ne.next&&(od.prev===ne.next||od.next===ne.next)));
    if(!ctxOK){ numOk=false; contexteKO.push(ne.val); }
   }
  }
- const ok=!!toks.length&&ratio>=0.6&&numOk;
- const type=ok?(passageExact||ratio>=0.9?'exacte':'reformulee'):'non_verifiable';
- return {ok:ok,ratio:ratio,numOk:numOk,manquantes:manquantes,contexteKO:contexteKO,type:type,passageExact:passageExact,hits:hits,total:toks.length};
+ // v6.2.1 : négations (non/pas/jamais...) et inversions de sens — aucune validation sémantique par similarité lexicale
+ const BASES621=['atteint','atteinte','realise','realisee','réalisé','réalisée','validé','validée','atteint à','réalisé à','validé à'];
+ for(const b of BASES621){
+  if(_hasPos621(extN,b)&&_hasNeg621(docN,b))contradictions.push('« '+b+' » (extrait) vs « non '+b+' » (source)');
+  if(_hasNeg621(extN,b)&&_hasPos621(docN,b))contradictions.push('« non '+b+' » (extrait) vs « '+b+' » (source)');
+ }
+ const ANTI621=[['hausse','baisse'],['supérieur','inférieur'],['supérieure','inférieure'],['augmentation','diminution'],['abandonné','reconduit'],['abandonnée','reconduite']];
+ for(const pair of ANTI621){
+  const a=pair[0], b=pair[1];
+  if(_hasPos621(extN,a)&&_hasPos621(docN,b)&&!_hasPos621(docN,a))contradictions.push('« '+a+' » (extrait) vs « '+b+' » (source)');
+  if(_hasPos621(extN,b)&&_hasPos621(docN,a)&&!_hasPos621(docN,b))contradictions.push('« '+b+' » (extrait) vs « '+a+' » (source)');
+ }
+ const ok=!!toks.length&&ratio>=0.6&&numOk&&contradictions.length===0;
+ const type=ok?(passageExact?'exacte':'reformulee'):'non_verifiable'; // v6.2.1 : JAMAIS 'exacte' sans passage réellement présent
+ return {ok:ok,ratio:ratio,numOk:numOk,manquantes:manquantes,contexteKO:contexteKO,contradictions:contradictions,type:type,passageExact:passageExact,hits:hits,total:toks.length};
 }
 function extraitVerifiable600(extrait,docText){ return extraitDetail600(extrait,docText).ok; }
 function validateProposition610(p,idsDocs,params,docsById){
@@ -4305,18 +4327,21 @@ function smartBadges610(p){
  return smartCritere600(p).map( // v6.1.1 : recalcul systématique à l'affichage (jamais de diagnostic périmé)
  c=>'<span class="badge600 '+({'ok':'ok600','ko':'ko600','inconnu':'inc600'}[c.etat]||'inc600')+'" title="'+esc610(c.justification)+'">'+c.code+'·'+c.etat+'</span>').join(' ');
 }
-function repere620(p){ // v6.2.0 : repère synthétique LOCAL (0 appel IA) — dernière valeur connue, cible, écart, unité, échéance ; jamais de valeur inventée
+function repere620(p){ // v6.2.1 : vocabulaire métier — points de pourcentage (pas de variation relative confondue), sens de progression pris en compte, neutre sans données suffisantes ; jamais de valeur inventée
  const ind=(p&&Array.isArray(p.indicateurs)&&p.indicateurs[0])||{};
  const v=ind.valeurInitiale; const c=(ind.cible!==undefined&&ind.cible!==null)?ind.cible:((p&&p.cible!==undefined&&p.cible!==null)?p.cible:undefined);
- const u=ind.unite||(p&&p.unite)||''; const ech=(p&&p.echeance)||'';
+ const u=ind.unite||(p&&p.unite)||''; const ech=(p&&p.echeance)||''; const sens=(ind.sens||(p&&p.sens)||'');
  const parts=[];
  if(v!==undefined&&v!==null&&String(v).trim()!=='')parts.push('dernière valeur connue : '+v+(u?' '+u:''));
  else parts.push('valeur de départ à confirmer');
  if(c!==undefined&&c!==null&&String(c).trim()!=='')parts.push('cible proposée : '+c+(u?' '+u:''));
  const vn=parseFloat(String(v).replace(',','.')), cn=parseFloat(String(c).replace(',','.'));
  if(Number.isFinite(vn)&&Number.isFinite(cn)&&vn!==0){
-  const ec=cn-vn; parts.push('écart : '+(ec>=0?'+':'')+String(Math.round(ec*100)/100)+(u?' '+u:''));
-  if(Math.abs(ec)>0.2*Math.abs(vn))parts.push('cible particulièrement ambitieuse');
+  const ec=Math.round((cn-vn)*100)/100;
+  if(u==='%')parts.push('progression de '+(ec>=0?'+':'')+String(ec).replace('.',',')+' point'+(Math.abs(ec)===1?'':'s')+' de pourcentage');
+  else parts.push('écart : '+(ec>=0?'+':'')+ec+(u?' '+u:''));
+  const dirOk=(sens==='hausse'&&ec>0)||(sens==='baisse'&&ec<0);
+  if(dirOk&&Math.abs(ec)>0.2*Math.abs(vn))parts.push('cible particulièrement ambitieuse');
  }
  if(ech)parts.push('échéance : '+ech);
  return parts.join(' · ');
@@ -4367,13 +4392,18 @@ function editForm620(p){
 }
 function _champ620(card,f){const el=card.querySelector('[data-f="'+f+'"]');return el?el.value:null;}
 function _num620(v){if(v===null||v===undefined)return null;const t=String(v).trim();if(!t)return null;const n=parseFloat(t.replace(',','.'));return Number.isFinite(n)?n:t;}
-function atelierSave620(id,card){ // v6.2.0 : brouillon local — 0 appel IA, SMART recalculé, historique des modifications conservé
+function _normVal621(v){ // v6.2.1 : normalisation pour comparaison avant/après (casse/espaces = non substantiel ; nombres 99,1 == 99.1)
+ if(v===null||v===undefined)return '';
+ if(typeof v==='number')return String(v);
+ return String(v).toLocaleLowerCase('fr-FR').trim().replace(/\s+/g,' ');
+}
+function atelierSave620(id,card){ // v6.2.1 : comparaison normalisée champ par champ (intitulé, résultat, libellé/nature indicateur, valeur de référence, cible, unité, sens, échéance, jalons, moyens/dépendances/risques) ; TOUTE modification substantielle d'un objectif confirmé => editee + aReconfirmer ; historique détaillé champ par champ ; échec de sauvegarde = aucune perte (modifs conservées en mémoire)
  const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return false;
- const av={intitule:p.intitule,description:p.description,echeance:p.echeance,cible:(p.indicateurs&&p.indicateurs[0])?p.indicateurs[0].cible:p.cible,unite:(p.indicateurs&&p.indicateurs[0])?p.indicateurs[0].unite:p.unite};
- p.intitule=String(_champ620(card,'intitule')||p.intitule||'').trim()||p.intitule;
- p.description=String(_champ620(card,'description')||'');
  if(!Array.isArray(p.indicateurs)||!p.indicateurs.length)p.indicateurs=[{type:'resultat',libelle:''}];
  const ind=p.indicateurs[0];
+ const av={intitule:p.intitule,description:p.description,libelle:ind.libelle,type:ind.type,valeurInitiale:ind.valeurInitiale,cible:ind.cible,unite:ind.unite,sens:ind.sens,echeance:p.echeance,jalons:(p.jalons||[]).join('\n'),moyens:p.moyens,dependances:p.dependances,risques:(p.risques||[]).join('\n')};
+ p.intitule=String(_champ620(card,'intitule')||p.intitule||'').trim()||p.intitule;
+ p.description=String(_champ620(card,'description')||'');
  ind.libelle=String(_champ620(card,'ind-libelle')||ind.libelle||'');
  ind.unite=String(_champ620(card,'ind-unite')||'');
  const cv=_champ620(card,'ind-cible'); if(cv!==null)ind.cible=_num620(cv); // vide = null (jamais inventé)
@@ -4383,11 +4413,14 @@ function atelierSave620(id,card){ // v6.2.0 : brouillon local — 0 appel IA, SM
  const de=_champ620(card,'dependances'); if(de!==null)p.dependances=String(de).trim()||null;
  const ja=_champ620(card,'jalons'); if(ja!==null)p.jalons=String(ja).split('\n').map(x=>x.trim()).filter(Boolean);
  const ri=_champ620(card,'risques'); if(ri!==null)p.risques=String(ri).split('\n').map(x=>x.trim()).filter(Boolean);
- p.historiqueModifs=p.historiqueModifs||[]; p.historiqueModifs.push({at:new Date().toISOString(),avant:av,apres:{intitule:p.intitule,description:p.description,echeance:p.echeance,cible:ind.cible,unite:ind.unite}}); if(p.historiqueModifs.length>20)p.historiqueModifs.shift();
- const sub=JSON.stringify({i:p.intitule,c:ind.cible,e:p.echeance,u:ind.unite})!==JSON.stringify({i:av.intitule,c:av.cible,e:av.echeance,u:av.unite});
- if(sub&&p.statut==='validee_manuellement'){p.statut='editee';p.aReconfirmer=true;} // modification substantielle d'un objectif confirmé => nouvelle confirmation humaine requise
+ const ap={intitule:p.intitule,description:p.description,libelle:ind.libelle,type:ind.type,valeurInitiale:ind.valeurInitiale,cible:ind.cible,unite:ind.unite,sens:ind.sens,echeance:p.echeance,jalons:(p.jalons||[]).join('\n'),moyens:p.moyens,dependances:p.dependances,risques:(p.risques||[]).join('\n')};
+ const champsModifies=[];
+ for(const k of Object.keys(av)){ if(_normVal621(av[k])!==_normVal621(ap[k]))champsModifies.push({champ:k,avant:av[k],apres:ap[k]}); }
+ p.historiqueModifs=p.historiqueModifs||[]; p.historiqueModifs.push({at:new Date().toISOString(),champs:champsModifies}); if(p.historiqueModifs.length>20)p.historiqueModifs.shift();
+ const sub=champsModifies.length>0; // v6.2.1 : modification substantielle (comparaison normalisée) d'un objectif confirmé => nouvelle confirmation humaine requise
+ if(sub&&p.statut==='validee_manuellement'){p.statut='editee';p.aReconfirmer=true;}
  p.smart=smartCritere600(p); // recalcul local systématique
- const rr=objSave600(data); if(!rr||!rr.ok){try{toast432('Brouillon non enregistré (stockage plein ?)','err');}catch(e){}return false;}
+ const rr=objSave600(data); if(!rr||!rr.ok){ try{toast432('Brouillon non enregistré (stockage plein ?) — la modification reste affichée, réessayez.','err');}catch(e){} return false; } // v6.2.1 : aucune perte en cas d'échec
  window.__edit620=null; const d2=objLoad600(); rendrePropositions610(d2.propositions||[],(d2.generations||[]).slice(-1)[0]||null);
  return true;
 }
@@ -4417,40 +4450,39 @@ function majHistResume610(){ // v6.2.0 : étape 1 « Comprendre mon historique �
  }catch(e){ el.textContent='Historique indisponible.'; }
 }
 function rendrePropositions610(props,rapport){
- const el=$('proplist610'); if(!el)return; try{const rg=$('gen-regen610'); if(rg)rg.hidden=!(props&&props.length>0);}catch(e){} // v6.1.3 : « Régénérer » visible uniquement si des propositions existent déjà
- try{majHistResume610();}catch(e){} // v6.2.0 : résumé de l'étape 1 (0 appel IA)
+ const el=$('proplist610'); if(!el)return; try{const rg=$('gen-regen610'); if(rg)rg.hidden=true;}catch(e){} // v6.2.1 : un seul bouton principal contextuel (Proposer / Régénérer)
+ try{majHistResume610();}catch(e){}
  if(!props||!props.length){el.innerHTML='<p class="note">Aucune proposition.</p>';return;}
  const stratLabel={continuite:'🔄 Continuité',progression:'📈 Progression',innovation:'💡 Innovation',developpement:'🌱 Développement'};
  const editId=window.__edit620||null;
  el.innerHTML=props.map(p=>{
   const ind=(p.indicateurs&&p.indicateurs[0])||{};
+  const acts=smartActionnable620(p);
+  if(editId===p.id)return '<div class="card600" data-id="'+esc610(p.id)+'">'+editForm620(p)+'</div>'; // v6.2.1 : en édition, le formulaire REMPLACE le résumé (pas de doublon)
   const cible=(ind.cible!==undefined&&ind.cible!==null)?ind.cible:(p.cible!==undefined&&p.cible!==null?p.cible:'à définir');
-  const unite=ind.unite||p.unite||'';
-  const acts=smartActionnable620(p); // v6.2.0 : ce qui reste à préciser, formulé directement
-  const base='<div class="card600" data-id="'+esc610(p.id)+'">'
+  return '<div class="card600" data-id="'+esc610(p.id)+'">'
    +'<h3 style="margin:.2em 0">'+esc610(p.intitule)+' <span class="badge600 strat600">'+esc610(stratLabel[p.strategie]||p.strategie)+'</span> <span class="badge600 ia600">'+esc610(statutLabel620(p))+'</span></h3>'
-   +'<p class="note">Famille : '+esc610(p.famille||'—')+' · Exercice cible : <b>'+esc610(p.exerciceCible)+'</b> · Échéance : <b>'+esc610(p.echeance||'à définir')+'</b></p>'
-   +'<p><b>Indicateur principal :</b> '+esc610(ind.libelle||'—')+' — cible <b>'+esc610(cible)+' '+esc610(unite)+'</b>'+(ind.sens?' ('+esc610(ind.sens)+')':'')+(ind.sourceMesure?' · source : '+esc610(ind.sourceMesure):'')+(ind.frequence?' · '+esc610(ind.frequence):'')+'</p>'
    +'<p class="note repere620">📍 '+esc610(repere620(p))+'</p>'
    +(acts.length?'<p class="smart-act620">À préciser : '+acts.map(esc610).join(' ')+'</p>':'')
-   +'<p>'+esc610(String(p.justification||'').slice(0,280))+'</p>'
-   +'<details><summary>Sources, moyens, risques, variantes d’ambition, SMART détaillé</summary>'
-   +'<p class="note">Justifications : '+(((p.justifications||[]).map(j=>'DOC '+esc610(j.doc)+(j.extrait?' — « '+esc610(String(j.extrait).slice(0,140))+' »':'')+'').join('<br>'))||'—')+'</p>'
+   +'<p>'+esc610(String(p.justification||'').slice(0,220))+'</p>'
+   +'<details><summary>Comprendre cette proposition</summary>'
+   +'<p class="note">Famille : '+esc610(p.famille||'—')+' · Exercice cible : '+esc610(p.exerciceCible)+' · Stratégie : '+esc610(stratLabel[p.strategie]||p.strategie||'—')+'</p>'
+   +'<p class="note"><b>Indicateur :</b> '+esc610(ind.libelle||'—')+' — cible <b>'+esc610(cible)+' '+esc610(ind.unite||p.unite||'')+'</b>'+(ind.sens?' ('+esc610(ind.sens)+')':'')+(ind.sourceMesure?' · source : '+esc610(ind.sourceMesure):'')+(ind.frequence?' · '+esc610(ind.frequence):'')+'</p>'
+   +'<p class="note">Justifications : '+(((p.justifications||[]).map(j=> j.verifie===false?('⚠ DOC '+esc610(j.doc)+' — citation REJETÉE (non vérifiable), non retenue comme source') :('DOC '+esc610(j.doc)+(j.extrait?' — « '+esc610(String(j.extrait).slice(0,140))+' »':''))).join('<br>'))||'—')+'</p>'
    +'<p class="note">Moyens : '+esc610(p.moyens||'à définir')+' · Dépendances : '+esc610(p.dependances||'—')+'</p>'
-   +'<p class="note">Risques de non-réalisation : '+(((p.risques||[]).map(esc610).join(' · '))||'—')+'</p>'
-   +((p.variantes&&p.variantes.length)?'<p class="note"><b>Variantes d’ambition :</b><br>'+p.variantes.map(v=>'• <b>'+esc610(v.niveau)+'</b> — cible : <b>'+esc610(v.cible||'à définir')+'</b> — '+esc610(v.justification||'')+(v.hypotheses?' (hypothèses : '+esc610(v.hypotheses)+')':'')+(v.moyens?' · moyens : '+esc610(v.moyens):'')+(v.dependances?' · dép. : '+esc610(v.dependances):'')).join('<br>')+'</p>':'<p class="note">Variantes d’ambition : non proposées (non justifiables à partir du dossier).</p>')
+   +'<p class="note">Risques : '+(((p.risques||[]).map(esc610).join(' · '))||'—')+'</p>'
+   +((p.variantes&&p.variantes.length)?'<p class="note"><b>Variantes d’ambition :</b><br>'+p.variantes.map(v=>'• <b>'+esc610(v.niveau)+'</b> — cible : <b>'+esc610(v.cible||'à définir')+'</b> — '+esc610(v.justification||'')).join('<br>')+'</p>':'')
    +'<p>'+smartBadges610(p)+' <span class="note">(formulation uniquement, jamais performance)</span></p>'
-   +((p.historiqueModifs&&p.historiqueModifs.length)?'<p class="note">Historique des modifications : '+p.historiqueModifs.length+' — dernière le '+esc610(String(p.historiqueModifs[p.historiqueModifs.length-1].at).slice(0,10))+'</p>':'')
-   +'</details>';
-  if(editId===p.id)return base+editForm620(p)+'</div>'; // v6.2.0 : mode édition de la carte
-  return base
-   +'<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">'
-   +'<button type="button" data-act="edit" data-id="'+esc610(p.id)+'">✎ Modifier</button>'
-   +'<button type="button" data-act="confirm" data-id="'+esc610(p.id)+'"'+(p.statut==='validee_manuellement'?' disabled':'')+'>✔ Confirmer</button>'
-   +'<button type="button" data-act="keep" data-id="'+esc610(p.id)+'"'+(p.conservee?' disabled':'')+'>✔ Conserver</button>'
-   +'<button type="button" data-act="drop" data-id="'+esc610(p.id)+'"'+(p.statut==='ecartee'?' disabled':'')+'>✖ Écarter</button>'
-   +'</div></div>';
+   +((p.historiqueModifs&&p.historiqueModifs.length)?'<p class="note">Historique : '+p.historiqueModifs.length+' modification(s) — dernière le '+esc610(String(p.historiqueModifs[p.historiqueModifs.length-1].at).slice(0,10))+(p.historiqueModifs[p.historiqueModifs.length-1].champs?(' ('+p.historiqueModifs[p.historiqueModifs.length-1].champs.map(c=>c.champ).join(', ')+')'):'')+'</p>':'')
+   +'<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" data-act="keep" data-id="'+esc610(p.id)+'"'+(p.conservee?' disabled':'')+'>✔ Conserver le brouillon</button><button type="button" data-act="drop" data-id="'+esc610(p.id)+'"'+(p.statut==='ecartee'?' disabled':'')+'>✖ Écarter</button></div>'
+   +'</details>'
+   +'<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" data-act="edit" data-id="'+esc610(p.id)+'">✎ Modifier</button><button type="button" class="primary" data-act="confirm" data-id="'+esc610(p.id)+'"'+(p.statut==='validee_manuellement'?' disabled':'')+'>✔ Confirmer</button></div>'
+   +'</div>';
  }).join('');
+ try{ // v6.2.1 : bouton principal contextuel (Proposer / Régénérer) rafraîchi à chaque rendu
+  const b=$('gen-go610'); if(b){ const hp=!!(props&&props.length>0);
+   b.textContent=currentRole==='manager'?(hp?'\ud83c\udd04 R\u00e9g\u00e9n\u00e9rer les objectifs du collaborateur':'\ud83c\udfaf Proposer les objectifs du collaborateur'):(hp?'\ud83c\udd04 R\u00e9g\u00e9n\u00e9rer mes objectifs':'\ud83c\udfaf Proposer mes objectifs'); }
+ }catch(e){}
 }
 async function genererPropositions610(forcer){
  const st=$('gen-status610'); const setSt=t=>{if(st)st.textContent=t;};
@@ -4476,10 +4508,11 @@ async function genererPropositions610(forcer){
  }
  window.__busy600=true;
  setSt('Génération en cours… (1 appel IA explicite, toutes les propositions d’un coup, réponse JSON validée localement)');
+ if(forcer){ const ex=(data.propositions||[]).filter(p=>p.conservee||p.statut==='validee_manuellement'||p.statut==='editee'||(p.historiqueModifs&&p.historiqueModifs.length)); window.__protec620=ex.length; } else window.__protec620=0; // v6.2.1 : protection affichée des propositions déjà modifiées/confirmées/conservées (jamais écrasées)
  try{
   const ctx=contexteDetail600();
-  const idsDocs=new Set(); try{for(const d of pick())idsDocs.add(String(d.id));}catch(e){} // v6.1.3 C04 : uniquement les documents sélectionnés/transmis
-  const docsById=new Map(); try{for(const d of pick())docsById.set(String(d.id),d);}catch(e){}
+  const idsDocs=new Set(); const docsById=new Map(); // v6.2.1 : preuves vérifiées contre les passages RÉELLEMENT transmis à l'IA (ctx minimisé + fenêtré), jamais contre le brut local
+  try{ for(const c of (ctx.docs||[])){ idsDocs.add(String(c.doc)); docsById.set(String(c.doc),{id:c.doc,text:c.texte,name:c.name}); } }catch(e){}
   const messages=promptPropositions610(params,data,ctx);
   const octetsContexte=messages.reduce((n,m)=>n+String(m.content||'').length,0);
   let raw='',model='',provider='';
@@ -4533,7 +4566,7 @@ async function genererPropositions610(forcer){
   if(window.__errStockage600)setSt('Erreur de stockage local : '+window.__errStockage600);
   else{
    const sigApres=objSig600();
-   let msg=props.length+' proposition(s) générées (1 appel IA, '+rapport.dureeMs+' ms, contexte ~'+Math.round(octetsContexte/1000)+' kcar) · '+erreurs.length+' rejetée(s) · '+ctx.nonAnalyses.length+' non analysé(s) signalé(s) · cache '+paramsHash.slice(0,10);
+   let msg=props.length+' proposition(s) générées'+(window.__protec620?(' · '+window.__protec620+' proposition(s) modifiée(s)/confirmée(s)/conservée(s) PROTÉGÉES (jamais écrasées)'):'')+' (1 appel IA, '+rapport.dureeMs+' ms, contexte ~'+Math.round(octetsContexte/1000)+' kcar) · '+erreurs.length+' rejetée(s) · '+ctx.nonAnalyses.length+' non analysé(s) signalé(s) · cache '+paramsHash.slice(0,10);
    if(sigApres!==snapshot.sig||currentRole!==snapshot.role)msg='⚠ Dossier/perspective changé pendant la génération : enregistré dans la partition d’ORIGINE. '+msg;
    setSt(msg);
   }
@@ -4547,7 +4580,8 @@ async function genererPropositions610(forcer){
  }finally{window.__busy600=false;}
 }
 function majLabelRole610(){
- const b=$('gen-go610'); if(b)b.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur':'\ud83c\udfaf Proposer mes objectifs';
+ const b=$('gen-go610'); let hasProps621=false; try{hasProps621=(objLoad600().propositions||[]).length>0;}catch(e){} // v6.2.1 : bouton principal contextuel
+ if(b)b.textContent=currentRole==='manager'?(hasProps621?'\ud83c\udd04 R\u00e9g\u00e9n\u00e9rer les objectifs du collaborateur':'\ud83c\udfaf Proposer les objectifs du collaborateur'):(hasProps621?'\ud83c\udd04 R\u00e9g\u00e9n\u00e9rer mes objectifs':'\ud83c\udfaf Proposer mes objectifs');
  const h=document.querySelector('#sec-gen610 h2'); if(h)h.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur':'\ud83c\udfaf D\u00e9finir mes objectifs';
  if(typeof majParamsUI610==='function')majParamsUI610(); // v6.1.1 : recharge les paramètres de la perspective courante (isolés dossier × perspective)
  try{majHistResume610();}catch(e){} // v6.2.0 : résumé de l'étape 1 (historique)
@@ -4576,7 +4610,7 @@ function initGen610(){
  };
  for(const id of ['gen-exercice610','gen-nb610','gen-amb610','gen-ctx610','gen-comp-poste610','gen-comp-ecarts610','gen-comp-besoins610','gen-comp-maintenir610','gen-comp-aspirations610']){const el=$(id); if(el){el.addEventListener('input',save); el.addEventListener('change',save);}}
  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.addEventListener('change',save);}
- const go=$('gen-go610'); if(go)go.addEventListener('click',()=>{genererPropositions610(false).catch(()=>{});});
+ const go=$('gen-go610'); if(go)go.addEventListener('click',()=>{ let hp=false; try{hp=(objLoad600().propositions||[]).length>0;}catch(e){} genererPropositions610(hp).catch(()=>{}); }); // v6.2.1 : après génération le bouton principal Régénère (force), avec protection des propositions modifiées/confirmées
  const rg=$('gen-regen610'); if(rg)rg.addEventListener('click',()=>{genererPropositions610(true).catch(()=>{});});
  try{ // v6.1.0 : libellés adaptés à la perspective active
   $('role-employee').addEventListener('click',()=>setTimeout(majLabelRole610,60));
@@ -4773,7 +4807,9 @@ function compMigrerLegacy611(){ // v6.1.3 C03 SÉCURISÉ : migration legacy NON 
   const legacy=JSON.parse(raw||'null');
   if(!legacy||!Array.isArray(legacy.comps))return false;
   const ref=refLoad611(); const ev=compLoad611();
-  ev.campagne='avant v6.1.1 (données anciennes)'; ev.dateEvaluation=new Date().toISOString().slice(0,10); ev.provenance='legacy-manuelle';
+  if(!ev.campagne)ev.campagne='avant v6.1.1 (données anciennes)'; // v6.2.1 : jamais d'écrasement des métadonnées d'une campagne existante
+  if(!ev.dateEvaluation)ev.dateEvaluation=new Date().toISOString().slice(0,10);
+  if(!ev.provenance)ev.provenance='legacy-manuelle';
   let ajoutes=0, deja=0;
   const attendu={};
   legacy.comps.forEach((c,i)=>{
@@ -4791,10 +4827,13 @@ function compMigrerLegacy611(){ // v6.1.3 C03 SÉCURISÉ : migration legacy NON 
   if(!(ok&&okRef)){ if(st)st.textContent='Écriture refusée (stockage plein ?) — anciennes données CONSERVÉES, réessayez.'; return false; }
   // relecture + contrôle d'intégrité RÉEL des valeurs (référentiel + évaluations)
   const refRelu=refLoad611(); const relu=compLoad611();
-  const intOK=Object.keys(attendu).every(id=>{
+  const dejaIds=new Set(); legacy.comps.forEach((c,i)=>{ const f=ref.competences.find(x=>x.label===c.nom); if(f&&ev.evaluations&&ev.evaluations[f.id])dejaIds.add(f.id); });
+  const intOK=Object.keys(attendu).every(id=>{ // v6.2.1 : évals préexistantes (déjà validées) = simple présence requise, JAMAIS réécrites ; évals ajoutées = a_valider + valeurs exactes
    const f=refRelu.competences.find(x=>x.id===id);
    const e=relu.evaluations&&relu.evaluations[id];
-   return !!f && !!e && e.statutValidation==='a_valider' && (+e.requis===attendu[id].requis) && (+e.auto===attendu[id].auto);
+   if(!f||!e)return false;
+   if(dejaIds.has(id))return true;
+   return e.statutValidation==='a_valider' && (+e.requis===attendu[id].requis) && (+e.auto===attendu[id].auto);
   });
   if(!intOK){ if(st)st.textContent='Contrôle d’intégrité incomplet après écriture — anciennes données CONSERVÉES (non supprimées).'; return false; }
   // ARCHIVE : écrite, relue à l'identique, parsée et comparée — suppression de l'original UNIQUEMENT après cette validation

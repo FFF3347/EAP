@@ -73,5 +73,6 @@ Méthode de mesure reproductible : compte des contrôles interactifs **visibles*
 
 - Audit avant/après v6.1.3 : `docs/audit-ux-v613.md` (méthode + mesures + captures).
 - Bilan v6.2.0 (atelier SMART) : mesures avant/après dans `docs/objectifs-smart/rapport-v620.md` § mesures UX + captures `docs/captures-v620/` ; contrôle : 3 temps, 1 action principale par étape, 0 appel IA hors génération, 0 débordement 390 px, clavier OK.
+- Bilan v6.2.1 (fiabilisation atelier) : comparatif v6.2.0/v6.2.1 dans `docs/objectifs-smart/rapport-v621.md` + captures `docs/captures-v621/` — à périmètre égal (4 cartes) : 39 → 17 commandes visibles (−56 %, objectif ≤ 24 atteint), hauteur de carte 712 → 448 px, 2 actions visibles par carte, replis réels, bouton principal contextuel ; principe permanent renforcé : **toute version doit réduire ou maintenir la charge visible** (la v6.2.0 avait augmenté 24→29 — corrigé en v6.2.1).
 - Rapport de recette v6.1.3 : `docs/rapport-v613.md`.
 - Contre-audit v6.1.0 (correctifs confidentialité/isolation) : `docs/objectifs-smart/contre-audit-v611.md`.

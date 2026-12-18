@@ -206,7 +206,7 @@ test('v6.1.3 n°169 — UX : « Mes compétences » unifié, générateur simpli
   }));
   const h2local = await page.evaluate(() => { const p = document.getElementById('prov'); p.value = 'local'; p.dispatchEvent(new Event('change')); if (typeof syncProvLabels595 === 'function') syncProvLabels595(); return document.getElementById('prov-h2595').textContent; });
   console.log('UX613', JSON.stringify(r), 'h2local=', h2local);
-  expect(r.ver).toBe('6.2.0');
+  expect(r.ver).toBe('6.2.1');
   expect(r.h2gen).toContain('Définir mes objectifs');
   expect(r.h2gen).not.toMatch(/v\d/);
   expect(r.go).toContain('Proposer mes objectifs');
@@ -268,24 +268,26 @@ test('v6.1.3 n°171 — « Régénérer » visible uniquement après génératio
     await G.genererPropositions610(true);
     const callsGen = window.__calls;
     const regenApres = document.getElementById('gen-regen610').hidden;
+    const goLabel = document.getElementById('gen-go610').textContent; // v6.2.1 : bouton principal contextuel
     const cards = document.querySelectorAll('#proplist610 .card600').length;
     for (const t of ['accueil', 'dossier', 'analyser', 'evopro', 'reglages']) switchTab(t);
     const callsNav = window.__calls;
-    return { regenAvant, callsGen, regenApres, cards, callsNav };
+    return { regenAvant, callsGen, regenApres, goLabel, cards, callsNav };
   }, RESP);
   console.log('NAV613', JSON.stringify(r));
   expect(r.regenAvant).toBe(true);     // caché au départ
   expect(r.callsGen).toBe(1);          // 1 seul appel IA explicite pour la génération
   expect(r.cards).toBe(1);
-  expect(r.regenApres).toBe(false);    // visible uniquement parce que des propositions existent
+  expect(r.regenApres).toBe(true);     // v6.2.1 : « Régénérer » est porté par le bouton principal contextuel (caché ici)
+  expect(r.goLabel).toMatch(/Régénérer/); // v6.2.1 : après génération le bouton principal devient « Régénérer »
   expect(r.callsNav).toBe(1);          // 0 appel IA ajouté à la simple navigation
 });
 
 // ---------- n°172 : version + nom de fichier ----------
 test('v6.1.3 n°172 — APP_VERSION courante et fichier AssistRH courant', async ({ page }) => {
-  expect(appFile).toMatch(/AssistRH-v6_2_0\.html$/);
+  expect(appFile).toMatch(/AssistRH-v6_2_1\.html$/);
   const ver = await page.evaluate(() => APP_VERSION);
-  expect(ver).toBe('6.2.0');
+  expect(ver).toBe('6.2.1');
 });
 
 // ---------- n°173 : C03 renforcé — échec d'ARCHIVAGE après réussite des autres écritures => original CONSERVÉ ----------
