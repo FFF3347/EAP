@@ -471,3 +471,243 @@ test('v6.3.0 n°202 — mobile 390 px : 0 débordement horizontal (cartes + plan
   expect(atteintPlan).toBe(true);
   expect(r.histReplie).toBe(true);
 });
+
+// ---------- n°203 : isolation par exercice — plan + export filtrés sur l'exercice sélectionné, refresh au changement, historiques préservés ----------
+test('v6.3.0 n°203 — plan annuel isolé par exercice (2026/2027/2028) : filtre, mise à jour au changement d’exercice, store intact, export filtré', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, P = window.__EAP630;
+    // 3 objectifs confirmés fictifs, exercices 2026/2027/2028
+    const mk = (ex, titre) => ({ id: 'P' + ex, intitule: titre, description: 'desc fictive', strategie: 'continuite', exerciceCible: ex, justification: 'j', justifications: [], indicateurs: [{ type: 'resultat', libelle: 'Taux fictif ' + ex, unite: '%', cible: 90 }], echeance: ex + '-12-31', jalons: [], moyens: '', statut: 'validee_manuellement', conservee: true, aReconfirmer: false, dateValidation: '2026-12-01', engagement: false, iaOriginal: null, historiqueModifs: [], competences: [] });
+    const d = E.objLoad600('employee');
+    d.propositions = [mk(2026, 'Objectif fictif exercice 2026'), mk(2027, 'Objectif fictif exercice 2027'), mk(2028, 'Objectif fictif exercice 2028')];
+    E.objSave600(d);
+    const setEx = (ex) => { const el = document.getElementById('gen-exercice610'); el.value = String(ex); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); };
+    const planTitres = () => P.planObjectifs630().map(p => p.intitule);
+    setEx(2027);
+    const p2027 = planTitres();
+    document.getElementById('plan-view630').click(); // ouvrir
+    const ui2027 = [...document.querySelectorAll('#planannuel630 .plan-card630 h3')].map(h => h.textContent);
+    const btn2027 = document.getElementById('plan-view630').textContent;
+    setEx(2026); // changement d'exercice → plan réactualisé
+    const p2026 = planTitres();
+    const ui2026 = [...document.querySelectorAll('#planannuel630 .plan-card630 h3')].map(h => h.textContent);
+    const btn2026 = document.getElementById('plan-view630').textContent;
+    setEx(2028);
+    const p2028 = planTitres();
+    const html = P.planExportHtml630(false);
+    const nbStore = E.objLoad600('employee').propositions.length;
+    return { p2027, ui2027, btn2027, p2026, ui2026, btn2026, p2028, nbStore, exporte2028: html.includes('Objectif fictif exercice 2028'), exporte2026: html.includes('Objectif fictif exercice 2026'), exporte2027: html.includes('Objectif fictif exercice 2027') };
+  });
+  console.log('EX630', JSON.stringify(r));
+  expect(r.p2027).toEqual(['Objectif fictif exercice 2027']);
+  expect(r.ui2027.some(t => t.includes('2027'))).toBe(true);
+  expect(r.btn2027).toContain('(1)');
+  expect(r.p2026).toEqual(['Objectif fictif exercice 2026']);
+  expect(r.ui2026.some(t => t.includes('2026'))).toBe(true);   // plan réactualisé au changement d'exercice
+  expect(r.btn2026).toContain('(1)');
+  expect(r.p2028).toEqual(['Objectif fictif exercice 2028']);
+  expect(r.nbStore).toBe(3);                                     // historiques préservés dans le store
+  expect(r.exporte2028).toBe(true);                              // export filtré sur l'exercice courant (2028)
+  expect(r.exporte2026).toBe(false);
+  expect(r.exporte2027).toBe(false);
+});
+
+// ---------- n°204 : la clé de dédoublonnage inclut l'exercice ----------
+test('v6.3.0 n°204 — dédoublonnage : même intitulé/cible mais exercice différent = PAS un doublon', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  const r = await page.evaluate(async (resp) => {
+    const E = window.__EAP600;
+    // prop déjà en stock : même intitulé/cible/échéance que IA-1 mais exercice 2026
+    const d0 = E.objLoad600('employee');
+    const ia1 = JSON.parse(resp).propositions[0];
+    d0.propositions = [{ id: 'P2026', intitule: ia1.intitule, description: 'x', strategie: ia1.strategie, exerciceCible: 2026, justification: 'j', justifications: [], indicateurs: ia1.indicateurs, echeance: ia1.echeance, jalons: [], moyens: '', statut: 'proposee' }];
+    E.objSave600(d0);
+    window.__calls = 0;
+    window.routeGemini = async () => { window.__calls++; return { result: resp, model: 'm' }; };
+    await window.__EAP610.genererPropositions610(true); // params.exercice = 2026 par défaut... on force 2027
+    return { calls: window.__calls };
+  }, RESP_GEN);
+  // refaire proprement avec exercice 2027 forcé
+  const r2 = await page.evaluate(async (resp) => {
+    const E = window.__EAP600;
+    const d0 = E.objLoad600('employee');
+    d0.propositions = []; // repartir à zéro
+    const ia1 = JSON.parse(resp).propositions[0];
+    d0.propositions = [{ id: 'P2026', intitule: ia1.intitule, description: 'x', strategie: ia1.strategie, exerciceCible: 2026, justification: 'j', justifications: [], indicateurs: ia1.indicateurs, echeance: ia1.echeance, jalons: [], moyens: '', statut: 'proposee' }];
+    E.objSave600(d0);
+    const el = document.getElementById('gen-exercice610'); el.value = '2027'; el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change'));
+    window.__calls = 0;
+    window.routeGemini = async () => { window.__calls++; return { result: resp, model: 'm' }; };
+    await window.__EAP610.genererPropositions610(true); // génère des props exercice 2027
+    const d = E.objLoad600('employee');
+    const gen = d.generations[d.generations.length - 1];
+    const ia1bis = d.propositions.filter(p => p.intitule === ia1.intitule);
+    return { doublons: gen.doublons, ajoutes: gen.nbPropositions, nbMemeIntitule: ia1bis.length, exs: ia1bis.map(p => p.exerciceCible) };
+  }, RESP_GEN);
+  console.log('DEDUP630', JSON.stringify({ r, r2 }));
+  expect(r2.doublons).toBe(0);          // aucune active 2027 préexistante : la prop 2027 est ajoutée malgré l'intitulé identique (exercice dans la clé)
+  expect(r2.nbMemeIntitule).toBe(2);
+  expect(r2.ajoutes).toBe(4);    // la prop 2026 + la prop 2027 coexistent (exercice dans la clé)
+  expect(r2.exs.sort()).toEqual([2026, 2027]);
+});
+
+// ---------- n°205 : indicateurs multiples restitués (plan + export) ----------
+test('v6.3.0 n°205 — un objectif à 2 indicateurs : plan et export restituent les DEUX (sans multiplier les cartes)', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  const RESP = JSON.stringify({ propositions: [
+    { id: 'PMULTI', intitule: 'Objectif fictif à deux indicateurs', description: 'desc fictive', famille: 'production', strategie: 'continuite', exerciceCible: new Date().getFullYear(), justification: 'Justification fictive documentée.', justifications: [{ doc: 'DOC1', extrait: 'objectif disponibilité cible 98 %' }],
+      indicateurs: [
+        { type: 'resultat', libelle: 'Taux de disponibilité fictif A', unite: '%', valeurInitiale: 98.2, cible: 99, sens: 'hausse' },
+        { type: 'resultat', libelle: 'Nombre de pannes fictif B', unite: 'u', cible: 3, sens: 'baisse' }
+      ], echeance: (new Date().getFullYear()) + '-12-31', jalons: [], moyens: '', dependances: '', risques: [], aConfirmer: [], variantes: [] }
+  ] });
+  await genStub(page, RESP);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620, P = window.__EAP630;
+    const d = E.objLoad600('employee');
+    const p = d.propositions[0];
+    M.atelierConfirm620(p.id);
+    document.getElementById('plan-view630').click();
+    const card = document.querySelector('#planannuel630 .plan-card630');
+    const html = P.planExportHtml630(false);
+    return {
+      srcA: p.indicateurs[0].valeurInitialeSource,
+      cardTxt: card ? card.textContent : '',
+      nbCards: document.querySelectorAll('#planannuel630 .plan-card630').length,
+      htmlA: html.includes('Taux de disponibilité fictif A'), htmlB: html.includes('Nombre de pannes fictif B'),
+      htmlCible99: html.includes('99'), htmlCible3: html.includes('>3') || html.includes(' 3'),
+    };
+  });
+  console.log('MULTI630', JSON.stringify(r));
+  expect(r.srcA).toBe('documentee'); // 98,2 dans DOC1 + lien indicateur (disponibilité) + unité % + année 2025 ≤ exercice
+  expect(r.nbCards).toBe(1);          // une seule carte
+  expect(r.cardTxt).toContain('Taux de disponibilité fictif A');
+  expect(r.cardTxt).toContain('Nombre de pannes fictif B');
+  expect(r.cardTxt).toContain('dernière valeur connue (documentée) : 98.2 %');
+  expect(r.htmlA && r.htmlB).toBe(true); // les 2 indicateurs dans l'export
+});
+
+// ---------- n°206 : valeurInitialeSource stricte — valeur seule dans un doc sans lien indicateur = à confirmer ; legacy sans source = à confirmer ----------
+test('v6.3.0 n°206 — valeurInitiale : lien indicateur/unité/exercice requis ; legacy sans source explicite jamais assimilée à une saisie', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  const RESP = JSON.stringify({ propositions: [
+    { id: 'PNOLINK', intitule: 'Objectif fictif sans lien indicateur', description: 'desc fictive', famille: 'production', strategie: 'continuite', exerciceCible: new Date().getFullYear(), justification: 'Justification fictive.', justifications: [{ doc: 'DOC1', extrait: 'objectif disponibilité cible 98 %' }],
+      indicateurs: [{ type: 'resultat', libelle: 'Métrique alpha bêta qqq', unite: '%', valeurInitiale: 98.2, cible: 99 }], echeance: (new Date().getFullYear()) + '-12-31', jalons: [], moyens: '', statut: 'proposee' }
+  ] });
+  await genStub(page, RESP);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620;
+    const d = E.objLoad600('employee');
+    const p = d.propositions[0];
+    const repSansLien = M.repere620(p);
+    // legacy : valeurInitiale présente mais AUCUNE source explicite
+    const pLeg = { id: 'PLEG', intitule: 'Legacy fictif', indicateurs: [{ libelle: 'Taux fictif', unite: '%', valeurInitiale: 99.1, cible: 99.5, sens: 'hausse' }], echeance: '2027-12-31' };
+    const repLegacy = M.repere620(pLeg);
+    const repLegacyMigre = M.repere620({ ...pLeg, indicateurs: [{ ...pLeg.indicateurs[0], valeurInitialeSource: 'a_confirmer' }] });
+    return { src: p.indicateurs[0].valeurInitialeSource, repSansLien, repLegacy, repLegacyMigre };
+  });
+  console.log('SRC630', JSON.stringify(r));
+  expect(r.src).toBe('a_confirmer'); // 98,2 est dans DOC1 mais AUCUN token du libellé n'y figure → pas documentée
+  expect(r.repSansLien).toContain('valeur de départ à confirmer');
+  expect(r.repSansLien).not.toMatch(/écart|progression|ambitieuse/); // aucune progression sur référence incertaine
+  expect(r.repLegacy).toContain('valeur de départ à confirmer');    // source absente = à confirmer
+  expect(r.repLegacy).not.toMatch(/dernière valeur connue|valeur de référence \(saisie\)/);
+  expect(r.repLegacyMigre).toContain('valeur de départ à confirmer');
+});
+
+// ---------- n°207 : annexe export — validation positive (verifie===true), statut absent = PAS une source ----------
+test('v6.3.0 n°207 — export : annexe n’inclut que les justifications verifie===true (statut absent exclu)', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  await setKey(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620, P = window.__EAP630;
+    const d = E.objLoad600('employee');
+    d.propositions = [{ id: 'PA', intitule: 'Objectif fictif annexe', description: 'd', strategie: 'continuite', exerciceCible: new Date().getFullYear(), justification: 'j',
+      justifications: [ { doc: 'DOC1', extrait: 'objectif disponibilité cible 98 %', verifie: true }, { doc: 'DOC2', extrait: 'constaté 99,1 %', /* verifie absent */ } ],
+      indicateurs: [{ type: 'resultat', libelle: 'Taux fictif', unite: '%', cible: 99 }], echeance: (new Date().getFullYear()) + '-12-31', jalons: [], moyens: '', statut: 'validee_manuellement', conservee: true, aReconfirmer: false, competences: [] }];
+    E.objSave600(d);
+    const html = P.planExportHtml630(true);
+    const annexe = html.slice(html.indexOf('Annexe'));
+    return { hasDOC1: annexe.includes('DOC DOC1'), hasDOC2: annexe.includes('DOC DOC2'), hasAnnexe: /Annexe/.test(html) };
+  });
+  console.log('ANNEXE630', JSON.stringify(r));
+  expect(r.hasAnnexe).toBe(true);
+  expect(r.hasDOC1).toBe(true);
+  expect(r.hasDOC2).toBe(false); // statut absent = PAS une source vérifiée
+});
+
+// ---------- n°208 : export — échappement guillemets (attributs), masquage identifiants, pagination 2/6/10 ----------
+test('v6.3.0 n°208 — export/plan : guillemets échappés dans les attributs (pas d’injection), email masqué dans l’export, lignes insécables, pagination 2/6/10 objectifs', async ({ page }) => {
+  test.setTimeout(180000);
+  await pushDocs(page);
+  await setKey(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600, M = window.__EAP620, P = window.__EAP630;
+    const annee = new Date().getFullYear();
+    const mk = (i) => ({ id: 'PX' + i, intitule: 'Objectif fictif n°' + i, description: 'desc "avec guillemets" ' + i, strategie: 'continuite', exerciceCible: annee, justification: 'j', justifications: [], indicateurs: [{ type: 'resultat', libelle: 'Taux fictif ' + i, unite: '%', cible: 90 + i }], echeance: annee + '-12-31', jalons: [], moyens: 'moyen ' + i, statut: 'validee_manuellement', conservee: true, aReconfirmer: false, competences: [], devMoyens: { autre: 'Note "piège" <b> & mail fictif@exemple.fr' } });
+    const d = E.objLoad600('employee');
+    d.propositions = [mk(1), mk(2)];
+    E.objSave600(d);
+    // rendu plan : injection guillemets dans value="..."
+    document.getElementById('plan-view630').click();
+    const inp = document.querySelector('#planannuel630 input[data-dev="autre"]');
+    const valOK = inp && inp.value === 'Note "piège" <b> & mail fictif@exemple.fr';
+    const attrOK = inp && inp.outerHTML.includes('&quot;'); // la sérialisation ré-échappe " dans l'attribut (source HTML échappée)
+    const noInj = !document.querySelector('#planannuel630').innerHTML.includes('"piège" <b>');
+    const html2 = P.planExportHtml630(true);
+    const rows = (n) => { const dd = E.objLoad600('employee'); dd.propositions = Array.from({ length: n }, (_, i) => mk(i + 1)); E.objSave600(dd); return (P.planExportHtml630(false).match(/<tr><td>\d+<\/td>/g) || []).length; };
+    const r2 = rows(2), r6 = rows(6), r10 = rows(10);
+    const html10 = P.planExportHtml630(false);
+    return { valOK, attrOK, noInj, r2, r6, r10, escQuote: html2.includes('&quot;piège&quot;'), emailMasque: !html2.includes('fictif@exemple.fr'), pageBreak: html10.includes('page-break-inside:avoid') };
+  });
+  console.log('SEC630', JSON.stringify(r));
+  expect(r.valOK).toBe(true);   // la valeur avec guillemets round-trip intacte (attribut non cassé)
+  expect(r.attrOK).toBe(true);  // l'attribut contient &quot;
+  expect(r.noInj).toBe(true);   // pas d'injection HTML dans le rendu
+  expect(r.r2).toBe(2); expect(r.r6).toBe(6); expect(r.r10).toBe(10); // pagination : toutes les lignes présentes
+  expect(r.pageBreak).toBe(true);
+  expect(r.escQuote).toBe(true);       // guillemets échappés dans l'export
+  expect(r.emailMasque).toBe(true);    // identifiant (email) masqué dans l'export
+});
+
+// ---------- n°209 : UX mobile — barre plan pleine largeur, annexe regroupée avec exporter, 0 débordement ----------
+test('v6.3.0 n°209 — mobile 390 px : boutons plan non étroits (pleine largeur), case annexe dans le parcours d’export, 0 débordement plan ouvert', async ({ page }) => {
+  test.setTimeout(120000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await pushDocs(page);
+  await setKey(page);
+  await genStub(page);
+  await page.evaluate(() => {
+    switchTab('analyser');
+    const d0 = window.__EAP600.objLoad600('employee');
+    window.__EAP620.atelierConfirm620(d0.propositions[0].id);
+    document.getElementById('plan-view630').click();
+  });
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => {
+    const bv = document.getElementById('plan-view630'), be = document.getElementById('plan-export630'), ax = document.getElementById('plan-annexe630');
+    return {
+      wBv: Math.round(bv.getBoundingClientRect().width), wBe: Math.round(be.getBoundingClientRect().width),
+      rowBe: be.parentElement.className, rowAx: ax.closest('label').parentElement.className, memeRow: be.parentElement === ax.closest('label').parentElement,
+      sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth,
+      hBv: Math.round(bv.getBoundingClientRect().height),
+    };
+  });
+  console.log('MOB630B', JSON.stringify(r));
+  expect(r.wBv).toBeGreaterThanOrEqual(Math.round(r.cw * 0.8)); // bouton large (≥ 80 % de 390 px), pas étroit
+  expect(r.wBe).toBeGreaterThanOrEqual(Math.round(r.cw * 0.8));
+  expect(r.hBv).toBeLessThanOrEqual(56); // pas de retour à la ligne excessif (1-2 lignes max)
+  expect(r.memeRow).toBe(true);              // annexe regroupée avec le bouton exporter
+  expect(r.rowBe).toContain('plan-export-bar630');
+  expect(r.sw).toBeLessThanOrEqual(r.cw + 1); // 0 débordement
+});

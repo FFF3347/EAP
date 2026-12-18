@@ -330,7 +330,7 @@ body.launch-assiste #guide-panel{display:block!important}
 #sec-gen610 details:not([open])>*:not(summary){display:none!important} /* v6.2.1 : replis réels par défaut (options secondaires, « Comprendre cette proposition ») */
 .badge600{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:.75rem;margin-right:4px}
 .ok600{background:#e6f4ea}.ko600{background:#fdecea}.inc600{background:#fff7e0}.ia600{background:#e8f0fe}.strat600{background:#f3e8fd}
-@media (max-width:480px){
+@media (max-width:480px){ .plan-bar630>button,.plan-export-bar630>button{flex:1 1 100%;white-space:normal;min-height:40px} .plan-export-bar630>label{flex:1 1 100%;white-space:normal}
   .tabs{flex-wrap:wrap}
   .tabs button{flex:1 1 30%;font-size:12px;padding:6px 4px;white-space:normal}
   .row>*{min-width:0}
@@ -651,8 +651,10 @@ body:not(.adv-on520) .adv520{display:none!important}
         </div>
     <div class="gen-step610"><p class="note step610-label"><b>3 · Construire mes objectifs</b> — <span id="gen-motto620">Le passé est utile pour éclairer l’avenir</span></p>
     <p id="gen-status610" class="note" aria-live="polite" role="status"></p>
-    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center">
+    <div class="row plan-bar630" style="gap:8px;margin-top:6px;flex-wrap:wrap">
       <button id="plan-view630" type="button">📄 Mon plan annuel</button>
+    </div>
+    <div class="row plan-export-bar630" style="gap:8px;margin-top:6px;flex-wrap:wrap;align-items:center">
       <button id="plan-export630" type="button" title="Exporter les objectifs confirmés en document A4 imprimable / enregistrable en PDF">⬇ Exporter le plan (A4/PDF)</button>
       <label class="note" style="margin:0"><input type="checkbox" id="plan-annexe630"> Annexe sources (facultative, export uniquement)</label>
     </div>
@@ -3879,6 +3881,7 @@ function migrerData600(d){
  d.schemaVersion=SMART_SCHEMA_VERSION;
  for(const o of d.objectifs)if(o&&!Array.isArray(o.competences))o.competences=[]; // v6.1.1 : lien compétences (GPEC)
  for(const p of d.propositions)if(p&&!Array.isArray(p.competences))p.competences=[]; // v6.1.1
+ for(const p of d.propositions){ if(p&&Array.isArray(p.indicateurs))for(const idc of p.indicateurs){ if(idc&&idc.valeurInitiale!==undefined&&idc.valeurInitiale!==null&&String(idc.valeurInitiale).trim()!==''&&!idc.valeurInitialeSource)idc.valeurInitialeSource='a_confirmer'; } } // v6.3.0 Phase 1 : valeurInitiale sans source explicite = à confirmer (jamais assimilée à une saisie humaine)
  return d;
 }
 function objLoad600(role,sig){
@@ -4317,8 +4320,24 @@ function validateProposition610(p,idsDocs,params,docsById){
  // distinguer résultats historiques documentés et nouvelles cibles proposées par l'IA : une valeurInitiale doit être retrouvée dans les documents transmis
  (Array.isArray(p.indicateurs)?p.indicateurs:[]).forEach((ind,ii)=>{
   if(ind&&ind.valeurInitiale!==undefined&&ind.valeurInitiale!==null&&String(ind.valeurInitiale).trim()!==''){
-   const nV=new Set([..._nums600(String(ind.valeurInitiale))].map(v=>v.replace(',','.'))); let trouve=false; // v6.3.0 : virgule française normalisée des deux côtés (99,1 == 99.1)
-   for(const j of js){ const d2=docsById.get(String(j&&j.doc)); if(d2){ const nD=new Set([..._nums600(d2.text||'')].map(v=>v.replace(',','.'))); for(const v of nV){ if(nD.has(v))trouve=true; } } }
+   const nV=new Set([..._nums600(String(ind.valeurInitiale))].map(v=>v.replace(',','.'))); // v6.3.0 : virgule FR normalisée (99,1 == 99.1)
+   // v6.3.0 Phase 1 : une valeur présente dans un doc ne suffit PAS — lien valeur ↔ indicateur ↔ unité ↔ exercice ↔ passage requis
+   const libTokens=new Set(_norm600(String(ind.libelle||'')).split(' ').filter(w=>w.length>=4));
+   const uniteInd=String(ind.unite||'').trim();
+   const exCible=Number((params&&params.exercice)||0);
+   let trouve=false, lienInd=false;
+   for(const j of js){ const d2=docsById.get(String(j&&j.doc)); if(!d2)continue;
+    const nD=new Set([..._nums600(d2.text||'')].map(v=>v.replace(',','.')));
+    const docW=new Set(_norm600(d2.text||'').split(' '));
+    if([...nV].some(v=>nD.has(v))){
+     const ctx=_numsCtx600(d2.text||''); let occOK=true;
+     for(const ne of _numsCtx600(String(ind.valeurInitiale))){ for(const oc of ctx){ const ov=oc.val.replace(',','.'); if(ov===ne.val||ov.indexOf(ne.val)===0){ const uDoc=ov.slice(ne.val.length); if(uniteInd&&uDoc&&uDoc!==uniteInd)occOK=false; } } }
+     const anneeDoc=Number(d2.year||0); const exOK=!anneeDoc||!exCible||anneeDoc<=exCible; // le doc porteur doit être historique (année ≤ exercice cible) quand l'année est connue
+     if(occOK&&exOK)trouve=true;
+    }
+    for(const t of libTokens){ if(docW.has(t)){lienInd=true;break;} }
+   }
+   if(trouve&&libTokens.size&&!lienInd)trouve=false; // aucun lien indicateur dans les docs référencés → à confirmer
    ind.valeurInitialeSource=trouve?'documentee':'a_confirmer'; // v6.3.0 : distinguer valeur documentée vs à confirmer
    if(!trouve)warnings.push('indicateurs['+ii+'].valeurInitiale « '+String(ind.valeurInitiale).slice(0,40)+' » non retrouvée dans les documents transmis — résultat historique NON documenté, à confirmer (jamais inventé) ; la cible proposée reste une proposition');
   }
@@ -4329,17 +4348,17 @@ function validateProposition610(p,idsDocs,params,docsById){
  if(p.niveauxCompetences)warnings.push('niveaux de maîtrise ignorés — l’IA n’attribue jamais de niveau (compétence ≠ habilitation)');
  return {ok:errors.length===0,errors:errors,warnings:warnings};
 }
-function esc610(x){return String(x===null||x===undefined?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function esc610(x){return String(x===null||x===undefined?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');} // v6.3.0 Phase 1 : échapper aussi " (attributs value=...)
 function smartBadges610(p){
  return smartCritere600(p).map( // v6.1.1 : recalcul systématique à l'affichage (jamais de diagnostic périmé)
  c=>'<span class="badge600 '+({'ok':'ok600','ko':'ko600','inconnu':'inc600'}[c.etat]||'inc600')+'" title="'+esc610(c.justification)+'">'+c.code+'·'+c.etat+'</span>').join(' ');
 }
-function repere620(p){ // v6.3.0 : distingue valeur documentée / saisie manuellement / à confirmer ; JAMAIS d'écart ni d'ambition sur une référence non vérifiée ; points de pourcentage si unité %
- const ind=(p&&Array.isArray(p.indicateurs)&&p.indicateurs[0])||{};
+function repere620(p){ return repereInd630((p&&Array.isArray(p.indicateurs)&&p.indicateurs[0])||{},p); }
+function repereInd630(ind,p){
  const v=ind.valeurInitiale; const src=ind.valeurInitialeSource||'';
  const c=(ind.cible!==undefined&&ind.cible!==null)?ind.cible:((p&&p.cible!==undefined&&p.cible!==null)?p.cible:undefined);
  const u=ind.unite||(p&&p.unite)||''; const ech=(p&&p.echeance)||''; const sens=(ind.sens||(p&&p.sens)||'');
- const vConnue=(v!==undefined&&v!==null&&String(v).trim()!=='')&&src!=='a_confirmer';
+ const vConnue=(v!==undefined&&v!==null&&String(v).trim()!=='')&&(src==='documentee'||src==='saisie_manuelle'); // v6.3.0 Phase 1 : source absente/inconnue = JAMAIS considérée comme connue (legacy = à confirmer)
  const parts=[];
  if(vConnue)parts.push(src==='documentee'?('dernière valeur connue (documentée) : '+v+(u?' '+u:'')):('valeur de référence (saisie) : '+v+(u?' '+u:'')));
  else parts.push('valeur de départ à confirmer');
@@ -4570,7 +4589,7 @@ async function genererPropositions610(forcer){
   const nbTronque=Math.max(0,props.length-params.nb); if(props.length>params.nb)props.length=params.nb; // v6.1.1 : respecte le nombre de propositions demandé
    // v6.1.0 : non destructif — on AJOUTE ; les propositions existantes (conservées/éditées/écartées) ne sont jamais écrasées
   const existants=data.propositions||[]; // v6.3.0 : dédoublonnage — jamais d'accumulation de propositions identiques (clé = intitulé normalisé + cible + unité + échéance)
-  const cle630=p=>_norm600(p.intitule)+'|'+String((p.indicateurs&&p.indicateurs[0]&&p.indicateurs[0].cible)??'')+'|'+String((p.indicateurs&&p.indicateurs[0]&&p.indicateurs[0].unite)??'')+'|'+String(p.echeance||'');
+  const cle630=p=>_norm600(p.intitule)+'|'+String((p.indicateurs&&p.indicateurs[0]&&p.indicateurs[0].cible)??'')+'|'+String((p.indicateurs&&p.indicateurs[0]&&p.indicateurs[0].unite)??'')+'|'+String(p.echeance||'')+'|'+String(p.exerciceCible||''); // v6.3.0 Phase 1 : l'exercice fait partie de la clé anti-doublon
   const keysExist=new Set(existants.filter(p=>p.statut!=='ecartee').map(cle630));
   const ajoutes=[]; let doublons=0;
   for(const p of props){ if(keysExist.has(cle630(p))){doublons++;continue;} keysExist.add(cle630(p)); ajoutes.push(p); }
@@ -4669,6 +4688,7 @@ function initGen610(){
  try{ // v6.3.0 : plan annuel — un seul bouton pour consulter, un seul pour exporter ; 0 appel IA
   const bv=$('plan-view630'); if(bv)bv.addEventListener('click',()=>{ const el=$('planannuel630'); if(el){ el.hidden=!el.hidden; if(!el.hidden)renderPlan630(); } });
   const be=$('plan-export630'); if(be)be.addEventListener('click',()=>{ try{planExport630();}catch(e){ try{toast432('Export impossible : '+(e&&e.message||e),'err');}catch(e2){} } });
+  const exEl=$('gen-exercice610'); if(exEl)exEl.addEventListener('change',()=>{ try{ const n=planObjectifs630().length; const b=$('plan-view630'); if(b)b.textContent='📄 Mon plan annuel ('+n+')'; const el=$('planannuel630'); if(el&&!el.hidden)renderPlan630(); }catch(e){} }); // v6.3.0 Phase 1 : le plan suit l'exercice sélectionné
   const pl=$('planannuel630');
   if(pl){
    const saveDev=t=>{ if(!t||!t.dataset||!t.dataset.dev)return; const id=t.dataset.id; const data=objLoad600(); const p=(data.propositions||[]).find(x=>x.id===id); if(!p)return; p.devMoyens=p.devMoyens||{}; p.devMoyens[t.dataset.dev]=(t.type==='checkbox')?!!t.checked:String(t.value||''); const rr=objSave600(data); if(rr&&!rr.ok)try{toast432('Moyen non enregistré (stockage plein ?)','err');}catch(e2){} };
@@ -4700,10 +4720,12 @@ try{ // v6.1.3 C01 : réaffectation MANUELLE explicite d'un ancien contexte libr
 }catch(e){}
 try{ const rg0=$('gen-regen610'); if(rg0){ const d0=objLoad600(); rg0.hidden=!(d0&&d0.propositions&&d0.propositions.length>0); } }catch(e){}
 window.__EAP610={GEN_KEY610:GEN_KEY610,params610:params610,paramsSave610:paramsSave610,promptPropositions610:promptPropositions610,validateProposition610:validateProposition610,genererPropositions610:genererPropositions610,rendrePropositions610:rendrePropositions610,majLabelRole610:majLabelRole610,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610};
+function exPlan630(){ let e=NaN; try{e=Number(params610(objSig600(),currentRole).exercice);}catch(err){} if(!Number.isFinite(e))e=new Date().getFullYear()+1; return e; } // v6.3.0 Phase 1 : exercice sélectionné, partagé plan/export
 function planObjectifs630(){ // v6.3.0 : plan annuel = propositions CONFIRMÉES (validee_manuellement, pas à reconfirmer) de la partition courante, triées par échéance — dérivé du store existant, aucune ressaisie, 0 appel IA
  const d=objLoad600();
+ const ex630=exPlan630(); // v6.3.0 Phase 1 : plan + export filtrés sur l'exercice sélectionné ; historiques préservés dans le store
  return (d.propositions||[])
-  .filter(p=>p.statut==='validee_manuellement'&&!p.aReconfirmer)
+  .filter(p=>p.statut==='validee_manuellement'&&!p.aReconfirmer&&Number(p.exerciceCible||0)===ex630)
   .sort((a,b)=>String(a.echeance||'9999-12-31').localeCompare(String(b.echeance||'9999-12-31')));
 }
 function competencesLabels630(ids){
@@ -4715,8 +4737,8 @@ function renderPlan630(){ // v6.3.0 : restitution des seules informations dispon
  const plan=planObjectifs630();
  if(btn)btn.textContent='📄 Mon plan annuel ('+plan.length+')';
  if(!plan.length){ el.innerHTML='<p class="note">Aucun objectif confirmé pour le moment. Confirme une proposition dans « Construire mes objectifs » — la confirmation est une validation locale par toi, ce n’est pas un engagement RH.</p>'; return; }
- el.innerHTML='<p class="note">Objectifs confirmés localement (perspective courante), triés par échéance — 0 appel IA, aucune donnée envoyée.</p>'+plan.map((p,i)=>{
-  const ind=(p.indicateurs&&p.indicateurs[0])||{};
+ el.innerHTML='<p class="note">Objectifs confirmés localement (perspective courante), triés par échéance — 0 appel IA, aucune donnée envoyée. · exercice '+String(exPlan630())+'</p>'+plan.map((p,i)=>{
+  const inds=(p.indicateurs&&p.indicateurs.length?p.indicateurs:[{}]); const ind=inds[0]; // v6.3.0 Phase 1 : tous les indicateurs restitués
   const comps=competencesLabels630(p.competences);
   const dev=p.devMoyens||{};
   const rep0=repere620(p).split(' \u00b7 ')[0];
@@ -4724,7 +4746,7 @@ function renderPlan630(){ // v6.3.0 : restitution des seules informations dispon
    +'<h3 style="margin:.2em 0">'+(i+1)+'. '+esc610(p.intitule)+'</h3>'
    +'<p class="note">\u00c9ch\u00e9ance : <b>'+esc610(p.echeance||'\u00e0 d\u00e9finir')+'</b> \u00b7 Exercice cible : '+esc610(p.exerciceCible)+'</p>'
    +'<p><b>R\u00e9sultat attendu :</b> '+esc610(p.description||'\u2014')+'</p>'
-   +'<p><b>Indicateur :</b> '+esc610(ind.libelle||'\u2014')+(ind.unite?' ('+esc610(ind.unite)+')':'')+' \u00b7 '+esc610(rep0)+' \u00b7 cible : <b>'+esc610((ind.cible!==undefined&&ind.cible!==null)?ind.cible:'\u00e0 d\u00e9finir')+'</b>'+(ind.sens?' ('+esc610(ind.sens)+')':'')+'</p>'
+   +'<p><b>Indicateur'+(inds.length>1?'s':'')+' :</b></p>'+inds.map(idc=>'<p class="note" style="margin:.1em 0">• '+esc610(idc.libelle||'—')+(idc.unite?' ('+esc610(idc.unite)+')':'')+' — '+esc610(repereInd630(idc,Object.assign({},p,{echeance:''})))+'</p>').join('')
    +'<p class="note">Actions et moyens : '+esc610(p.moyens||'\u00e0 d\u00e9finir')+(p.jalons&&p.jalons.length?' \u00b7 Jalons : '+esc610(p.jalons.join(' ; ')):'')+(p.dependances?' \u00b7 D\u00e9pendances : '+esc610(p.dependances):'')+'</p>'
    +(comps.length?'<p class="note">Comp\u00e9tences mobilis\u00e9es : '+comps.map(esc610).join(', ')+'</p>':'')
    +'<details><summary>Moyens de d\u00e9veloppement des comp\u00e9tences (facultatif)</summary>'
@@ -4737,9 +4759,10 @@ function renderPlan630(){ // v6.3.0 : restitution des seules informations dispon
 }
 function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confirmés UNIQUEMENT ; jamais de propositions écartées, données sensibles ou infos techniques IA ; structure prête pour v6.4/v6.5/v6.6
  const plan=planObjectifs630();
- const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); // v6.3.0 Phase 1 : " échappé aussi
+ const escM=x=>{ try{ return esc(masquerIdentifiants600(String(x==null?'':x)).texte); }catch(e){ return esc(x); } }; // v6.3.0 Phase 1 : contenus libres exportés = identifiants masqués (email/tél/NNI)
  const ex=(params610(objSig600(),currentRole).exercice)||new Date().getFullYear();
- const css='body{font-family:system-ui,sans-serif;font-size:11pt;color:#111;margin:14mm} h1{font-size:16pt;margin:0 0 2mm} h2{font-size:12pt;margin:6mm 0 2mm} .cap{color:#555;font-size:9pt} table{width:100%;border-collapse:collapse;margin-top:3mm} th,td{border:1px solid #999;padding:2mm;text-align:left;vertical-align:top;font-size:9.5pt} th{background:#eee} .note{font-size:8.5pt;color:#555} @page{size:A4;margin:12mm}';
+ const css='body{font-family:system-ui,sans-serif;font-size:11pt;color:#111;margin:14mm} h1{font-size:16pt;margin:0 0 2mm} h2{font-size:12pt;margin:6mm 0 2mm} .cap{color:#555;font-size:9pt} table{width:100%;border-collapse:collapse;margin-top:3mm} th,td{border:1px solid #999;padding:2mm;text-align:left;vertical-align:top;font-size:9.5pt} th{background:#eee} .note{font-size:8.5pt;color:#555} tr{page-break-inside:avoid}h2{page-break-after:avoid}@page{size:A4;margin:12mm}';
  let html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Plan d\u2019action annuel '+esc(String(ex))+' \u2014 Assist\u2019RH v'+APP_VERSION+'</title><style>'+css+'</style></head><body>'
   +'<h1>Plan d\u2019action annuel \u2014 exercice '+esc(String(ex))+'</h1>'
   +'<p class="cap">\u00c9dit\u00e9 localement le '+new Date().toLocaleDateString('fr-FR')+' \u00b7 Assist\u2019RH v'+APP_VERSION+' \u00b7 perspective '+(currentRole==='manager'?'Manager':'Salari\u00e9')+' \u00b7 <b>validation locale par l\u2019utilisateur \u2014 ce document n\u2019est pas un engagement RH officiel</b> \u00b7 0 appel IA.</p>';
@@ -4747,22 +4770,22 @@ function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confir
  else{
   html+='<table><tr><th>#</th><th>Objectif</th><th>R\u00e9sultat attendu</th><th>Indicateur</th><th>Valeur de r\u00e9f\u00e9rence</th><th>Cible</th><th>\u00c9ch\u00e9ance</th><th>Actions et moyens</th><th>Comp\u00e9tences</th></tr>'
    +plan.map((p,i)=>{
-     const ind=(p.indicateurs&&p.indicateurs[0])||{};
+     const indsE=(p.indicateurs&&p.indicateurs.length?p.indicateurs:[{}]); const ind=indsE[0]; // v6.3.0 Phase 1 : export = TOUS les indicateurs
      const comps=competencesLabels630(p.competences);
      const dev=p.devMoyens||{}; const devTxt=['formation','accompagnement','mise en pratique','immersion'].filter(k=>dev[k]).concat(dev.autre?[dev.autre]:[]).join(', ');
-     return '<tr><td>'+(i+1)+'</td><td>'+esc(p.intitule)+'</td><td>'+esc(p.description||'\u2014')+'</td>'
-      +'<td>'+esc(ind.libelle||'\u2014')+(ind.unite?' ('+esc(ind.unite)+')':'')+'</td>'
-      +'<td>'+esc(repere620(p).split(' \u00b7 ')[0])+'</td>'
-      +'<td>'+esc((ind.cible!==undefined&&ind.cible!==null)?String(ind.cible)+(ind.unite?' '+ind.unite:''):'\u00e0 d\u00e9finir')+'</td>'
+     return '<tr><td>'+(i+1)+'</td><td>'+escM(p.intitule)+'</td><td>'+escM(p.description||'\u2014')+'</td>'
+      +'<td>'+indsE.map(idc=>esc(idc.libelle||'—')+(idc.unite?' ('+esc(idc.unite)+')':'')).join('<br>')+'</td>'
+      +'<td>'+indsE.map(idc=>esc(repereInd630(idc,p).split(' · ')[0])).join('<br>')+'</td>'
+      +'<td>'+indsE.map(idc=>esc((idc.cible!==undefined&&idc.cible!==null)?String(idc.cible)+(idc.unite?' '+idc.unite:''):'à définir')).join('<br>')+'</td>'
       +'<td>'+esc(p.echeance||'\u00e0 d\u00e9finir')+'</td>'
-      +'<td>'+esc([p.moyens||'\u00e0 d\u00e9finir',(p.jalons&&p.jalons.length)?('Jalons : '+p.jalons.join(' ; ')):null,p.dependances?('D\u00e9pendances : '+p.dependances):null,devTxt?('D\u00e9veloppement : '+devTxt):null].filter(Boolean).join(' \u00b7 '))+'</td>'
+      +'<td>'+escM([p.moyens||'\u00e0 d\u00e9finir',(p.jalons&&p.jalons.length)?('Jalons : '+p.jalons.join(' ; ')):null,p.dependances?('D\u00e9pendances : '+p.dependances):null,devTxt?('D\u00e9veloppement : '+devTxt):null].filter(Boolean).join(' \u00b7 '))+'</td>'
       +'<td>'+esc(comps.join(', ')||'\u2014')+'</td></tr>';
    }).join('')+'</table>';
  }
  if(annexe&&plan.length){
   html+='<h2>Annexe \u2014 sources et justifications (facultative)</h2>'+plan.map((p,i)=>{
-   const js=(p.justifications||[]).filter(j=>j.verifie!==false);
-   return '<p><b>'+(i+1)+'. '+esc(p.intitule)+'</b></p><p class="note">'+(js.length?js.map(j=>'DOC '+esc(j.doc)+(j.extrait?' \u2014 \u00ab '+esc(String(j.extrait).slice(0,200))+' \u00bb':'')).join('<br>'):'Aucune source vérifiée.')+'</p>';
+   const js=(p.justifications||[]).filter(j=>j.verifie===true); // v6.3.0 Phase 1 : validation POSITIVE explicite — statut absent = PAS une source vérifiée
+   return '<p><b>'+(i+1)+'. '+escM(p.intitule)+'</b></p><p class="note">'+(js.length?js.map(j=>'DOC '+esc(j.doc)+(j.extrait?' \u2014 \u00ab '+escM(String(j.extrait).slice(0,200))+' \u00bb':'')).join('<br>'):'Aucune source vérifiée.')+'</p>';
   }).join('');
  }
  html+='</body></html>';

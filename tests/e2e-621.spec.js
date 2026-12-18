@@ -298,13 +298,14 @@ test('v6.2.1 n°190 — UX : ≤ 24 commandes visibles dans #sec-gen610 (2+ prop
 test('v6.2.1 n°191 — repere620 : 99,1 % → 99,5 % = « +0,4 points de pourcentage » ; sens incohérent = pas « ambitieuse » ; sans valeur = neutre', async ({ page }) => {
   const r = await page.evaluate(() => {
     const M = window.__EAP620;
-    const p1 = { indicateurs: [{ valeurInitiale: 99.1, cible: 99.5, unite: '%', sens: 'hausse' }], echeance: '2027-12-31' };
-    const p2 = { indicateurs: [{ valeurInitiale: 99.1, cible: 99.9, unite: '%', sens: 'hausse' }], echeance: '2027-12-31' }; // +0,8 pt sur 99,1 = < 20 % relatif -> pas ambitieuse
-    const p3 = { indicateurs: [{ valeurInitiale: 50, cible: 90, unite: '%', sens: 'hausse' }], echeance: '2027-12-31' }; // +80 % relatif -> ambitieuse
-    const p4 = { indicateurs: [{ valeurInitiale: 99.1, cible: 99.5, unite: '%', sens: 'baisse' }], echeance: '2027-12-31' }; // sens incohérent -> pas ambitieuse
+    const p1 = { indicateurs: [{ valeurInitiale: 99.1, valeurInitialeSource: 'documentee', cible: 99.5, unite: '%', sens: 'hausse' }], echeance: '2027-12-31' }; // v6.3.0 Phase 1 : source explicite requise pour tout écart/progression
+    const p2 = { indicateurs: [{ valeurInitialeSource: 'documentee', valeurInitiale: 99.1, cible: 99.9, unite: '%', sens: 'hausse' }], echeance: '2027-12-31' }; // +0,8 pt sur 99,1 = < 20 % relatif -> pas ambitieuse
+    const p3 = { indicateurs: [{ valeurInitialeSource: 'documentee', valeurInitiale: 50, cible: 90, unite: '%', sens: 'hausse' }], echeance: '2027-12-31' }; // +80 % relatif -> ambitieuse
+    const p4 = { indicateurs: [{ valeurInitialeSource: 'documentee', valeurInitiale: 99.1, cible: 99.5, unite: '%', sens: 'baisse' }], echeance: '2027-12-31' }; // sens incohérent -> pas ambitieuse
     const p5 = { indicateurs: [{ cible: 99.5, unite: '%' }], echeance: '2027-12-31' }; // pas de valeur de départ
-    const p6 = { indicateurs: [{ valeurInitiale: 10, cible: 8, unite: 'heures', sens: 'baisse' }], echeance: '' }; // unité non %
-    return { p1: M.repere620(p1), p2: M.repere620(p2), p3: M.repere620(p3), p4: M.repere620(p4), p5: M.repere620(p5), p6: M.repere620(p6) };
+    const p7 = { indicateurs: [{ valeurInitiale: 99.1, cible: 99.5, unite: '%', sens: 'hausse' }] }; // v6.3.0 Phase 1 : legacy sans source explicite = à confirmer
+    const p6 = { indicateurs: [{ valeurInitialeSource: 'documentee', valeurInitiale: 10, cible: 8, unite: 'heures', sens: 'baisse' }], echeance: '' }; // unité non %
+    return { p1: M.repere620(p1), p2: M.repere620(p2), p3: M.repere620(p3), p4: M.repere620(p4), p5: M.repere620(p5), p6: M.repere620(p6), p7: M.repere620(p7) };
   });
   console.log('REP621', JSON.stringify(r));
   expect(r.p1).toContain('progression de +0,4 points de pourcentage');
@@ -316,6 +317,8 @@ test('v6.2.1 n°191 — repere620 : 99,1 % → 99,5 % = « +0,4 points de pource
   expect(r.p5).toContain('valeur de départ à confirmer');
   expect(r.p5).not.toMatch(/progression|écart/); // neutre sans données suffisantes
   expect(r.p6).toContain('écart : -2 heures'); // unité non % : écart en unité
+  expect(r.p7).toContain('valeur de départ à confirmer'); // v6.3.0 Phase 1 : sans source explicite, jamais de progression affichée
+  expect(r.p7).not.toMatch(/progression|écart|ambitieuse/);
 });
 
 // ---------- n°192 : bouton principal contextuel + protection des propositions modifiées/confirmées + 0 appel à la navigation ----------

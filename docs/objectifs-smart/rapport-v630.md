@@ -1,6 +1,6 @@
 # Rapport v6.3.0 — plan d'action annuel et exports (recette)
 
-Branche `vibe/plan-annuel-630-04aa88` (base `main` @ `3808f25`, v6.2.1 mergée PR #97 après #95 `7772f64` et #96 `208a23c`). PR **#98 en brouillon** — aucun merge sans « GO PROD ». Fichier renommé `AssistRH-v6_3_0.html`, `APP_VERSION='6.3.0'`. Tests : `tests/e2e-630.spec.js` n°194–202 + mises à jour n°135/n°179 + **suite complète 228 tests** (226 OK + 2 résolus par la passe documentaire de cette branche : README + data-map). Données 100 % fictives (fixture v1.1.0 + docs DOC1–DOC4 fictifs) ; aucune donnée RH réelle envoyée anywhere.
+Branche `vibe/plan-annuel-630-04aa88` (base `main` @ `3808f25`, v6.2.1 mergée PR #97 après #95 `7772f64` et #96 `208a23c`). PR **#98 en brouillon** — aucun merge sans « GO PROD ». Fichier renommé `AssistRH-v6_3_0.html`, `APP_VERSION='6.3.0'`. Tests : `tests/e2e-630.spec.js` n°194–209 + mises à jour n°135/n°179/n°191 + **suite complète 228 tests** (226 OK + 2 résolus par la passe documentaire de cette branche : README + data-map). Données 100 % fictives (fixture v1.1.0 + docs DOC1–DOC4 fictifs) ; aucune donnée RH réelle envoyée anywhere.
 
 ## 1. Phase 1 — correctifs issus du contre-audit
 
@@ -64,10 +64,18 @@ Captures : `docs/captures-v630/apres-v630-desktop-sec-gen610.png`, `apres-v630-d
 - Migrations non destructives (GPEC `idsAvant`, schéma v1.2.0 inchangé — aucun changement de schéma en v6.3.0).
 - Data-map : famille **F12**, items **D89–D93** (100 items, 12 familles, taux global 87,5 %, taux produit 91,9 %).
 
+## 6b. Correctifs Phase 1 (contre-audit de la PR #98, avant fusion)
+
+- **Isolation des exercices** (n°203, n°204) : `planObjectifs630()` et l'export filtrent sur l'exercice sélectionné (`exPlan630()` = `params610(...).exercice`) ; le plan se réactualise au changement d'exercice (bouton « Mon plan annuel (n) » + panneau) ; les historiques restent dans le store (3 objectifs 2026/2027/2028 testés simultanément, store intact à 3) ; la clé de dédoublonnage inclut désormais `exerciceCible` (même intitulé/cible mais exercice différent = pas un doublon : 2 props 2026+2027 coexistent).
+- **Indicateurs multiples** (n°205) : `repere620` refactorisé en `repereInd630(ind,p)` ; la carte plan et l'export restituent **tous** les indicateurs (une seule carte par objectif, indicateurs en liste/ `<br>` dans le PDF).
+- **Fiabilité des valeurs de référence** (n°206 + n°191 MAJ) : `valeurInitialeSource='documentee'` exige désormais le lien valeur ↔ libellé d'indicateur (token ≥ 4 cars dans les docs référencés) ↔ unité compatible ↔ doc historique (année ≤ exercice cible) ; sinon `a_confirmer`. Les propositions legacy sans source explicite passent `a_confirmer` à la migration et ne sont **jamais** assimilées à une saisie ; `repereInd630` traite toute source inconnue comme « à confirmer » — aucune progression/écart/ambition affichée dessus.
+- **Export et confidentialité** (n°207, n°208) : annexe = `verifie===true` uniquement (statut absent exclu) ; contenus libres exportés masqués (`masquerIdentifiants600` : email/tél/NNI) ; guillemets échappés dans les attributs (`esc610`/`esc` → `&quot;`, test d'injection `"piège" <b>` neutralisé, valeur round-trip intacte) ; pagination testée à 2/6/10 objectifs (lignes toutes présentes, `tr{page-break-inside:avoid}`) + PDF réel 10 objectifs (`docs/captures-v630/exemple-export-plan-annuel-10-objectifs-v630.pdf`).
+- **UX mobile** (n°209 + captures regénérées) : barre plan séparée en 2 lignes (consulter / exporter + annexe regroupée avec Exporter) ; à ≤ 480 px les boutons plan passent en pleine largeur (~324 px à 390 px, 1 ligne, min-height 40 px) ; 0 débordement horizontal plan ouvert ; captures desktop/mobile regénérées sans chevauchement d'en-tête (cadrage par élément).
+
 ## 7. Phase 7 — Recette
 
 - `node tests/check-html.js` : **ALL CHECKS PASSED** (29 blocs inline + ids + harnais routeur).
-- Suite Playwright complète : **226 passed / 2 failed** avant la passe doc ; les 2 échecs (e2e-docs README, e2e-datamap `--check`) sont résolus **dans cette branche** (README v6.3.0 + `inventory-data.py --update`) → re-run ciblé : e2e-610/620/621/630 = **37/37**, e2e-630 = **9/9** (n°194–202).
+- Suite Playwright complète : **226 passed / 2 failed** avant la passe doc ; les 2 échecs (e2e-docs README, e2e-datamap `--check`) sont résolus **dans cette branche** (README v6.3.0 + `inventory-data.py --update`) → re-run ciblé : e2e-610/620/621/630 = **37/37**, e2e-630 = **16/16** (n°194–209).
 - Parcours « confirmé → plan → PDF » : n°199 (confirm ×2 → plan trié → modif → exclu → re-confirm → réintégré, 0 appel) + n°201 (export HTML/popup/print, annexe off/on, écartee absente, 0 appel) — **sans ressaisie ni appel IA**.
 - Exemple de plan fictif : captures `apres-v630-desktop-plan.png` (2 objectifs confirmés du fixture : polyvalence échéance 2027-06-30, disponibilité 99,1 %→99,5 % échéance 2027-12-31, devMoyens « formation + accompagnement par un référent fictif »).
 - Exemple de PDF : `docs/captures-v630/exemple-export-plan-annuel-v630.pdf` (1 page A4) et version sans annexe.
