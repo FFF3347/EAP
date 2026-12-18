@@ -70,7 +70,7 @@ test('v6.1.0 n°132 — version 6.1.0, schéma 1.1.0, UI #sec-gen610, migration 
     return out;
   }, FIX);
   console.log('V610', JSON.stringify({ ver: r.ver, schema: r.schema, migre: r.migre }));
-  expect(r.ver).toBe('6.1.2');
+  expect(r.ver).toBe('6.1.3');
   expect(r.schema).toBe('1.2.0');
   expect(r.schema).toBe(SCHEMA11.schemaVersion);
   expect(r.gen).toBe(true);
@@ -391,6 +391,7 @@ test('v6.1.0 n°139 — effacement individuel (journal suppressions) + « Tout e
 
 // n°140 : cohérence schéma v1.1.0 ↔ dictionnaire + validation du fixture de propositions
 test('v6.1.0 n°140 — schéma v1.1.0 ↔ dictionnaire (tous les champs) + fixture propositions : 4 valides, BAD-CITATION rejetée', async ({ page }) => {
+  await pushDocs(page); // v6.1.3 C04 : validation documentaire contextualisée contre les documents chargés
   // marche du schéma v1.1.0 (résolution $ref + patternProperties)
   const propNames = new Set();
   const walk = (o, seen) => {

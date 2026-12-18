@@ -322,6 +322,24 @@ body.launch-assiste #guide-panel{display:block!important}
 .card600{border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px}
 .badge600{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:.75rem;margin-right:4px}
 .ok600{background:#e6f4ea}.ko600{background:#fdecea}.inc600{background:#fff7e0}.ia600{background:#e8f0fe}.strat600{background:#f3e8fd}
+@media (max-width:480px){
+  .tabs{flex-wrap:wrap}
+  .tabs button{flex:1 1 30%;font-size:12px;padding:6px 4px;white-space:normal}
+  .row>*{min-width:0}
+  input,select,textarea,button{max-width:100%}
+  pre{white-space:pre-wrap;word-break:break-word}
+  table{display:block;overflow-x:auto;max-width:100%}
+  section{padding-left:10px;padding-right:10px}
+  .card600,.viz-card,.ci-panel{padding:8px}
+  .ae-grid-head501,.ae-grid501{grid-template-columns:1fr 1fr 1fr}
+  h1{font-size:1.3rem}h2{font-size:1.05rem}
+  #gen-apercu610{max-height:180px}
+  .row>div,.row>label{flex:1 1 150px;min-width:0}
+  .row>div>input,.row>div>select,.row>div>textarea,.row>label>input:not([type=checkbox]):not([type=radio]),.row>label>select,.row>label>textarea{width:100%;box-sizing:border-box}
+  .chk input,.chk input[type=checkbox]{width:auto;flex:none}
+  .ae-grid-head501>span{overflow:hidden;text-overflow:ellipsis}
+  .app,#sidebar{overflow-x:clip}
+}
 </style>
 <style>
 .eap-verify434{font-size:.8rem;margin:.15rem;white-space:nowrap}
@@ -375,9 +393,9 @@ body:not(.adv-on520) .adv520{display:none!important}
   
   <div class="tabs" role="tablist" aria-label="Sections">
     <button type="button" role="tab" data-tab="accueil" aria-pressed="true">🏠 Accueil</button>
-    <button type="button" role="tab" data-tab="dossier" aria-pressed="false">📁 Dossier</button>
+    <button type="button" role="tab" data-tab="dossier" aria-pressed="false">📁 Mes documents</button>
     <button type="button" role="tab" data-tab="analyser" aria-pressed="false">▶ Préparer mon entretien</button>
-    <button type="button" role="tab" data-tab="evopro" aria-pressed="false">🚀 Ma carrière</button>
+    <button type="button" role="tab" data-tab="evopro" aria-pressed="false">🚀 Mon évolution</button>
     <button type="button" role="tab" data-tab="reglages" aria-pressed="false">⚙ Réglages</button>
     <button type="button" id="home551" class="home551" title="Retour à l’accueil (touche 1)">🏠</button>
   </div>
@@ -546,7 +564,7 @@ body:not(.adv-on520) .adv520{display:none!important}
        <button id="buildindex" type="button" class="primary" style="width:100%;margin-top:8px">▶ Indexer / reprendre automatiquement</button>
        <p id="indexstat" class="note" aria-live="polite">Index non créé.</p>
        <div id="objpanel600" style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px">
-         <b>🎯 Objectifs &amp; indicateurs SMART (v6.0.0 — socle de données)</b>
+         <b>🎯 Objectifs &amp; indicateurs</b>
          <p class="note">Extraction des objectifs historiques déjà présents dans les documents (1 appel IA <b>explicite</b>, résultat en cache local par dossier et par perspective ; <b>aucun appel IA à la simple navigation</b>). Schéma versionné : <code>docs/objectifs-smart/schema-v1.0.0.json</code>. Aucune valeur manquante n’est inventée (champ <code>missing</code>) ; année d’entretien ≠ exercice évalué (règle RPC).</p>
          <button id="obj-extract600" type="button" style="width:100%;margin-top:8px">🎯 Extraire les objectifs historiques (1 appel IA)</button>
          <p id="obj-status600" class="note" aria-live="polite">Non extrait.</p>
@@ -564,7 +582,7 @@ body:not(.adv-on520) .adv520{display:none!important}
     <label for="yrs">Années à inclure dans l’analyse</label>
     <input id="yrs" placeholder="Toutes les années">
     <label class="chk"><input type="checkbox" id="anon" checked><span>Masquer e-mails, téléphones et matricules avant envoi (tout fournisseur en ligne)</span></label>
-    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés au fournisseur en ligne (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH.</p>
+    <p class="note">Ce masquage n’est <b>pas une anonymisation complète</b> : noms propres et texte libre restent visibles, et les PDF/images envoyés au fournisseur en ligne (lecture C01) ne sont pas masqués du tout. Vérifie la politique SI/RSSI/DPO de ton employeur avant d’envoyer des données RH. Ce filtrage reste imparfait : ne le présente jamais comme une anonymisation garantie.</p>>
     <label class="chk"><input type="checkbox" id="strict571"><span>Mode <b>hors ligne strict</b> : aucune communication externe (Gemini, CDN, GitHub — même la liste des modèles est désactivée ; aucun basculement automatique vers le cloud). Ne l’active que si les ressources locales sont prêtes — voir « État hors ligne » ci-dessous.</span></label>
   </section>
 
@@ -585,34 +603,40 @@ body:not(.adv-on520) .adv520{display:none!important}
     <p class="note">Même dossier documentaire, analyses contextualisées. Le changement de perspective ne modifie pas les droits d’accès.</p>
   </section>
   <section id="sec-gen610">
-    <h2>🎯 Proposer mes objectifs SMART (v6.1.0)</h2>
-    <p class="note">Générateur intelligent fondé sur l’historique extrait (v6.0.0), les missions, compétences, aspirations et engagements documentés du dossier. <b>1 appel IA explicite</b> pour toutes les propositions d’un coup ; <b>0 appel IA</b> lors d’un changement de paramètre ou d’une simple navigation ; cache local par dossier × perspective × paramètres. Toute proposition reste « à discuter » — jamais un engagement acté.</p>
+    <h2>🎯 Définir mes objectifs</h2>
+    <p class="note">Le générateur s’appuie sur ton dossier (missions, compétences, aspirations et engagements documentés). <b>1 appel IA explicite</b> pour toutes les propositions d’un coup ; <b>0 appel IA</b> lors d’un changement de paramètre ou d’une simple navigation ; cache local par dossier × perspective. Toute proposition reste « à discuter » — jamais un engagement acté.</p>
     <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end">
       <label class="note" style="margin:0">Exercice cible <input id="gen-exercice610" type="number" min="2020" max="2100" style="width:90px"></label>
-      <label class="note" style="margin:0">Nb d’objectifs <select id="gen-nb610"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option></select></label>
-      <label class="note" style="margin:0">Ambition <select id="gen-amb610"><option value="consolidation">Consolidation</option><option value="equilibree" selected>Progression équilibrée</option><option value="renforcee">Ambition renforcée</option></select></label>
+      <label class="note" style="margin:0;flex:1;min-width:220px">Précision libre (facultative)
+        <textarea id="gen-ctx610" rows="2" style="width:100%" placeholder="Priorités, contraintes, projets en cours…"></textarea></label>
+      <label class="note" style="margin:0">Réaffecter un ancien contexte <select id="gen-ctx-legacy613" title="Réaffectation manuelle et explicite uniquement — jamais automatique"><option value="">— aucun —</option></select></label>
     </div>
-    <fieldset style="margin-top:6px"><legend class="note">Orientations (stratégies)</legend>
-      <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-continuite" checked> 🔄 Continuité</label>
-      <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-progression" checked> 📈 Progression</label>
-      <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-innovation" checked> 💡 Innovation</label>
-      <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-developpement" checked> 🌱 Développement</label>
-    
-      <div style="margin-top:6px">
-        <span class="note">Compétences prises en compte par le générateur (sélection explicite — 0 appel IA au changement) :</span>
-        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-poste610"> du poste</label>
-        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-ecarts610"> écarts documentés</label>
-        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-besoins610"> besoins de professionnalisation</label>
-        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-maintenir610"> à maintenir / renforcer</label>
-        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-aspirations610"> aspirations déclarées</label>
+    <div class="row" style="gap:8px;margin-top:6px;flex-wrap:wrap">
+      <button id="gen-go610" type="button" class="primary">🎯 Proposer mes objectifs</button>
+      <button id="gen-regen610" type="button" hidden>🔄 Régénérer</button>
+      <button id="gen-preview610" type="button" title="Voir localement ce qui serait transmis à l’IA (contenu minimisé, noms de fichiers remplacés par des alias) — aucun envoi">👁 Aperçu de l’envoi</button>
+    </div>
+    <pre id="gen-apercu610" class="note" style="display:none;white-space:pre-wrap;max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:6px" aria-live="polite"></pre>
+    <details id="gen-adv610" style="margin-top:6px"><summary>⚙ Personnaliser mes objectifs</summary>
+      <div class="row" style="gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px">
+        <label class="note" style="margin:0">Nb d’objectifs <select id="gen-nb610"><option value="3">3</option><option value="5" selected>5</option><option value="7">7</option></select></label>
+        <label class="note" style="margin:0">Ambition <select id="gen-amb610"><option value="consolidation">Consolidation</option><option value="equilibree" selected>Progression équilibrée</option><option value="renforcee">Ambition renforcée</option></select></label>
       </div>
-    </fieldset>
-    <label class="note" style="display:block;margin-top:6px">Contexte complémentaire (facultatif)
-      <textarea id="gen-ctx610" rows="2" style="width:100%" placeholder="Priorités, contraintes, projets en cours…"></textarea></label>
-    <div class="row" style="gap:8px;margin-top:6px">
-      <button id="gen-go610" type="button" class="primary">🎯 Proposer mes objectifs (1 appel IA)</button>
-      <button id="gen-regen610" type="button">🔁 Régénérer (nouvel appel IA)</button>
-    </div>
+      <fieldset style="margin-top:6px"><legend class="note">Orientations</legend>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-continuite" checked> 🔄 Continuité</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-progression" checked> 📈 Progression</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-innovation" checked> 💡 Innovation</label>
+        <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-strat-developpement" checked> 🌱 Développement</label>
+        <div style="margin-top:6px">
+          <span class="note">Compétences prises en compte (sélection explicite — 0 appel IA au changement) :</span>
+          <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-poste610"> du poste</label>
+          <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-ecarts610"> écarts documentés</label>
+          <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-besoins610"> besoins de professionnalisation</label>
+          <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-maintenir610"> à maintenir / renforcer</label>
+          <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-aspirations610"> aspirations déclarées</label>
+        </div>
+      </fieldset>
+    </details>
     <p id="gen-status610" class="note" aria-live="polite" role="status"></p>
     <p id="gen-metriques610" class="note"></p>
     <div id="proplist610"></div>
@@ -670,7 +694,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <p class="note" id="consent-status521" role="status" aria-live="polite"></p>
 </section>
 <section>
-    <h2 id="prov-h2595">Google Gemini</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div>
+    <h2 id="prov-h2595">Fournisseur d’IA</h2><p class="note">Moteur unique pour l’indexation et les analyses. Renseigne ta clé API, charge les documents et lance une analyse.</p><div>
     <label for="prov">Fournisseur</label>
     <select id="prov">
       <option value="local">IA dans le navigateur (WebGPU, sans installation)</option>
@@ -680,7 +704,8 @@ body:not(.adv-on520) .adv520{display:none!important}
     </select>
     <p class="warn" id="nvidia-warn595" hidden>⚠️ <b>NVIDIA build.nvidia.com — version d’essai :</b> les entrées <b>et</b> les sorties sont <b>journalisées par NVIDIA</b> pour améliorer ses produits (Trial Terms §3.3). N’y colle <b>jamais de vraies données RH</b> : réservé aux tests avec documents fictifs. Clé <code>nvapi-…</code> : compte NVIDIA Developer Program gratuit sur <a href="https://build.nvidia.com/" target="_blank" rel="noopener">build.nvidia.com</a>. Poids ouverts sous licence OpenMDW-1.1 (usage commercial autorisé ; self-host NIM/vLLM possible sur GPU NVIDIA ≥ 24 Go). Détails : PRIVACY.md. <b>Depuis un navigateur (CORS) :</b> appel direct impossible — passe par le relais local <code>tools/nvidia-relay.py</code> + endpoint perso <code>http://127.0.0.1:8787/v1</code> (voir FAQ ci-dessus).</p>
 
-    </div><div id="loc">
+    </div><details id="ia-locale-tech613"><summary>🖥️ IA locale &amp; hors ligne (modèle, chargement, diagnostic)</summary>
+    <div id="loc">
       <label for="lmodel">Modèle local</label>
       <select id="lmodel">
         <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Très rapide : Qwen 2.5 0,5B (qualité limitée)</option>
@@ -706,6 +731,7 @@ body:not(.adv-on520) .adv520{display:none!important}
       <pre id="offline-result571" class="note" style="white-space:pre-wrap"></pre>
     </div>
 
+    </details>
     <div id="gem">
       <label for="prov427">Fournisseur d’IA</label>
       <select id="prov427">
@@ -777,7 +803,7 @@ body:not(.adv-on520) .adv520{display:none!important}
       <summary>❓ Aide &amp; dépannage (FAQ cherchable)</summary>
       <input id="faq-search" placeholder="Rechercher dans la FAQ… (ex. 503, mot de passe, CORS, quota)" aria-label="Rechercher dans la FAQ">
       <div id="faq-list">
-        <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour fermer sans supprimer : <b>✕ Fermer le dossier</b> ; pour repartir à zéro sur cet appareil : <b>🗑 Effacer de cet appareil</b> (onglet Dossier, confirmation puis « Dossier vidé »). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
+        <details class="faq-item"><summary>Mes documents sont-ils conservés entre deux sessions ?</summary><p>Oui : chaque document importé est automatiquement enregistré dans <b>IndexedDB</b> (100 % local) et restauré à l’ouverture (toast « N documents restaurés »). Pour fermer sans supprimer : <b>✕ Fermer le dossier</b> ; pour repartir à zéro sur cet appareil : <b>🗑 Effacer de cet appareil</b> (onglet Mes documents, confirmation puis « Dossier vidé »). Transfert vers un autre poste : <b>coffre chiffré</b> (Rî9glages → Outils).</p></details>
         <details class="faq-item"><summary>L’IA locale échoue avec « Invalid ShaderModule »</summary><p>Ta carte graphique refuse de compiler les shaders WebGPU de l’IA locale (souvent AMD GCN/Polaris ancien, ou pilote obsolète). Mets le pilote à jour, essaie Chrome ou Edge récents, vérifie <code>chrome://gpu</code> (WebGPU accéléré matériellement) ; si l’erreur persiste, ce GPU est trop ancien pour le modèle local : utilise <b>Gemini en ligne</b> (clé API dans Réglages) ou un PC plus récent.</p></details>
     <details class="faq-item"><summary>Raccourcis clavier</summary><p><kbd>Ctrl+K</kbd> palette de commandes · <kbd>Ctrl+Entrée</kbd> tout analyser · <kbd>Ctrl+I</kbd> indexer · <kbd>Ctrl+E</kbd> exporter · <kbd>?</kbd> FAQ · <kbd>Échap</kbd> fermer la palette / arrêter un traitement.</p></details>
         <details class="faq-item"><summary>La bannière « clé absente » reste affichée</summary><p>Colle ta clé API (Gemini, nvapi-… ou fournisseur perso) dans Réglages → fournisseur d’IA (depuis le 30/07/2026, GitHub Models étant retiré : analyses en ligne via Gemini, NVIDIA NIM ou endpoint perso — v5.9.5/v5.9.6). La bannière disparaît dès qu’une clé est saisie. Coche « Mémoriser » pour le conserver sur cet appareil. Le tag de version en haut doit être à jour (sinon vieille copie du fichier).</p></details>
@@ -840,7 +866,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   <details id="historypanel"><summary>🕘 Historique des analyses (sur cet appareil)</summary><div id="historylist"></div></details>
   </details>
   <section id="sec-cache560" class="adv520">
-   <h2>\u26a1 Cache &amp; performances (v5.6.0)</h2>
+   <h2>\u26a1 Cache &amp; performances</h2>
    <p class="note">Indicateurs locaux uniquement \u2014 rien n\u2019est envoy\u00e9. Les caches sont index\u00e9s par empreinte de contenu (jamais par nom de fichier), versionn\u00e9s, et vid\u00e9s avec \u00ab Effacer de cet appareil \u00bb. Aucune cl\u00e9 API n\u2019est jamais export\u00e9e.</p>
    <div id="cache-stats560" class="note" style="white-space:pre-line">\u2014</div>
    <div class="row" style="gap:8px;flex-wrap:wrap"><button id="cache-refresh560" type="button">\u21bb Rafra\u00eechir les indicateurs</button></div>
@@ -940,7 +966,7 @@ Localisation / mobilité | 15
     <div id="tool-out440" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le résultat de l’outil choisi apparaîtra ici — modifiable avant copie / téléchargement."></div>
   </section>
   <section id="sec-autoeval501" class="adv520">
-    <h2>📊 Auto-évaluation (inspirée GPEC)</h2>
+    <h2>📊 Mon auto-évaluation (souhaits de métiers)</h2>
     <p class="note">10 métiers et 10 compétences transverses. Les compétences sont <b>extraites de ta fiche de poste actuelle</b> (bouton ci-dessous), puis tu t’auto-évalues (1=notions … 4=expert). Le bilan croise la grille, la fiche de poste et ton dossier.</p>
     <div class="row" style="flex-wrap:wrap">
       <button id="ae-load501" type="button" title="Extraire 10 compétences transverses + niveaux requis depuis la fiche de poste chargée dans le dossier">📥 Extraire depuis ma fiche de poste</button>
@@ -960,17 +986,19 @@ Localisation / mobilité | 15
       <button id="ae-dl501" type="button" disabled>💾 Télécharger (.txt)</button>
     </div>
     <div id="ae-out501" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le bilan d’auto-évaluation apparaîtra ici — modifiable avant copie / téléchargement."></div>
-  <section id="sec-gpec611" class="adv520">
-    <h2>🧩 GPEC &amp; compétences (v6.1.1)</h2>
-    <p class="note">Enrichit l’auto-évaluation existante (D33) — <b>pas de second module</b>. Référentiel <b>interne éditable</b> (10+10 par défaut, exemples <b>fictifs</b>, statut « interne — non officiel » : le référentiel APA 10+10 n’est pas validé et aucun contenu privé n’est repris). Échelle <b>0–4</b> : 0 = non renseigné, jamais interprété comme un niveau de maîtrise (distinct du niveau 1). Évaluations isolées par dossier × perspective et historisées par campagne. Une compétence n’est <b>jamais une habilitation</b> ; l’IA n’attribue <b>jamais</b> de niveau de maîtrise.</p>
+  </section>
+  <section id="sec-gpec611">
+    <h2>🧩 Mes compétences</h2>
+    <p class="note">Un seul espace : tes niveaux actuels, les écarts à développer, ton évolution et tes souhaits professionnels (auto-évaluation ci-dessus — un intérêt pour un métier n’est pas une maîtrise). Référentiel <b>interne éditable</b> (10+10 par défaut, exemples <b>fictifs</b>, statut « interne — non officiel » : le référentiel APA 10+10 n’est pas validé et aucun contenu privé n’est repris). Échelle <b>0–4</b> : 0 = non renseigné, jamais interprété comme un niveau de maîtrise (distinct du niveau 1). Évaluations isolées par dossier × perspective et historisées par campagne. Une compétence n’est <b>jamais une habilitation</b> ; l’IA n’attribue <b>jamais</b> de niveau de maîtrise.</p>
     <div class="warn" id="gpec-legacy611" hidden>Données GPEC anciennes (non rattachées à un dossier) détectées. Réaffectation <b>manuelle</b> uniquement — jamais automatique vers un autre salarié. <button id="gpec-legacy-ok611" type="button">Réaffecter vers CE dossier</button> <button id="gpec-legacy-ko611" type="button">Laisser de côté</button></div>
     <div class="row" style="flex-wrap:wrap">
-      <button id="gpec-tab-ref611" type="button" class="primary">Référentiel</button>
-      <button id="gpec-tab-eval611" type="button">Évaluations</button>
-      <button id="gpec-tab-radar611" type="button">Radar</button>
+      <button id="gpec-tab-ref611" type="button" class="primary">📚 Référentiel (avancé)</button>
+      <button id="gpec-tab-eval611" type="button">⭐ Mes niveaux</button>
+      <button id="gpec-tab-radar611" type="button">📈 Mon évolution</button>
     </div>
     <div id="gpec-view-ref611">
       <p class="note" id="gpec-ref-statut611"></p>
+      <details id="gpec-ref-gestion611"><summary>Gérer le référentiel (ajouter, exporter, importer)</summary>
       <div id="gpec-ref-list611"></div>
       <div class="row" style="flex-wrap:wrap;margin-top:6px">
         <button id="gpec-ref-add611" type="button">+ Ajouter une compétence</button>
@@ -978,6 +1006,7 @@ Localisation / mobilité | 15
         <button id="gpec-ref-import611" type="button">⬆ Importer un référentiel (JSON local)</button>
         <input id="gpec-ref-file611" type="file" accept=".json,application/json" hidden>
       </div>
+      </details>
     </div>
     <div id="gpec-view-eval611" hidden>
       <div class="row" style="flex-wrap:wrap;align-items:end">
@@ -2332,7 +2361,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.1.2';
+const APP_VERSION='6.1.3';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -3317,27 +3346,36 @@ const RX_NNI600=/\b[12]\s?\d{2}[ .\-]?\d{2}[ .\-]?\d{2}[ .\-]?\d{3}[ .\-]?\d{3}[
 const RX_ID600=/[\w.+-]+@[\w-]+\.[\w.-]+|(?:\+33|0)[1-9](?:[ .-]?\d{2}){4}|\b(?:NNI|matricule|n° ?agent)\s*:?\s*[A-Za-z][\w-]*/gi;
 const RX_SENS_LIGNE600=[['medical',/\bmdph\b|\brqth\b|\bmaladie\b|arrêt maladie|\bdiagnostic\b|état de santé|inaptitude|invalidité/gi],['handicap',/\bmdph\b|\brqth\b|handicap|invalidité|inaptitude/gi],['famille',/congé (maternité|paternité|parental|adoption)|situation familiale|enfants? à charge|nom de naissance|adresse personnelle|\bdomicile\b/gi],['identifiant',/numéro de sécurité sociale|\bnni\b|\b[12]\s?\d{2}[ .\-]?\d{2}[ .\-]?\d{2}[ .\-]?\d{3}[ .\-]?\d{3}[ .\-]?\d{2}\b/gi]];
 const RX_SENS_INLINE600=new RegExp(RX_SENS_LIGNE600.map(x=>x[1].source).join('|'),'gi');
+const RX_SENS_VALEUR600=new RegExp('(?:'+RX_SENS_LIGNE600.map(x=>x[1].source).join('|')+')\\s*[:\\-–—]?\\s*[^\\n"]{0,120}','gi'); // v6.1.3 C02 : libellé + valeur -> [exclu] (ex. « Diagnostic : X » ne laisse plus X)
 function masquerIdentifiants600(t){const s=String(t||'');RX_NNI600.lastIndex=0;const nNNI=(s.match(RX_NNI600)||[]).length;const s1=s.replace(RX_NNI600,'[NNI]');RX_ID600.lastIndex=0;const n=(s1.match(RX_ID600)||[]).length;RX_ID600.lastIndex=0;return {texte:s1.replace(RX_ID600,'[identifiant]'),nb:n+nNNI};}
-function masquerLignesSensibles600(text){
- const stats={lignesExclues:0,categories:{}};
- const lignes=String(text||'').split('\n');
- const out=lignes.map(l=>{for(const pair of RX_SENS_LIGNE600){const rx=pair[1];rx.lastIndex=0;if(rx.test(l)){stats.lignesExclues++;stats.categories[pair[0]]=(stats.categories[pair[0]]||0)+1;return '[ligne exclue — donnée '+pair[0]+' non transmise à l\u2019IA]';}}return l;});
- return {texte:out.join('\n'),stats:stats};
+function masquerLignesSensibles600(text){ // v6.1.3 C02 : ligne sensible = exclue ENTIERE ; sinon libellé+valeur = [exclu] ; si un mot-clé sensible survit (doute) = ligne exclue
+ const NL=String.fromCharCode(10);
+ const stats={lignesExclues:0,categories:{},valeursExclues:0};
+ const lignes=String(text||'').split(NL);
+ const out=lignes.map(l=>{
+  for(const pair of RX_SENS_LIGNE600){const rx=pair[1];rx.lastIndex=0;if(rx.test(l)){stats.lignesExclues++;stats.categories[pair[0]]=(stats.categories[pair[0]]||0)+1;return '[ligne exclue — donnée '+pair[0]+' non transmise à l’IA]';}}
+  RX_SENS_VALEUR600.lastIndex=0;
+  const l2=l.replace(RX_SENS_VALEUR600,'[exclu]');
+  if(l2!==l)stats.valeursExclues++;
+  for(const pair of RX_SENS_LIGNE600){const rx=pair[1];rx.lastIndex=0;if(rx.test(l2)){stats.lignesExclues++;stats.categories[pair[0]]=(stats.categories[pair[0]]||0)+1;return '[ligne exclue — donnée '+pair[0]+' non transmise à l’IA]';}}
+  return l2;});
+ return {texte:out.join(NL),stats:stats};
 }
 function providerEnLigne(){try{return !!$('prov')&&$('prov').value!=='local';}catch(e){return true;}}
-function minimiser600(text){ // texte de document (libre) : identifiants masqués + lignes sensibles exclues ENTIÈREMENT
+function minimiser600(text){ // v6.1.3 C02 : lignes ET valeurs sensibles exclues dans TOUS les modes (y compris IA locale) ; identifiants masqués uniquement en ligne
  const t=String(text||'');
- if(!providerEnLigne())return {texte:t,stats:{mode:'local',lignesExclues:0,identifiants:0,categories:{}}};
- const id=masquerIdentifiants600(t);
- const res=masquerLignesSensibles600(id.texte);
- res.stats.identifiants=id.nb;res.stats.mode='online';
+ const res=masquerLignesSensibles600(t);
+ if(providerEnLigne()){const id=masquerIdentifiants600(res.texte);res.texte=id.texte;res.stats.identifiants=id.nb;res.stats.mode='online';}
+ else{res.stats.identifiants=0;res.stats.mode='local';} // local : rien ne quitte l'appareil, mais medical/famille/handicap ne doivent PAS influencer l'IA locale
  return res;
 }
-function minimiserInline600(text){ // JSON / contexte saisi : masquage en ligne (ne casse pas la structure)
+function minimiserInline600(text){ // v6.1.3 C02 : lignes/valeurs sensibles exclues dans TOUS les modes ; identifiants masqués en ligne ; ne casse pas la structure JSON
  const t=String(text||'');
- if(!providerEnLigne())return t;
+ const res=masquerLignesSensibles600(t);
+ let out=res.texte;
+ if(providerEnLigne())out=masquerIdentifiants600(out).texte;
  RX_SENS_INLINE600.lastIndex=0;
- return masquerIdentifiants600(t).texte.replace(RX_SENS_INLINE600,'[exclu]');
+ return out.replace(RX_SENS_INLINE600,'[exclu]');
 }
 let truncated = false;
 function allocate(lens, total) {
@@ -3638,7 +3676,7 @@ function syncProvLabels595(){ // v5.9.6 : libellés + avertissements selon le fo
   const w=$('nvidia-warn595');if(w)w.hidden=!n;
   const ns=$('nvidia-see595');if(ns)ns.hidden=!n;
   const cb=$('custom-box596');if(cb)cb.hidden=!c;
-  const h=$('prov-h2595');if(h)h.textContent=n?'NVIDIA NIM — build.nvidia.com':(c?'Endpoint OpenAI-compatible perso':'Google Gemini');
+  const h=$('prov-h2595');if(h){const lv=$('prov')?$('prov').value:''; h.textContent=n?'NVIDIA NIM — build.nvidia.com':(c?'Endpoint OpenAI-compatible perso':(lv==='local'?'IA locale dans le navigateur':'Google Gemini'));}
   const kel=$('key');if(kel)kel.placeholder=n?'nvapi-…':(c?'clé du fournisseur…':'AIza…');
   const ke=$('keys-extra');if(ke)ke.placeholder=n?'nvapi-…\nnvapi-…':(c?'clé…\nclé…':'AIza…\nAIza…');
   const kl=kel&&kel.previousElementSibling;if(kl&&kl.tagName==='LABEL')kl.textContent=n?'Clé API NVIDIA (nvapi…)':(c?'Clé API du fournisseur':'Clé API Gemini');
@@ -3967,6 +4005,18 @@ function extraitCible600(text){
  parties.push('\n[…] '+text.slice(-2000)); // la FIN du document est toujours incluse (objectifs souvent en fin de document)
  return {texte:parties.join(''),tronque:true};
 }
+function aliasDoc613(d){ // v6.1.3 C02 : alias neutre d'un document côté IA (jamais le nom de fichier réel)
+ try{ const a=d&&d.alias&&String(d.alias).trim(); return a||('Document '+String((d&&d.id)||'?')); }catch(e){ return 'Document'; } }
+function apercuEnvoi610(){ // v6.1.3 C02 : prévisualisation facultative du contenu RÉELLEMENT transmis à l'IA (minimisé + alias), sans envoi
+ try{
+  const p=params610();
+  const ctx=contexteDetail600();
+  const data=objLoad600(currentRole,objSig600())||{};
+  const msgs=promptPropositions610(p,data,ctx);
+  const sys=String(msgs[0]&&msgs[0].content||''); const usr=String(msgs[1]&&msgs[1].content||'');
+  const tout=minimiserInline600(sys)+String.fromCharCode(10)+minimiserInline600(usr); // filet de sécurité final appliqué aussi à l'aperçu
+  return {apercu:tout.slice(0,4000),taille:tout.length,stats:ctx.minimisation||null,nonAnalyses:(ctx.nonAnalyses||[]).length};
+ }catch(e){ return {apercu:'',taille:0,erreur:String(e&&e.message||e)}; } }
 function contexteDetail600(){
  // v6.1.0 : réutilise les documents DÉJÀ parsés (pick(), aucun re-parse) ; budget explicite ; non analysés listés
  const nonAnalyses=[]; const out=[]; let budget=CONTEXTE_MAX_TOTAL600;
@@ -3976,7 +4026,7 @@ function contexteDetail600(){
   const min=(typeof minimiser600==='function')?minimiser600(d.text||''):{texte:String(d.text||''),stats:{lignesExclues:0,identifiants:0,categories:{}}}; // v6.1.1 : minimisation AVANT extraction (jamais en local)
   const ex=extraitCible600(min.texte);
   if(ex.tronque)nonAnalyses.push({doc:String(d.id),name:d.name,raison:'document > '+CONTEXTE_MAX_DOC600+' car. : transmis par fenêtres mots-clés + tête/fin ; passages hors fenêtres non transmis',taille:(d.text||'').length});
-  out.push({doc:String(d.id),type:d.type,year:d.year||'',name:d.name,texte:ex.texte});
+  out.push({doc:String(d.id),type:d.type,year:d.year||'',name:aliasDoc613(d),texte:ex.texte}); // v6.1.3 C02 : nom de fichier remplacé par un alias neutre dans le contenu transmis à l'IA
   budget-=ex.texte.length;
   minTot.lignesExclues+=(min.stats.lignesExclues||0); minTot.identifiants+=(min.stats.identifiants||0); for(const k of Object.keys(min.stats.categories||{}))minTot.categories[k]=(minTot.categories[k]||0)+min.stats.categories[k];
  }
@@ -4088,7 +4138,7 @@ async function extraireObjectifs600(){
  }finally{window.__busy600=false;}
 }
 try{$('obj-extract600').addEventListener('click',()=>{extraireObjectifs600().catch(e=>{const st=$('obj-status600');if(st)st.textContent='Erreur : '+(e&&e.message||e);});});}catch(e){}
-window.__EAP600={SCHEMA_VERSION:SMART_SCHEMA_VERSION,objSig600:objSig600,minimiser600:minimiser600,minimiserInline600:minimiserInline600,masquerLignesSensibles600:masquerLignesSensibles600,masquerIdentifiants600:masquerIdentifiants600,extraitVerifiable600:extraitVerifiable600,OBJ_KEY600:OBJ_KEY600,migrerData600:migrerData600,contexteDetail600:contexteDetail600,verifierSources600:verifierSources600,fusionObjectifs600:fusionObjectifs600,supprimerObjectif600:supprimerObjectif600,supprimerProposition600:supprimerProposition600,alerteParametres600:alerteParametres600,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610,objLoad600:objLoad600,objSave600:objSave600,validateObjectif600:validateObjectif600,validateIndicateur600:validateIndicateur600,smartCritere600:smartCritere600,analyseHistorique600:analyseHistorique600,nouvelleProposition600:nouvelleProposition600,validerProposition600:validerProposition600,objectifsSourcesCassees600:objectifsSourcesCassees600,exerciceEvalue600:exerciceEvalue600,extraireObjectifs600:extraireObjectifs600,promptObjectifs600:promptObjectifs600,OBJ_STATUTS:OBJ_STATUTS600,IND_TYPES:IND_TYPES600,IND_SENS:IND_SENS600,PROP_STATUTS:PROP_STATUTS600,PROP_ORIGINES:PROP_ORIGINES600};
+window.__EAP600={SCHEMA_VERSION:SMART_SCHEMA_VERSION,objSig600:objSig600,minimiser600:minimiser600,minimiserInline600:minimiserInline600,masquerLignesSensibles600:masquerLignesSensibles600,masquerIdentifiants600:masquerIdentifiants600,extraitVerifiable600:extraitVerifiable600,extraitDetail600:extraitDetail600,ctxLegacy613:ctxLegacy613,params610:params610,aliasDoc613:aliasDoc613,apercuEnvoi610:apercuEnvoi610,OBJ_KEY600:OBJ_KEY600,migrerData600:migrerData600,contexteDetail600:contexteDetail600,verifierSources600:verifierSources600,fusionObjectifs600:fusionObjectifs600,supprimerObjectif600:supprimerObjectif600,supprimerProposition600:supprimerProposition600,alerteParametres600:alerteParametres600,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610,objLoad600:objLoad600,objSave600:objSave600,validateObjectif600:validateObjectif600,validateIndicateur600:validateIndicateur600,smartCritere600:smartCritere600,analyseHistorique600:analyseHistorique600,nouvelleProposition600:nouvelleProposition600,validerProposition600:validerProposition600,objectifsSourcesCassees600:objectifsSourcesCassees600,exerciceEvalue600:exerciceEvalue600,extraireObjectifs600:extraireObjectifs600,promptObjectifs600:promptObjectifs600,OBJ_STATUTS:OBJ_STATUTS600,IND_TYPES:IND_TYPES600,IND_SENS:IND_SENS600,PROP_STATUTS:PROP_STATUTS600,PROP_ORIGINES:PROP_ORIGINES600};
 /* ================= fin bloc v6.0.0 Objectifs & SMART ================= */
 /* ================= v6.1.0 : générateur intelligent d'objectifs & indicateurs SMART ================= */
 const GEN_KEY610='eap_gen610'; // localStorage : paramètres de génération (jamais de secrets)
@@ -4103,7 +4153,7 @@ function params610(sig,role){
   else if(p.exercice!==undefined||p.nb!==undefined||p.ctx!==undefined||p.strategies!==undefined||p.ambition!==undefined)base=p; // legacy plat
  }
  const cur=((p&&p[h]&&typeof p[h]==='object'&&p[h][r])||{});
- const mm=Object.assign({},base,cur);
+ const mm=Object.assign({},base,cur); mm.ctx=(cur&&typeof cur.ctx==='string')?cur.ctx:''; // v6.1.3 C01 : JAMAIS d'héritage du texte libre ctx depuis __defaut/legacy (autre dossier ou autre perspective)
  return {
   exercice:Number.isInteger(mm.exercice)?mm.exercice:new Date().getFullYear(),
   nb:[3,5,7].includes(+mm.nb)?+mm.nb:5,
@@ -4122,6 +4172,11 @@ function paramsSave610(p,sig,role){
  all[h][r]=p;
  try{return writeLocal410(GEN_KEY610,all);}catch(e){return false;}
 }
+ function ctxLegacy613(){ // v6.1.3 C01 : anciens contextes libres globaux — visibles pour réaffectation MANUELLE explicite uniquement
+  try{ const p=readLocal410(GEN_KEY610,{})||{}; const out=[]; const push=c=>{if(typeof c==='string'&&c.trim()&&!out.includes(c))out.push(c);};
+   if(p&&p.__defaut&&typeof p.__defaut==='object')push(p.__defaut.ctx);
+   if(p&&(p.exercice!==undefined||p.ctx!==undefined||p.nb!==undefined))push(p.ctx); // ancien format plat
+   return out; }catch(e){ return []; } }
 
 function promptPropositions610(params,data,ctx){
  const analyse=analyseHistorique600(data.objectifs||[]);
@@ -4134,20 +4189,68 @@ function promptPropositions610(params,data,ctx){
  const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\n'+compsPrompt611(params)+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
  return [{role:'system',content:sys},{role:'user',content:user}];
 }
-function extraitVerifiable600(extrait,docText){
- // v6.1.1 : extrait vérifiable = au moins 60 % de ses mots significatifs (>= 3 car.) présents dans le texte source normalisé
- const toks=_norm600(String(extrait||'')).split(' ').filter(w=>w.length>=3);
- if(!toks.length)return false;
- const docW=new Set(_norm600(String(docText||'')).split(' '));
- const hits=toks.filter(w=>docW.has(w)).length;
- return hits/toks.length>=0.6;
+function _nums600(t){ // v6.1.3 C04 : valeurs numériques, pourcentages, unités, dates d'un texte. Unité = symbole collé, ou %/°/€/k€/m€ avec UNE espace max, ou 1-3 lettres collées ; un mot après une espace n'est PAS une unité (sinon « 2025 fictif » avalait le mot suivant)
+  const s=String(t||'').replace(/\s+/g,' '); const out=new Set();
+  const rx=/\b\d+(?:[.,]\d+)?(?:\s?(?:%|°|€|k€|m€)|[a-zà-ÿ]{1,3}(?![a-zà-ÿ\d]))/gi; let m; rx.lastIndex=0;
+  while((m=rx.exec(s))){ out.add(m[0].replace(/\s+/g,'').toLowerCase()); }
+  const rx2=/\b\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}\b/g; rx2.lastIndex=0;
+  while((m=rx2.exec(s))){ out.add(m[0]); }
+  const rx3=/\b\d+(?:[.,]\d+)?\b/g; rx3.lastIndex=0; // formes nues aussi (comparaison sur la valeur seule)
+  while((m=rx3.exec(s))){ out.add(m[0].toLowerCase()); }
+  return out; }
+function _motsNum600(t){ // v6.1.3 C04 : mots pour le contrôle des valeurs — on garde chiffres, lettres accentuées, unités/symboles % € ° et les signes + - − , . / : ; la ponctuation de fin de mot est retirée (« 98 %, » -> « 98 % »)
+ return String(t||'').toLocaleLowerCase('fr-FR').replace(/[^a-z0-9à-ÿ%€°.,\/+\-+−:]+/g,' ').trim().split(/\s+/).map(w=>w.replace(/^[.,:;]+|[.,:;]+$/g,'')).filter(Boolean);
 }
+const UNIT600=/^(%|°|€|k€|m€|h|heure|heures|jour|jours|semaine|semaines|mois|an|ans|km|kg|ml|cl|l)$/i;
+const STOP600=new Set(['le','la','les','de','des','du','un','une','et','en','à','a','au','aux','d','l','n','s','que','qui','pour','par','sur','dans','est','sont','être','avoir','plus','moins','très','tout','tous','cette','ce','ces','son','sa','ses','leur','leurs','nous','vous','ils','elles','on','mais','ou','donc','or','ni','car','ne','pas','sans','non','y','de']);
+function _seg600(t){ return String(t||'').split(/\n+|(?<=[.!?;:])\s+/).map(s=>s.trim()).filter(s=>s.length>2); }
+function _numsCtx600(t){ // v6.1.3 C04 : [{val,prev,next,seg}] — chaque valeur numérique avec le mot de contenu qui la précède/suit dans SON passage
+ const out=[];
+ for(const seg of _seg600(t)){
+  const mots=_motsNum600(seg);
+  for(let i=0;i<mots.length;i++){
+   const w=mots[i];
+   if(!/^[+\-−]?\d/.test(w))continue;
+   let val=w.toLowerCase().replace(/[.,:]+$/,'');
+   let k=i+1;
+   if(k<mots.length && (mots[k]==='%'||mots[k]==='°'||mots[k]==='€'||UNIT600.test(mots[k]))){ val=val+mots[k].toLowerCase(); k++; }
+   let prev=''; for(let j=i-1;j>=0;j--){ if(!STOP600.has(mots[j])&&!/^[+\-−]?\d/.test(mots[j])&&mots[j].length>=3){prev=mots[j].toLowerCase();break;} }
+   let next=''; for(let j=k;j<mots.length;j++){ if(!STOP600.has(mots[j])&&!/^[+\-−]?\d/.test(mots[j])&&mots[j].length>=3){next=mots[j].toLowerCase();break;} }
+   out.push({val:val,prev:prev,next:next,seg:seg});
+  }
+ }
+ return out;
+}
+function extraitDetail600(extrait,docText){ // v6.1.3 C04 v2 : vérification CONTEXTUALISÉE — ratio de mots >=60 % + chaque valeur numérique (nombre, signe, décimale, unité espacée/collée, date) de l'extrait doit exister dans la source AVEC un contexte compatible (mot de contenu adjacent identique) ; en cas de doute -> non vérifiable ; citation exacte = passage réellement présent après normalisation typographique
+ const ext=String(extrait||''); const doc=String(docText||'');
+ const toks=_norm600(ext).split(' ').filter(w=>w.length>=3);
+ const docW=new Set(_norm600(doc).split(' '));
+ const hits=toks.length?toks.filter(w=>docW.has(w)).length:0;
+ const ratio=toks.length?hits/toks.length:0;
+ const stripTypo=t=>_norm600(t).replace(/[^a-z0-9à-ÿ]+/g,'');
+ const passageExact=!!stripTypo(ext)&&stripTypo(doc).includes(stripTypo(ext));
+ const nE=_numsCtx600(ext), nD=_numsCtx600(doc);
+ const manquantes=[], contexteKO=[];
+ let numOk=true;
+ for(const ne of nE){
+  const occ=nD.filter(nd=>nd.val===ne.val); // présence dans la source (tout le document)
+  if(!occ.length){ numOk=false; manquantes.push(ne.val); continue; }
+  if(ne.prev||ne.next){ // contexte : le mot de contenu adjacent doit correspondre à celui de la source
+   const ctxOK=occ.some(od=>((!od.prev&&!od.next))||(ne.prev&&(od.prev===ne.prev||od.next===ne.prev))||(ne.next&&(od.prev===ne.next||od.next===ne.next)));
+   if(!ctxOK){ numOk=false; contexteKO.push(ne.val); }
+  }
+ }
+ const ok=!!toks.length&&ratio>=0.6&&numOk;
+ const type=ok?(passageExact||ratio>=0.9?'exacte':'reformulee'):'non_verifiable';
+ return {ok:ok,ratio:ratio,numOk:numOk,manquantes:manquantes,contexteKO:contexteKO,type:type,passageExact:passageExact,hits:hits,total:toks.length};
+}
+function extraitVerifiable600(extrait,docText){ return extraitDetail600(extrait,docText).ok; }
 function validateProposition610(p,idsDocs,params,docsById){
  // v6.1.1 contre-audit : AU MOINS une justification documentaire obligatoire (doc existant DANS le contexte analysé
  // + extrait vérifiable) ; citation absente/inventée/non vérifiable = rejet ; exercice cible et nb respectés.
  const errors=[]; const warnings=[];
- if(!idsDocs){idsDocs=new Set(); try{for(const d of docs)idsDocs.add(String(d.id));}catch(e){}}
- if(!docsById){docsById=new Map(); try{for(const d of docs)docsById.set(String(d.id),d);}catch(e){}}
+ if(!idsDocs){idsDocs=new Set(); try{for(const d of pick())idsDocs.add(String(d.id));}catch(e){}} // v6.1.3 C04 : seulement les documents effectivement sélectionnés
+ if(!docsById){docsById=new Map(); try{for(const d of pick())docsById.set(String(d.id),d);}catch(e){}} // v6.1.3 C04 : seulement les documents effectivement sélectionnés
  if(!p||typeof p!=='object')return {ok:false,errors:['proposition non objet'],warnings:warnings};
  if(!p.intitule||String(p.intitule).trim().length<5)errors.push('intitule requis');
  if(!p.justification||String(p.justification).trim().length<10)errors.push('justification textuelle requise (personnalisée, citant les faits du dossier)');
@@ -4157,14 +4260,28 @@ function validateProposition610(p,idsDocs,params,docsById){
  if(!Array.isArray(p.indicateurs)||!p.indicateurs.length)errors.push('au moins un indicateur requis');
  else p.indicateurs.forEach((ind,i)=>{const e=validateIndicateur600(ind); if(!e.ok)errors.push('indicateurs['+i+']: '+e.errors.join(', '));});
  const js=Array.isArray(p.justifications)?p.justifications:[];
- if(!js.length)errors.push('au moins une justification documentaire obligatoire (doc existant + extrait vérifiable)');
+ if(!js.length)errors.push('au moins une justification documentaire obligatoire (doc transmis + extrait vérifiable)');
+ let preuveValide=0;
  for(const j of js){
-  if(!j||j.doc===undefined||j.doc===null){errors.push('justification sans doc');continue;}
-  if(!idsDocs.has(String(j.doc))){errors.push('justification vers un document INEXISTANT: '+j.doc);continue;}
+  if(!j||j.doc===undefined||j.doc===null){warnings.push('justification sans doc — ignorée');continue;}
+  if(!idsDocs.has(String(j.doc))){errors.push('justification vers un document INEXISTANT ou non transmis/sélectionné: '+j.doc);continue;}
   const d=docsById.get(String(j.doc));
-  if(d&&j.extrait){ j.verifie=extraitVerifiable600(j.extrait,d.text||''); if(!j.verifie)errors.push('extrait non vérifiable pour DOC '+j.doc+' — citation rejetée'); }
-  else if(d)warnings.push('justification DOC '+j.doc+' sans extrait (non vérifiable)');
+  if(!d){errors.push('document inaccessible dans le contexte analysé: '+j.doc);continue;}
+  if(!j.extrait||!String(j.extrait).trim()){j.verifie=false; warnings.push('justification DOC '+j.doc+' sans extrait (vide) — non vérifiable, rejetée'); continue;}
+  const det=extraitDetail600(j.extrait,d.text||'');
+  j.verifie=det.ok; j.typeCitation=det.type;
+  if(!det.ok)warnings.push('extrait non vérifiable pour DOC '+j.doc+' — citation rejetée'+(det.manquantes&&det.manquantes.length?' (valeurs absentes du passage source : '+det.manquantes.slice(0,5).join(', ')+')':'')+(det.contexteKO&&det.contexteKO.length?' (valeur associée à un autre élément dans la source : '+det.contexteKO.slice(0,5).join(', ')+')':''));
+  else{ preuveValide++; if(det.type==='reformulee')warnings.push('citation reformulée (non exacte) pour DOC '+j.doc+' — concordance partielle, à relire'); }
  }
+ if(js.length&&!preuveValide)errors.push('aucune preuve documentaire valide (toutes les justifications non vérifiables sont rejetées)');
+ // distinguer résultats historiques documentés et nouvelles cibles proposées par l'IA : une valeurInitiale doit être retrouvée dans les documents transmis
+ (Array.isArray(p.indicateurs)?p.indicateurs:[]).forEach((ind,ii)=>{
+  if(ind&&ind.valeurInitiale!==undefined&&ind.valeurInitiale!==null&&String(ind.valeurInitiale).trim()!==''){
+   const nV=_nums600(String(ind.valeurInitiale)); let trouve=false;
+   for(const j of js){ const d2=docsById.get(String(j&&j.doc)); if(d2){ const nD=_nums600(d2.text||''); for(const v of nV){ if(nD.has(v))trouve=true; } } }
+   if(!trouve)warnings.push('indicateurs['+ii+'].valeurInitiale « '+String(ind.valeurInitiale).slice(0,40)+' » non retrouvée dans les documents transmis — résultat historique NON documenté, à confirmer (jamais inventé) ; la cible proposée reste une proposition');
+  }
+ });
  if(p.variantes&&!Array.isArray(p.variantes))errors.push('variantes doit être un tableau');
  else if(Array.isArray(p.variantes))for(const v of p.variantes)if(v&&v.niveau&&!['consolidation','progression','ambition_renforcee'].includes(v.niveau))errors.push('variante niveau inconnu: '+v.niveau);
  if(Array.isArray(p.competences)){const rids=(typeof refLoad611==='function')?new Set((refLoad611().competences||[]).map(c=>c.id)):null; for(const cid of p.competences)if(rids&&!rids.has(String(cid)))warnings.push('compétence inconnue du référentiel: '+cid);}
@@ -4177,7 +4294,7 @@ function smartBadges610(p){
  c=>'<span class="badge600 '+({'ok':'ok600','ko':'ko600','inconnu':'inc600'}[c.etat]||'inc600')+'" title="'+esc610(c.justification)+'">'+c.code+'·'+c.etat+'</span>').join(' ');
 }
 function rendrePropositions610(props,rapport){
- const el=$('proplist610'); if(!el)return;
+ const el=$('proplist610'); if(!el)return; try{const rg=$('gen-regen610'); if(rg)rg.hidden=!(props&&props.length>0);}catch(e){} // v6.1.3 : « Régénérer » visible uniquement si des propositions existent déjà
  if(!props||!props.length){el.innerHTML='<p class="note">Aucune proposition.</p>';return;}
  const stratLabel={continuite:'🔄 Continuité',progression:'📈 Progression',innovation:'💡 Innovation',developpement:'🌱 Développement'};
  el.innerHTML=props.map(p=>{
@@ -4205,7 +4322,7 @@ function rendrePropositions610(props,rapport){
 async function genererPropositions610(forcer){
  const st=$('gen-status610'); const setSt=t=>{if(st)st.textContent=t;};
  if(window.__busy600){setSt('Une extraction/génération est déjà en cours — patiente (anti double lancement).');return null;}
- if(!pick().length){setSt('Ajoute d’abord des documents au dossier (onglet Dossier).');return null;}
+ if(!pick().length){setSt('Ajoute d’abord des documents au dossier (onglet Mes documents).');return null;}
  const pv=$('prov').value;
  if(typeof strictOffline571==='function'&&strictOffline571()&&pv!=='local'){setSt('Hors ligne strict : génération IA en ligne bloquée ; l’IA locale (WebLLM) reste autorisée si le modèle est chargé. Aucun basculement automatique vers un fournisseur cloud.');return null;}
  if(!anyKeyConfigured427()&&pv!=='local'){setSt('Renseigne une clé API (ou passe en IA locale) dans Réglages.');return null;}
@@ -4228,8 +4345,8 @@ async function genererPropositions610(forcer){
  setSt('Génération en cours… (1 appel IA explicite, toutes les propositions d’un coup, réponse JSON validée localement)');
  try{
   const ctx=contexteDetail600();
-  const idsDocs=new Set(); try{for(const d of docs)idsDocs.add(String(d.id));}catch(e){}
-  const docsById=new Map(); try{for(const d of docs)docsById.set(String(d.id),d);}catch(e){}
+  const idsDocs=new Set(); try{for(const d of pick())idsDocs.add(String(d.id));}catch(e){} // v6.1.3 C04 : uniquement les documents sélectionnés/transmis
+  const docsById=new Map(); try{for(const d of pick())docsById.set(String(d.id),d);}catch(e){}
   const messages=promptPropositions610(params,data,ctx);
   const octetsContexte=messages.reduce((n,m)=>n+String(m.content||'').length,0);
   let raw='',model='',provider='';
@@ -4295,8 +4412,8 @@ async function genererPropositions610(forcer){
  }finally{window.__busy600=false;}
 }
 function majLabelRole610(){
- const b=$('gen-go610'); if(b)b.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur (1 appel IA)':'\ud83c\udfaf Proposer mes objectifs (1 appel IA)';
- const h=document.querySelector('#sec-gen610 h2'); if(h)h.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur (v6.1.0)':'\ud83c\udfaf Proposer mes objectifs SMART (v6.1.0)';
+ const b=$('gen-go610'); if(b)b.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur':'\ud83c\udfaf Proposer mes objectifs';
+ const h=document.querySelector('#sec-gen610 h2'); if(h)h.textContent=currentRole==='manager'?'\ud83c\udfaf Proposer les objectifs du collaborateur':'\ud83c\udfaf D\u00e9finir mes objectifs';
  if(typeof majParamsUI610==='function')majParamsUI610(); // v6.1.1 : recharge les paramètres de la perspective courante (isolés dossier × perspective)
 }
 function majParamsUI610(){ // v6.1.1 : affiche les paramètres de la partition courante
@@ -4349,6 +4466,27 @@ function initGen610(){
  }catch(e){}
 }
 try{initGen610();}catch(e){}
+try{ // v6.1.3 : aperçu local de l'envoi IA (C02) — aucun envoi, contenu réellement transmis (minimisé + alias)
+ const pv=$('gen-preview610'), ap=$('gen-apercu610');
+ if(pv&&ap)pv.addEventListener('click',()=>{
+  try{
+   if(ap.style.display==='block'){ap.style.display='none';pv.setAttribute('aria-expanded','false');return;}
+   const a=(typeof apercuEnvoi610==='function')?apercuEnvoi610():{apercu:'',taille:0,erreur:'indisponible'};
+   const NL=String.fromCharCode(10);
+   ap.textContent='Aperçu local de ce qui serait transmis à l’IA (minimisé, noms de fichiers remplacés par des alias) — '+a.taille+' car. '+(a.stats?('lignes exclues : '+a.stats.lignesExclues+', identifiants masqués : '+a.stats.identifiants+' ('+a.stats.mode+')'):'')+(a.erreur?(' — '+a.erreur):'')+NL+NL+a.apercu;
+   ap.style.display='block'; pv.setAttribute('aria-expanded','true');
+  }catch(e){ap.textContent='Aperçu indisponible : '+(e&&e.message||e); ap.style.display='block';}
+ });
+}catch(e){}
+try{ // v6.1.3 C01 : réaffectation MANUELLE explicite d'un ancien contexte libre (jamais automatique)
+ const lg=$('gen-ctx-legacy613');
+ const majLg=()=>{ if(!lg)return; const vals=(typeof ctxLegacy613==='function')?ctxLegacy613():[]; const cur=lg.value;
+  lg.innerHTML='<option value="">— aucun —</option>'+vals.map(v=>{const t=String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); return '<option value="'+t+'">'+t.slice(0,80)+'</option>';}).join('');
+  if(vals.map(String).includes(cur))lg.value=cur; };
+ if(lg){ majLg(); lg.addEventListener('focus',majLg); lg.addEventListener('click',majLg);
+  lg.addEventListener('change',()=>{ if(lg.value){ const cx=$('gen-ctx610'); if(cx){ cx.value=lg.value; cx.dispatchEvent(new Event('input',{bubbles:true})); } } }); }
+}catch(e){}
+try{ const rg0=$('gen-regen610'); if(rg0){ const d0=objLoad600(); rg0.hidden=!(d0&&d0.propositions&&d0.propositions.length>0); } }catch(e){}
 window.__EAP610={GEN_KEY610:GEN_KEY610,params610:params610,paramsSave610:paramsSave610,promptPropositions610:promptPropositions610,validateProposition610:validateProposition610,genererPropositions610:genererPropositions610,rendrePropositions610:rendrePropositions610,majLabelRole610:majLabelRole610,STRATEGIES:STRATEGIES610,AMBITIONS:AMBITIONS610};
 /* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */
 const REF_KEY611='eap_refcomps611';     // référentiel = bibliothèque (global, PAS de données personnelles)
@@ -4478,26 +4616,52 @@ function renderRadar611(){
  const moy=(key)=>{const vals=comps.map(c=>{const e=ev.evaluations[c.id]||{}; return (e[key]===undefined||e[key]===null)?0:+e[key];}).filter(v=>v>0); return vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+'/4 ('+vals.length+' renseignée(s))' : '— (aucune renseignée)';};
  $('gpec-radar-moy611').textContent='Moyennes (renseignées seules, 0 exclu) — auto : '+moy('auto')+' · requis : '+moy('requis')+' · manager : '+moy('manager')+' · cible : '+moy('cible');
 }
-function compMigrerLegacy611(){ // réaffectation MANUELLE (bouton) des anciennes données globales — jamais automatique
+function compMigrerLegacy611(){ // v6.1.3 C03 SÉCURISÉ : migration legacy NON DESTRUCTIVE — réf + évaluations + ARCHIVE écrites PUIS relues et vérifiées (intégrité réelle des valeurs) ; l'original n'est supprimé qu'après validation COMPLÈTE (archive incluse) ; réversible, sans doublon, évaluations existantes préservées
  try{
-  const legacy=JSON.parse(localStorage.getItem('assitrh_autoeval501')||'null');
+  const LEGACY='assitrh_autoeval501', ARCH='eap_competences611_archive';
+  const raw=localStorage.getItem(LEGACY)||localStorage.getItem(ARCH); // réexécutable depuis l'archive si la clé legacy a déjà été déplacée
+  const legacy=JSON.parse(raw||'null');
   if(!legacy||!Array.isArray(legacy.comps))return false;
   const ref=refLoad611(); const ev=compLoad611();
   ev.campagne='avant v6.1.1 (données anciennes)'; ev.dateEvaluation=new Date().toISOString().slice(0,10); ev.provenance='legacy-manuelle';
+  let ajoutes=0, deja=0;
+  const attendu={};
   legacy.comps.forEach((c,i)=>{
    let found=ref.competences.find(x=>x.label===c.nom);
    const id=found?found.id:('CPT-LEG-'+(i+1));
    if(!found)ref.competences.push({id:id,label:c.nom||('Compétence '+(i+1)),type:'transverse',famille:'legacy'});
-   ev.evaluations[id]={requis:Math.min(4,Math.max(0,+c.requis||0)),auto:Math.min(4,Math.max(0,+c.auto||0)),manager:null,cible:0,justificatifs:['réaffectation manuelle depuis assitrh_autoeval501'],statutValidation:'a_valider',historique:[{campagne:ev.campagne,niveau:+c.auto||0,date:ev.dateEvaluation,provenance:'legacy-manuelle'}]};
+   attendu[id]={requis:Math.min(4,Math.max(0,+c.requis||0)),auto:Math.min(4,Math.max(0,+c.auto||0))};
+   if(ev.evaluations&&ev.evaluations[id]){deja++;return;} // anti-doublon : évaluation existante + métadonnées PRÉSERVÉES (jamais d'écrasement)
+   ev.evaluations[id]={requis:attendu[id].requis,auto:attendu[id].auto,manager:null,cible:0,justificatifs:['réaffectation manuelle depuis assitrh_autoeval501'],statutValidation:'a_valider',historique:[{campagne:ev.campagne,niveau:attendu[id].auto,date:ev.dateEvaluation,provenance:'legacy-manuelle'}]};
+   ajoutes++;
   });
-  refSave611(ref);
+  const st=$('gpec-status611');
+  const okRef=refSave611(ref);
   const ok=compSave611(ev);
-  try{localStorage.removeItem('assitrh_autoeval501');}catch(e){}
+  if(!(ok&&okRef)){ if(st)st.textContent='Écriture refusée (stockage plein ?) — anciennes données CONSERVÉES, réessayez.'; return false; }
+  // relecture + contrôle d'intégrité RÉEL des valeurs (référentiel + évaluations)
+  const refRelu=refLoad611(); const relu=compLoad611();
+  const intOK=Object.keys(attendu).every(id=>{
+   const f=refRelu.competences.find(x=>x.id===id);
+   const e=relu.evaluations&&relu.evaluations[id];
+   return !!f && !!e && e.statutValidation==='a_valider' && (+e.requis===attendu[id].requis) && (+e.auto===attendu[id].auto);
+  });
+  if(!intOK){ if(st)st.textContent='Contrôle d’intégrité incomplet après écriture — anciennes données CONSERVÉES (non supprimées).'; return false; }
+  // ARCHIVE : écrite, relue à l'identique, parsée et comparée — suppression de l'original UNIQUEMENT après cette validation
+  let archOK=false;
+  try{
+   localStorage.setItem(ARCH, raw);
+   const back=localStorage.getItem(ARCH);
+   const parsed=JSON.parse(back||'null');
+   archOK=(back===raw) && !!(parsed && Array.isArray(parsed.comps) && parsed.comps.length===legacy.comps.length);
+  }catch(e){ archOK=false; }
+  if(!archOK){ if(st)st.textContent='Archive non écrite ou illisible après coup — anciennes données CONSERVÉES (non supprimées) ; réessayez.'; return false; }
+  try{ localStorage.removeItem(LEGACY); }catch(e){}
   renderRef611(); renderEval611(); renderRadar611();
-  const st=$('gpec-status611'); if(st)st.textContent='Anciennes données GPEC réaffectées MANUELLEMENT vers ce dossier (provenance tracée « legacy-manuelle »). Clé globale supprimée.'+(ok?'':' — ATTENTION : écriture refusée (stockage plein ?)');
-  $('gpec-legacy611').hidden=true;
-  return ok;
- }catch(e){ const st=$('gpec-status611'); if(st)st.textContent='Migration legacy interrompue : '+(e&&e.message||e); return false; }
+  if(st)st.textContent='Anciennes données GPEC réaffectées MANUELLEMENT vers ce dossier ('+ajoutes+' ajoutées, '+deja+' déjà présentes — aucun doublon) — provenance « legacy-manuelle », archive réversible vérifiée dans '+ARCH+'.';
+  const lg=$('gpec-legacy611'); if(lg)lg.hidden=true;
+  return true;
+ }catch(e){ const st=$('gpec-status611'); if(st)st.textContent='Migration legacy interrompue : '+(e&&e.message||e)+' — anciennes données CONSERVÉES.'; return false; }
 }
 function gpecEnregistrerCampagne611(){
  const ev=compLoad611();
@@ -6202,7 +6366,7 @@ async function generateAdvanceLetter428(){
  const status=$('advletter-status');
  if(busy||batchRunning||indexing){status.textContent='Un traitement est déjà en cours.';return;}
  if(!anyKeyConfigured427()){status.textContent='Renseigne ta clé API Gemini — onglet Réglages.';return;}
- if(!pick().length){status.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ if(!pick().length){status.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();
  status.textContent='Relevés du dossier en cours…';
  const el=addMsg('assistant','✉️ Rédaction de la lettre et de l’échéancier…');
@@ -7410,7 +7574,7 @@ async function runSimulation(){
  if(typeof sim!=='undefined'&&sim&&sim.running)return;
  if(busy||batchRunning||indexing)return;
  if(!anyKeyConfigured427()){addMsg('err','Renseigne ta clé API '+provShort612()+' — onglet Réglages.');return;}
- if(!pick().length){addMsg('err','Sélectionne d’abord des documents (onglet Dossier).');return;}
+ if(!pick().length){addMsg('err','Sélectionne d’abord des documents (onglet Mes documents).');return;}
  sim={running:true,round:0,total:5,transcript:[],waiting:null};
  for(const id of ['all','qa','resumeall','simstart'])try{$(id).disabled=true;}catch(e){}
  addMsg('user','🎤 Simulation d’entretien lancée — 5 questions, puis évaluation sur grille (clarté, preuves, pertinence, honnêteté). Réponds dans la barre du bas.');
@@ -7542,7 +7706,7 @@ const CMDS432=[
  {label:'📤 Tout exporter (Word .doc + HTML dossier complet)',hint:'1 clic',run:()=>exportAll439()},
  {label:'🎬 Démo : 3 documents fictifs (local, sans données réelles)',hint:'',run:()=>loadDemo439()},
  {label:'⚙️ Afficher/masquer les réglages avancés',hint:'',run:()=>{const t=$('adv-toggle439');if(t){t.checked=!t.checked;t.dispatchEvent(new Event('change'));}}},
- {label:'🚀 Aller à Ma carrière',hint:'onglet',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}},
+ {label:'🚀 Aller à « Mon évolution »',hint:'onglet',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}},
  {label:'📄 Générer mon CV depuis le dossier',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('cv-generate440');if(b)b.click();}},
  {label:'✉️ Lettre de motivation depuis une annonce',hint:'évo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const t=$('annonce440');if(t){try{t.scrollIntoView({block:'center'});}catch(e){}t.focus();}}},
  {label:'🪞 \u00c9valuer mon poste actuel (annonce du poste)',hint:'\u00e9vo pro',run:()=>{if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');const b=$('tool-poste440');if(b)b.click();}},
@@ -8023,7 +8187,7 @@ async function generateCv440(){
  const st=$('cv-status440'),b=$('cv-generate440');
  if(busy||batchRunning||indexing){if(st)st.textContent='Un traitement est déjà en cours.';return;}
  if(!anyKeyConfigured427()){if(st)st.textContent='Renseigne ta clé API '+provShort612()+' — onglet Réglages.';gotoReglages433();return;}
- if(!pick().length){if(st)st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ if(!pick().length){if(st)st.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();if(b)b.disabled=true;
  if(st)st.textContent='Relevés du dossier en cours…';
  try{
@@ -8046,7 +8210,7 @@ async function generateLm440(){
  if(busy||batchRunning||indexing){if(st)st.textContent='Un traitement est déjà en cours.';return;}
  if(!annonce){if(st)st.textContent='Colle d’abord le texte de l’annonce dans le champ ci-dessus.';$('annonce440').focus();return;}
  if(!anyKeyConfigured427()){if(st)st.textContent='Renseigne ta clé API '+provShort612()+' — onglet Réglages.';gotoReglages433();return;}
- if(!pick().length){if(st)st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ if(!pick().length){if(st)st.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();if(b)b.disabled=true;
  if(st)st.textContent='Relevés du dossier en cours…';
  try{
@@ -8091,7 +8255,7 @@ function evo440Dock(){
   screen.append(pane);pane.dataset.docked440='1';pane.hidden=false;
   let tab=nav.querySelector('button[data-evo440]');
   if(!tab){
-   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='🚀 Ma carrière';
+   tab=document.createElement('button');tab.type='button';tab.setAttribute('data-evo440','1');tab.textContent='🚀 Mon évolution';
    tab.addEventListener('click',()=>{
     pane.hidden=false;
     work.querySelectorAll(':scope > section').forEach(s=>{s.hidden=s.id!==EVO440_SCREEN;});
@@ -8163,7 +8327,7 @@ async function runEvo440Tool(key){
  const src0=tool.champ?$(tool.champ):$('annonce440');
  if(tool.annonce&&!((src0&&src0.value)||'').trim()){st.textContent='Colle d’abord l’annonce dans le champ ci-dessus.';if(src0)src0.focus();return;}
  if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API '+provShort612()+' — onglet Réglages.';gotoReglages433();return;}
- if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();
  document.querySelectorAll('.evo-tool-btn440').forEach(b=>b.disabled=true);
  st.textContent='Relevés du dossier en cours…';
@@ -8391,7 +8555,7 @@ async function aeLoadFromFiche501(){
  const st=$('ae-status501');
  if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
  const fiche=docs.find(d=>/fiche de poste/i.test((d.type||'')+' '+(d.name||'')));
- if(!fiche){st.textContent='Importe d’abord ta fiche de poste actuelle (type « Fiche de poste », onglet Dossier) : les 10 compétences transverses en seront extraites.';return;}
+ if(!fiche){st.textContent='Importe d’abord ta fiche de poste actuelle (type « Fiche de poste », onglet Mes documents) : les 10 compétences transverses en seront extraites.';return;}
  if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API '+provShort612()+' — onglet Réglages.';gotoReglages433();return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();
  st.textContent='Extraction des 10 compétences transverses depuis « '+fiche.name+' »…';
@@ -8418,7 +8582,7 @@ async function aeBilan501(){
  const st=$('ae-status501');
  if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
  if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API '+provShort612()+' — onglet Réglages.';gotoReglages433();return;}
- if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
  const ae=loadAE501();
  const comps=(ae.comps||[]).filter(c=>c.nom).map(c=>'- '+c.nom+' : requis '+(+c.requis||0)+'/4, auto-évalué '+(+c.auto||0)+'/4');
  const metiers=(ae.metiers||[]).filter(m=>m.nom).map(m=>'- '+m.nom+' : intérêt '+(+m.interet||0)+'/5');
@@ -8589,7 +8753,7 @@ async function runBrief510(){
  const st=$('brief-status510');
  if(busy||batchRunning||indexing){st.textContent='Un traitement est déjà en cours.';return;}
  if(!anyKeyConfigured427()){st.textContent='Renseigne ta clé API '+provShort612()+' — onglet Réglages.';gotoReglages433();return;}
- if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+ if(!pick().length){st.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
  busy=true;aborted=false;ctrl=new AbortController();refresh();
  st.textContent='Relevés du dossier en cours…';
  try{
@@ -8843,7 +9007,7 @@ try{$('wipe-all593').addEventListener('click',()=>{wipeAllDevice593();});}catch(
  }
  window.renderFiche531=renderFiche531;
  try{$('fiche-generate531').addEventListener('click',()=>{ // v5.4.0 : clic explicite = seul déclencheur d’appel IA
-   if(!pick().length){const st=$('fiche-status531');if(st)st.textContent='Sélectionne d’abord des documents (onglet Dossier).';return;}
+   if(!pick().length){const st=$('fiche-status531');if(st)st.textContent='Sélectionne d’abord des documents (onglet Mes documents).';return;}
    if(!anyKeyConfigured427()){const st=$('fiche-status531');if(st)st.textContent='Renseigne ta clé API '+provShort612()+' (Réglages).';try{gotoReglages433();}catch(e){}return;}
    generateSummary();
  });}catch(e){}
@@ -8915,10 +9079,10 @@ try{$('wipe-all593').addEventListener('click',()=>{wipeAllDevice593();});}catch(
    ['🚀','Ma mobilité et mes candidatures','CV, lettre, comparaison d’annonces, boîte à outils',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}]
   ],
   manager:[
-   ['📁','Dossier du collaborateur','Documents du collaborateur',function(){switchTab('dossier');}],
+   ['📁','Ses documents','Documents du collaborateur',function(){switchTab('dossier');}],
    ['📊','Bilan, objectifs et compétences du collaborateur','Résultats, fiche A4, rapports',function(){switchTab('analyser');window.scrollTo(0,0);}],
    ['🤝','Accompagnement et développement','Simulation d’entretien, négociation, bilan, formation',function(){if(typeof evo440Go440==='function')evo440Go440();else switchTab('evopro');}],
-   ['🗺','Son parcours (NEXUS)','Frise documentaire et trajectoire du collaborateur',function(){openCareer551();}]
+   ['🗺','Son évolution','Frise documentaire et trajectoire du collaborateur',function(){openCareer551();}]
   ]
  };
  /* ---- v5.5.2 : les 3 modes d'analyse (réorganisation des chapitres existants, aucun nouveau prompt) ---- */
@@ -8985,11 +9149,11 @@ try{$('wipe-all593').addEventListener('click',()=>{wipeAllDevice593();});}catch(
   var def=MODES551[window.MODE551]||MODES551.standard;
   el.textContent=def.ico+' '+def.label+' · '+window.stepsForMode551().length+' chapitre(s) · '+def.chargeTxt;
  }
- var TAB_LABELS551={
+ var TAB_LABELS551={ // v6.1.3 : libellés orientés utilisateur (pas de termes techniques)
   accueil:['🏠 Accueil','🏠 Accueil'],
-  dossier:['📁 Dossier','📁 Dossier du collaborateur'],
-  analyser:['▶ Mon entretien','▶ Son entretien'],
-  evopro:['🚀 Ma carrière','🚀 Son parcours'],
+  dossier:['📁 Mes documents','📁 Ses documents'],
+  analyser:['▶ Préparer mon entretien','▶ Préparer son entretien'],
+  evopro:['🚀 Mon évolution','🚀 Son évolution'],
   reglages:['⚙ Réglages','⚙ Réglages']
  };
  function syncTabs551(){
