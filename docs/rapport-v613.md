@@ -18,15 +18,22 @@ Fichier renommé `AssistRH-v6_1_3.html`, `APP_VERSION='6.1.3'`. Tests : `tests/e
 - Le filtrage imparfait n'est jamais présenté comme une anonymisation garantie (PRIVACY.md §9/§10, avertissements visibles conservés).
 - Tests : n°166 (e2e-613), n°144–145 mis à jour (e2e-611-audit).
 
-### C03 — Migration GPEC legacy non destructive
+### C03 — Migration GPEC legacy non destructive (sécurisation définitive, contre-expertise PR #95)
+- `compMigrerLegacy611()` : réf + évaluations + **archive** écrites **puis relues et vérifiées** (archive relue à l'identique + parsée + comparée) ; **l'original `assitrh_autoeval501` n'est supprimé qu'après validation complète** — un échec d'archivage après réussite des autres écritures laisse l'original intact (test n°173 : `setItem` en erreur sur la clé archive → `false`, legacy conservée, retry → archive vérifiée, 0 doublon).
+- Intégrité réelle des valeurs relues (requis/auto exactement égaux, clampés 0–4), évaluations existantes et métadonnées préservées (anti-doublon), migration réversible et réexécutable.
+- Test : n°173 (e2e-613) + n°167 + n°154 (toujours verts).
+
+### C04 — Fiabilité documentaire des propositions SMART (vérification contextualisée, contre-expertise PR #95)
 - `compMigrerLegacy611()` réécrite : écriture (`compSave611`/`refSave611` retournent le booléen réel de `writeLocal410`) → **relecture + contrôle d'intégrité** (chaque compétence legacy présente avec `statutValidation='a_valider'`) → **puis seulement** archivage réversible dans `eap_competences611_archive` et suppression de la clé legacy. En cas d'échec : **rien n'est supprimé**, message explicite.
 - Réexécutable sans doublon ni écrasement (anti-doublon sur id ; les annotations existantes sont conservées). Intérêts métiers conservés. Jamais d'auto-attachement à un autre salarié (bouton manuel uniquement).
 - Test : n°167 (e2e-613) + n°154 (e2e-611, inchangé, toujours vert).
 
 ### C04 — Fiabilité des citations (contrôle des valeurs)
 - `extraitDetail600()` v2 : ratio de mots significatifs ≥ 60 % **+ contrôle des nombres/unités/dates/pourcentages** (`_nums600`) : toute valeur numérique de l'extrait doit exister dans la source, sinon **rejet** (« 90 % » cité pour une source à « 10 % » = rejet, aucune validation silencieuse d'une contradiction). Distinction `exacte` / `reformulee` / `non_verifiable` ; `validateProposition610` signale les valeurs absentes.
-- `_nums600` corrigé en v6.1.3 : une unité n'est reconnue que collée au nombre ou symbole espacé (`%`, `€`…) — un mot après une espace (« 2025 fictif ») n'est plus avalé comme unité (faux rejets corrigés).
-- Tests : n°168 (e2e-613), n°150–151 (e2e-611-audit, toujours verts).
+- `_nums600` : unité reconnue seulement collée au nombre ou symbole espacé (`%`, `€`…) ; ponctuation de fin de mot retirée (« 98 %, » → « 98 % »).
+- **`extraitDetail600` v2 (contextualisée)** : au-delà du ratio de mots ≥ 60 %, chaque valeur numérique de l'extrait (nombre, **signe**, décimale, **unité espacée ou collée**, date) doit exister dans la source **avec un contexte compatible** (mot de contenu adjacent identique) — « délais de 90 % » citée pour « délais de 10 %, satisfaction 90 % » = **rejet** (`contexteKO`), « 10 jours » vs « 10 h » = rejet, date/décimale/signe différents = rejet. Doute → `non_verifiable`. Citation **exacte** = passage réellement présent après normalisation typographique, distinguée de la **reformulation**.
+- **`validateProposition610`** : justification sans extrait/vide → rejetée ; doc inexistant, non sélectionné ou inaccessible → rejeté ; proposition rejetée si **aucune preuve documentaire valide** ne subsiste. Références limitées aux documents **sélectionnés/transmis** (`pick()`). `valeurInitiale` non retrouvée dans les documents transmis → avertissement « résultat historique NON documenté, à confirmer (jamais inventé) ». **0 appel IA** pour ces contrôles (n°177).
+- Tests : n°168, n°173–177 (e2e-613), n°150–151 (e2e-611-audit), n°140 (e2e-610) — tous verts.
 
 ## 2. Audit UX + simplification (§3–§5 de la demande)
 
@@ -41,7 +48,7 @@ Voir `docs/audit-ux-v613.md` (état des lieux + mesures AVANT/APRÈS : onglet En
 ## 3. Recette
 
 - `node tests/check-html.js` → **ALL CHECKS PASSED**.
-- `tests/e2e-613.spec.js` → **8/8** (n°165–172).
+- `tests/e2e-613.spec.js` → **13/13** (n°165–177, dont C03 renforcé n°173 et C04 contextuel n°174–177).
 - Suite complète (tous les specs) → voir CI de la PR (cible : 100 % verte ; run local : 116/117 sur le sous-ensemble impacté puis campagne complète).
 - Non-régression v6.0.0/6.1.0/6.1.1/6.1.2 : e2e-600/610/611/611-audit/612/595/596/580/570/593/e2e.spec.js retouchés uniquement sur les libellés/versions attendus (onglets, APP_VERSION) — tous verts.
 - check-html + harness routeur OK ; 0 IA à la navigation (n°171) ; hors ligne strict inchangé (n°138 e2e-610) ; wipe inchangé (e2e-593).
