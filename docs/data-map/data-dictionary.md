@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v6.3.0 — commit `d1cf552da646a9b4fd83e096c102d78a4fd4c53c` — analyse du 2026-12-18T14:02:12Z
+- **Version analysée** : v6.4.0 — commit `5d7a04d6ef3f02c757b2bad675c100761dde2398` — analyse du 2026-12-18T14:25:35Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -21,6 +21,7 @@
 - [F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)](#f10) (12 items)
 - [F11 — GPEC & compétences (v6.1.1)](#f11) (6 items)
 - [F12 — Plan d'action annuel & exports (v6.3.0)](#f12) (5 items)
+- [F13 — Suivi annuel des objectifs (v6.4.0)](#f13) (3 items)
 
 ---
 
@@ -2260,6 +2261,74 @@ Module __EAP630 (dérivé, 0 appel IA) : plan annuel = objectifs confirmés (val
 | Qualité / fiabilité | haute : testée n°201 (contenu, annexe on/off, popup + impression auto, 0 appel IA) + exemple PDF dans docs/captures-v630/ |
 | Potentiel d'exploitation | v6.5.0 : bilan exporté avec le plan |
 | Recommandations | ne jamais exporter les écartées ni les métadonnées IA |
+
+
+## F13 — Suivi annuel des objectifs (v6.4.0)
+
+Module __EAP640 (dérivé du plan v6.3.0, 0 appel IA) : mesures constatées par objectif et par indicateur (p.suivi), correction explicite traçée (remplace/remplacePar, jamais d'écrasement), avancement vers la cible calculé localement (jamais présenté comme une note de performance), action « Mettre à jour » par objectif, historique replié. Stockage dans eap_objectifs600 (isolation dossier × perspective × exercice). Structure prête pour le bilan v6.5.0.
+
+### D94 — Mesures constatées d'un objectif (suivi[]) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `champ p.suivi[] : {id, at (date), ind (index indicateur), valeur (nombre|null), commentaire, difficulte, provenance:'saisie', remplace, remplacePar}` |
+| Description / finalité | Historisation des mesures successives par objectif confirmé et par indicateur : date (préremplie au jour courant), mesure ou constat (qualitatif = valeur null, pas de nombre artificiel), commentaire facultatif, difficulté/besoin d'accompagnement. Ajout uniquement — jamais d'écrasement ; correction explicite traçée (remplace/remplacePar). La saisie d'une mesure ne modifie JAMAIS le statut ni aReconfirmer. 0 appel IA. |
+| Source | utilisateur-local — Saisie / import utilisateur (fichiers locaux) |
+| Emplacement dans le dépôt | app — suiviAjouter640 / plan annuel (eap_objectifs600, champ p.suivi) |
+| Type | tableau d'objets horodatés |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | valeur nombre ou null (constat) ; ind = index dans indicateurs[] |
+| Fréquence d'actualisation | à chaque mesure enregistrée |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | carte plan (dernière mesure + historique replié) ; export A4/PDF (ligne « Dernière mesure ») |
+| Relations avec d'autres données | D59 ; D92 ; D89 ; D90 |
+| Règles de transformation / calcul | migration non destructive : props sans suivi = liste vide (n°218) |
+| Qualité / fiabilité | haute : testée n°211 (UI), n°213 (correction traçable), n°217 (échec save = false, 0 perte), n°220 (qualitatif) |
+| Potentiel d'exploitation | v6.5.0 : bilan de fin d'année alimenté par ces mesures |
+| Recommandations | ne jamais écraser ; correction = nouvelle entrée tracée |
+
+### D95 — Avancement vers la cible (calculé, non stocké) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `progression640(p, indIdx) : taux 0–100 % depuis valeurInitiale (source vérifiée uniquement), dernière mesure, cible, sens hausse/baisse ; v0=0 géré ; multi-indicateurs ; recalculé sur changement de cible` |
+| Description / finalité | Taux d'avancement vers la cible, distinct d'une variation de l'indicateur et JAMAIS présenté comme une note de performance du salarié (libellé explicite). Aucun calcul sur référence non vérifiée (a_confirmer), sans mesure, ou objectif qualitatif/plage. Barre visuelle compacte dans la carte plan. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — progression640 (__EAP640), affiché dans le plan ; résumé dans l'export |
+| Type | indicateur calculé |
+| Format / unité | pourcentage 0–100 ou null |
+| Valeurs possibles / contraintes | 0–100 % ou absent |
+| Fréquence d'actualisation | à chaque rendu du plan |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | carte plan (barre + libellé) ; export A4/PDF (ligne avancement) |
+| Relations avec d'autres données | D94 ; D89 ; D92 |
+| Règles de transformation / calcul | borné [0,100] ; null si données insuffisantes |
+| Qualité / fiabilité | haute : testée n°212 (hausse/baisse/v0=0/multi/cible changée/manquants/incertains/qualitatif) |
+| Potentiel d'exploitation | v6.5.0 : trajectoire d'avancement sur l'année |
+| Recommandations | toujours accompagner du libellé « pas une évaluation de performance » en UI |
+
+### D96 — Correction traçable des mesures 🟢
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `champs remplace / remplacePar sur les entrées de p.suivi[]` |
+| Description / finalité | Toute correction de mesure crée une NOUVELLE entrée avec remplace=<id ancien> et marque l'ancienne remplacePar=<id nouveau> — l'historique complet est conservé et consultable (replié), aucune mesure n'est jamais supprimée. |
+| Source | calcul-local — Calcul local (JS, sans appel externe) |
+| Emplacement dans le dépôt | app — suiviAjouter640 (champ corriger) + historique UI |
+| Type | lien entre entrées |
+| Format / unité | JSON |
+| Valeurs possibles / contraintes | ids de mesures M… |
+| Fréquence d'actualisation | à chaque correction |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | standard · sensibilité : confidential — Confidentielle (données RH / identifiants) |
+| Fonctionnalités utilisatrices | historique des mesures (bouton Corriger) |
+| Relations avec d'autres données | D94 |
+| Règles de transformation / calcul | la mesure active = dernière sans remplacePar |
+| Qualité / fiabilité | haute : testée n°213 (2 entrées conservées, lien bidirectionnel, active = corrigée) |
+| Potentiel d'exploitation | v6.5.0 : audit des corrections |
+| Recommandations | jamais de suppression même corrigée |
 
 
 ---
