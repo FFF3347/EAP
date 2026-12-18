@@ -7674,6 +7674,20 @@ body.eap-classic420 .thread{padding-bottom:60px}
 const EAP_TAB_KEY='eap_tab_v1';
 function switchTab(name){
  try{
+  // correctif v6.2.1 (pages blanches) : en mode Assistant (body.eap410), la barre laterale qui
+  // contient les panneaux dossier/analyser/evopro est masquee en CSS et seul l'Accueil est docke
+  // dans #eap-work410. Un clic sur une carte de l'accueil (ou un raccourci 1-5) appelait
+  // switchTab('dossier'|...) : le panneau cible etait bien debloque (hidden=false) mais restait
+  // DANS la barre masquee -> zone principale entierement blanche.
+  // On repasse d'abord en mode classique (onglets visibles), comme le bouton "Voir les onglets".
+  // 'reglages' est exclu : gotoReglages433 ouvre la boite de dialogue dediee en mode Assistant.
+  if(name!=='accueil'&&name!=='reglages'&&document.body.classList.contains('eap410')){
+   try{const sw=$('assistant-switch420');if(sw)sw.click();}catch(e2){}
+   try{if(typeof k360Dock500==='function')k360Dock500();}catch(e3){}
+   try{if(typeof toast432==='function')toast432('Mode onglets ouvert \u2014 bouton \u00ab Assistant \u00bb en bas \u00e0 droite pour revenir au mode guide.','ok');}catch(e4){}
+  }
+ }catch(e){}
+ try{
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'));
   document.querySelectorAll('.tabpane').forEach(p=>{p.hidden=p.dataset.tabpane!==name;});
  }catch(e){}

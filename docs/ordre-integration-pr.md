@@ -1,5 +1,8 @@
 # Ordre d'intégration des PR empilées (anti-conflits)
 
+État au 2026-12-18 — PR #89→#97 **toutes mergées** dans `main` (dernière : #97 `3808f25` = v6.2.1). Correctif prioritaire en attente : branche `vibe/fix-cartes-accueil-assistant-04aa88` (PR brouillon) — **pages blanches au clic des 3 cartes de l’Accueil en mode Assistant** (le panneau cible restait dans la barre latérale masquée en CSS ; `switchTab` repasse désormais en mode onglets avant d’afficher). À merger **avant #98** : même fichier app, même fonction `switchTab` ; #98/#99 héritent le correctif au rebase. Ensuite #98 puis #99 (brouillons, CI vertes).
+
+
 État au 2026-12-17 — PR #89→#94 **mergées** dans `main` (squash, via « GO PROD » ; dernier : `a6915ab` = v6.1.2, PR #94). Trois PR en cours : **#95 brouillon** (v6.1.3), **#96 brouillon** (v6.2.0, basée sur #95), **#97 brouillon** (v6.2.1, basée sur #96), aucune mergée sans « GO PROD » explicite. GitHub recalcule automatiquement le diff d'une PR quand sa base avance, mais **l'ordre de merge ci-dessous doit être respecté** pour garder chaque diff lisible et les conflits triviaux.
 
 | Ordre | PR | Branche | Base | Contenu | Action au merge |
