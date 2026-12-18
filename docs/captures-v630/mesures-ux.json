@@ -1,0 +1,30 @@
+{
+  "version": "6.3.0",
+  "genereLe": "2026-12-18T12:23:37.554Z",
+  "desktop": {
+    "visibles": 20,
+    "boutons": 11,
+    "champs": 3,
+    "replis": 6,
+    "nbCards": 4,
+    "hauteurCarte": 448,
+    "hauteurSec": 2715
+  },
+  "desktopPlanOuvert": {
+    "visibles": 22,
+    "planCards": 2,
+    "btnPlan": "📄 Mon plan annuel (2)"
+  },
+  "mobile": {
+    "visibles": 20,
+    "nbCards": 4,
+    "hauteurCarte": 358,
+    "sw": 390,
+    "cw": 390
+  },
+  "mobilePlanOuvert": {
+    "sw": 390,
+    "cw": 390,
+    "planCards": 2
+  }
+}

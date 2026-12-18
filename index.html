@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Assist’RH v6.2.1 — prépare ton entretien annuel (EA/EP/EAP) et ta vision 360° de carrière dans un seul fichier HTML. Stockage local, sans compte, IA au choix : Gemini, NVIDIA NIM (build.nvidia.com), tout endpoint OpenAI-compatible perso (Groq, OpenRouter, OVHcloud, Scaleway…) en ligne, ou IA exécutée dans le navigateur (hors ligne strict possible).">
+<meta name="description" content="Assist’RH v6.3.0 — prépare ton entretien annuel (EA/EP/EAP) et ta vision 360° de carrière dans un seul fichier HTML. Stockage local, sans compte, IA au choix : Gemini, NVIDIA NIM (build.nvidia.com), tout endpoint OpenAI-compatible perso (Groq, OpenRouter, OVHcloud, Scaleway…) en ligne, ou IA exécutée dans le navigateur (hors ligne strict possible).">
 <title>Assist’RH — Stockage local · Sans compte · IA au choix</title>
 <!-- Page d'accueil GitHub Pages. À chaque nouvelle version, mettre à jour APP_FILE ci-dessous. -->
 <style>
@@ -46,7 +46,7 @@
 <body>
 <div class="wrap">
   <div class="badges" aria-label="Informations clés">
-    <span class="badge">🪄 v6.2.1</span>
+    <span class="badge">🪄 v6.3.0</span>
     <span class="badge">📄 un seul fichier HTML</span>
     <span class="badge">🔒 Stockage local · Sans compte</span>
     <span class="badge">🧠 IA au choix : Gemini en ligne ou IA dans le navigateur</span>
@@ -61,17 +61,17 @@
   <p class="pitch">Prépare ton <b>entretien annuel</b> (EA / EP / EAP) et ta <b>vision 360° de carrière</b> à partir de <b>tes propres documents</b> — CV, entretiens, fiche C01, PIF, CERNE, historique RPC… Rapports structurés et cités, fiche A4, exports PDF/Word, simulation d’entretien.</p>
 
   <div class="cta-row">
-    <a class="cta" id="go" href="https://FFF3347.github.io/EAP/AssistRH-v6_2_1.html" target="_blank" rel="noopener">▶ Ouvrir l’outil en ligne (v6.2.1)</a>
-    <a class="ghost" href="AssistRH-v6_2_1.html" download>⬇ Télécharger le fichier (hors ligne)</a>
+    <a class="cta" id="go" href="https://FFF3347.github.io/EAP/AssistRH-v6_3_0.html" target="_blank" rel="noopener">▶ Ouvrir l’outil en ligne (v6.3.0)</a>
+    <a class="ghost" href="AssistRH-v6_3_0.html" download>⬇ Télécharger le fichier (hors ligne)</a>
     <a class="ghost" href="docs/flyer-a4-recto-verso.pdf">🖨 Flyer A4 (PDF)</a>
     <a class="ghost" href="https://github.com/FFF3347/EAP">Code source</a>
   </div>
-  <p style="font-size:.85rem;color:#9fc3d8"><b>Lien direct vers l’outil :</b> <code>https://FFF3347.github.io/EAP/AssistRH-v6_2_1.html</code> — le fichier s’ouvre dans le navigateur, aucune installation. Trois façons de lancer : <b>1) en ligne</b> (bouton ci-dessus, site public) ; <b>2) double-clic</b> sur le fichier téléchargé (<code>file://</code> — le mode IA locale/hors ligne y est limité) ; <b>3) recommandé en local</b> : depuis le dossier complet, <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> — avec <code>tools/fetch-libs.sh</code> exécuté une fois, tout fonctionne en local, y compris hors ligne.</p>
+  <p style="font-size:.85rem;color:#9fc3d8"><b>Lien direct vers l’outil :</b> <code>https://FFF3347.github.io/EAP/AssistRH-v6_3_0.html</code> — le fichier s’ouvre dans le navigateur, aucune installation. Trois façons de lancer : <b>1) en ligne</b> (bouton ci-dessus, site public) ; <b>2) double-clic</b> sur le fichier téléchargé (<code>file://</code> — le mode IA locale/hors ligne y est limité) ; <b>3) recommandé en local</b> : depuis le dossier complet, <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> — avec <code>tools/fetch-libs.sh</code> exécuté une fois, tout fonctionne en local, y compris hors ligne.</p>
   <p style="font-size:.85rem;color:#9fc3d8"><b>NVIDIA NIM depuis le navigateur :</b> <code>integrate.api.nvidia.com</code> n’accepte pas les appels navigateur (pas d’en-têtes CORS) → relais local <code>python3 tools/nvidia-relay.py</code> (127.0.0.1 uniquement, aucun contenu journalisé), puis fournisseur « endpoint perso » avec base URL <code>http://127.0.0.1:8787/v1</code> — voir <code>PRIVACY.md</code> §3.</p>
 
   <h2>🚀 Démarrage en 3 étapes</h2>
   <div class="steps">
-    <div class="step"><span class="n">1</span><h3>Ouvre l’application</h3><p><b>En ligne :</b> bouton « Ouvrir l’outil en ligne » ci-dessus. <b>Hors ligne :</b> double-clic sur <code>AssistRH-v6_2_1.html</code> téléchargé (aucune installation), ou mieux : <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> pour le mode local/hors ligne. Onglets : 🏠 Accueil · 📁 Mes documents · ▶ Préparer mon entretien · 🚀 Mon évolution · ⚙ Réglages.</p></div>
+    <div class="step"><span class="n">1</span><h3>Ouvre l’application</h3><p><b>En ligne :</b> bouton « Ouvrir l’outil en ligne » ci-dessus. <b>Hors ligne :</b> double-clic sur <code>AssistRH-v6_3_0.html</code> téléchargé (aucune installation), ou mieux : <code>python -m http.server 8000 --bind 127.0.0.1</code> puis <code>http://localhost:8000/</code> pour le mode local/hors ligne. Onglets : 🏠 Accueil · 📁 Mes documents · ▶ Préparer mon entretien · 🚀 Mon évolution · ⚙ Réglages.</p></div>
     <div class="step"><span class="n">2</span><h3>Ta clé API — ou le mode local</h3><p>Clé gratuite <code>aistudio.google.com/apikey</code> collée dans Réglages (elle reste sur cet appareil, jamais exportée). <b>Sans cloud</b> : mode « IA dans le navigateur » (WebGPU) — zéro clé, zéro envoi, et un mode « hors ligne strict » bloque toute communication externe.</p></div>
     <div class="step"><span class="n">3</span><h3>Dépose tes documents & lance</h3><p>Glisse tous tes fichiers d’un coup (PDF/DOCX/XLSX/TXT, OCR auto des scans). Vérifie <code>36/36 importé(s)</code>, puis lance l’analyse (Express / Standard / Approfondi).</p></div>
   </div>
@@ -95,7 +95,7 @@
     <div class="feat">🗂 <b>Historique local</b> : tes analyses restent sur l’appareil, reprise sans rien refaire.</div>
   </div>
 
-  <div class="local">🌐 <b>Mode IA 100 % local (WebLLM/WebGPU) — et « hors ligne strict » en v6.2.1 :</b> le modèle tourne <b>sur ton PC</b> (Chrome/Edge récents). <b>Préparation</b> (une fois, en ligne ou via un miroir interne) : <code>tools/fetch-libs.sh</code> + premier « Charger le modèle » (~1–2 Go, ensuite en cache). <b>Utilisation</b> : hors ligne ensuite — le mode « hors ligne strict » bloque Gemini, NVIDIA NIM, les CDN et GitHub : aucune donnée ne quitte le poste. Limites des modèles locaux : qualité inférieure au cloud, vitesse selon le GPU, contexte court. Parfait en entreprise quand le cloud est proscrit. Si le chargement échoue avec « Invalid ShaderModule » (GPU trop ancien, ex. AMD GCN4/Polaris), l’app l’indique et oriente vers un fournisseur en ligne (Gemini ou NVIDIA NIM) (v5.8.2, voir FAQ).</div>
+  <div class="local">🌐 <b>Mode IA 100 % local (WebLLM/WebGPU) — et « hors ligne strict » en v6.3.0 :</b> le modèle tourne <b>sur ton PC</b> (Chrome/Edge récents). <b>Préparation</b> (une fois, en ligne ou via un miroir interne) : <code>tools/fetch-libs.sh</code> + premier « Charger le modèle » (~1–2 Go, ensuite en cache). <b>Utilisation</b> : hors ligne ensuite — le mode « hors ligne strict » bloque Gemini, NVIDIA NIM, les CDN et GitHub : aucune donnée ne quitte le poste. Limites des modèles locaux : qualité inférieure au cloud, vitesse selon le GPU, contexte court. Parfait en entreprise quand le cloud est proscrit. Si le chargement échoue avec « Invalid ShaderModule » (GPU trop ancien, ex. AMD GCN4/Polaris), l’app l’indique et oriente vers un fournisseur en ligne (Gemini ou NVIDIA NIM) (v5.8.2, voir FAQ).</div>
 
   <div class="privacy">🔒 <b>Confidentialité :</b> documents, résultats, historique et réglages restent dans <b>ton navigateur</b> (IndexedDB/localStorage) — sauf vers l’API <b>Gemini</b>, avec <i>ta</i> clé, quand <i>tu</i> lances une analyse : le <b>contenu documentaire</b> est alors transmis à Google (textes ; pour la lecture C01, le PDF intégral ou les images de pages, non masquées). Le masquage e-mails/téléphones/matricules n’est pas une anonymisation complète. En France/EEE, même le palier gratuit ne sert pas à entraîner les modèles Google (conditions : ai.google.dev/gemini-api/terms) ; hors EEE, le palier gratuit peut utiliser les contenus envoyés. Aucune conformité RGPD automatique : respecte la politique SI/RSSI/DPO de ton employeur. Détails : <a href="PRIVACY.md">PRIVACY.md</a> · signalez une faille : <a href="SECURITY.md">SECURITY.md</a>.</div>
 

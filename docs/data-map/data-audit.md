@@ -7,19 +7,19 @@ Méthode : inspection directe du dépôt (code, config, workflows, historique) +
 
 | Indicateur | Valeur | Règle de calcul |
 |---|---|---|
-| Items recensés | **95** (79 présents + 16 manquantes 🟣) | `items[]` |
-| Familles | 11 (F1–F9 produit + **F10 opportunités interprojets V6/V7, NON implémenté** + F11 GPEC v6.1.1) | `families[]` |
-| ★ stratégiques | 48 | `strategic=true` |
-| 🟢 exploitées | 65 (68.4 % de 95) | `exploitation=exploited` / 95 |
+| Items recensés | **100** (84 présents + 16 manquantes) | `items[]` |
+| Familles | 12 (F1–F9 produit + **F10 opportunités interprojets V6/V7, NON implémenté** + F11 GPEC v6.1.1 + F12 plan annuel & exports v6.3.0) | `families[]` |
+| ★ stratégiques | 50 | `strategic=true` |
+| 🟢 exploitées | 70 (70.0 % de 100) | `exploitation=exploited` / 100 |
 | 🟠 sous-exploitées | 7 (7.4 %) | idem |
 | 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 7 items ⚪ à qualifier (D32, D50, D66 + D74, D75, D81, D82) |
 | 🟣 manquantes | 16 (dont 8 de la famille F10 = opportunités futures documentées, ex. référentiels externes non importés) | `exploitation=missing` |
-| Taux d'exploitation | (65 + 0,5×7) / (95−16) = **86.7 %** | règle affichée dans le tableau de bord |
-| Taux d'exploitation **produit** (hors F10) | (65 + 0,5×7) / (83−8) = **91.3 %** | items hors famille F10 « NON implémenté » — le tableau de bord affiche les deux taux (la famille F10 est une opportunité documentée, pas une donnée perdue) |
+| Taux d'exploitation | (70 + 0,5×7) / (100−16) = **87.5 %** | règle affichée dans le tableau de bord |
+| Taux d'exploitation **produit** (hors F10) | (70 + 0,5×7) / (88−8) = **91.9 %** | items hors famille F10 « NON implémenté » — le tableau de bord affiche les deux taux (la famille F10 est une opportunité documentée, pas une donnée perdue) |
 | Flux cartographiés | 6 | `flows[]` |
 | Risques/anomalies | 12 (4 hautes/moyennes marquantes ci-dessous) | `risks[]` |
 
-Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donnée ou groupe homogène). La famille **F10** (ajoutée le 2026-12-17, branche `vibe/roadmap-v6v7-docs-04aa88`, mission `312ce3d6`) ne contient que des opportunités **documentées mais non implémentées** — voir `docs/strategic-v6v7/` ; elle fait baisser mécaniquement le taux d'exploitation (les items F10 sont `missing`/`toQualify` par construction) sans refléter de données perdues du produit.
+Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donnée ou groupe homogène). La famille **F10** (ajoutée le 2026-12-17, branche `vibe/roadmap-v6v7-docs-04aa88`, mission `312ce3d6`) ne contient que des opportunités **documentées mais non implémentées** — voir `docs/strategic-v6v7/` ; elle fait baisser mécaniquement le taux d'exploitation (les items F10 sont `missing`/`toQualify` par construction) sans refléter de données perdues du produit. La famille **F12** (v6.3.0, branche `vibe/plan-annuel-630-04aa88`, mission `4d1455f4`) ajoute 5 items D89–D93, tous exploités, **sans aucun nouveau stockage** : `valeurInitialeSource`, `devMoyens`, `doublons` des régénérations, plan annuel dérivé et export A4/PDF — tout vit dans `eap_objectifs600` (isolation dossier × perspective × exercice conservée) ou est calculé à la volée (0 appel IA).
 
 ## 2. Anomalies avérées (constatées, avec preuve)
 

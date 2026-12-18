@@ -70,7 +70,7 @@ test('v6.1.0 n°132 — version 6.1.0, schéma 1.1.0, UI #sec-gen610, migration 
     return out;
   }, FIX);
   console.log('V610', JSON.stringify({ ver: r.ver, schema: r.schema, migre: r.migre }));
-  expect(r.ver).toBe('6.2.1');
+  expect(r.ver).toBe('6.3.0');
   expect(r.schema).toBe('1.2.0');
   expect(r.schema).toBe(SCHEMA11.schemaVersion);
   expect(r.gen).toBe(true);
@@ -195,7 +195,7 @@ test('v6.1.0 n°135 — génération : 1 appel IA, 4 valides/1 rejetée, engagem
       keptAvant: kept && kept.conservee, calls3, keptApres: keptApres && keptApres.conservee,
       nbProps: data3.propositions.length,
       p: data3.propositions.map(p => ({ intitule: p.intitule.slice(0, 30), engagement: p.engagement, statut: p.statut, label: p.labelStatut, strat: p.strategie, nbVar: (p.variantes || []).length, smartA: p.smart.find(c => c.code === 'A').etat, smartR: p.smart.find(c => c.code === 'R').etat })),
-      rejetes: gen.rejetes, appels: gen.appels, octetsContexte: gen.octetsContexte, dureeMs: gen.dureeMs, paramsHash: gen.paramsHash.slice(0, 10), contexte: gen.contexte,
+      rejetes: gen.rejetes, doublons: gen.doublons, nbAjoutees: gen.nbPropositions, appels: gen.appels, octetsContexte: gen.octetsContexte, dureeMs: gen.dureeMs, paramsHash: gen.paramsHash.slice(0, 10), contexte: gen.contexte,
       metriques: document.getElementById('gen-metriques610').textContent,
       cards: document.querySelectorAll('#proplist610 .card600').length,
     };
@@ -210,7 +210,7 @@ test('v6.1.0 n°135 — génération : 1 appel IA, 4 valides/1 rejetée, engagem
   expect(r.keptAvant).toBe(true);
   expect(r.calls3).toBe(2);               // régénération forcée = 1 nouvel appel
   expect(r.keptApres).toBe(true);        // proposition conservée JAMAIS écrasée
-  expect(r.nbProps).toBe(8);               // 4 + 4 (régénération ajoute)
+  expect(r.nbProps).toBe(4);               // v6.3.0 : dédoublonnage — la régénération n'ajoute AUCUNE copie
   expect(r.rejetes).toBe(1);              // BAD-CITATION (DOC999) rejetée
   for (const p of r.p) {
     expect(p.engagement).toBe(false);
@@ -225,7 +225,9 @@ test('v6.1.0 n°135 — génération : 1 appel IA, 4 valides/1 rejetée, engagem
   expect(r.octetsContexte).toBeGreaterThan(1000);
   expect(r.contexte).toMatchObject({ role: 'employee', rpc: true, provider: 'gemini' });
   expect(r.metriques).toMatch(/Dernier appel IA : 1/);
-  expect(r.cards).toBe(8);
+  expect(r.cards).toBe(4);
+  expect(r.doublons).toBe(4);          // v6.3.0 : 4 propositions identiques déjà présentes = 4 doublons ignorés
+  expect(r.nbAjoutees).toBe(0);        // v6.3.0 : 0 ajout lors de la régénération
 });
 
 // n°136 : contexte figé au lancement — changement de dossier pendant l'appel → enregistré dans la partition d'origine
