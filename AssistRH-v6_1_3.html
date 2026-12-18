@@ -4198,24 +4198,59 @@ function _nums600(t){ // v6.1.3 C04 : valeurs numériques, pourcentages, unités
   const rx3=/\b\d+(?:[.,]\d+)?\b/g; rx3.lastIndex=0; // formes nues aussi (comparaison sur la valeur seule)
   while((m=rx3.exec(s))){ out.add(m[0].toLowerCase()); }
   return out; }
-function extraitDetail600(extrait,docText){ // v6.1.3 C04 : ratio de mots significatifs (>=60 %) + CONTRÔLE des nombres/unités/dates/pourcentages : toute valeur numérique de l'extrait doit exister dans la source, sinon rejet (aucune validation silencieuse d'une contradiction)
-  const toks=_norm600(String(extrait||'')).split(' ').filter(w=>w.length>=3);
-  const docW=new Set(_norm600(String(docText||'')).split(' '));
-  const hits=toks.length?toks.filter(w=>docW.has(w)).length:0;
-  const ratio=toks.length?hits/toks.length:0;
-  const nE=_nums600(extrait), nD=_nums600(docText);
-  const manquantes=[...nE].filter(n=>!nD.has(n));
-  const numOk=(nE.size===0)||(manquantes.length===0);
-  const ok=!!toks.length&&ratio>=0.6&&numOk;
-  const type=ok?(ratio>=0.9&&numOk?'exacte':'reformulee'):'non_verifiable'; // exacte vs reformulée vs non vérifiable
-  return {ok:ok,ratio:ratio,numOk:numOk,manquantes:manquantes,type:type,hits:hits,total:toks.length}; }
+function _motsNum600(t){ // v6.1.3 C04 : mots pour le contrôle des valeurs — on garde chiffres, lettres accentuées, unités/symboles % € ° et les signes + - − , . / : ; la ponctuation de fin de mot est retirée (« 98 %, » -> « 98 % »)
+ return String(t||'').toLocaleLowerCase('fr-FR').replace(/[^a-z0-9à-ÿ%€°.,\/+\-+−:]+/g,' ').trim().split(/\s+/).map(w=>w.replace(/^[.,:;]+|[.,:;]+$/g,'')).filter(Boolean);
+}
+const UNIT600=/^(%|°|€|k€|m€|h|heure|heures|jour|jours|semaine|semaines|mois|an|ans|km|kg|ml|cl|l)$/i;
+const STOP600=new Set(['le','la','les','de','des','du','un','une','et','en','à','a','au','aux','d','l','n','s','que','qui','pour','par','sur','dans','est','sont','être','avoir','plus','moins','très','tout','tous','cette','ce','ces','son','sa','ses','leur','leurs','nous','vous','ils','elles','on','mais','ou','donc','or','ni','car','ne','pas','sans','non','y','de']);
+function _seg600(t){ return String(t||'').split(/\n+|(?<=[.!?;:])\s+/).map(s=>s.trim()).filter(s=>s.length>2); }
+function _numsCtx600(t){ // v6.1.3 C04 : [{val,prev,next,seg}] — chaque valeur numérique avec le mot de contenu qui la précède/suit dans SON passage
+ const out=[];
+ for(const seg of _seg600(t)){
+  const mots=_motsNum600(seg);
+  for(let i=0;i<mots.length;i++){
+   const w=mots[i];
+   if(!/^[+\-−]?\d/.test(w))continue;
+   let val=w.toLowerCase().replace(/[.,:]+$/,'');
+   let k=i+1;
+   if(k<mots.length && (mots[k]==='%'||mots[k]==='°'||mots[k]==='€'||UNIT600.test(mots[k]))){ val=val+mots[k].toLowerCase(); k++; }
+   let prev=''; for(let j=i-1;j>=0;j--){ if(!STOP600.has(mots[j])&&!/^[+\-−]?\d/.test(mots[j])&&mots[j].length>=3){prev=mots[j].toLowerCase();break;} }
+   let next=''; for(let j=k;j<mots.length;j++){ if(!STOP600.has(mots[j])&&!/^[+\-−]?\d/.test(mots[j])&&mots[j].length>=3){next=mots[j].toLowerCase();break;} }
+   out.push({val:val,prev:prev,next:next,seg:seg});
+  }
+ }
+ return out;
+}
+function extraitDetail600(extrait,docText){ // v6.1.3 C04 v2 : vérification CONTEXTUALISÉE — ratio de mots >=60 % + chaque valeur numérique (nombre, signe, décimale, unité espacée/collée, date) de l'extrait doit exister dans la source AVEC un contexte compatible (mot de contenu adjacent identique) ; en cas de doute -> non vérifiable ; citation exacte = passage réellement présent après normalisation typographique
+ const ext=String(extrait||''); const doc=String(docText||'');
+ const toks=_norm600(ext).split(' ').filter(w=>w.length>=3);
+ const docW=new Set(_norm600(doc).split(' '));
+ const hits=toks.length?toks.filter(w=>docW.has(w)).length:0;
+ const ratio=toks.length?hits/toks.length:0;
+ const stripTypo=t=>_norm600(t).replace(/[^a-z0-9à-ÿ]+/g,'');
+ const passageExact=!!stripTypo(ext)&&stripTypo(doc).includes(stripTypo(ext));
+ const nE=_numsCtx600(ext), nD=_numsCtx600(doc);
+ const manquantes=[], contexteKO=[];
+ let numOk=true;
+ for(const ne of nE){
+  const occ=nD.filter(nd=>nd.val===ne.val); // présence dans la source (tout le document)
+  if(!occ.length){ numOk=false; manquantes.push(ne.val); continue; }
+  if(ne.prev||ne.next){ // contexte : le mot de contenu adjacent doit correspondre à celui de la source
+   const ctxOK=occ.some(od=>((!od.prev&&!od.next))||(ne.prev&&(od.prev===ne.prev||od.next===ne.prev))||(ne.next&&(od.prev===ne.next||od.next===ne.next)));
+   if(!ctxOK){ numOk=false; contexteKO.push(ne.val); }
+  }
+ }
+ const ok=!!toks.length&&ratio>=0.6&&numOk;
+ const type=ok?(passageExact||ratio>=0.9?'exacte':'reformulee'):'non_verifiable';
+ return {ok:ok,ratio:ratio,numOk:numOk,manquantes:manquantes,contexteKO:contexteKO,type:type,passageExact:passageExact,hits:hits,total:toks.length};
+}
 function extraitVerifiable600(extrait,docText){ return extraitDetail600(extrait,docText).ok; }
 function validateProposition610(p,idsDocs,params,docsById){
  // v6.1.1 contre-audit : AU MOINS une justification documentaire obligatoire (doc existant DANS le contexte analysé
  // + extrait vérifiable) ; citation absente/inventée/non vérifiable = rejet ; exercice cible et nb respectés.
  const errors=[]; const warnings=[];
- if(!idsDocs){idsDocs=new Set(); try{for(const d of docs)idsDocs.add(String(d.id));}catch(e){}}
- if(!docsById){docsById=new Map(); try{for(const d of docs)docsById.set(String(d.id),d);}catch(e){}}
+ if(!idsDocs){idsDocs=new Set(); try{for(const d of pick())idsDocs.add(String(d.id));}catch(e){}} // v6.1.3 C04 : seulement les documents effectivement sélectionnés
+ if(!docsById){docsById=new Map(); try{for(const d of pick())docsById.set(String(d.id),d);}catch(e){}} // v6.1.3 C04 : seulement les documents effectivement sélectionnés
  if(!p||typeof p!=='object')return {ok:false,errors:['proposition non objet'],warnings:warnings};
  if(!p.intitule||String(p.intitule).trim().length<5)errors.push('intitule requis');
  if(!p.justification||String(p.justification).trim().length<10)errors.push('justification textuelle requise (personnalisée, citant les faits du dossier)');
@@ -4225,14 +4260,28 @@ function validateProposition610(p,idsDocs,params,docsById){
  if(!Array.isArray(p.indicateurs)||!p.indicateurs.length)errors.push('au moins un indicateur requis');
  else p.indicateurs.forEach((ind,i)=>{const e=validateIndicateur600(ind); if(!e.ok)errors.push('indicateurs['+i+']: '+e.errors.join(', '));});
  const js=Array.isArray(p.justifications)?p.justifications:[];
- if(!js.length)errors.push('au moins une justification documentaire obligatoire (doc existant + extrait vérifiable)');
+ if(!js.length)errors.push('au moins une justification documentaire obligatoire (doc transmis + extrait vérifiable)');
+ let preuveValide=0;
  for(const j of js){
-  if(!j||j.doc===undefined||j.doc===null){errors.push('justification sans doc');continue;}
-  if(!idsDocs.has(String(j.doc))){errors.push('justification vers un document INEXISTANT: '+j.doc);continue;}
+  if(!j||j.doc===undefined||j.doc===null){warnings.push('justification sans doc — ignorée');continue;}
+  if(!idsDocs.has(String(j.doc))){errors.push('justification vers un document INEXISTANT ou non transmis/sélectionné: '+j.doc);continue;}
   const d=docsById.get(String(j.doc));
-  if(d&&j.extrait){ const det=extraitDetail600(j.extrait,d.text||''); j.verifie=det.ok; j.typeCitation=det.type; if(!det.ok)errors.push('extrait non vérifiable pour DOC '+j.doc+' — citation rejetée'+(det.manquantes&&det.manquantes.length?' (valeurs absentes de la source : '+det.manquantes.slice(0,5).join(', ')+')':'')); else if(det.type==='reformulee')warnings.push('citation reformulée (non exacte) pour DOC '+j.doc+' — concordance partielle, à relire'); }
-  else if(d)warnings.push('justification DOC '+j.doc+' sans extrait (non vérifiable)');
+  if(!d){errors.push('document inaccessible dans le contexte analysé: '+j.doc);continue;}
+  if(!j.extrait||!String(j.extrait).trim()){j.verifie=false; warnings.push('justification DOC '+j.doc+' sans extrait (vide) — non vérifiable, rejetée'); continue;}
+  const det=extraitDetail600(j.extrait,d.text||'');
+  j.verifie=det.ok; j.typeCitation=det.type;
+  if(!det.ok)warnings.push('extrait non vérifiable pour DOC '+j.doc+' — citation rejetée'+(det.manquantes&&det.manquantes.length?' (valeurs absentes du passage source : '+det.manquantes.slice(0,5).join(', ')+')':'')+(det.contexteKO&&det.contexteKO.length?' (valeur associée à un autre élément dans la source : '+det.contexteKO.slice(0,5).join(', ')+')':''));
+  else{ preuveValide++; if(det.type==='reformulee')warnings.push('citation reformulée (non exacte) pour DOC '+j.doc+' — concordance partielle, à relire'); }
  }
+ if(js.length&&!preuveValide)errors.push('aucune preuve documentaire valide (toutes les justifications non vérifiables sont rejetées)');
+ // distinguer résultats historiques documentés et nouvelles cibles proposées par l'IA : une valeurInitiale doit être retrouvée dans les documents transmis
+ (Array.isArray(p.indicateurs)?p.indicateurs:[]).forEach((ind,ii)=>{
+  if(ind&&ind.valeurInitiale!==undefined&&ind.valeurInitiale!==null&&String(ind.valeurInitiale).trim()!==''){
+   const nV=_nums600(String(ind.valeurInitiale)); let trouve=false;
+   for(const j of js){ const d2=docsById.get(String(j&&j.doc)); if(d2){ const nD=_nums600(d2.text||''); for(const v of nV){ if(nD.has(v))trouve=true; } } }
+   if(!trouve)warnings.push('indicateurs['+ii+'].valeurInitiale « '+String(ind.valeurInitiale).slice(0,40)+' » non retrouvée dans les documents transmis — résultat historique NON documenté, à confirmer (jamais inventé) ; la cible proposée reste une proposition');
+  }
+ });
  if(p.variantes&&!Array.isArray(p.variantes))errors.push('variantes doit être un tableau');
  else if(Array.isArray(p.variantes))for(const v of p.variantes)if(v&&v.niveau&&!['consolidation','progression','ambition_renforcee'].includes(v.niveau))errors.push('variante niveau inconnu: '+v.niveau);
  if(Array.isArray(p.competences)){const rids=(typeof refLoad611==='function')?new Set((refLoad611().competences||[]).map(c=>c.id)):null; for(const cid of p.competences)if(rids&&!rids.has(String(cid)))warnings.push('compétence inconnue du référentiel: '+cid);}
@@ -4296,8 +4345,8 @@ async function genererPropositions610(forcer){
  setSt('Génération en cours… (1 appel IA explicite, toutes les propositions d’un coup, réponse JSON validée localement)');
  try{
   const ctx=contexteDetail600();
-  const idsDocs=new Set(); try{for(const d of docs)idsDocs.add(String(d.id));}catch(e){}
-  const docsById=new Map(); try{for(const d of docs)docsById.set(String(d.id),d);}catch(e){}
+  const idsDocs=new Set(); try{for(const d of pick())idsDocs.add(String(d.id));}catch(e){} // v6.1.3 C04 : uniquement les documents sélectionnés/transmis
+  const docsById=new Map(); try{for(const d of pick())docsById.set(String(d.id),d);}catch(e){}
   const messages=promptPropositions610(params,data,ctx);
   const octetsContexte=messages.reduce((n,m)=>n+String(m.content||'').length,0);
   let raw='',model='',provider='';
@@ -4567,7 +4616,7 @@ function renderRadar611(){
  const moy=(key)=>{const vals=comps.map(c=>{const e=ev.evaluations[c.id]||{}; return (e[key]===undefined||e[key]===null)?0:+e[key];}).filter(v=>v>0); return vals.length? (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+'/4 ('+vals.length+' renseignée(s))' : '— (aucune renseignée)';};
  $('gpec-radar-moy611').textContent='Moyennes (renseignées seules, 0 exclu) — auto : '+moy('auto')+' · requis : '+moy('requis')+' · manager : '+moy('manager')+' · cible : '+moy('cible');
 }
-function compMigrerLegacy611(){ // v6.1.3 C03 : migration legacy NON DESTRUCTIVE — aucune suppression avant écriture vérifiée (relue + contrôle d'intégrité) ; archive conservée (réversible, réexécutable sans doublon ni écrasement)
+function compMigrerLegacy611(){ // v6.1.3 C03 SÉCURISÉ : migration legacy NON DESTRUCTIVE — réf + évaluations + ARCHIVE écrites PUIS relues et vérifiées (intégrité réelle des valeurs) ; l'original n'est supprimé qu'après validation COMPLÈTE (archive incluse) ; réversible, sans doublon, évaluations existantes préservées
  try{
   const LEGACY='assitrh_autoeval501', ARCH='eap_competences611_archive';
   const raw=localStorage.getItem(LEGACY)||localStorage.getItem(ARCH); // réexécutable depuis l'archive si la clé legacy a déjà été déplacée
@@ -4576,26 +4625,40 @@ function compMigrerLegacy611(){ // v6.1.3 C03 : migration legacy NON DESTRUCTIVE
   const ref=refLoad611(); const ev=compLoad611();
   ev.campagne='avant v6.1.1 (données anciennes)'; ev.dateEvaluation=new Date().toISOString().slice(0,10); ev.provenance='legacy-manuelle';
   let ajoutes=0, deja=0;
+  const attendu={};
   legacy.comps.forEach((c,i)=>{
    let found=ref.competences.find(x=>x.label===c.nom);
    const id=found?found.id:('CPT-LEG-'+(i+1));
    if(!found)ref.competences.push({id:id,label:c.nom||('Compétence '+(i+1)),type:'transverse',famille:'legacy'});
-   if(ev.evaluations&&ev.evaluations[id]){deja++;return;} // anti-doublon : réexécution idempotente, jamais d'écrasement
-   ev.evaluations[id]={requis:Math.min(4,Math.max(0,+c.requis||0)),auto:Math.min(4,Math.max(0,+c.auto||0)),manager:null,cible:0,justificatifs:['réaffectation manuelle depuis assitrh_autoeval501'],statutValidation:'a_valider',historique:[{campagne:ev.campagne,niveau:+c.auto||0,date:ev.dateEvaluation,provenance:'legacy-manuelle'}]};
+   attendu[id]={requis:Math.min(4,Math.max(0,+c.requis||0)),auto:Math.min(4,Math.max(0,+c.auto||0))};
+   if(ev.evaluations&&ev.evaluations[id]){deja++;return;} // anti-doublon : évaluation existante + métadonnées PRÉSERVÉES (jamais d'écrasement)
+   ev.evaluations[id]={requis:attendu[id].requis,auto:attendu[id].auto,manager:null,cible:0,justificatifs:['réaffectation manuelle depuis assitrh_autoeval501'],statutValidation:'a_valider',historique:[{campagne:ev.campagne,niveau:attendu[id].auto,date:ev.dateEvaluation,provenance:'legacy-manuelle'}]};
    ajoutes++;
   });
+  const st=$('gpec-status611');
   const okRef=refSave611(ref);
   const ok=compSave611(ev);
-  const st=$('gpec-status611');
   if(!(ok&&okRef)){ if(st)st.textContent='Écriture refusée (stockage plein ?) — anciennes données CONSERVÉES, réessayez.'; return false; }
-  // v6.1.3 C03 : contrôle d'intégrité = RELIRE l'écriture et vérifier que chaque compétence legacy est bien présente
-  const relu=compLoad611();
-  const idsOK=legacy.comps.every((c,i)=>{ const found=ref.competences.find(x=>x.label===c.nom); const id=found?found.id:('CPT-LEG-'+(i+1)); const e=relu.evaluations&&relu.evaluations[id]; return !!e&&e.statutValidation==='a_valider'; });
-  if(!idsOK){ if(st)st.textContent='Contrôle d’intégrité incomplet après écriture — anciennes données CONSERVÉES (non supprimées).'; return false; }
-  try{ localStorage.setItem(ARCH, raw); }catch(e){}
-  try{ localStorage.removeItem(LEGACY); }catch(e){} // clé legacy supprimée UNIQUEMENT après vérification ; l'archive reste (réversible)
+  // relecture + contrôle d'intégrité RÉEL des valeurs (référentiel + évaluations)
+  const refRelu=refLoad611(); const relu=compLoad611();
+  const intOK=Object.keys(attendu).every(id=>{
+   const f=refRelu.competences.find(x=>x.id===id);
+   const e=relu.evaluations&&relu.evaluations[id];
+   return !!f && !!e && e.statutValidation==='a_valider' && (+e.requis===attendu[id].requis) && (+e.auto===attendu[id].auto);
+  });
+  if(!intOK){ if(st)st.textContent='Contrôle d’intégrité incomplet après écriture — anciennes données CONSERVÉES (non supprimées).'; return false; }
+  // ARCHIVE : écrite, relue à l'identique, parsée et comparée — suppression de l'original UNIQUEMENT après cette validation
+  let archOK=false;
+  try{
+   localStorage.setItem(ARCH, raw);
+   const back=localStorage.getItem(ARCH);
+   const parsed=JSON.parse(back||'null');
+   archOK=(back===raw) && !!(parsed && Array.isArray(parsed.comps) && parsed.comps.length===legacy.comps.length);
+  }catch(e){ archOK=false; }
+  if(!archOK){ if(st)st.textContent='Archive non écrite ou illisible après coup — anciennes données CONSERVÉES (non supprimées) ; réessayez.'; return false; }
+  try{ localStorage.removeItem(LEGACY); }catch(e){}
   renderRef611(); renderEval611(); renderRadar611();
-  if(st)st.textContent='Anciennes données GPEC réaffectées MANUELLEMENT vers ce dossier ('+ajoutes+' ajoutées, '+deja+' déjà présentes — aucun doublon) — provenance « legacy-manuelle », archivées de façon réversible dans '+ARCH+'.';
+  if(st)st.textContent='Anciennes données GPEC réaffectées MANUELLEMENT vers ce dossier ('+ajoutes+' ajoutées, '+deja+' déjà présentes — aucun doublon) — provenance « legacy-manuelle », archive réversible vérifiée dans '+ARCH+'.';
   const lg=$('gpec-legacy611'); if(lg)lg.hidden=true;
   return true;
  }catch(e){ const st=$('gpec-status611'); if(st)st.textContent='Migration legacy interrompue : '+(e&&e.message||e)+' — anciennes données CONSERVÉES.'; return false; }

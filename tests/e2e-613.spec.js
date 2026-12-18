@@ -163,7 +163,7 @@ test('v6.1.3 n°168 — C04 : « 90 % » vs source « 10 % » rejeté, extrait e
     const params = { exercice: 2027, nb: 5 };
     const v90 = G.validateProposition610(mk('réduire les délais de 90 %'), new Set(['DOC1']), params, new Map([['DOC1', { id: 'DOC1', text: doc }]]));
     const v10 = G.validateProposition610(mk('réduire les délais de 10 %'), new Set(['DOC1']), params, new Map([['DOC1', { id: 'DOC1', text: doc }]]));
-    return { d90: { ok: d90.ok, type: d90.type, manquantes: d90.manquantes }, d10: { ok: d10.ok, type: d10.type }, dRef: { ok: dRef.ok, type: dRef.type }, v90ok: v90.ok, v90err: v90.errors, v10ok: v10.ok };
+    return { d90: { ok: d90.ok, type: d90.type, manquantes: d90.manquantes }, d10: { ok: d10.ok, type: d10.type }, dRef: { ok: dRef.ok, type: dRef.type }, v90ok: v90.ok, v90err: v90.errors.concat(v90.warnings), v10ok: v10.ok };
   });
   console.log('C04-613', JSON.stringify(r));
   expect(r.d90.ok).toBe(false);                              // aucune validation silencieuse d'une contradiction
@@ -286,4 +286,141 @@ test('v6.1.3 n°172 — APP_VERSION 6.1.3 et fichier AssistRH-v6_1_3.html', asyn
   expect(appFile).toMatch(/AssistRH-v6_1_3\.html$/);
   const ver = await page.evaluate(() => APP_VERSION);
   expect(ver).toBe('6.1.3');
+});
+
+// ---------- n°173 : C03 renforcé — échec d'ARCHIVAGE après réussite des autres écritures => original CONSERVÉ ----------
+test('v6.1.3 n°173 — C03 : échec d’archivage (setItem ARCH en erreur) => legacy conservée, rien supprimé ; retry => archive vérifiée, 0 doublon', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const M = window.__EAP611, E = window.__EAP600;
+    const sig = E.objSig600();
+    const LEGACY = 'assitrh_autoeval501', ARCH = 'eap_competences611_archive';
+    localStorage.setItem(LEGACY, JSON.stringify({ comps: [{ nom: 'Communication legacy fictive', requis: 3, auto: 2 }], metiers: [] }));
+    const oldSet = localStorage.setItem.bind(localStorage);
+    localStorage.setItem = (k, v) => { if (k === ARCH) throw new Error('quota archive simulé'); return oldSet(k, v); };
+    const okFail = M.compMigrerLegacy611();
+    const legacyKept = !!localStorage.getItem(LEGACY);
+    const archAbsent = !localStorage.getItem(ARCH);
+    const nbEvApresFail = Object.keys(M.compLoad611(sig, 'employee').evaluations).length; // ref/évals écrits mais PAS supprimé
+    const stFail = document.getElementById('gpec-status611').textContent;
+    localStorage.setItem = oldSet;
+    const okRetry = M.compMigrerLegacy611();
+    const legacyGone = !localStorage.getItem(LEGACY);
+    const archRaw = localStorage.getItem(ARCH);
+    const archOK = !!archRaw && JSON.parse(archRaw).comps.length === 1 && archRaw === JSON.stringify({ comps: [{ nom: 'Communication legacy fictive', requis: 3, auto: 2 }], metiers: [] });
+    const nbEvApres = Object.keys(M.compLoad611(sig, 'employee').evaluations).length;
+    const ev = Object.values(M.compLoad611(sig, 'employee').evaluations)[0] || {};
+    return { okFail, legacyKept, archAbsent, nbEvApresFail, stFail, okRetry, legacyGone, archOK, nbEvApres, requis: ev.requis, auto: ev.auto, statut: ev.statutValidation };
+  });
+  console.log('C03B-613', JSON.stringify(r));
+  expect(r.okFail).toBe(false);
+  expect(r.legacyKept).toBe(true);        // C03 : l'original n'est JAMAIS supprimé si l'archive n'est pas écrite+vérifiée
+  expect(r.archAbsent).toBe(true);
+  expect(r.nbEvApresFail).toBe(1);       // les autres écritures ont réussi (ref/évals) — migration réversible
+  expect(r.stFail).toMatch(/CONSERV/i);
+  expect(r.okRetry).toBe(true);
+  expect(r.legacyGone).toBe(true);       // supprimé seulement après validation complète
+  expect(r.archOK).toBe(true);           // archive relue à l'identique
+  expect(r.nbEvApres).toBe(1);           // réexécution sans doublon
+  expect(r.requis).toBe(3); expect(r.auto).toBe(2); expect(r.statut).toBe('a_valider'); // intégrité réelle des valeurs
+});
+
+// ---------- n°174 : C04 contextuel — cas 1 (90 % satisfaction citée comme délais => rejet) ----------
+test('v6.1.3 n°174 — C04 : « délais de 90 % » citée pour une source « délais de 10 %, satisfaction 90 % » => REJET (contexte), citation exacte OK', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600;
+    const doc = 'EA fictif 2026 : réduction des délais de 10 % et satisfaction de 90 % constatée.';
+    return {
+      rejet: E.extraitDetail600('réduction des délais de 90 %', doc),
+      exact: E.extraitDetail600('réduction des délais de 10 % et satisfaction de 90 %', doc),
+      satOK: E.extraitDetail600('satisfaction de 90 %', doc)
+    };
+  });
+  console.log('C04A-613', JSON.stringify({ rejet: r.rejet.ok, contexteKO: r.rejet.contexteKO, exact: r.exact.ok + '/' + r.exact.type, satOK: r.satOK.ok }));
+  expect(r.rejet.ok).toBe(false);                       // association erronée rejetée (valeur 90 % associée à « satisfaction », pas à « délais »)
+  expect(r.rejet.contexteKO.join(' ')).toContain('90');
+  expect(r.rejet.type).toBe('non_verifiable');          // doute => non vérifiable, jamais "établi"
+  expect(r.exact.ok).toBe(true); expect(r.exact.type).toBe('exacte');
+  expect(r.satOK.ok).toBe(true);                       // la bonne association passe
+});
+
+// ---------- n°175 : C04 — unités, signe, date, décimale ----------
+test('v6.1.3 n°175 — C04 : unité (10 h vs 10 jours), signe (−5 % vs +5 %), date, décimale => rejets ; reformulation distinguée', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP600;
+    const docH = 'EA fictif 2026 : réduire les délais de 10 h par dossier.';
+    const doc3 = 'EA fictif : taux constaté 98,2 % au 20/12/2024, objectif +5 %.';
+    return {
+      jours: E.extraitDetail600('réduire les délais de 10 jours', docH),
+      heures: E.extraitDetail600('réduire les délais de 10 h', docH),
+      reformH: E.extraitDetail600('diminuer les délais de 10 h', docH),
+      signeKO: E.extraitDetail600('objectif −5 %', doc3),
+      signeOK: E.extraitDetail600('objectif +5 %', doc3),
+      dateKO: E.extraitDetail600('constaté au 31/12/2026', doc3),
+      dateOK: E.extraitDetail600('constaté 98,2 % au 20/12/2024', doc3),
+      decKO: E.extraitDetail600('taux constaté 98,3 %', doc3)
+    };
+  });
+  console.log('C04B-613', JSON.stringify(Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.ok + '/' + v.type]))));
+  expect(r.jours.ok).toBe(false);                      // unité changée => rejet
+  expect(r.heures.ok).toBe(true);
+  expect(r.reformH.ok).toBe(true); expect(r.reformH.type).toBe('reformulee'); // reformulation explicitement distinguée de l'exacte
+  expect(r.signeKO.ok).toBe(false);                     // changement de signe => rejet
+  expect(r.signeOK.ok).toBe(true);
+  expect(r.dateKO.ok).toBe(false);                    // date différente => rejet
+  expect(r.dateOK.ok).toBe(true);
+  expect(r.decKO.ok).toBe(false);                      // décimale différente => rejet
+});
+
+// ---------- n°176 : C04 validation — sans extrait / extrait vide / doc inaccessible / non transmis => proposition rejetée ----------
+test('v6.1.3 n°176 — C04 : justifications sans extrait/vide, doc inaccessible ou non transmis => rejet ; doc sélectionné seul autorisé ; valeurInitiale non documentée => avertissement', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const G = window.__EAP610, E = window.__EAP600;
+    const doc2 = 'EA fictif 2026 : réduction des délais de 10 h par dossier.';
+    const mk = (extra) => Object.assign({ intitule: 'Objectif test fictif long', justification: 'Justification documentée du dossier fictif.', strategie: 'progression', exerciceCible: 2027, indicateurs: [{ type: 'resultat', libelle: 'délai', unite: 'h', cible: 8, valeurInitiale: 10 }], justifications: [{ doc: 'DOC1', extrait: 'réduction des délais de 10 h' }] }, extra);
+    const ids = new Set(['DOC1']);
+    const byId = new Map([['DOC1', { id: 'DOC1', text: doc2 }], ['DOC2', { id: 'DOC2', text: doc2 }]]);
+    const params = { exercice: 2027, nb: 5 };
+    const vSans = G.validateProposition610(mk({ justifications: [{ doc: 'DOC1' }] }), ids, params, byId);
+    const vVide = G.validateProposition610(mk({ justifications: [{ doc: 'DOC1', extrait: '   ' }] }), ids, params, byId);
+    const vInaccessible = G.validateProposition610(mk({ justifications: [{ doc: 'DOC9', extrait: 'réduction des délais de 10 h' }] }), ids, params, byId);
+    const vNonTransmis = G.validateProposition610(mk({ justifications: [{ doc: 'DOC2', extrait: 'réduction des délais de 10 h' }] }), ids, params, byId); // DOC2 existe mais PAS dans idsDocs (non sélectionné)
+    const vOK = G.validateProposition610(mk({}), ids, params, byId);
+    const vInitKO = G.validateProposition610(mk({ indicateurs: [{ type: 'resultat', libelle: 'délai', unite: 'h', cible: 8, valeurInitiale: 7 }] }), ids, params, byId);
+    return {
+      sans: { ok: vSans.ok, err: vSans.errors, warn: vSans.warnings },
+      vide: { ok: vVide.ok, err: vVide.errors },
+      inacc: { ok: vInaccessible.ok, err: vInaccessible.errors },
+      nonTransmis: { ok: vNonTransmis.ok, err: vNonTransmis.errors },
+      ok: vOK.ok,
+      initKO: vInitKO.warnings.join(' ')
+    };
+  });
+  console.log('C04C-613', JSON.stringify(r));
+  expect(r.sans.ok).toBe(false);   expect(r.sans.err.join(' ')).toMatch(/aucune preuve documentaire valide/);
+  expect(r.vide.ok).toBe(false);
+  expect(r.inacc.ok).toBe(false); expect(r.inacc.err.join(' ')).toMatch(/INEXISTANT|inaccessible/);
+  expect(r.nonTransmis.ok).toBe(false); expect(r.nonTransmis.err.join(' ')).toMatch(/non transmis/); // références limitées aux documents sélectionnés/transmis
+  expect(r.ok).toBe(true);
+  expect(r.initKO).toMatch(/NON documenté|non retrouvée/); // résultat historique non documenté = avertissement, jamais inventé
+});
+
+// ---------- n°177 : C04 — 0 appel IA pour ces contrôles (pur local) ----------
+test('v6.1.3 n°177 — C04 : les contrôles de citations se font en local, 0 appel IA', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    window.__calls = 0;
+    window.routeGemini = async () => { window.__calls++; return { result: '{}', model: 'm' }; };
+    window.geminiIndexOnce = async () => { window.__calls++; return '{}'; };
+    const E = window.__EAP600, G = window.__EAP610;
+    const doc = 'EA fictif : réduction des délais de 10 % et satisfaction de 90 %.';
+    E.extraitDetail600('réduction des délais de 90 %', doc);
+    E.extraitDetail600('satisfaction de 90 %', doc);
+    G.validateProposition610({ intitule: 'Objectif test fictif long', justification: 'Justification documentée.', strategie: 'progression', exerciceCible: 2027, indicateurs: [{ type: 'resultat', libelle: 'tx', unite: '%', cible: 99 }], justifications: [{ doc: 'DOC1', extrait: 'satisfaction de 90 %' }] }, new Set(['DOC1']), { exercice: 2027, nb: 5 }, new Map([['DOC1', { id: 'DOC1', text: doc }]]));
+    return { calls: window.__calls };
+  });
+  expect(r.calls).toBe(0); // aucun appel IA pour les contrôles de fiabilité documentaire
 });

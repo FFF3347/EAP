@@ -391,6 +391,7 @@ test('v6.1.0 n°139 — effacement individuel (journal suppressions) + « Tout e
 
 // n°140 : cohérence schéma v1.1.0 ↔ dictionnaire + validation du fixture de propositions
 test('v6.1.0 n°140 — schéma v1.1.0 ↔ dictionnaire (tous les champs) + fixture propositions : 4 valides, BAD-CITATION rejetée', async ({ page }) => {
+  await pushDocs(page); // v6.1.3 C04 : validation documentaire contextualisée contre les documents chargés
   // marche du schéma v1.1.0 (résolution $ref + patternProperties)
   const propNames = new Set();
   const walk = (o, seen) => {
