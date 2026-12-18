@@ -3,8 +3,8 @@
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
   "version": "6.5.0",
-  "commit": "68e49cd855c2a21e4aabb865e4a2de165990224f",
-  "analyzedAt": "2026-12-18T19:02:08Z",
+  "commit": "dc87df4a1d4772395ecfd7d5f1f8d7abdad58d42",
+  "analyzedAt": "2026-12-18T19:04:44Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88 | F12 ajoutée (v6.3.0, branche vibe/plan-annuel-630-04aa88, mission 4d1455f4) : 5 items D89–D93 (valeurInitialeSource, devMoyens, doublons régénérations, plan annuel dérivé, export A4/PDF) — aucun nouveau stockage, tout dans eap_objectifs600 ou dérivé | F13 ajoutée (v6.4.0, branche vibe/suivi-annuel-640-04aa88, mission 2b16e3e4) : 3 items D94–D96 (suivi[], avancement calculé, corrections traçées) — dans eap_objectifs600 ou dérivés, 0 appel IA",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -51,7 +51,7 @@
   "auto": {
    "appFile": "AssistRH-v6_5_0.html",
    "appVersion": "6.5.0",
-   "commit": "68e49cd855c2a21e4aabb865e4a2de165990224f",
+   "commit": "dc87df4a1d4772395ecfd7d5f1f8d7abdad58d42",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -170,7 +170,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-18T19:02:08Z",
+   "generatedAt": "2026-12-18T19:04:44Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -291,6 +291,12 @@
    {
     "date": "2026-12-18T19:02:08Z",
     "commit": "68e49cd855c2a21e4aabb865e4a2de165990224f",
+    "version": "6.5.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-18T19:04:44Z",
+    "commit": "dc87df4a1d4772395ecfd7d5f1f8d7abdad58d42",
     "version": "6.5.0",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
