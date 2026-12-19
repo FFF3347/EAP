@@ -4994,15 +4994,18 @@ function _sujet650(t){ return _norm600(String(t||'')).slice(0,48); }
 function _texteSur650(t){ // v6.5.1 : protections existantes appliquées à TOUT texte exporté/restitué — lignes/valeurs sensibles exclues, identifiants masqués — dans TOUS les modes, y compris local ; en cas d'échec : JAMAIS le texte brut
  try{ const r=masquerLignesSensibles600(String(t||'')); return masquerIdentifiants600(r.texte).texte; }catch(e){ return '[protection indisponible — contenu masqué]'; }
 }
-function _htmlSur650(html){ // v6.5.1 P1 : HTML (chapitres analytiques réutilisés) = identifiants masqués + libellés sensibles -> [exclu] SANS franchir les balises, structure préservée ; en cas d'échec : jamais de brut
+function _htmlSur650(html){ // v6.5.1 P1 + contre-audit : HTML (chapitres analytiques réutilisés) protégé AU NIVEAU DU BLOC SÉMANTIQUE (p/li/div/tr/td/th/h1-h6/blockquote/section/article) : un libellé sensible suivi d'une valeur DANS UN AUTRE NŒUD (<b>Diagnostic</b> : X) = valeur masquée en franchissant les balises inline (balises conservées) ; si un mot-clé sensible survit dans le texte du bloc (doute) = bloc entier exclu, structure HTML préservée ; identifiants masqués ; en cas d'échec : JAMAIS de brut
  try{
   let h=masquerIdentifiants600(String(html||'')).texte;
-  const rx=new RegExp('(?:'+RX_SENS_LIGNE600.map(x=>x[1].source).join('|')+')\\s*[:\\-\u2013\u2014]?\\s*[^\\n\"<]{0,120}','gi');
-  h=h.replace(rx,'[exclu]');
+  const src=RX_SENS_LIGNE600.map(x=>x[1].source.replace(/\((?!\?)/g,'(?:')).join('|'); // groupes internes non capturants : pas de décalage d'arguments du replacer
+  const rxVal=new RegExp('(?:'+src+')((?:<[^>]*>)*\\s*[:\\-\\u2013\\u2014]?\\s*(?:<[^>]*>)*)[^<\\n"]{0,120}','gi');
+  h=h.replace(rxVal,function(m,sep){ const tags=(sep.match(/<[^>]*>/g)||[]).join(''); return tags+'[exclu]'; });
+  const rxBloc=new RegExp('<(p|li|div|tr|td|th|h[1-6]|blockquote|section|article)[^>]*>([\\s\\S]*?)</\\1>','gi');
+  h=h.replace(rxBloc,function(m,tag,inner){ if(/\[exclu\]/.test(inner)||new RegExp('(?:'+src+')','i').test(m))return '<'+tag+'>[ligne exclue — donnée sensible non transmise]</'+tag+'>'; return m; }); // un libellé masqué dans le bloc (même valeur dans un autre nœud) ou un mot-clé survivant = TOUT le bloc exclu, balises préservées
   return h;
  }catch(e){ return '[protection indisponible — contenu masqué]'; }
 }
-function _passageSur650(seg){ try{ return _texteSur650(seg).slice(0,160); }catch(e){ return String(seg||'').slice(0,160); } }
+function _passageSur650(seg){ try{ return _texteSur650(seg).slice(0,160); }catch(e){ return '[protection indisponible — contenu masqué]'; } } // jamais de brut en cas d'échec
 function _nature650(f){ // v6.5.1 : nature d'un fait — on ne compare JAMAIS des valeurs de nature différente (date / % / montant / nombre+unité / texte)
  const v=String((f&&f.valeur)||'').trim(); const u=String((f&&f.unite)||'').trim().toLowerCase();
  if(/^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(v))return 'date';
@@ -5026,7 +5029,7 @@ function clotureExercice650(ex){ // v6.5.1 : date de clôture de l'exercice — 
 }
 function extraireFaitsDoc650(doc){ // v6.5.0 + v6.5.1 : faits extraits d'un document, AU NIVEAU DU PASSAGE, APRÈS protections (lignes sensibles exclues, identifiants masqués) — provenance 'extrait', jamais de valeur isolée hors de son sujet
  const faits=[]; const annee=Number(doc.year||0)||null;
- const texte650=(()=>{ try{ return masquerIdentifiants600(masquerLignesSensibles600(String(doc.text||'')).texte).texte; }catch(e){ return String(doc.text||''); } })();
+ const texte650=(()=>{ try{ return masquerIdentifiants600(masquerLignesSensibles600(String(doc.text||'')).texte).texte; }catch(e){ return '[protection indisponible — contenu masqué]'; } })(); // jamais de brut en cas d'échec
  for(const seg of _segPassage650(texte650)){
   const ctx=_numsCtx600(seg);
   for(const oc of ctx){ const mu=/^(\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}|\d+(?:[.,]\d+)?)(.*)$/.exec(oc.val.replace(',','.')); if(!mu)continue; // dates JJ/MM/AAAA conservées entières
@@ -5045,7 +5048,7 @@ function extraireFaitsDoc650(doc){ // v6.5.0 + v6.5.1 : faits extraits d'un docu
 }
 function faitsDossier650(){ // v6.5.0 : socle commun = faits extraits des documents + valeurs des objectifs (provenance distincte : extrait / saisie / proposition IA) — PAS de second modèle parallèle
  const faits=[];
- let src650=[]; try{ src650=(typeof pick==='function')?pick():((typeof docs!=='undefined')?docs:[]); }catch(e){ try{ src650=(typeof docs!=='undefined')?docs:[]; }catch(e2){} } // v6.5.1 : STRICTEMENT les documents sélectionnés (filtre années) — jamais un document non sélectionné
+ let src650=[]; try{ src650=(typeof pick==='function')?pick():[]; }catch(e){ src650=[]; } // STRICTEMENT les documents sélectionnés — jamais de document non sélectionné, même en cas d'erreur
  try{ for(const d of src650) faits.push(...extraireFaitsDoc650(d)); }catch(e){}
  try{ const d0=objLoad600();
   for(const p of (d0.propositions||[])) for(const ind of (p.indicateurs||[])){
@@ -5064,6 +5067,7 @@ function contradictions650(faits){ // v6.5.0 + v6.5.1 : divergences entre source
  }
  return out;
 }
+const _NEG650=/\b(?:pas|non)\s+(?:r[ée]alis[ée]|atteint\w*|effectu[ée]|valid[ée]|fait|termin[ée])|pas encore/i; // constat qualitatif avec négation explicite = non atteint ; sinon = constat enregistré (jamais interprété comme une réussite)
 function bilan650(ex){ // v6.5.0 Phase 4 + v6.5.1 : bilan dérivé des objectifs confirmés + mesures ANTÉRIEURES À LA CLÔTURE — 0 appel IA ; absence de mesure = non évaluable, JAMAIS un échec ; statut global JAMAIS via Math.max (1 indicateur atteint + 1 non atteint = partiel, jamais « atteint ») ; aucune note globale
  const exN=Number(ex||exPlan630());
  const clot=clotureExercice650(exN); // v6.5.1 : clôture de l'exercice — mesures postérieures exclues du bilan (historique conservé)
@@ -5072,25 +5076,31 @@ function bilan650(ex){ // v6.5.0 Phase 4 + v6.5.1 : bilan dérivé des objectifs
   const inds=(p.indicateurs&&p.indicateurs.length?p.indicateurs:[{}]);
   const lignes=inds.map((idc,ii)=>{ const dm=derniereMesure640(p,ii,clot); const pg=progression640(p,ii,clot);
    const post=suiviMesures640(p,ii).filter(m=>mesureCompatible640(p,ii,m)&&String(m.at||'')>clot).length;
-   return { ind:ii, libelle:String(idc.libelle||''), unite:String(idc.unite||''), cible:idc.cible, valeurInitiale:idc.valeurInitiale, src:idc.valeurInitialeSource||'',
+   let etat;
+   if(!dm)etat='a_evaluer';
+   else if(pg&&Number.isFinite(pg.taux))etat=(pg.taux>=100&&!pg.incoherent&&!pg.horsPlage)?'atteint':'non_atteint';
+   else if((idc.valeurInitialeSource||'')!=='documentee'&&(idc.valeurInitialeSource||'')!=='saisie_manuelle')etat='a_confirmer'; // référence non confirmée : aucun calcul, JAMAIS compté comme constat
+   else etat=(dm.valeur===null&&_NEG650.test(String(dm.commentaire||'')))?'non_atteint':'constate'; // constat qualitatif : JAMAIS interprété automatiquement comme une réussite
+   return { ind:ii, libelle:String(idc.libelle||''), unite:String(idc.unite||''), cible:idc.cible, valeurInitiale:idc.valeurInitiale, src:idc.valeurInitialeSource||'', etat:etat,
     derniere:dm?{at:dm.at,valeur:dm.valeur,commentaire:dm.commentaire||'',difficulte:dm.difficulte||''}:null,
     progression:(pg&&Number.isFinite(pg.taux))?pg.taux:null, incoherent:!!(pg&&pg.incoherent), horsPlage:!!(pg&&pg.horsPlage), postCloture:post }; });
   let statut='non_evaluable';
   const pgs=lignes.filter(l=>l.progression!==null);
-  const attained=pgs.filter(l=>l.progression>=100).length;
-  const constates=lignes.filter(l=>l.derniere&&l.progression===null&&(l.src==='documentee'||l.src==='saisie_manuelle')).length; // qualitatifs constatés (pas de %)
-  const aEvaluer=lignes.filter(l=>!l.derniere).length; // aucun constat -> restant à évaluer (y compris mesure post-clôture exclue)
+  const attained=lignes.filter(l=>l.etat==='atteint').length;
+  const nonAtteint=lignes.filter(l=>l.etat==='non_atteint').length;
+  const constates=lignes.filter(l=>l.etat==='constate').length; // constat qualitatif enregistré — distinct de « atteint », à qualifier humainement
+  const aEvaluer=lignes.filter(l=>l.etat==='a_evaluer'||l.etat==='a_confirmer').length; // aucun constat / réf non confirmée -> restant à évaluer (y compris mesure post-clôture exclue)
   const aConfirmerL=lignes.filter(l=>l.src!=='documentee'&&l.src!=='saisie_manuelle').length; // référence non confirmée -> aucun calcul
   const incoh=lignes.filter(l=>l.incoherent||l.horsPlage).length;
   const hasMesure=lignes.some(l=>l.derniere);
   const postTot=lignes.reduce((n,l)=>n+(l.postCloture||0),0);
   if(/abandonn/i.test(String(p.description||''))||p.statut==='abandonne')statut='abandonne';
-  else if(pgs.length){ // v6.5.1 P1 : « atteint » UNIQUEMENT si TOUS les indicateurs sont évalués à 100 %, sans incohérence, sans référence à confirmer ni indicateur à évaluer
-   if(attained===pgs.length&&pgs.length>0&&(attained+constates)===lignes.length&&incoh===0&&aEvaluer===0&&aConfirmerL===0)statut='atteint';
+  else if(pgs.length||constates>0||nonAtteint>0){ // contre-audit : « atteint » UNIQUEMENT si tous les indicateurs évalués à 100 %, AUCUN constat qualitatif non qualifié, AUCUN non atteint, sans incohérence, sans référence à confirmer ni indicateur à évaluer
+   if(attained===pgs.length&&pgs.length>0&&constates===0&&nonAtteint===0&&incoh===0&&aEvaluer===0&&aConfirmerL===0)statut='atteint';
    else if(attained>0||pgs.some(l=>l.progression>0))statut='partiellement_atteint';
    else if(hasMesure)statut='non_atteint'; } // hors plage / 0 % avec constat = non atteint (pas « partiel »)
-  // qualitatif : constat documenté = même valeur documentaire, mais pas de % → reste non_evaluable côté chiffré (pas un échec)
-  return { id:p.id, intitule:p.intitule, echeance:p.echeance||null, exerciceCible:Number(p.exerciceCible||0)||exN, statut, cloture:clot, postCloture:postTot, aEvaluer:aEvaluer, constates:constates, lignes,
+  // qualitatif : un constat enregistré n'est PAS un résultat atteint — 4 états distincts : constat enregistré / atteint / non atteint / à évaluer
+  return { id:p.id, intitule:p.intitule, echeance:p.echeance||null, exerciceCible:Number(p.exerciceCible||0)||exN, statut, cloture:clot, postCloture:postTot, aEvaluer:aEvaluer, constates:constates, etats:{atteints:attained,nonAtteints:nonAtteint,constates:constates,aEvaluer:aEvaluer}, lignes,
    jalons:(p.jalons||[]).length, mesuresQual:lignes.filter(l=>l.derniere&&l.derniere.valeur===null).map(l=>l.derniere.commentaire),
    difficultes:lignes.filter(l=>l.derniere&&l.derniere.difficulte).map(l=>l.derniere.difficulte),
    aConfirmer:lignes.filter(l=>l.src!=='documentee'&&l.src!=='saisie_manuelle').length,
@@ -5228,7 +5238,7 @@ function restitutionExport650(niveau){ // v6.5.0 : même moteur d'export (popup 
  popup.document.body.prepend(bar); popup.focus();
  setTimeout(()=>{ if(!popup.closed)popup.print(); },250);
 }
-window.__EAP650={extraireFaitsDoc650:extraireFaitsDoc650,faitsDossier650:faitsDossier650,contradictions650:contradictions650,bilan650:bilan650,suggestions650:suggestions650,statutBilanLabel650:statutBilanLabel650,renderBilan650:renderBilan650,restitutionHtml650:restitutionHtml650,restitutionExport650:restitutionExport650,clotureExercice650:clotureExercice650,orientationsValidees650:orientationsValidees650,majOrient650:majOrient650,_nature650:_nature650,_chapitresRapport650:_chapitresRapport650,_syntheseParcours650:_syntheseParcours650,_texteSur650:_texteSur650,_htmlSur650:_htmlSur650};
+window.__EAP650={extraireFaitsDoc650:extraireFaitsDoc650,faitsDossier650:faitsDossier650,contradictions650:contradictions650,bilan650:bilan650,suggestions650:suggestions650,statutBilanLabel650:statutBilanLabel650,renderBilan650:renderBilan650,restitutionHtml650:restitutionHtml650,restitutionExport650:restitutionExport650,clotureExercice650:clotureExercice650,orientationsValidees650:orientationsValidees650,majOrient650:majOrient650,_nature650:_nature650,_chapitresRapport650:_chapitresRapport650,_syntheseParcours650:_syntheseParcours650,_texteSur650:_texteSur650,_htmlSur650:_htmlSur650,_passageSur650:_passageSur650};
 
 window.__EAP630={planObjectifs630:planObjectifs630,renderPlan630:renderPlan630,planExportHtml630:planExportHtml630,planExport630:planExport630,competencesLabels630:competencesLabels630};
 /* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */

@@ -475,3 +475,109 @@ test('v6.5.1 n°246 — exports : libellés/unités/cibles, refs doc, chapitres,
   expect(r.planA60).toBe(true);
   expect(r.t1).toBeLessThan(r.t2); expect(r.t2).toBeLessThan(r.t3);
 });
+
+// ---------- n°247 : _htmlSur650 — libellé sensible + valeur dans un AUTRE nœud HTML ; repli jamais de brut ----------
+test('v6.5.1 n°247 — _htmlSur650 : <b>Diagnostic</b> : valeur séparée par une balise = bloc sémantique entier exclu, structure HTML préservée ; en cas d\u2019échec de protection : placeholder, JAMAIS de brut', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const E = window.__EAP650;
+    const h = E._htmlSur650('<p><b>Diagnostic</b> : lombalgie chronique fictive</p><p>Disponibilité constatée : 98 %</p><li>NNI : 1 85 05 78 123 456 78</li>');
+    const h2 = E._htmlSur650('<div><span>Situation familiale</span><span> : 3 enfants à charge fictifs</span></div>');
+    const h3 = E._htmlSur650('<p title="diagnostic secret fictif">texte ordinaire</p>');
+    const orig = window.masquerLignesSensibles600;
+    window.masquerLignesSensibles600 = () => { throw new Error('test-echec'); };
+    const t1 = E._texteSur650('Diagnostic : lombalgie fictive');
+    const p1 = E._passageSur650('NNI 1 85 05 78 123 456 78 lombalgie fictive');
+    window.masquerLignesSensibles600 = orig;
+    return { h, h2, h3, t1, p1 };
+  });
+  console.log('HTML650x', JSON.stringify(r));
+  expect(r.h).not.toContain('lombalgie');
+  expect(r.h).not.toContain('1 85 05 78');
+  expect(r.h).toContain('ligne exclue');        // tout le bloc sémantique exclu
+  expect(r.h).toContain('<p>');                  // structure HTML préservée
+  expect(r.h).toContain('98 %');                 // contenu non sensible intact
+  expect(r.h2).not.toContain('enfants');
+  expect(r.h2).toContain('ligne exclue');
+  expect(r.h3).not.toContain('diagnostic secret');
+  expect(r.t1).toContain('protection indisponible');
+  expect(r.t1).not.toContain('lombalgie');        // repli : jamais de brut
+  expect(r.p1).toContain('protection indisponible');
+  expect(r.p1).not.toContain('1 85 05 78');
+});
+
+// ---------- n°248 : bilan650 — constat qualitatif ≠ atteint (4 états distincts) + faitsDossier650 sans document non sélectionné ----------
+test('v6.5.1 n°248 — bilan : 100 % + constat qualitatif « pas réalisé » = partiel (ligne non_atteint) ; 100 % + constat neutre = partiel (constaté, jamais « atteint » auto) ; 100 % seul = atteint ; qualitatif seul « pas réalisé » = non atteint ; sans mesure = non évaluable ; pick en échec = aucun fait documentaire', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E6 = window.__EAP600, E = window.__EAP650;
+    const exN = exPlan630();
+    const d = E6.objLoad600('employee');
+    const q = (txt, at, ind) => ({ id: 'q' + txt.length + at + ind, at, ind, valeur: null, commentaire: txt, provenance: 'saisie', remplace: null, remplacePar: null });
+    const n = (v, at, ind) => ({ id: 'n' + v + at + ind, at, ind, valeur: v, commentaire: '', provenance: 'saisie', remplace: null, remplacePar: null });
+    const mk = (id, inds, suivi) => d.propositions.push({ id, intitule: 'Objectif fictif ' + id, description: '', statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31', indicateurs: inds, suivi, jalons: [], justifications: [] });
+    const I = (l) => [{ libelle: l, unite: '%', valeurInitiale: 50, valeurInitialeSource: 'documentee', cible: 100, sens: 'hausse' }];
+    mk('P-QNEG', I('Q1').concat(I('Q2')), [n(100, exN + '-06-30', 0), q('pas réalisé', exN + '-07-30', 1)]);
+    mk('P-QNEU', I('Q1').concat(I('Q2')), [n(100, exN + '-06-30', 0), q('constat enregistré sans détail', exN + '-07-30', 1)]);
+    mk('P-100', I('Q1'), [n(100, exN + '-06-30', 0)]);
+    mk('P-QSEUL', I('Q1'), [q('objectif pas encore atteint', exN + '-07-30', 0)]);
+    mk('P-SANS', I('Q1'), []);
+    E6.objSave600(d);
+    const b = Object.fromEntries(E.bilan650(exN).map(o => [o.id, o]));
+    // faitsDossier650 : pick qui lève -> aucun fait de document (jamais de repli sur docs non sélectionnés)
+    const origPick = window.pick;
+    window.pick = () => { throw new Error('test'); };
+    const f = E.faitsDossier650();
+    window.pick = origPick;
+    return {
+      qneg: { statut: b['P-QNEG'].statut, etats: b['P-QNEG'].lignes.map(l => l.etat), recap: b['P-QNEG'].etats },
+      qneu: { statut: b['P-QNEU'].statut, etats: b['P-QNEU'].lignes.map(l => l.etat), constates: b['P-QNEU'].constates },
+      p100: b['P-100'].statut,
+      qseul: { statut: b['P-QSEUL'].statut, etat: b['P-QSEUL'].lignes[0].etat },
+      sans: { statut: b['P-SANS'].statut, aEvaluer: b['P-SANS'].aEvaluer },
+      faitsSansPick: f.filter(x => String(x.docId || '').startsWith('DOC')).length,
+      faitsObj: f.filter(x => String(x.docId || '').startsWith('objectif:')).length,
+    };
+  });
+  console.log('BILANQ651', JSON.stringify(r));
+  expect(r.qneg.statut).toBe('partiellement_atteint');   // 100 % + « pas réalisé » : JAMAIS « atteint »
+  expect(r.qneg.etats).toEqual(['atteint', 'non_atteint']);
+  expect(r.qneg.recap).toEqual({ atteints: 1, nonAtteints: 1, constates: 0, aEvaluer: 0 });
+  expect(r.qneu.statut).toBe('partiellement_atteint');   // constat neutre = enregistré, pas une réussite auto
+  expect(r.qneu.etats).toEqual(['atteint', 'constate']);
+  expect(r.qneu.constates).toBe(1);
+  expect(r.p100).toBe('atteint');
+  expect(r.qseul.statut).toBe('non_atteint');
+  expect(r.qseul.etat).toBe('non_atteint');
+  expect(r.sans.statut).toBe('non_evaluable');
+  expect(r.sans.aEvaluer).toBe(1);
+  expect(r.faitsSansPick).toBe(0);                      // jamais de document non sélectionné en cas d'erreur
+});
+
+// ---------- n°249 : non-régression — 3 restitutions + bilan UI toujours OK après correctifs ----------
+test('v6.5.1 n°249 — non-régression : 3 niveaux de restitution ordonnés, renderBilan650 OK, 0 appel IA, 5 onglets', async ({ page }) => {
+  await pushDocs(page);
+  await setKey(page);
+  await genStub(page);
+  const r = await page.evaluate(() => {
+    const E6 = window.__EAP600, M = window.__EAP620, E = window.__EAP650;
+    const exN = exPlan630();
+    const d = E6.objLoad600('employee');
+    const p0 = d.propositions.find(p => p.intitule.includes('disponibilit'));
+    if (p0) { p0.statut = 'validee_manuellement'; p0.aReconfirmer = false; p0.exerciceCible = exN; E6.objSave600(d); }
+    window.__calls = 0;
+    const h1 = E.restitutionHtml650(1), h2 = E.restitutionHtml650(2), h3 = E.restitutionHtml650(3);
+    const b = E.bilan650(exN);
+    document.getElementById('bilan-view650').click();
+    return {
+      calls: window.__calls, t1: h1.length, t2: h2.length, t3: h3.length,
+      bilan: b.length, bilanOK: document.getElementById('bilan650').textContent.length > 0,
+      tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(x => x.getAttribute('data-tab')),
+    };
+  });
+  console.log('NR651b', JSON.stringify(r));
+  expect(r.calls).toBe(0);
+  expect(r.t1).toBeLessThan(r.t2); expect(r.t2).toBeLessThan(r.t3);
+  expect(r.bilan).toBeGreaterThan(0);
+  expect(r.bilanOK).toBe(true);
+  expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']);
+});

@@ -49,3 +49,8 @@ Toutes les données de test sont **fictives** ; 0 appel IA pour le bilan, les re
 - Niveau 3 : si aucune analyse n'a été lancée, une note explicite invite à lancer « Tout analyser » (les chapitres sont alors embarqués tels quels, 0 appel IA à l'export).
 - La clôture par défaut est le 31/12 de l'exercice cible ; une clôture RH réelle différente se renseigne dans les options repliées du bilan (facultatif).
 - Les mesures post-clôture restent visibles dans l'historique du suivi mais sont exclues du bilan de l'exercice.
+
+## 7. Correctifs contre-audit (2e passe, tests n°247–249)
+
+- **Confidentialité HTML** : `_htmlSur650()` protège désormais le **bloc sémantique entier** (p/li/div/tr/td/h1-h6/…) quand un libellé sensible y est détecté — y compris quand la valeur est dans un **autre nœud** (`<b>Diagnostic</b> : X`) — en franchissant les balises inline (balises conservées, lisibilité préservée) ; identifiants masqués ; **replis supprimés** : `_texteSur650`, `_passageSur650`, `extraireFaitsDoc650` renvoient `[protection indisponible — contenu masqué]` en cas d'échec, **jamais de brut** ; `faitsDossier650()` ne repli pas sur les documents non sélectionnés en cas d'erreur (liste vide). n°247.
+- **Bilan** : chaque indicateur a un **état explicite** (`atteint` / `non_atteint` / `constate` / `a_evaluer` / `a_confirmer`) ; un **constat qualitatif n'est jamais interprété comme une réussite** (seule une négation explicite « pas réalisé / non atteint / pas encore… » compte comme non atteint) ; 100 % + constat « pas réalisé » → **partiellement atteint**, jamais « atteint » ; réf non confirmée → aucun calcul. n°248. Non-régression 3 restitutions + bilan UI : n°249.
