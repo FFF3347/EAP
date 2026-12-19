@@ -1,0 +1,19 @@
+{
+  "titre": "Mesure UX v6.8.1 (avant) vs v7.0.0 (après) — Assist'RH prospective",
+  "date": "2026-12-19",
+  "methode": {
+    "moteur": "Playwright chromium, script uxfinal.js (même méthode que v6.8.0/v6.8.1)",
+    "mode": "défaut utilisateur (eap_adv439=0, eap_adv520=0), mobile 390x844, contrôles visibles circonscrits au panneau d'onglet actif",
+    "donnees": "fictives identiques des deux côtés (EA + fiche de poste + 2 C01 chaînées + 3 écarts GPEC + parcours recalculé + config projection)",
+    "baseline": "v6.8.0 (main @ 24a03f6) = 166 contrôles, 8 clics"
+  },
+  "avant_v6_8_1": { "fichier": "AssistRH-v6_8_1.html (branche #106 @ d0aadf5)", "totalCtrls": 91, "perTab": { "accueil": 15, "dossier": 12, "analyser": 18, "evopro": 29, "reglages": 17 }, "clicksT1aT4": 6, "loadMs": 647, "required": 0, "simu1clic": true, "callsIA": 0, "sw": { "320": 320, "390": 390, "430": 430 } },
+  "apres_v7_0_0": { "fichier": "AssistRH-v7_0_0.html (branche #107)", "totalCtrls": 95, "perTab": { "accueil": 15, "dossier": 12, "analyser": 18, "evopro": 33, "reglages": 17 }, "clicksT1aT4": 6, "loadMs": 578, "required": 0, "simu1clic": true, "callsIA": 0, "sw": { "320": 320, "390": 390, "430": 430 }, "ajouts_v7": "itinéraire 3 questions (+3 boutons), passerelle IEG repliée (+1 résumé)" },
+  "gains_vs_v6_8_0": {
+    "controlesVisibles": { "v6.8.0": 166, "v7.0.0": 95, "deltaPct": -42.8, "cible": "-30 % (≤116)", "ok": true },
+    "clicsParcoursReels": { "v6.8.0": 8, "v7.0.0": 6, "deltaPct": -25.0, "cible": "-20 %", "ok": true },
+    "v7_vs_v6_8_1": { "controles": "+4 (itinéraire + passerelle repliée) — la v7.0.0 reste sous v6.8.1 + marge et très sous la cible −30 %", "clics": "identiques (6)", "nouveauxOnglets": 0, "nouveauxChampsObligatoires": 0 }
+  },
+  "e2e": { "test": "tests/e2e-700.spec.js n°305", "resultat": "total 94 ≤ 116, required=0, 5 onglets, simulateur 1 clic 0 appel IA, sw 320/390/430 OK — PASS" },
+  "captures": ["avant-v681-accueil-desktop.png", "avant-v681-evopro-desktop.png", "avant-v681-evopro-mobile390.png", "avant-v681-simulateur-desktop.png", "apres-v700-accueil-desktop.png", "apres-v700-evopro-desktop.png", "apres-v700-evopro-mobile390.png", "apres-v700-simulateur-desktop.png"]
+}

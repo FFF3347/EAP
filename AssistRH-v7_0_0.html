@@ -377,7 +377,9 @@ body.launch-assiste #guide-panel{display:block!important}
 <style>
 /* v5.2.0 : interface simplifiée — mode essentiel par défaut, « Options avancées » pour tout afficher */
 body:not(.adv-on520) .adv520{display:none!important}
-#gpec-ref-gestion611:not([open])>*:not(summary),#gpec-eval-gestion681:not([open])>*:not(summary){display:none!important} /* v6.8.1 : contenu des details fermés GPEC réellement masqué (comportement standard des navigateurs) */
+#gpec-ref-gestion611:not([open])>*:not(summary),#gpec-eval-gestion681:not([open])>*:not(summary){display:none!important}
+.itineraire700{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.itin700{flex:1;min-width:120px}
+.fait700{background:#e7f6ec;color:#14532d}.hyp700{background:#ede9fe;color:#4c1d95}.prop700{background:#e8eef5;color:#33475b} /* v7.0.0 : badges de nature (fait / hypothèse / proposition à valider) */ /* v6.8.1 : contenu des details fermés GPEC réellement masqué (comportement standard des navigateurs) */
 .adv520-toggle{display:flex;gap:6px;align-items:center;font-size:12px;margin:6px 14px;color:var(--mute)}
 #sec-guide520 .guide{margin:6px 0;padding-left:20px}
 #sec-guide520 .guide li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
@@ -618,6 +620,7 @@ body:not(.adv-on520) .adv520{display:none!important}
   </section>
   <section id="sec-gen610">
     <h2>🎯 Définir mes objectifs</h2>
+    <p class="note gen-devise700"><b>« Le passé est utile pour éclairer l’avenir »</b> — réalisations passées, compétences, aspirations déclarées, objectifs précédents, données métier et orientations stratégiques pertinentes alimentent les propositions ; chacune reste <b>à valider</b>.</p>
     <p class="note">Le générateur s’appuie sur ton dossier (missions, compétences, aspirations et engagements documentés). <b>1 appel IA explicite</b> pour toutes les propositions d’un coup ; <b>0 appel IA</b> lors d’un changement de paramètre ou d’une simple navigation ; cache local par dossier × perspective. Toute proposition reste « à discuter » — jamais un engagement acté.</p>
         <details id="gen-hist610" class="gen-step610"><summary><b>1 · Comprendre mon historique</b></summary><div id="gen-hist-resume610" class="note">Chargement…</div></details>
     <div class="gen-step610"><p class="note step610-label"><b>2 · Préparer mes futurs objectifs</b></p>
@@ -664,7 +667,7 @@ body:not(.adv-on520) .adv520{display:none!important}
           <button id="biblio-export660" type="button" title="Exporter mes bibliothèques importées en JSON (sauvegarde locale)">Exporter mes bibliothèques (JSON)</button>
         </div>
         <p id="biblio-status660" class="note" aria-live="polite"></p>
-        <p class="note" id="biblio-strat680-note">v6.8.1 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.1.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
+        <p class="note" id="biblio-strat680-note">v7.0.0 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.1.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
       </fieldset>
     </details>
         </div>
@@ -934,6 +937,12 @@ body:not(.adv-on520) .adv520{display:none!important}
   <div class="tabpane" data-tabpane="evopro" hidden>
   <section>
     <h2>🎯 Évolution professionnelle</h2>
+    <nav class="itineraire700" aria-label="Mon parcours en trois questions">
+      <button type="button" class="itin700" data-itin="bilan">1 · Où en suis-je ?</button>
+      <button type="button" class="itin700" data-itin="aller">2 · Où puis-je aller ?</button>
+      <button type="button" class="itin700" data-itin="parvenir">3 · Comment y parvenir ?</button>
+    </nav>
+    <p class="note">« Le passé est utile pour éclairer l’avenir » — trois questions, une action principale par espace, le reste replié.</p>
     <p class="note">Depuis ton dossier (CV, EA/EP, C01, PIF, contrat CERNE, historique RPC…), rédige un <b>CV structuré</b> et une <b>lettre de motivation adaptée à une annonce</b>. Les textes proposés sont modifiables ici avant copie ou téléchargement — envoyés uniquement à Gemini (anonymisation si activée dans les réglages).</p>
   </section>
   <section id="sec-gfnr681">
@@ -943,9 +952,12 @@ body:not(.adv-on520) .adv520{display:none!important}
     </div>
     <div id="gfnr-panel681" hidden></div>
   </section>
+  <details id="ieg-pont700" class="ieg-pont700"><summary>🌉 Passerelle retraite IEG — facultative, indépendante, cloisonnée</summary>
+    <p class="note">Accès <b>manuel uniquement</b> vers la MoulinetteRetraiteIEG (application séparée) : <a href="https://github.com/FFF3347/MoulinetteRetraiteIEG" target="_blank" rel="noopener noreferrer">github.com/FFF3347/MoulinetteRetraiteIEG</a>. Aucune fusion des applications, <b>aucun transfert automatique de données</b>, <b>aucune donnée retraite dans les prompts IA</b>, aucun contenu soumis à autorisation réutilisé sans validation préalable. Seule la CNIEG fait foi.</p>
+  </details>
   <section id="sec-parcours670">
     <h2>🧭 Mon parcours de professionnalisation</h2>
-    <p class="note"><b>Le passé est utile pour éclairer l’avenir</b></p>
+    <p class="note"><b>Le passé est utile pour éclairer l’avenir</b> — rapprochement entre aspirations, compétences documentées et moyens de développement ; <b>aucune promotion prédite ni garantie</b>.</p>
     <p class="note">Pistes calculées 100 % en local et de façon déterministe à partir de tes données existantes (documents sélectionnés, GPEC, bilan de l’exercice, bibliothèques validées) — <b>0 appel IA pour consulter</b>. Aucune compétence inventée, aucune mobilité imposée : une suggestion n’est jamais une décision — tu retiens, écartes ou intègres ce que tu veux.</p>
     <div class="row" style="flex-wrap:wrap;gap:8px">
       <button id="parcours-recalc670" type="button" title="Recalcul local et déterministe (0 appel IA)">Recalculer mes pistes (local)</button>
@@ -2433,7 +2445,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.8.1';
+const APP_VERSION='7.0.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4546,13 +4558,17 @@ function rendrePropositions610(props,rapport){
  const editId=window.__edit620||null;
  const archives630=props.filter(p=>p.statut==='ecartee'); // v6.3.0 : propositions écartées regroupées dans un historique replié
  const actifs630=props.filter(p=>p.statut!=='ecartee');
- el.innerHTML=actifs630.map(p=>{
+ const card700=p=>{
   const ind=(p.indicateurs&&p.indicateurs[0])||{};
   const acts=smartActionnable620(p);
   if(editId===p.id)return '<div class="card600" data-id="'+esc610(p.id)+'">'+editForm620(p)+'</div>'; // v6.2.1 : en édition, le formulaire REMPLACE le résumé (pas de doublon)
   const cible=(ind.cible!==undefined&&ind.cible!==null)?ind.cible:(p.cible!==undefined&&p.cible!==null?p.cible:'à définir');
   return '<div class="card600" data-id="'+esc610(p.id)+'">'
-   +'<h3 style="margin:.2em 0">'+esc610(p.intitule)+' <span class="badge600 strat600">'+esc610(stratLabel[p.strategie]||p.strategie)+'</span> <span class="badge600 ia600">'+esc610(statutLabel620(p))+'</span></h3>'
+   +'<h3 style="margin:.2em 0">'+esc610(p.intitule)+' <span class="badge600 strat600">'+esc610(stratLabel[p.strategie]||p.strategie)+'</span> <span class="badge600 ia600">'+esc610(statutLabel620(p))+'</span>'
+   +((p.justifications||[]).some(j=>j.verifie!==false)?' <span class="badge600 fait700">🧭 '+((p.justifications||[]).filter(j=>j.verifie!==false).length)+' fait(s) documenté(s)</span>':'')
+   +(p.aConfirmer&&p.aConfirmer.length?' <span class="badge600 warn600">⚠ '+p.aConfirmer.length+' à confirmer</span>':'')
+   +(p.variantes&&p.variantes.length?' <span class="badge600 hyp700">❓ '+p.variantes.length+' hypothèse(s)</span>':'')
+   +' <span class="badge600 prop700">proposition à valider</span></h3>'
    +'<p class="note repere620">📍 '+esc610(repere620(p))+'</p>'
    +(acts.length?'<p class="smart-act620">À préciser : '+acts.map(esc610).join(' ')+'</p>':'')
    +'<p>'+esc610(String(p.justification||'').slice(0,220))+'</p>'
@@ -4570,7 +4586,11 @@ function rendrePropositions610(props,rapport){
    +'</details>'
    +'<div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap"><button type="button" data-act="edit" data-id="'+esc610(p.id)+'">✎ Modifier</button><button type="button" class="primary" data-act="confirm" data-id="'+esc610(p.id)+'"'+(p.statut==='validee_manuellement'?' disabled':'')+'>✔ Confirmer</button></div>'
    +'</div>';
- }).join('')+(archives630.length?'<details class="histprops630" style="margin-top:10px"><summary>Historique des propositions écartées ('+archives630.length+')</summary>'+archives630.map(p=>'<p class="note">• '+esc610(p.intitule)+' — '+esc610(statutLabel620(p))+(p.dateCreation?' ('+esc610(String(p.dateCreation).slice(0,10))+')':'')+'</p>').join('')+'</details>':'');
+ };
+ el.innerHTML=(actifs630.length?'<p class="note gen-top3-700">'+actifs630.length+' proposition(s) — les 3 premières sont prioritaires et directement actionnables ; le reste est replié. Nature de chaque proposition : faits documentés (justifications), hypothèses (variantes), à valider (statut).</p>':'')
+  +actifs630.slice(0,3).map(card700).join('')
+  +(actifs630.length>3?'<details class="reste700" style="margin-top:8px"><summary>Voir les '+(actifs630.length-3)+' autre(s) proposition(s)</summary>'+actifs630.slice(3).map(card700).join('')+'</details>':'')
+  +(archives630.length?'<details class="histprops630" style="margin-top:10px"><summary>Historique des propositions écartées ('+archives630.length+')</summary>'+archives630.map(p=>'<p class="note">• '+esc610(p.intitule)+' — '+esc610(statutLabel620(p))+(p.dateCreation?' ('+esc610(String(p.dateCreation).slice(0,10))+')':'')+'</p>').join('')+'</details>':'');
  try{ // v6.2.1 : bouton principal contextuel (Proposer / Régénérer) rafraîchi à chaque rendu
   const b=$('gen-go610'); if(b){ const hp=!!(props&&props.length>0);
    b.textContent=currentRole==='manager'?(hp?'\ud83c\udd04 R\u00e9g\u00e9n\u00e9rer les objectifs du collaborateur':'\ud83c\udfaf Proposer les objectifs du collaborateur'):(hp?'\ud83c\udd04 R\u00e9g\u00e9n\u00e9rer mes objectifs':'\ud83c\udfaf Proposer mes objectifs'); }
@@ -4779,6 +4799,7 @@ function initGen610(){
   try{ initBiblio660(); }catch(eB){} // v6.6.0 : bibliothèques métiers (consultation locale, 0 appel IA)
   try{ initParcours670(); }catch(eP){} // v6.7.0 : parcours pro (0 appel IA)
   try{ initGfnr681(); }catch(eG){} // v6.8.1 : simulateur GF/NR (0 appel IA)
+  try{ init700(); }catch(e7){} // v7.0.0 : itinéraire « Où en suis-je / Où puis-je aller / Comment y parvenir »
   const gr650=$('gen-orient-reuse650'); if(gr650)gr650.addEventListener('click',()=>{ try{ const ctx=$('gen-ctx610'); const txt=orientationsValidees650().map(o=>o.orientation+' — '+(o.intitule||'')).join('\n'); if(ctx&&txt){ ctx.value=(ctx.value?ctx.value+'\n':'')+txt; ctx.dispatchEvent(new Event('input')); try{toast432('Orientations validées recopiées dans la précision libre (modifiable avant envoi ; aucun envoi automatique).','ok');}catch(e6){} } }catch(e7){} });
   const exEl650=$('gen-exercice610'); if(exEl650)exEl650.addEventListener('change',()=>{ try{ const bl=$('bilan650'); if(bl&&!bl.hidden)renderBilan650(); }catch(e){} try{ majOrient650(); }catch(e9){} try{ majBiblio660(); }catch(e8){} }); // v6.6.0 // v6.5.0 + v6.5.1 : le bilan et les orientations validées suivent l'exercice sélectionné
   const exEl=$('gen-exercice610'); if(exEl)exEl.addEventListener('change',()=>{ try{ const n=planObjectifs630().length; const b=$('plan-view630'); if(b)b.textContent='📄 Mon plan annuel ('+n+')'; const el=$('planannuel630'); if(el&&!el.hidden)renderPlan630(); }catch(e){} }); // v6.3.0 Phase 1 : le plan suit l'exercice sélectionné
@@ -5666,7 +5687,8 @@ function renderParcours670(){ // présentation directe : points forts / pistes /
   html+='<details class="strat680"><summary>Alignements stratégiques publics détectés ('+strat680.length+') — consultables, jamais imposés</summary><ul class="note">'
    +strat680.map(o=>{ let decl=''; try{ const dp=o.declinaisonsParFamille||{}; const parts=[]; const ks=famsDet.length?famsDet:Object.keys(dp); for(const k of ks){ if(Array.isArray(dp[k]))parts.push('<b>'+esc610(k)+'</b> : '+dp[k].map(x=>esc610(String(x))).join(' ; ')); } decl=parts.length?(' — exemples de déclinaison (proposés par Assist’RH, non officiels) : '+parts.join(' | ').slice(0,420)):''; }catch(e){}
     return '<li><b>'+esc610(o.id)+'</b> — '+esc610(o.label)+(o.hits&&o.hits.length?' (mots du dossier : « '+esc610(o.hits.slice(0,5).join(' », « '))+' » )':'')+(o.sourceUrl?' — source publique : <code>'+esc610(String(o.sourceUrl).slice(0,90))+'</code>':'')+' — v'+esc610(o.version||'?')+(o.dateMaj?', '+esc610(o.dateMaj):'')+decl+'</li>'; }).join('')
-   +'</ul><p class="note">Une orientation nationale n’est jamais transposée telle quelle en objectif individuel ; en sécurité, seules la prévention et la transparence des remontées sont valorisées (jamais la sous-déclaration). Aucun appel réseau vers ces sources : ce sont des références documentaires publiques.</p></details>'; }
+   +'</ul><p class="note">Une orientation nationale n’est jamais transposée telle quelle en objectif individuel ; en sécurité, seules la prévention et la transparence des remontées sont valorisées (jamais la sous-déclaration). Aucun appel réseau vers ces sources : ce sont des références documentaires publiques.</p>'
+   +'<p class="note">Thèmes PIH 2030 couverts par le socle public : <b>zéro accident mortel/grave</b> (prévention + transparence, jamais de sous-déclaration) · <b>réseau électrique harmonieux</b> · <b>qualité de fourniture</b> · <b>performance collective</b> · <b>développement des compétences</b> · <b>transition énergétique</b> — jamais transposés tels quels en objectif individuel chiffré.</p></details>'; }
  if(!sug.length) html+='<p class="note">Aucune piste calculable avec les données actuelles — un dossier incomplet reste parfaitement utilisable, aucune compétence n’est inventée.</p>';
  const plan=(()=>{ try{ return planObjectifs630(); }catch(e){ return []; } })();
  const opts=plan.length?('<select id="parcours-obj670">'+plan.map(o=>'<option value="'+esc610(o.id)+'">'+esc610(String(o.intitule||'').slice(0,60))+'</option>').join('')+'</select>'):''; // v6.8.0 : UNIQUE sélecteur, hors des cartes
@@ -5918,6 +5940,17 @@ function initGfnr681(){ // v6.8.1 : wiring local (0 appel IA) — délégation s
    renderGfnr681(); }catch(e){} });
  try{ majGpecSynthese681(); }catch(e){}
 }
+function itin700Go(which){ try{
+  if(which==='bilan'){ switchTab('evopro'); const s=$('sec-gpec611'); try{majGpecSynthese681();}catch(e){} if(s)s.scrollIntoView({block:'start'}); }
+  else if(which==='aller'){ switchTab('evopro'); const p=$('gfnr-panel681'), b=$('gfnr-open681'); if(p&&b){ if(p.hidden)b.click(); try{renderGfnr681();}catch(e){} p.scrollIntoView({block:'start'}); } }
+  else if(which==='parvenir'){ switchTab('analyser'); const pv=$('plan-view630'), pa=$('planannuel630'); if(pv&&pa&&pa.hidden)pv.click(); const t=$('sec-gen610'); if(t)t.scrollIntoView({block:'start'}); }
+ }catch(e){} }
+function init700(){ // v7.0.0 : itinéraire 3 questions (1 action principale par espace) — 0 appel IA
+  const nav=document.querySelector('.itineraire700'); if(!nav)return;
+  if(nav.dataset.wired)return; nav.dataset.wired='1';
+  nav.addEventListener('click',e=>{ const b=e.target&&e.target.closest?e.target.closest('[data-itin]'):null; if(b)itin700Go(b.getAttribute('data-itin')); });
+}
+window.__EAP700={itin700Go:itin700Go,init700:init700};
 window.__EAP681={gfnrRows681:gfnrRows681,gfnrObs681:gfnrObs681,gfnrAgeActuel681:gfnrAgeActuel681,gfnrBirth681:gfnrBirth681,projectionCarriere681:projectionCarriere681,projectionFenetre681:projectionFenetre681,gfnrChart681:gfnrChart681,gfnrTableau681:gfnrTableau681,gfnrVerdict681:gfnrVerdict681,gfnrEstime681:gfnrEstime681,gfnrXAge681:gfnrXAge681,gfnrSyntheseHtml681:gfnrSyntheseHtml681,renderGfnr681:renderGfnr681,majGfnr681:majGfnr681,majGpecSynthese681:majGpecSynthese681,initGfnr681:initGfnr681,similariteTexte681:similariteTexte681};
 
 

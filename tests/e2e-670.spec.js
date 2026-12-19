@@ -78,8 +78,8 @@ const LIB_REELLE = JSON.stringify({
   ressources: [{ id: 'AI-MOY-REEL-01', type: 'moyen-dev', label: 'Accompagnement renforcé (fictif autorisé)', contenu: 'Moyen fictif autorisé : tutorat + mise en pratique.', motsCles: ['intervention'], competencesRefs: ['CPT-ME-1'] }]
 });
 
-// ---------- n°255 : v6.8.1 — module exposé, section dans l'onglet evopro (pas de nouvel onglet), devise exacte, 0 appel IA à l'ouverture ----------
-test('v6.8.1 n°255 — version 6.8.1, __EAP670 exposé, section #sec-parcours670 dans l’onglet « Mon évolution » (5 onglets inchangés), devise exacte, 0 appel IA à l’ouverture de l’onglet', async ({ page }) => {
+// ---------- n°255 : v7.0.0 — module exposé, section dans l'onglet evopro (pas de nouvel onglet), devise exacte, 0 appel IA à l'ouverture ----------
+test('v7.0.0 n°255 — version 7.0.0, __EAP670 exposé, section #sec-parcours670 dans l’onglet « Mon évolution » (5 onglets inchangés), devise exacte, 0 appel IA à l’ouverture de l’onglet', async ({ page }) => {
   const r = await page.evaluate(() => {
     window.__calls = 0;
     const E = window.__EAP670;
@@ -97,8 +97,8 @@ test('v6.8.1 n°255 — version 6.8.1, __EAP670 exposé, section #sec-parcours67
     };
   });
   console.log('V670', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_8_1\.html$/);
-  expect(r.ver).toBe('6.8.1');
+  expect(appFile).toMatch(/AssistRH-v7_0_0\.html$/);
+  expect(r.ver).toBe('7.0.0');
   expect(r.ok).toBe(true);
   expect(r.calls).toBe(0);
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']);
@@ -109,7 +109,7 @@ test('v6.8.1 n°255 — version 6.8.1, __EAP670 exposé, section #sec-parcours67
 });
 
 // ---------- n°256 : profil complet — pistes déterministes justifiées (GPEC + bilan + biblio validée), plafond 3, points forts ----------
-test('v6.8.1 n°256 — profil fictif complet : ≤ 3 pistes, chacune avec type autorisé + action/intérêt/résultat/moyens/échéance/justification ; écart GPEC + biblio validée ; points forts = compétences au niveau ; 0 appel IA', async ({ page }) => {
+test('v7.0.0 n°256 — profil fictif complet : ≤ 3 pistes, chacune avec type autorisé + action/intérêt/résultat/moyens/échéance/justification ; écart GPEC + biblio validée ; points forts = compétences au niveau ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   await setGpec(page, {
@@ -148,7 +148,7 @@ test('v6.8.1 n°256 — profil fictif complet : ≤ 3 pistes, chacune avec type 
 });
 
 // ---------- n°257 : dossier incomplet — aucune invention, reste utilisable, 0 appel IA ----------
-test('v6.8.1 n°257 — dossier incomplet (0 doc, 0 GPEC, 0 bilan, 0 aspiration) : 0 piste, aucune compétence inventée, interface utilisable, 0 appel IA', async ({ page }) => {
+test('v7.0.0 n°257 — dossier incomplet (0 doc, 0 GPEC, 0 bilan, 0 aspiration) : 0 piste, aucune compétence inventée, interface utilisable, 0 appel IA', async ({ page }) => {
   const r = await page.evaluate(() => {
     window.__calls = 0;
     const E = window.__EAP670;
@@ -166,7 +166,7 @@ test('v6.8.1 n°257 — dossier incomplet (0 doc, 0 GPEC, 0 bilan, 0 aspiration)
 });
 
 // ---------- n°258 : retenir / écarter = décisions persistées, distinctes des suggestions ----------
-test('v6.8.1 n°258 — retenir/écarter une piste = décision utilisateur persistée (localStorage, isolée dossier × perspective), réaffichée après rechargement ; badge distinct ; 0 appel IA', async ({ page }) => {
+test('v7.0.0 n°258 — retenir/écarter une piste = décision utilisateur persistée (localStorage, isolée dossier × perspective), réaffichée après rechargement ; badge distinct ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   await setGpec(page, { 'CPT-ME-1': { requis: 4, auto: 2, manager: 2, cible: 4, justificatifs: [], statutValidation: '', historique: [] } });
   const r1 = await page.evaluate(() => {
@@ -198,7 +198,7 @@ test('v6.8.1 n°258 — retenir/écarter une piste = décision utilisateur persi
 });
 
 // ---------- n°259 : intégration au plan annuel / moyens d'un objectif existant — aucune double saisie, 0 appel IA ----------
-test('v6.8.1 n°259 — « Ajouter à cet objectif » intègre la recommandation aux moyens de développement de l’objectif confirmé (plan annuel), sans double saisie ; sinon brouillon lié ; 0 appel IA', async ({ page }) => {
+test('v7.0.0 n°259 — « Ajouter à cet objectif » intègre la recommandation aux moyens de développement de l’objectif confirmé (plan annuel), sans double saisie ; sinon brouillon lié ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   await setGpec(page, { 'CPT-ME-1': { requis: 4, auto: 2, manager: 2, cible: 4, justificatifs: [], statutValidation: '', historique: [] } });
   await pushBilan(page);
@@ -229,7 +229,7 @@ test('v6.8.1 n°259 — « Ajouter à cet objectif » intègre la recommandation
 });
 
 // ---------- n°260 : aspiration mobilité/découverte — métier actuel vs envisagé distincts, jamais une obligation, absence de données = pas d'insuffisance ----------
-test('v6.8.1 n°260 — aspiration « mobilité / autre métier » : piste « decouverte » avec poste actuel (fiche) et métier envisagé distincts, formulation « sans engagement » ; sans aspiration : aucune piste mobilité (absence de données ≠ insuffisance)', async ({ page }) => {
+test('v7.0.0 n°260 — aspiration « mobilité / autre métier » : piste « decouverte » avec poste actuel (fiche) et métier envisagé distincts, formulation « sans engagement » ; sans aspiration : aucune piste mobilité (absence de données ≠ insuffisance)', async ({ page }) => {
   await pushDocs(page);
   await setCtx(page, 'Dans mon projet je voudrais découvrir un autre métier : électricien du bâtiment, mobilité envisagée.');
   const r = await page.evaluate(() => {
@@ -257,7 +257,7 @@ test('v6.8.1 n°260 — aspiration « mobilité / autre métier » : piste « de
 });
 
 // ---------- n°261 : personnalisation IA UNIQUEMENT sur action explicite (1 appel), prompt minimisé, whitelist de types, jamais de niveau ----------
-test('v6.8.1 n°261 — bouton IA (replié) : sans clic 0 appel ; au clic 1 appel, types inconnus rejetés, origine « ia », NNI du contexte masqué dans le prompt, jamais de niveauCompetence', async ({ page }) => {
+test('v7.0.0 n°261 — bouton IA (replié) : sans clic 0 appel ; au clic 1 appel, types inconnus rejetés, origine « ia », NNI du contexte masqué dans le prompt, jamais de niveauCompetence', async ({ page }) => {
   await pushDocs(page);
   await setCtx(page, 'Contexte fictif avec NNI fictif 1 85 05 78 123 456 78 et aspiration mobilité.');
   const avant = await page.evaluate(() => {
@@ -291,7 +291,7 @@ test('v6.8.1 n°261 — bouton IA (replié) : sans clic 0 appel ; au clic 1 appe
 });
 
 // ---------- n°262 : non-régression — 0 appel IA à la navigation/consultation, bilan + 3 restitutions OK ----------
-test('v6.8.1 n°262 — non-régression : navigation entre onglets + consultation parcours + bilan + 3 restitutions = 0 appel IA ; 5 onglets', async ({ page }) => {
+test('v7.0.0 n°262 — non-régression : navigation entre onglets + consultation parcours + bilan + 3 restitutions = 0 appel IA ; 5 onglets', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   await pushBilan(page);
@@ -317,7 +317,7 @@ test('v6.8.1 n°262 — non-régression : navigation entre onglets + consultatio
 });
 
 // ---------- n°263 : mobile 390 px sans débordement avec la section parcours rendue ----------
-test('v6.8.1 n°263 — mobile 390 px : section parcours rendue sans débordement horizontal', async ({ page }) => {
+test('v7.0.0 n°263 — mobile 390 px : section parcours rendue sans débordement horizontal', async ({ page }) => {
   await pushDocs(page);
   await setGpec(page, { 'CPT-ME-1': { requis: 4, auto: 2, manager: 2, cible: 4, justificatifs: [], statutValidation: '', historique: [] } });
   await pushBilan(page);

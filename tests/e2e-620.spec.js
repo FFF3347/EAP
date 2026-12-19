@@ -64,8 +64,8 @@ test('v6.2.0 n°178 — version 6.2.0, fichier v6_2_0, 3 temps dans #sec-gen610,
     techLabels: [...document.querySelectorAll('#sec-gen610 h2,#sec-gen610 h3,#sec-gen610 summary,#sec-gen610 button,#sec-gen610 legend')].map(e => e.textContent.trim()).filter(t => /v\d+\.\d+(\.\d+)?/.test(t)),
   }));
   console.log('V620', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_8_1\.html$/);
-  expect(r.ver).toBe('6.8.1');
+  expect(appFile).toMatch(/AssistRH-v7_0_0\.html$/);
+  expect(r.ver).toBe('7.0.0');
   expect(r.hist && r.histResume && r.ids).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.steps.length).toBe(3);
