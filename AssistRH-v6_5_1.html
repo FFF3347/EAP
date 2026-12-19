@@ -4810,8 +4810,9 @@ function renderPlan630(){ // v6.3.0 : restitution des seules informations dispon
 function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confirmés UNIQUEMENT ; jamais de propositions écartées, données sensibles ou infos techniques IA ; structure prête pour v6.4/v6.5/v6.6
  const plan=planObjectifs630();
  const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); // v6.3.0 Phase 1 : " échappé aussi
- const escM=x=>{ try{ return esc(_texteSur650(x)); }catch(e){ return esc(x); } }; // v6.3.0 Phase 1 + v6.5.1 : contenus libres exportés = lignes/valeurs sensibles exclues + identifiants masqués (tous modes)
+ const escM=x=>{ try{ return esc(_texteSur650(x)); }catch(e){ return esc('[protection indisponible — contenu masqué]'); } }; // v6.3.0 Phase 1 + v6.5.1 : contenus libres exportés = lignes/valeurs sensibles exclues + identifiants masqués (tous modes)
  const ex=(params610(objSig600(),currentRole).exercice)||new Date().getFullYear();
+ const clot=clotureExercice650(ex); // v6.5.1 P1 : clôture de l'exercice — mesures postérieures JAMAIS restituées comme résultat de l'exercice
  const css='body{font-family:system-ui,sans-serif;font-size:11pt;color:#111;margin:14mm} h1{font-size:16pt;margin:0 0 2mm} h2{font-size:12pt;margin:6mm 0 2mm} .cap{color:#555;font-size:9pt} table{width:100%;border-collapse:collapse;margin-top:3mm} th,td{border:1px solid #999;padding:2mm;text-align:left;vertical-align:top;font-size:9.5pt} th{background:#eee} .note{font-size:8.5pt;color:#555} tr{page-break-inside:avoid}h2{page-break-after:avoid}@page{size:A4;margin:12mm}';
  let html='<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Plan d\u2019action annuel '+esc(String(ex))+' \u2014 Assist\u2019RH v'+APP_VERSION+'</title><style>'+css+'</style></head><body>'
   +'<h1>Plan d\u2019action annuel \u2014 exercice '+esc(String(ex))+'</h1>'
@@ -4824,18 +4825,19 @@ function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confir
      const comps=competencesLabels630(p.competences);
      const dev=p.devMoyens||{}; const devTxt=['formation','accompagnement','mise en pratique','immersion'].filter(k=>dev[k]).concat(dev.autre?[dev.autre]:[]).join(', ');
      return '<tr><td>'+(i+1)+'</td><td>'+escM(p.intitule)+'</td><td>'+escM(p.description||'\u2014')+'</td>'
-      +'<td>'+indsE.map(idc=>esc(idc.libelle||'—')+(idc.unite?' ('+esc(idc.unite)+')':'')).join('<br>')+'</td>'
-      +'<td>'+indsE.map(idc=>esc(repereInd630(idc,p).split(' · ')[0])).join('<br>')+'</td>'
-      +'<td>'+indsE.map(idc=>esc((idc.cible!==undefined&&idc.cible!==null)?String(idc.cible)+(idc.unite?' '+idc.unite:''):'à définir')).join('<br>')+'</td>'
-      +'<td>'+esc(p.echeance||'\u00e0 d\u00e9finir')+'</td>'
-      +'<td>'+escM([p.moyens||'\u00e0 d\u00e9finir',(p.jalons&&p.jalons.length)?('Jalons : '+p.jalons.join(' ; ')):null,p.dependances?('D\u00e9pendances : '+p.dependances):null,devTxt?('D\u00e9veloppement : '+devTxt):null].concat(mesuresTxt640(p)).filter(Boolean).join(' \u00b7 '))+'</td>'
-      +'<td>'+esc(comps.join(', ')||'\u2014')+'</td></tr>';
+      +'<td>'+indsE.map(idc=>escM(idc.libelle||'—')+(idc.unite?' ('+escM(idc.unite)+')':'')).join('<br>')+'</td>'
+      +'<td>'+indsE.map(idc=>escM(repereInd630(idc,p).split(' · ')[0])).join('<br>')+'</td>'
+      +'<td>'+indsE.map(idc=>escM((idc.cible!==undefined&&idc.cible!==null)?String(idc.cible)+(idc.unite?' '+idc.unite:''):'à définir')).join('<br>')+'</td>'
+      +'<td>'+escM(p.echeance||'\u00e0 d\u00e9finir')+'</td>'
+      +'<td>'+escM([p.moyens||'\u00e0 d\u00e9finir',(p.jalons&&p.jalons.length)?('Jalons : '+p.jalons.join(' ; ')):null,p.dependances?('D\u00e9pendances : '+p.dependances):null,devTxt?('D\u00e9veloppement : '+devTxt):null].concat(mesuresTxt640(p, clot)).filter(Boolean).join(' \u00b7 '))+'</td>'
+      +'<td>'+escM(comps.join(', ')||'\u2014')+'</td></tr>';
    }).join('')+'</table>';
+  if(plan.some(p=>(p.suivi||[]).some(m=>!m.remplacePar&&String(m.at||'')>clot))) html+='<p class="note">Des mesures postérieures à la clôture de l’exercice ('+escM(clot)+') sont exclues de ce document — elles restent dans l’historique local du suivi.</p>';
  }
  if(annexe&&plan.length){
   html+='<h2>Annexe \u2014 sources et justifications (facultative)</h2>'+plan.map((p,i)=>{
    const js=(p.justifications||[]).filter(j=>j.verifie===true); // v6.3.0 Phase 1 : validation POSITIVE explicite — statut absent = PAS une source vérifiée
-   return '<p><b>'+(i+1)+'. '+escM(p.intitule)+'</b></p><p class="note">'+(js.length?js.map(j=>'DOC '+esc(j.doc)+(j.extrait?' \u2014 \u00ab '+escM(String(j.extrait).slice(0,200))+' \u00bb':'')).join('<br>'):'Aucune source vérifiée.')+'</p>';
+   return '<p><b>'+(i+1)+'. '+escM(p.intitule)+'</b></p><p class="note">'+(js.length?js.map(j=>'DOC '+escM(j.doc)+(j.extrait?' \u2014 \u00ab '+escM(String(j.extrait).slice(0,200))+' \u00bb':'')).join('<br>'):'Aucune source vérifiée.')+'</p>';
   }).join('');
  }
  html+='</body></html>';
@@ -4940,15 +4942,16 @@ function suiviAjouter640(id, champs){ // v6.5.0 Phase 1 : validation + identifia
  if(champs.corriger){ const old=p.suivi.find(x=>x.id===champs.corriger); if(old)old.remplacePar=m.id; }
  const rr=objSave600(data); return !!(rr&&rr.ok);
 }
-function mesuresTxt640(p){ // v6.5.0 Phase 1 : export = valeur chiffrée OU contenu du constat qualitatif, + commentaire + difficulté + avancement
+function mesuresTxt640(p, avant){ // v6.5.0 Phase 1 + v6.5.1 P1 : export = valeur chiffrée OU constat qualitatif, + commentaire + difficulté + avancement ; avant = clôture max (les mesures postérieures ne sont PAS présentées comme résultat)
  const inds=(p.indicateurs&&p.indicateurs.length)?p.indicateurs:[{}]; const out=[];
- inds.forEach((idc,ii)=>{ const dm=derniereMesure640(p,ii); if(!dm)return;
+ inds.forEach((idc,ii)=>{ const dm=derniereMesure640(p,ii,avant); if(!dm)return;
   let s='Dernière mesure'+(inds.length>1?' ('+String(idc.libelle||'ind.').slice(0,30)+')':'')+' : '
    +(dm.valeur===null?('constat qualitatif'+(dm.commentaire?' « '+dm.commentaire+' »':' — sans commentaire')):String(dm.valeur).replace('.',',')+(idc.unite?' '+idc.unite:''))
    +' le '+dm.at;
   if(dm.valeur!==null&&dm.commentaire)s+=' · '+dm.commentaire;
   if(dm.difficulte)s+=' · difficulté : '+dm.difficulte;
-  const pg=progression640(p,ii); if(pg&&Number.isFinite(pg.taux))s+=' — avancement vers la cible '+String(pg.taux).replace('.',',')+' %';
+  const pg=progression640(p,ii,avant); if(pg&&Number.isFinite(pg.taux))s+=' — avancement vers la cible '+String(pg.taux).replace('.',',')+' %';
+  if(avant){ const np=(p.suivi||[]).filter(m=>!m.remplacePar&&Number(m.ind||0)===ii&&mesureCompatible640(p,ii,m)&&String(m.at||'')>avant).length; if(np)s+=' · '+np+' mesure(s) postérieure(s) à la clôture exclue(s)'; }
   out.push(s);
  });
  return out;
@@ -4988,8 +4991,16 @@ window.__EAP640={suiviMesures640:suiviMesures640,derniereMesure640:derniereMesur
 
 /* ================= v6.5.0 : bilan annuel intelligent + socle commun de faits + contradictions + 3 niveaux de restitution (0 appel IA, 0 nouvel onglet, aucune note globale) ================= */
 function _sujet650(t){ return _norm600(String(t||'')).slice(0,48); }
-function _texteSur650(t){ // v6.5.1 : protections existantes appliquées à TOUT texte exporté/restitué — lignes/valeurs sensibles exclues, identifiants masqués — dans TOUS les modes, y compris local
- try{ const r=masquerLignesSensibles600(String(t||'')); return masquerIdentifiants600(r.texte).texte; }catch(e){ return String(t||''); }
+function _texteSur650(t){ // v6.5.1 : protections existantes appliquées à TOUT texte exporté/restitué — lignes/valeurs sensibles exclues, identifiants masqués — dans TOUS les modes, y compris local ; en cas d'échec : JAMAIS le texte brut
+ try{ const r=masquerLignesSensibles600(String(t||'')); return masquerIdentifiants600(r.texte).texte; }catch(e){ return '[protection indisponible — contenu masqué]'; }
+}
+function _htmlSur650(html){ // v6.5.1 P1 : HTML (chapitres analytiques réutilisés) = identifiants masqués + libellés sensibles -> [exclu] SANS franchir les balises, structure préservée ; en cas d'échec : jamais de brut
+ try{
+  let h=masquerIdentifiants600(String(html||'')).texte;
+  const rx=new RegExp('(?:'+RX_SENS_LIGNE600.map(x=>x[1].source).join('|')+')\\s*[:\\-\u2013\u2014]?\\s*[^\\n\"<]{0,120}','gi');
+  h=h.replace(rx,'[exclu]');
+  return h;
+ }catch(e){ return '[protection indisponible — contenu masqué]'; }
 }
 function _passageSur650(seg){ try{ return _texteSur650(seg).slice(0,160); }catch(e){ return String(seg||'').slice(0,160); } }
 function _nature650(f){ // v6.5.1 : nature d'un fait — on ne compare JAMAIS des valeurs de nature différente (date / % / montant / nombre+unité / texte)
@@ -5066,13 +5077,20 @@ function bilan650(ex){ // v6.5.0 Phase 4 + v6.5.1 : bilan dérivé des objectifs
     progression:(pg&&Number.isFinite(pg.taux))?pg.taux:null, incoherent:!!(pg&&pg.incoherent), horsPlage:!!(pg&&pg.horsPlage), postCloture:post }; });
   let statut='non_evaluable';
   const pgs=lignes.filter(l=>l.progression!==null);
-  const attained=pgs.filter(l=>l.progression>=100).length; // v6.5.1 : un SEUL indicateur non atteint = l'objectif n'est PAS « atteint »
+  const attained=pgs.filter(l=>l.progression>=100).length;
+  const constates=lignes.filter(l=>l.derniere&&l.progression===null&&(l.src==='documentee'||l.src==='saisie_manuelle')).length; // qualitatifs constatés (pas de %)
+  const aEvaluer=lignes.filter(l=>!l.derniere).length; // aucun constat -> restant à évaluer (y compris mesure post-clôture exclue)
+  const aConfirmerL=lignes.filter(l=>l.src!=='documentee'&&l.src!=='saisie_manuelle').length; // référence non confirmée -> aucun calcul
+  const incoh=lignes.filter(l=>l.incoherent||l.horsPlage).length;
   const hasMesure=lignes.some(l=>l.derniere);
   const postTot=lignes.reduce((n,l)=>n+(l.postCloture||0),0);
   if(/abandonn/i.test(String(p.description||''))||p.statut==='abandonne')statut='abandonne';
-  else if(pgs.length){ if(attained===pgs.length)statut='atteint'; else if(attained>0||pgs.some(l=>l.progression>0))statut='partiellement_atteint'; else if(hasMesure)statut='non_atteint'; }
+  else if(pgs.length){ // v6.5.1 P1 : « atteint » UNIQUEMENT si TOUS les indicateurs sont évalués à 100 %, sans incohérence, sans référence à confirmer ni indicateur à évaluer
+   if(attained===pgs.length&&pgs.length>0&&(attained+constates)===lignes.length&&incoh===0&&aEvaluer===0&&aConfirmerL===0)statut='atteint';
+   else if(attained>0||pgs.some(l=>l.progression>0))statut='partiellement_atteint';
+   else if(hasMesure)statut='non_atteint'; } // hors plage / 0 % avec constat = non atteint (pas « partiel »)
   // qualitatif : constat documenté = même valeur documentaire, mais pas de % → reste non_evaluable côté chiffré (pas un échec)
-  return { id:p.id, intitule:p.intitule, echeance:p.echeance||null, exerciceCible:Number(p.exerciceCible||0)||exN, statut, cloture:clot, postCloture:postTot, lignes,
+  return { id:p.id, intitule:p.intitule, echeance:p.echeance||null, exerciceCible:Number(p.exerciceCible||0)||exN, statut, cloture:clot, postCloture:postTot, aEvaluer:aEvaluer, constates:constates, lignes,
    jalons:(p.jalons||[]).length, mesuresQual:lignes.filter(l=>l.derniere&&l.derniere.valeur===null).map(l=>l.derniere.commentaire),
    difficultes:lignes.filter(l=>l.derniere&&l.derniere.difficulte).map(l=>l.derniere.difficulte),
    aConfirmer:lignes.filter(l=>l.src!=='documentee'&&l.src!=='saisie_manuelle').length,
@@ -5114,6 +5132,7 @@ function renderBilan650(){ // v6.5.0 : bilan dans le parcours existant (section 
    +(o.mesuresQual&&o.mesuresQual.length?'<p class="note">Constats qualitatifs : '+o.mesuresQual.map(esc610).join(' ; ')+'</p>':'')
    +(o.difficultes.length?'<p class="note">Difficultés / besoins d’accompagnement : '+o.difficultes.map(esc610).join(', ')+'</p>':'')
    +(o.aConfirmer?'<p class="note">'+o.aConfirmer+' valeur(s) de référence à confirmer — aucun calcul effectué dessus.</p>':'')
+   +(o.aEvaluer?'<p class="note">'+o.aEvaluer+' indicateur(s) restant(s) à évaluer — l’objectif n’est pas déclaré « atteint » tant qu’ils ne sont pas constatés.</p>':'')
    +'</div>').join('')
   +'<details><summary>À clarifier — contradictions non résolues ('+contra.length+')</summary>'
    +(contra.length ? '<ul>'+contra.slice(0,10).map(c=>'<li><b>'+esc610(c.sujet)+'</b>'+(c.exercice?' (exercice '+esc610(c.exercice)+')':'')+' : '+c.valeurs.map(esc610).join(' / ')+' — sources : '+c.docs.map(esc610).join(', ')+'. <i>Non résolue — jamais arbitrée automatiquement.</i></li>').join('')+'</ul>'+(contra.length>10?'<p class="note">… et '+(contra.length-10)+' autre(s).</p>':'') : '<p class="note">Aucune contradiction détectée entre les faits extraits du dossier.</p>')
@@ -5128,7 +5147,7 @@ function restBar650(){ return '<div class="row plan-export-bar630" style="gap:8p
    +'<button id="rest-export650" type="button" title="Exporter la restitution choisie (A4 imprimable / PDF enregistrable)">⬇ Exporter la restitution</button></div>'; }
 function _syntheseParcours650(docsList,faits650,b){ // v6.5.1 : VRAIE synthèse du parcours depuis le socle de faits (sélection respectée) — plus une simple liste de fichiers
  const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const escM=x=>{ try{ return esc(_texteSur650(x)); }catch(e){ return esc(x); } };
+ const escM=x=>{ try{ return esc(_texteSur650(x)); }catch(e){ return esc('[protection indisponible — contenu masqué]'); } };
  const byYear={}; for(const d of (docsList||[])){ const y=String(d.year||'n/c'); (byYear[y]=byYear[y]||[]).push(String(d.type||'Document').split('+')[0]); }
  const years=Object.keys(byYear).sort();
  const types={}; for(const d of (docsList||[])){ const t=String(d.type||'Document').split('+')[0]; types[t]=(types[t]||0)+1; }
@@ -5137,7 +5156,7 @@ function _syntheseParcours650(docsList,faits650,b){ // v6.5.1 : VRAIE synthèse 
  const coll=(faits650||[]).filter(f=>/collectif/i.test(String(f.valeur||'')));
  let h='<p>'+(docsList||[]).length+' document(s) analysé(s) localement'+(years.length?' ('+years.map(y=>esc(y)+' : '+byYear[y].length).join(', ')+')':'')+' — '+Object.entries(types).map(([t,n])=>n+' '+esc(t.toLowerCase())+(n>1?'s':'')).join(', ')+'.</p>';
  if(gf.length)h+='<p><b>Progression indiciaire (sources à vérifier) :</b> '+gf.map(f=>escM(f.valeur)+(f.exercice?' ('+esc(f.exercice)+')':'')).join(' ; ')+'.</p>';
- if(primes.length)h+='<p><b>Rémunération / primes :</b> '+primes.map(f=>escM(f.sujet)+' = '+esc(f.valeur)).join(' ; ')+'.</p>';
+ if(primes.length)h+='<p><b>Rémunération / primes :</b> '+primes.map(f=>escM(f.sujet)+' = '+escM(f.valeur)).join(' ; ')+'.</p>';
  if(coll.length)h+='<p class="note">Résultat(s) présenté(s) comme collectif(s) sans contribution individuelle documentée — à distinguer pendant l’entretien.</p>';
  const real=(b||[]).filter(o=>o.statut==='atteint'||o.statut==='partiellement_atteint');
  if(real.length)h+='<p><b>Réalisations :</b> '+real.map(o=>escM(o.intitule)+' ('+esc(statutBilanLabel650(o.statut))+')').join(' ; ')+'.</p>';
@@ -5151,7 +5170,7 @@ function _chapitresRapport650(){ // v6.5.1 : réutilise les chapitres d'analyse 
   const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const nodes=reportEntries(currentRole||'employee');
   if(!nodes||!nodes.length)return note;
-  return '<h2>Chapitres analytiques — perspective '+(currentRole==='manager'?'Manager':'Salarié')+' ('+nodes.length+')</h2>'+nodes.map(node=>{
+  return '<h2>Chapitres analytiques — perspective '+(currentRole==='manager'?'Manager':'Salarié')+' ('+nodes.length+')</h2>'+_htmlSur650(nodes.map(node=>{
    try{
     const c=node.cloneNode(true);
     c.querySelectorAll('button,input,select,textarea,[data-career-ui]').forEach(el=>el.remove()); // plus rien d'interactif dans le PDF
@@ -5160,19 +5179,19 @@ function _chapitresRapport650(){ // v6.5.1 : réutilise les chapitres d'analyse 
     const titre=(node.dataset&&node.dataset.reportTitle)||'Chapitre';
     return '<section class="report-section"><h3>'+esc(titre)+'</h3>'+c.innerHTML+'</section>';
    }catch(e){ return ''; }
-  }).join('');
+  }).join(''));
  }catch(e){ return note; }
 }
 function _restCss650(){ return '@page{size:A4;margin:13mm} body{font:10pt/1.45 system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#182d27} h1{font-size:15pt;margin:.2em 0} h2{font-size:12pt;margin:.9em 0 .3em;page-break-after:avoid;border-bottom:1px solid #c9d6ce;padding-bottom:2px} table{border-collapse:collapse;width:100%;margin:.3em 0} td,th{border:1px solid #b9c6bd;padding:3px 6px;font-size:9pt;vertical-align:top} tr{page-break-inside:avoid} .bloc{page-break-inside:avoid} .note{color:#4a5b53;font-size:8.5pt} h3{page-break-after:avoid} p,li{orphans:2;widows:2} @media print{.print-control{display:none}}'; } // v6.5.0 + v6.5.1 : AUCUN saut de page systématique (classe .page sans effet forcé) — évite les pages quasi vides ; aucun texte interactif imprimé
 function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES MÊMES données — 0 appel IA, aucune analyse régénérée pour changer de format
  const ex=exPlan630(); const b=bilan650(ex); const faits650=faitsDossier650(); const contra=contradictions650(faits650); // v6.5.1 : socle de faits = sélection documentaire respectée + protections appliquées
  const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
- const escM=x=>{ try{ return esc(_texteSur650(x)); }catch(e){ return esc(x); } }; // v6.5.1 : TOUT texte exporté = lignes/valeurs sensibles exclues + identifiants masqués (tous modes, y compris local)
+ const escM=x=>{ try{ return esc(_texteSur650(x)); }catch(e){ return esc('[protection indisponible — contenu masqué]'); } }; // v6.5.1 : TOUT texte exporté = lignes/valeurs sensibles exclues + identifiants masqués (tous modes, y compris local)
  const docsList=(()=>{ try{ return (typeof pick==='function')?pick():((typeof docs!=='undefined')?docs:[]); }catch(e){ return []; } })(); // v6.5.1 : strictement les documents sélectionnés
  const head='<h1>Assist’RH — '+(niveau===1?'Fiche EAP':(niveau===2?'Rapport synthétique de préparation':'Rapport complet'))+'</h1><p class="note">Exercice '+ex+' · généré localement le '+esc(new Date().toLocaleDateString('fr-FR'))+' · v'+APP_VERSION+' · 0 appel IA · données locales uniquement</p>';
  const lbl=statutBilanLabel650;
- const bilanRows=b.map(o=>'<tr><td>'+escM(o.intitule)+'</td><td>'+esc(lbl(o.statut))+'</td><td>'+o.lignes.map(l=>esc(l.libelle||'Indicateur')+' : réf. '+(l.valeurInitiale===undefined?'—':esc(l.valeurInitiale))+(l.derniere?(' → '+(l.derniere.valeur===null?'constat':String(l.derniere.valeur).replace('.',',')+(l.unite?' '+esc(l.unite):''))):' — ')+' / cible '+(l.cible===undefined||l.cible===null?'—':esc(l.cible))+(l.progression!==null?' ('+String(l.progression).replace('.',',')+' %)':'')).join('<br>')+'</td><td>'+esc(o.echeance||'—')+'</td></tr>').join('');
- const contraRows=contra.map(c=>'<tr><td>'+escM(c.sujet)+'</td><td>'+c.valeurs.map(esc).join(' / ')+'</td><td>'+c.docs.map(esc).join(', ')+'</td><td>non résolue</td></tr>').join('');
+ const bilanRows=b.map(o=>'<tr><td>'+escM(o.intitule)+'</td><td>'+esc(lbl(o.statut))+'</td><td>'+o.lignes.map(l=>escM(l.libelle||'Indicateur')+' : réf. '+(l.valeurInitiale===undefined?'—':escM(l.valeurInitiale))+(l.derniere?(' → '+(l.derniere.valeur===null?'constat':String(l.derniere.valeur).replace('.',',')+(l.unite?' '+escM(l.unite):''))):' — ')+' / cible '+(l.cible===undefined||l.cible===null?'—':escM(l.cible))+(l.progression!==null?' ('+String(l.progression).replace('.',',')+' %)':'')).join('<br>')+'</td><td>'+escM(o.echeance||'—')+'</td></tr>').join('');
+ const contraRows=contra.map(c=>'<tr><td>'+escM(c.sujet)+'</td><td>'+c.valeurs.map(escM).join(' / ')+'</td><td>'+c.docs.map(escM).join(', ')+'</td><td>non résolue</td></tr>').join('');
  const titre=(niveau===1?'Fiche EAP':(niveau===2?'Rapport synthétique':'Rapport complet'))+' — exercice '+ex;
  if(niveau===1) return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title><style>'+_restCss650()+'</style></head><body>'+head
   +'<div class="bloc"><h2>Réalisations majeures</h2><ul>'+(b.filter(o=>o.statut==='atteint'||o.statut==='partiellement_atteint').map(o=>'<li>'+escM(o.intitule)+'</li>').join('')||'<li class="note">Aucun objectif confirmé pour cet exercice.</li>')+'</ul></div>'
@@ -5183,7 +5202,7 @@ function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES M�
  if(niveau===2) return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title><style>'+_restCss650()+'</style></head><body>'+head
   +'<div class="page"><h2>1 · Synthèse du parcours</h2>'+_syntheseParcours650(docsList,faits650,b)+'</div>'
   +'<div class="page"><h2>2 · Bilan de l’exercice '+ex+'</h2>'+(bilanRows?'<table><tr><th>Objectif</th><th>Statut</th><th>Indicateurs (réf. → mesure / cible)</th><th>Échéance</th></tr>'+bilanRows+'</table>':'<p class="note">Aucun objectif confirmé pour cet exercice.</p>')+'<p class="note">L’absence de mesure = non évaluable, jamais un échec. Aucun % sur objectif qualitatif. Aucune note globale.</p></div>'
-  +'<div class="page"><h2>3 · Indicateurs significatifs</h2>'+(b.length?b.map(o=>'<div class="bloc"><b>'+escM(o.intitule)+'</b><br>'+o.lignes.map(l=>esc(l.libelle||'Indicateur')+' : '+(l.derniere?('mesure '+esc(l.derniere.at)+' = '+(l.derniere.valeur===null?'constat':String(l.derniere.valeur).replace('.',',')+(l.unite?' '+esc(l.unite):''))):'pas de mesure')+' · cible '+(l.cible===undefined||l.cible===null?'—':esc(l.cible))+(l.progression!==null?' · avancement '+String(l.progression).replace('.',',')+' %':'')+(l.horsPlage?' · hors plage impérative':'')).join('<br>')+'</div>').join(''):'<p class="note">Aucun.</p>')+'</div>'
+  +'<div class="page"><h2>3 · Indicateurs significatifs</h2>'+(b.length?b.map(o=>'<div class="bloc"><b>'+escM(o.intitule)+'</b><br>'+o.lignes.map(l=>escM(l.libelle||'Indicateur')+' : '+(l.derniere?('mesure '+esc(l.derniere.at)+' = '+(l.derniere.valeur===null?'constat':String(l.derniere.valeur).replace('.',',')+(l.unite?' '+escM(l.unite):''))):'pas de mesure')+' · cible '+(l.cible===undefined||l.cible===null?'—':escM(l.cible))+(l.progression!==null?' · avancement '+String(l.progression).replace('.',',')+' %':'')+(l.horsPlage?' · hors plage impérative':'')).join('<br>')+'</div>').join(''):'<p class="note">Aucun.</p>')+'</div>'
   +'<div class="page"><h2>4 · Demandes et engagements en attente</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs contradictoires</th><th>Sources</th><th>Statut</th></tr>'+contraRows+'</table>':'<p class="note">Aucune contradiction non résolue.</p>')+(b.some(o=>o.aConfirmer)?'<p>'+b.filter(o=>o.aConfirmer).map(o=>escM(o.intitule)).join(' ; ')+' : valeur(s) de référence à confirmer.</p>':'')+'</div>'
   +'<div class="page"><h2>5 · Professionnalisation</h2><ul>'+(b.map(o=>Object.keys(o.devMoyens||{}).filter(k=>o.devMoyens[k]).map(k=>'<li>'+escM(o.intitule)+' — '+esc(k)+'</li>')).flat().join('')||'<li class="note">Aucun moyen de développement renseigné (facultatif).</li>')+'</ul></div>'
   +'<div class="page"><h2>6 · Objectifs du prochain exercice</h2><p class="note">« Le passé est utile pour éclairer l’avenir » — orientations proposées, à valider humainement :</p><ul>'+suggestions650(b).map(sg=>'<li><b>'+esc(sg.orientation)+'</b>'+(sg.validee?' (validée)':'')+' — '+escM(sg.intitule)+'</li>').join('')+'</ul></div>'
@@ -5191,8 +5210,8 @@ function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES M�
  const base=planExportHtml630(true); // niveau 3 = plan annuel + bilan + socle de faits + chapitres analytiques existants
  const chap=_chapitresRapport650(); // v6.5.1 : les chapitres d'analyse déjà produits sont réutilisés tels quels (0 appel IA) — jamais régénérés pour changer de format
  const extra=(chap?chap:'')+'<h2>Bilan de l’exercice '+ex+'</h2>'+(bilanRows?'<table><tr><th>Objectif</th><th>Statut</th><th>Indicateurs</th><th>Échéance</th></tr>'+bilanRows+'</table>':'<p>Aucun objectif confirmé.</p>')
-  +'<h2>Contradictions non résolues ('+contra.length+')</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs</th><th>Sources</th></tr>'+contra.map(c=>'<tr><td>'+escM(c.sujet)+'</td><td>'+c.valeurs.map(esc).join(' / ')+'</td><td>'+c.docs.map(esc).join(', ')+'</td></tr>').join('')+'</table>':'<p>Aucune.</p>')
-  +'<h2>Faits extraits (socle commun, '+faits650.length+', sélection documentaire respectée, passages protégés)</h2><table><tr><th>Sujet</th><th>Valeur</th><th>Unité</th><th>Provenance</th><th>Source</th><th>Passage</th></tr>'+faits650.slice(0,200).map(f=>'<tr><td>'+escM(f.sujet)+'</td><td>'+esc(f.valeur)+'</td><td>'+esc(f.unite)+'</td><td>'+esc(f.provenance)+'</td><td>'+esc(f.docId)+'</td><td>'+escM(f.passage)+'</td></tr>').join('')+'</table>';
+  +'<h2>Contradictions non résolues ('+contra.length+')</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs</th><th>Sources</th></tr>'+contra.map(c=>'<tr><td>'+escM(c.sujet)+'</td><td>'+c.valeurs.map(escM).join(' / ')+'</td><td>'+c.docs.map(escM).join(', ')+'</td></tr>').join('')+'</table>':'<p>Aucune.</p>')
+  +'<h2>Faits extraits (socle commun, '+faits650.length+', sélection documentaire respectée, passages protégés)</h2><table><tr><th>Sujet</th><th>Valeur</th><th>Unité</th><th>Provenance</th><th>Source</th><th>Passage</th></tr>'+faits650.slice(0,200).map(f=>'<tr><td>'+escM(f.sujet)+'</td><td>'+escM(f.valeur)+'</td><td>'+escM(f.unite)+'</td><td>'+escM(f.provenance)+'</td><td>'+escM(f.docId)+'</td><td>'+escM(f.passage)+'</td></tr>').join('')+'</table>';
  return base.replace('</head>','<style>.report-section{margin:0 0 12px} h3{page-break-after:avoid} article.message{page-break-inside:avoid}</style></head>').replace('</body>', extra+'</body>');
 }
 function restitutionExport650(niveau){ // v6.5.0 : même moteur d'export (popup + impression => PDF) — 0 appel IA
@@ -5209,7 +5228,7 @@ function restitutionExport650(niveau){ // v6.5.0 : même moteur d'export (popup 
  popup.document.body.prepend(bar); popup.focus();
  setTimeout(()=>{ if(!popup.closed)popup.print(); },250);
 }
-window.__EAP650={extraireFaitsDoc650:extraireFaitsDoc650,faitsDossier650:faitsDossier650,contradictions650:contradictions650,bilan650:bilan650,suggestions650:suggestions650,statutBilanLabel650:statutBilanLabel650,renderBilan650:renderBilan650,restitutionHtml650:restitutionHtml650,restitutionExport650:restitutionExport650,clotureExercice650:clotureExercice650,orientationsValidees650:orientationsValidees650,majOrient650:majOrient650,_nature650:_nature650,_chapitresRapport650:_chapitresRapport650,_syntheseParcours650:_syntheseParcours650,_texteSur650:_texteSur650};
+window.__EAP650={extraireFaitsDoc650:extraireFaitsDoc650,faitsDossier650:faitsDossier650,contradictions650:contradictions650,bilan650:bilan650,suggestions650:suggestions650,statutBilanLabel650:statutBilanLabel650,renderBilan650:renderBilan650,restitutionHtml650:restitutionHtml650,restitutionExport650:restitutionExport650,clotureExercice650:clotureExercice650,orientationsValidees650:orientationsValidees650,majOrient650:majOrient650,_nature650:_nature650,_chapitresRapport650:_chapitresRapport650,_syntheseParcours650:_syntheseParcours650,_texteSur650:_texteSur650,_htmlSur650:_htmlSur650};
 
 window.__EAP630={planObjectifs630:planObjectifs630,renderPlan630:renderPlan630,planExportHtml630:planExportHtml630,planExport630:planExport630,competencesLabels630:competencesLabels630};
 /* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */

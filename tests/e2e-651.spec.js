@@ -368,3 +368,110 @@ test('v6.5.1 n°243 — cocher une orientation la persiste (orientation650, vali
   expect(r.recoche).toBe(true);                              // réaffichée cochée après re-render
   expect(r.suggs.find(s => s.id === r.id).v).toBe(true);
 });
+
+// ---------- n°244 : bilan multi-indicateurs — « atteint » UNIQUEMENT si tous les indicateurs évalués à 100 % ----------
+test('v6.5.1 n°244 — bilan : 100%+0% / 100%+sans mesure / 100%+qualitatif non évalué / mesure post-clôture / réf non confirmée => jamais « atteint » ; résultats constatés distingués de ceux à évaluer', async ({ page }) => {
+  test.setTimeout(120000);
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E6 = window.__EAP600, E = window.__EAP650;
+    const exN = exPlan630();
+    const d = E6.objLoad600('employee');
+    const m = (v, at, ind, com) => ({ id: 'x' + v + at + ind, at, ind, valeur: v, commentaire: com || '', provenance: 'saisie', remplace: null, remplacePar: null });
+    const ind = (src) => ({ libelle: 'I', unite: '%', valeurInitiale: 50, valeurInitialeSource: src || 'documentee', cible: 100, sens: 'hausse' });
+    d.propositions.push({ id: 'P-A', intitule: 'A 100% + sans mesure', description: '', statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31', indicateurs: [ind(), ind()], suivi: [m(100, exN + '-06-30', 0)], jalons: [], justifications: [] });
+    d.propositions.push({ id: 'P-B', intitule: 'B 100% + qualitatif non évalué', description: '', statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31', indicateurs: [ind(), { libelle: 'Qual', type: 'qualitatif', cible: null }], suivi: [m(100, exN + '-06-30', 0)], jalons: [], justifications: [] });
+    d.propositions.push({ id: 'P-C', intitule: 'C mesure post-clôture seule', description: '', statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31', indicateurs: [ind()], suivi: [m(100, (exN + 1) + '-01-15', 0, 'mesure post-clôture fictive')], jalons: [], justifications: [] });
+    d.propositions.push({ id: 'P-D', intitule: 'D réf non confirmée + mesure', description: '', statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31', indicateurs: [ind('a_confirmer')], suivi: [m(100, exN + '-06-30', 0)], jalons: [], justifications: [] });
+    d.propositions.push({ id: 'P-E', intitule: 'E 100% propre', description: '', statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31', indicateurs: [ind()], suivi: [m(100, exN + '-06-30', 0)], jalons: [], justifications: [] });
+    E6.objSave600(d);
+    const byId = Object.fromEntries(E.bilan650(exN).map(o => [o.id, o]));
+    document.getElementById('bilan-view650').click();
+    const ui = document.getElementById('bilan650').textContent;
+    return {
+      A: { statut: byId['P-A'].statut, aEvaluer: byId['P-A'].aEvaluer },
+      B: { statut: byId['P-B'].statut, aEvaluer: byId['P-B'].aEvaluer },
+      C: { statut: byId['P-C'].statut, post: byId['P-C'].postCloture, dm: byId['P-C'].lignes[0].derniere },
+      D: { statut: byId['P-D'].statut, aConfirmer: byId['P-D'].aConfirmer },
+      E: { statut: byId['P-E'].statut },
+      uiAEvaluer: ui.includes('restant(s) à évaluer'),
+    };
+  });
+  console.log('MULTI651', JSON.stringify(r));
+  expect(r.A.statut).toBe('partiellement_atteint'); expect(r.A.aEvaluer).toBe(1);   // 100 % + absence de mesure
+  expect(r.B.statut).toBe('partiellement_atteint'); expect(r.B.aEvaluer).toBe(1);   // 100 % + qualitatif non évalué
+  expect(r.C.statut).toBe('non_evaluable'); expect(r.C.post).toBe(1); expect(r.C.dm).toBeNull(); // mesure post-clôture exclue
+  expect(r.D.statut).toBe('non_evaluable'); expect(r.D.aConfirmer).toBe(1);         // réf non confirmée : aucun calcul
+  expect(r.E.statut).toBe('atteint');                                              // 100 % propre, tout évalué
+  expect(r.uiAEvaluer).toBe(true);                                                  // UI : distinction constaté / à évaluer
+});
+
+// ---------- n°245 : contradictions — seulement des faits réellement comparables (exercice, unité, nature) ----------
+test('v6.5.1 n°245 — contradictions650 : même sujet mais exercice différent = rien ; unités différentes = rien ; 2 dates même sujet = contradiction ; événements distincts = rien', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const faits = [
+      { sujet: 'echelon gf', exercice: 2025, valeur: 'GF 10', docId: 'A' },
+      { sujet: 'echelon gf', exercice: 2026, valeur: 'GF 11', docId: 'B' },          // exercices distincts -> PAS de contradiction
+      { sujet: 'disponibilite', exercice: 2026, valeur: '90', unite: '%', docId: 'A' },
+      { sujet: 'disponibilite', exercice: 2026, valeur: '90', unite: 'points', docId: 'B' }, // unités distinctes -> rien
+      { sujet: 'echeance cerne', exercice: 2026, valeur: '30/06/2026', unite: '', docId: 'A' },
+      { sujet: 'echeance cerne', exercice: 2026, valeur: '31/12/2026', unite: '', docId: 'B' }, // 2 dates comparables -> contradiction
+      { sujet: 'prime', exercice: 2026, valeur: 'liée', docId: 'A' },
+      { sujet: 'satisfaction', exercice: 2026, valeur: 'incertaine', docId: 'B' }    // sujets distincts, même valeur -> rien
+    ];
+    return window.__EAP650.contradictions650(faits).map(c => ({ sujet: c.sujet, nature: c.nature, valeurs: c.valeurs }));
+  });
+  console.log('COMPAR651', JSON.stringify(r));
+  expect(r.length).toBe(1);
+  expect(r[0].sujet).toContain('cerne');
+  expect(r[0].nature).toBe('date');
+  expect(r[0].valeurs.sort()).toEqual(['date:2026-06-30', 'date:2026-12-31']);
+});
+
+// ---------- n°246 : confidentialité TOTALE des exports (tous les champs, tous modes) + clôture dans le rapport complet ----------
+test('v6.5.1 n°246 — exports : libellés/unités/cibles, refs doc, chapitres, descriptions, commentaires, compétences tous protégés (mode local compris) ; repli jamais de brut ; mesure post-clôture absente du complet', async ({ page }) => {
+  test.setTimeout(150000);
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    window.__calls = 0;
+    const E6 = window.__EAP600, E = window.__EAP650;
+    const exN = exPlan630();
+    const d = E6.objLoad600('employee');
+    d.propositions.push({ id: 'P-SENS', intitule: 'Objectif fictif NNI 1 85 05 78 123 456 78', description: 'Contact jean.dupont@example.fr — diagnostic lombalgie (fictif)',
+      statut: 'validee_manuellement', aReconfirmer: false, exerciceCible: exN, echeance: exN + '-12-31',
+      indicateurs: [{ libelle: 'Diagnostic médical fictif', unite: '%', valeurInitiale: 50, valeurInitialeSource: 'documentee', cible: '99,5 %', sens: 'hausse' }],
+      suivi: [
+        { id: 's1', at: exN + '-06-30', ind: 0, valeur: 60, commentaire: 'revue fictive', provenance: 'saisie', remplace: null, remplacePar: null },
+        { id: 's2', at: (exN + 1) + '-01-15', ind: 0, valeur: 100, commentaire: 'mesure postérieure fictive', provenance: 'saisie', remplace: null, remplacePar: null }
+      ],
+      jalons: [], justifications: [{ doc: 'DOC7', extrait: 'N° sécurité sociale 1 85 05 78 123 456 78', verifie: true }],
+      competences: ['CPT-TR-1'], moyens: 'contact jean.dupont@example.fr' });
+    E6.objSave600(d);
+    const prov = document.getElementById('prov'); const provAvant = prov && prov.value;
+    if (prov) prov.value = 'local'; // mode local : la protection doit rester identique
+    const h1 = E.restitutionHtml650(1), h2 = E.restitutionHtml650(2), h3 = E.restitutionHtml650(3);
+    const plan = planExportHtml630(true);
+    const htmlSur = E._htmlSur650('<p>Citation : NNI 1 85 05 78 123 456 78 — diagnostic lombalgie</p>');
+    if (prov) prov.value = provAvant || 'gemini';
+    const all = h1 + '\n' + h2 + '\n' + h3 + '\n' + plan;
+    return {
+      calls: window.__calls,
+      nni: /1 85 05 78|185057812345678/.test(all) || /1 85 05 78/.test(htmlSur),
+      mail: all.includes('jean.dupont@example.fr'),
+      med: /lombalgie/.test(all) || /diagnostic médical/i.test(all),
+      mask: /\[NNI\]|\[identifiant\]|\[exclu\]|\[ligne exclue/.test(all),
+      htmlSurOK: !/1 85 05 78/.test(htmlSur) && !/lombalgie/.test(htmlSur) && /\[exclu\]|\[NNI\]|\[identifiant\]|\[ligne exclue/.test(htmlSur) && htmlSur.includes('</p>'),
+      planPostExclu: plan.includes('postérieure(s) à la clôture') && !plan.includes('mesure postérieure fictive'),
+      planA60: plan.includes('60'),
+      t1: h1.length, t2: h2.length, t3: h3.length,
+    };
+  });
+  console.log('TOTALE651', JSON.stringify(r));
+  expect(r.calls).toBe(0);
+  expect(r.nni).toBe(false); expect(r.mail).toBe(false); expect(r.med).toBe(false);
+  expect(r.mask).toBe(true);
+  expect(r.htmlSurOK).toBe(true);            // chapitres HTML protégés, jamais de brut
+  expect(r.planPostExclu).toBe(true);        // rapport complet : mesure post-clôture jamais présentée comme résultat
+  expect(r.planA60).toBe(true);
+  expect(r.t1).toBeLessThan(r.t2); expect(r.t2).toBeLessThan(r.t3);
+});
