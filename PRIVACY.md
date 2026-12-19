@@ -151,3 +151,10 @@ La minimisation d'avant-envoi (v6.1.1, §9) est renforcée en v6.1.3 :
 - Si l’utilisateur coche une famille, un bloc « Bibliothèques métiers » est ajouté au prompt de génération **uniquement sur cette sélection explicite**, et il est **minimisé ligne à ligne avant tout envoi** : identifiants (NNI, e-mails, téléphones) masqués **en ligne** (`[NNI]`/`[identifiant]`) pour que l’id de ressource reste citable, lignes médicales/handicap/familiales exclues entières, **jamais de texte brut en cas d’échec de la protection**. Aucun transfert automatique de ressource vers une IA externe n’existe hors ce bloc explicite.
 - Les `biblioRefs` enregistrées sur une proposition sont filtrées aux ressources réellement présentes localement (jamais de référence inventée). Un quiz/ressource pédagogique n’est ni une habilitation ni une validation de compétence.
 - L’export de bibliothèques (`biblioExporter660`) ne concerne que les bibliothèques importées localement — il ne contient **aucune clé API** (coffre inchangé).
+
+## 12. Parcours de professionnalisation (v6.7.0)
+
+- Le calcul des pistes est **100 % local et déterministe** : **0 appel IA** à la navigation, la consultation, la validation (retenir/écarter) ou l’export. Les recommandations s’appuient uniquement sur des données déjà présentes (documents sélectionnés, GPEC, bilan, bibliothèques **validées non fictives**, contexte saisi).
+- Aucune donnée médicale, de handicap ou de situation familiale n’alimente les recommandations (les protections d’avant-envoi s’appliquent de toute façon).
+- La personnalisation IA n’intervient **que sur clic explicite** (1 appel), avec un prompt **minimisé ligne à ligne** (identifiants masqués en ligne, lignes sensibles exclues, jamais de brut en cas d’échec) ; les suggestions IA sont validées localement (types autorisés uniquement) et l’IA n’attribue **jamais** de niveau de compétence.
+- Stockage local isolé par dossier × perspective (`eap_parcours670`, vidé avec les autres clés `eap_`) ; suggestions et décisions de l’utilisateur distinctes ; aucune note de performance, aucun classement, aucune décision RH automatisée.
