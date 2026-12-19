@@ -1,0 +1,238 @@
+{
+ "mesure": "UX v6.7.0 (main @ 07c8e35, prod) vs v6.8.0 (branche PR #105), données fictives identiques, Playwright chromium, 2026-12-19",
+ "synthese": {
+  "v6.7.0": {
+   "ctrlsMobile": 542,
+   "selectsMobile": 62,
+   "cardHAvgMobile": 328,
+   "cardHMaxMobile": 328,
+   "required": 0,
+   "calls": 0,
+   "loadMs": 590
+  },
+  "v6.8.0": {
+   "ctrlsMobile": 541,
+   "selectsMobile": 60,
+   "cardHAvgMobile": 328,
+   "cardHMaxMobile": 328,
+   "required": 0,
+   "calls": 0,
+   "loadMs": 592
+  },
+  "delta": {
+   "ctrlsMobilePct": -0.2,
+   "selectsMobile": -2,
+   "cardHAvgMobilePct": 0,
+   "requiredDelta": 0,
+   "callsDelta": 0
+  }
+ },
+ "detail": {
+  "v6.7.0": {
+   "loadMs": 590,
+   "mobile": {
+    "perTab": {
+     "accueil": {
+      "ctrls": 79,
+      "dontSelects": 0,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     },
+     "dossier": {
+      "ctrls": 72,
+      "dontSelects": 3,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     },
+     "analyser": {
+      "ctrls": 72,
+      "dontSelects": 1,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     },
+     "evopro": {
+      "ctrls": 209,
+      "dontSelects": 53,
+      "cards": 3,
+      "cardHAvg": 328,
+      "cardHMax": 328,
+      "required": 0,
+      "sw": 390
+     },
+     "reglages": {
+      "ctrls": 110,
+      "dontSelects": 5,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     }
+    },
+    "calls": 0
+   },
+   "desktop": {
+    "perTab": {
+     "accueil": {
+      "ctrls": 79,
+      "dontSelects": 0,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     },
+     "dossier": {
+      "ctrls": 72,
+      "dontSelects": 3,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     },
+     "analyser": {
+      "ctrls": 72,
+      "dontSelects": 1,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     },
+     "evopro": {
+      "ctrls": 209,
+      "dontSelects": 53,
+      "cards": 3,
+      "cardHAvg": 408,
+      "cardHMax": 408,
+      "required": 0,
+      "sw": 1280
+     },
+     "reglages": {
+      "ctrls": 110,
+      "dontSelects": 5,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     }
+    },
+    "calls": 0
+   }
+  },
+  "v6.8.0": {
+   "loadMs": 592,
+   "mobile": {
+    "perTab": {
+     "accueil": {
+      "ctrls": 79,
+      "dontSelects": 0,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     },
+     "dossier": {
+      "ctrls": 72,
+      "dontSelects": 3,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     },
+     "analyser": {
+      "ctrls": 72,
+      "dontSelects": 1,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     },
+     "evopro": {
+      "ctrls": 208,
+      "dontSelects": 51,
+      "cards": 3,
+      "cardHAvg": 328,
+      "cardHMax": 328,
+      "required": 0,
+      "sw": 390
+     },
+     "reglages": {
+      "ctrls": 110,
+      "dontSelects": 5,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 390
+     }
+    },
+    "calls": 0
+   },
+   "desktop": {
+    "perTab": {
+     "accueil": {
+      "ctrls": 79,
+      "dontSelects": 0,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     },
+     "dossier": {
+      "ctrls": 72,
+      "dontSelects": 3,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     },
+     "analyser": {
+      "ctrls": 72,
+      "dontSelects": 1,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     },
+     "evopro": {
+      "ctrls": 208,
+      "dontSelects": 51,
+      "cards": 3,
+      "cardHAvg": 408,
+      "cardHMax": 408,
+      "required": 0,
+      "sw": 1280
+     },
+     "reglages": {
+      "ctrls": 110,
+      "dontSelects": 5,
+      "cards": 0,
+      "cardHAvg": 0,
+      "cardHMax": 0,
+      "required": 0,
+      "sw": 1280
+     }
+    },
+    "calls": 0
+   }
+  }
+ }
+}

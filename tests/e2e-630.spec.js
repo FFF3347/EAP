@@ -51,7 +51,7 @@ async function genStub(page, resp) {
 }
 
 // ---------- n°194 : v6.3.0 — version, structure plan annuel (2 boutons + 1 case annexe), devise exacte, aucun nouvel onglet ----------
-test('v6.7.0 n°194 — version 6.3.0, fichier v6_3_0, __EAP630 exposé, boutons plan (consulter/exporter) + case annexe, plan replié par défaut, devise exacte, 3 temps, aucun nouvel onglet', async ({ page }) => {
+test('v6.8.0 n°194 — version 6.3.0, fichier v6_3_0, __EAP630 exposé, boutons plan (consulter/exporter) + case annexe, plan replié par défaut, devise exacte, 3 temps, aucun nouvel onglet', async ({ page }) => {
   const r = await page.evaluate(() => ({
     ver: APP_VERSION,
     e630: !!window.__EAP630 && ['planObjectifs630', 'renderPlan630', 'planExportHtml630', 'planExport630', 'competencesLabels630'].every(k => typeof window.__EAP630[k] === 'function'),
@@ -64,8 +64,8 @@ test('v6.7.0 n°194 — version 6.3.0, fichier v6_3_0, __EAP630 exposé, boutons
     tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab')),
   }));
   console.log('V630', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_7_0\.html$/);
-  expect(r.ver).toBe('6.7.0');
+  expect(appFile).toMatch(/AssistRH-v6_8_0\.html$/);
+  expect(r.ver).toBe('6.8.0');
   expect(r.e630).toBe(true);
   expect(r.ids).toBe(true);
   expect(r.btnPlan.length).toBe(2); // un seul bouton consulter + un seul bouton exporter
@@ -81,7 +81,7 @@ test('v6.7.0 n°194 — version 6.3.0, fichier v6_3_0, __EAP630 exposé, boutons
 });
 
 // ---------- n°195 : extraitDetail600 v6.3.0 — négation avec adverbes (« pas encore atteint ») + doc multi-exercices non rejeté à tort ----------
-test('v6.7.0 n°195 — extraitDetail600 : « pas encore atteint » compte comme négation (adverbes) ; citation exacte acceptée quand le doc décrit plusieurs exercices ; l’inverse reste rejeté', async ({ page }) => {
+test('v6.8.0 n°195 — extraitDetail600 : « pas encore atteint » compte comme négation (adverbes) ; citation exacte acceptée quand le doc décrit plusieurs exercices ; l’inverse reste rejeté', async ({ page }) => {
   const r = await page.evaluate(() => {
     const D = window.__EAP600.extraitDetail600;
     const cas = [
@@ -104,7 +104,7 @@ test('v6.7.0 n°195 — extraitDetail600 : « pas encore atteint » compte comme
 });
 
 // ---------- n°196 : valeurInitiale — source documentée / saisie / à confirmer ; jamais d’écart ni d’ambition sur une référence non vérifiée ----------
-test('v6.7.0 n°196 — valeurInitialeSource (documentee / a_confirmer / saisie_manuelle) + repere620 : écart et ambition UNIQUEMENT sur référence vérifiée', async ({ page }) => {
+test('v6.8.0 n°196 — valeurInitialeSource (documentee / a_confirmer / saisie_manuelle) + repere620 : écart et ambition UNIQUEMENT sur référence vérifiée', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -152,7 +152,7 @@ test('v6.7.0 n°196 — valeurInitialeSource (documentee / a_confirmer / saisie_
 });
 
 // ---------- n°197 : compMigrerLegacy611 — idsAvant mémorisés AVANT modification ; relecture corrompue = échec + original CONSERVÉ ; réexécution idempotente ----------
-test('v6.7.0 n°197 — migration GPEC : évaluations préexistantes mémorisées avant ajout (idsAvant) ; contrôle d’intégrité réel (relecture corrompue => rien supprimé) ; campagne/éval validée préservées ; réexécution sans doublon', async ({ page }) => {
+test('v6.8.0 n°197 — migration GPEC : évaluations préexistantes mémorisées avant ajout (idsAvant) ; contrôle d’intégrité réel (relecture corrompue => rien supprimé) ; campagne/éval validée préservées ; réexécution sans doublon', async ({ page }) => {
   const r = await page.evaluate(() => {
     const LEGACY = 'assitrh_autoeval501', ARCH = 'eap_competences611_archive';
     localStorage.removeItem(LEGACY); localStorage.removeItem(ARCH);
@@ -212,7 +212,7 @@ test('v6.7.0 n°197 — migration GPEC : évaluations préexistantes mémorisée
 });
 
 // ---------- n°198 : régénérations — dédoublonnage, protection, historique des écartées, message sans fuite technique ----------
-test('v6.7.0 n°198 — régénération : 0 accumulation (doublons ignorés), écarter => historique replié, proposition réapparue en active sans doublon, message sans hash/cache', async ({ page }) => {
+test('v6.8.0 n°198 — régénération : 0 accumulation (doublons ignorés), écarter => historique replié, proposition réapparue en active sans doublon, message sans hash/cache', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -261,7 +261,7 @@ test('v6.7.0 n°198 — régénération : 0 accumulation (doublons ignorés), é
 });
 
 // ---------- n°199 : plan annuel — synthèse auto des confirmés, tri par échéance, re-confirmation après modification, 0 appel IA ----------
-test('v6.7.0 n°199 — plan annuel : objectifs confirmés uniquement, triés par échéance, ids réutilisés ; modif post-confirmation => exclu ; re-confirmation => réintégré ; 0 appel IA', async ({ page }) => {
+test('v6.8.0 n°199 — plan annuel : objectifs confirmés uniquement, triés par échéance, ids réutilisés ; modif post-confirmation => exclu ; re-confirmation => réintégré ; 0 appel IA', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -319,7 +319,7 @@ test('v6.7.0 n°199 — plan annuel : objectifs confirmés uniquement, triés pa
 });
 
 // ---------- n°200 : moyens de développement (devMoyens) — facultatifs, persistés, 0 appel IA ----------
-test('v6.7.0 n°200 — plan annuel : moyens de développement facultatifs (formation/accompagnement/mise en pratique/immersion/autre) persistés dans p.devMoyens, 0 appel IA', async ({ page }) => {
+test('v6.8.0 n°200 — plan annuel : moyens de développement facultatifs (formation/accompagnement/mise en pratique/immersion/autre) persistés dans p.devMoyens, 0 appel IA', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -358,7 +358,7 @@ test('v6.7.0 n°200 — plan annuel : moyens de développement facultatifs (form
 });
 
 // ---------- n°201 : export annuel A4/PDF — moteur popup+print, confirmés uniquement, annexe facultative, 0 appel IA ----------
-test('v6.7.0 n°201 — export annuel : HTML A4 (confirmés seuls, mention « pas un engagement RH officiel », 0 appel IA), annexe off par défaut / on facultative, popup + impression auto', async ({ page }) => {
+test('v6.8.0 n°201 — export annuel : HTML A4 (confirmés seuls, mention « pas un engagement RH officiel », 0 appel IA), annexe off par défaut / on facultative, popup + impression auto', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -420,7 +420,7 @@ test('v6.7.0 n°201 — export annuel : HTML A4 (confirmés seuls, mention « pa
 });
 
 // ---------- n°202 : mobile 390 px + clavier + charge visuelle maintenue ----------
-test('v6.7.0 n°202 — mobile 390 px : 0 débordement horizontal (cartes + plan ouvert), boutons plan atteignables au clavier, commandes visibles maintenues (≤ 24), replis fermés par défaut', async ({ page }) => {
+test('v6.8.0 n°202 — mobile 390 px : 0 débordement horizontal (cartes + plan ouvert), boutons plan atteignables au clavier, commandes visibles maintenues (≤ 24), replis fermés par défaut', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
   await pushDocs(page);
@@ -466,14 +466,14 @@ test('v6.7.0 n°202 — mobile 390 px : 0 débordement horizontal (cartes + plan
   expect(r.planOuvert).toBe(true);
   expect(r.planCards).toBe(2);
   expect(r.replisPlanOuverts).toBe(0); // informations complémentaires repliées par défaut
-  expect(r.visibles).toBeLessThanOrEqual(25); // charge visuelle maintenue (v6.2.1 : 17 ; v6.7.0 : +1 bouton bilan, select/export dans le panneau replié)
+  expect(r.visibles).toBeLessThanOrEqual(25); // charge visuelle maintenue (v6.2.1 : 17 ; v6.8.0 : +1 bouton bilan, select/export dans le panneau replié)
   expect(r.focusBv && r.focusBe).toBe(true);  // boutons plan focusables au clavier
   expect(atteintPlan).toBe(true);
   expect(r.histReplie).toBe(true);
 });
 
 // ---------- n°203 : isolation par exercice — plan + export filtrés sur l'exercice sélectionné, refresh au changement, historiques préservés ----------
-test('v6.7.0 n°203 — plan annuel isolé par exercice (2026/2027/2028) : filtre, mise à jour au changement d’exercice, store intact, export filtré', async ({ page }) => {
+test('v6.8.0 n°203 — plan annuel isolé par exercice (2026/2027/2028) : filtre, mise à jour au changement d’exercice, store intact, export filtré', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -516,7 +516,7 @@ test('v6.7.0 n°203 — plan annuel isolé par exercice (2026/2027/2028) : filtr
 });
 
 // ---------- n°204 : la clé de dédoublonnage inclut l'exercice ----------
-test('v6.7.0 n°204 — dédoublonnage : même intitulé/cible mais exercice différent = PAS un doublon', async ({ page }) => {
+test('v6.8.0 n°204 — dédoublonnage : même intitulé/cible mais exercice différent = PAS un doublon', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -557,7 +557,7 @@ test('v6.7.0 n°204 — dédoublonnage : même intitulé/cible mais exercice dif
 });
 
 // ---------- n°205 : indicateurs multiples restitués (plan + export) ----------
-test('v6.7.0 n°205 — un objectif à 2 indicateurs : plan et export restituent les DEUX (sans multiplier les cartes)', async ({ page }) => {
+test('v6.8.0 n°205 — un objectif à 2 indicateurs : plan et export restituent les DEUX (sans multiplier les cartes)', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -595,7 +595,7 @@ test('v6.7.0 n°205 — un objectif à 2 indicateurs : plan et export restituent
 });
 
 // ---------- n°206 : valeurInitialeSource stricte — valeur seule dans un doc sans lien indicateur = à confirmer ; legacy sans source = à confirmer ----------
-test('v6.7.0 n°206 — valeurInitiale : lien indicateur/unité/exercice requis ; legacy sans source explicite jamais assimilée à une saisie', async ({ page }) => {
+test('v6.8.0 n°206 — valeurInitiale : lien indicateur/unité/exercice requis ; legacy sans source explicite jamais assimilée à une saisie', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -625,7 +625,7 @@ test('v6.7.0 n°206 — valeurInitiale : lien indicateur/unité/exercice requis 
 });
 
 // ---------- n°207 : annexe export — validation positive (verifie===true), statut absent = PAS une source ----------
-test('v6.7.0 n°207 — export : annexe n’inclut que les justifications verifie===true (statut absent exclu)', async ({ page }) => {
+test('v6.8.0 n°207 — export : annexe n’inclut que les justifications verifie===true (statut absent exclu)', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -647,7 +647,7 @@ test('v6.7.0 n°207 — export : annexe n’inclut que les justifications verifi
 });
 
 // ---------- n°208 : export — échappement guillemets (attributs), masquage identifiants, pagination 2/6/10 ----------
-test('v6.7.0 n°208 — export/plan : guillemets échappés dans les attributs (pas d’injection), email masqué dans l’export, lignes insécables, pagination 2/6/10 objectifs', async ({ page }) => {
+test('v6.8.0 n°208 — export/plan : guillemets échappés dans les attributs (pas d’injection), email masqué dans l’export, lignes insécables, pagination 2/6/10 objectifs', async ({ page }) => {
   test.setTimeout(180000);
   await pushDocs(page);
   await setKey(page);
@@ -681,7 +681,7 @@ test('v6.7.0 n°208 — export/plan : guillemets échappés dans les attributs (
 });
 
 // ---------- n°209 : UX mobile — barre plan pleine largeur, annexe regroupée avec exporter, 0 débordement ----------
-test('v6.7.0 n°209 — mobile 390 px : boutons plan non étroits (pleine largeur), case annexe dans le parcours d’export, 0 débordement plan ouvert', async ({ page }) => {
+test('v6.8.0 n°209 — mobile 390 px : boutons plan non étroits (pleine largeur), case annexe dans le parcours d’export, 0 débordement plan ouvert', async ({ page }) => {
   test.setTimeout(120000);
   await page.setViewportSize({ width: 390, height: 844 });
   await pushDocs(page);

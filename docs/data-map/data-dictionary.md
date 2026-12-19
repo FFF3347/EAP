@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v6.7.0 — commit `3b6339f1702ee7245b3477c4a7e24cffc614239e` — analyse du 2026-12-19T11:07:57Z
+- **Version analysée** : v6.8.0 — commit `7e1ada193670c6573ed6be4b24f5744058876292` — analyse du 2026-12-19T16:27:48Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
@@ -16,7 +16,7 @@
 - [F5 — Carrière, visualisations 360° & paramètres métier](#f5) (9 items)
 - [F6 — Métriques, diagnostic & qualité](#f6) (7 items)
 - [F7 — Projet & dépôt Git (code, tests, CI, docs, libs)](#f7) (8 items)
-- [F8 — Services externes (API, CDN, hébergement)](#f8) (7 items)
+- [F8 — Services externes (API, CDN, hébergement)](#f8) (8 items)
 - [F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)](#f9) (12 items)
 - [F10 — Opportunités interprojets V6/V7 (NON implémenté — cadrage documentaire)](#f10) (12 items)
 - [F11 — GPEC & compétences (v6.1.1)](#f11) (6 items)
@@ -1476,6 +1476,28 @@ Dépendances réseau : API Gemini, API GitHub, CDN jsdelivr/cdnjs, Hugging Face 
 | Potentiel d'exploitation | routeur multi-fournisseurs (rotation multi-clés déjà en place) ; sélection auto du fournisseur selon zone/confidentialité souhaitée |
 | Recommandations | pré-réglages avec avertissement US/UE ; jamais de vraies données RH sans validation SI ; vérifier les quotas dans la console du fournisseur (ils changent souvent) |
 | Traçabilité (liens GitHub) | [rate-limits](https://console.groq.com/docs/rate-limits) · [docs](https://openrouter.ai/docs) · [](https://developers.cloudflare.com/workers-ai/platform/pricing/) · [](https://www.ovhcloud.com/en/public-cloud/ai-endpoints/) · [](https://www.scaleway.com/en/generative-apis/) |
+
+### D97 — enedis.fr — référence documentaire PUBLIQUE (socle stratégique v6.8.0, AUCUN appel réseau) 🟢 ★
+
+| Champ | Valeur |
+|---|---|
+| Nom technique | `https://www.enedis.fr/... — URLs textuelles (sourceUrl) embarquées dans stratSocle680() (module __EAP680) et dans docs/objectifs-smart/fixtures/enedis-pih2030-v1.0.0.json` |
+| Description / finalité | Domaine détecté par le scan (meta.auto.externalDomains) mais JAMAIS appelé : simples références de source publiques (PIH 2030 « Agir en grand », santé-sécurité, presse) pour le socle stratégique embarqué. 0 requête, aucun contenu privé ; mise à jour du socle par réimport du JSON à jour (même id = remplacement), sans refonte de l'app. |
+| Source | depot-git — Dépôt Git (code, docs, CI) |
+| Emplacement dans le dépôt | app — module __EAP680 (stratSocle680, stratBlocPrompt680) ; fixture JSON ; PRIVACY.md §13 |
+| Type | référence textuelle (URL) |
+| Format / unité | HTTPS (non appelée) |
+| Valeurs possibles / contraintes | 0 requête ; hors ligne strict sans effet |
+| Fréquence d'actualisation | à chaque mise à jour manuelle du socle (JSON) |
+| Niveau d'exploitation | 🟢 Exploitée |
+| Criticité | ★ stratégique · sensibilité : public — Publique |
+| Fonctionnalités utilisatrices | D17 |
+| Relations avec d'autres données | D17 |
+| Règles de transformation / calcul | minimisation ligne à ligne avant envoi IA (_ligneBiblioSur660) |
+| Qualité / fiabilité | sources publiques citées et versionnées (version/dateMaj/sourceUrl par orientation) |
+| Potentiel d'exploitation | nouvelles communications Enedis = nouveau JSON importé, sans refonte |
+| Recommandations | ne jamais appeler automatiquement ce domaine ; conserver la distinction orientations publiques vs exemples de déclinaison non officiels (Assist'RH) |
+| Traçabilité (liens GitHub) | [notre-projet-dentreprise](https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise) · [sante-et-securite](https://www.enedis.fr/sante-et-securite) · [presse](https://www.enedis.fr/presse) |
 
 
 ## F9 — Objectifs & indicateurs SMART (v6.0.0–v6.1.0)

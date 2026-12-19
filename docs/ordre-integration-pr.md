@@ -1,4 +1,8 @@
 # Ordre d'intégration des PR empilées (anti-conflits)
+État au 2026-12-19 (finalisation v6.8.0, msg f242b1bc) — PR **#102→#104 mergées**, main = `07c8e35` (v6.7.0 en ligne, CI+Pages vertes). En cours : **PR #105 brouillon** (branche `vibe/alignement-strategique-680-04aa88`, base `main` @ `07c8e35`) — v6.8.0 alignement stratégique **finalisée** : socle public **v1.1.0** + Phase 1 (correctifs contre-audit : ids stables/fusion idempotente, sélecteur unique, brouillon sans plan, moyens en clair, constat neutre = non évaluable, réimport store directe, « à valider » exclu, mot entier, rattachement par proposition, CPT en info-bulle) + tests n°264-278 (15/15, suite complète **312/312**) + mesure UX réelle (0 saisie obligatoire, 0 appel IA, 0 nouvel onglet) — CI de la PR verte — **aucun merge sans « GO PROD » explicite**.
+
+
+État au 2026-12-19 (GO PROD « Merge tout » du 2026-12-19) — PR **#102→#104 toutes mergées** dans `main` (squash via GraphQL : #102 `6052172` = v6.5.1, #103 `92c7fcc` = v6.6.0, #104 `07c8e35` = **v6.7.0 en ligne** ; branches rebasées entre chaque merge avec `--force-with-lease`, data-map rescanée à chaque HEAD, branches supprimées après merge, CI main verte + Pages vérifié v6.7.0 en ligne). En cours : **v6.8.0 brouillon** (branche `vibe/alignement-strategique-680-04aa88`, base `main` @ `07c8e35`) — alignement stratégique (socle public Enedis PIH 2030, famille biblio « strategie ») — **aucune merge sans « GO PROD » explicite**.
 
 État au 2026-12-18 (post-GO PROD 77b706cd) — PR #89→#101 **toutes mergées** dans `main` (squash : #100 `3ed57d0`, #98 `6595c01`, #99 `767aa8c`, #101 `f1fbf49` = **v6.5.0 en ligne**). En cours : **PR v6.5.1 brouillon** (branche `vibe/fiabilisation-bilan-651-04aa88`, base `main` @ `f1fbf49`) — aucune merge sans « GO PROD ».
 
@@ -49,4 +53,5 @@
 
 - `D01–D70`, `M01–M08` : cartographie v6.1.0 (PR #89/#90).
 - `D71–D82` + famille **F10** : **réservés à la PR #91** (opportunités interprojets V6/V7).
+- v6.8.0 : socle stratégique **embarqué** (pas de nouvelle clé de stockage de données personnelles ; le domaine `www.enedis.fr` est une référence documentaire publique — aucun appel réseau).
 - `D83+` : ajouts ultérieurs (v6.1.1 GPEC & compétences = famille F11, D83–D88 ; **v6.3.0 plan annuel & exports = F12 D89–D93 ; v6.4.0 suivi annuel = F13 D94–D96**) — ne jamais réutiliser D71–D82 ailleurs.

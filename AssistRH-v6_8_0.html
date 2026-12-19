@@ -659,6 +659,7 @@ body:not(.adv-on520) .adv520{display:none!important}
           <button id="biblio-export660" type="button" title="Exporter mes bibliothèques importées en JSON (sauvegarde locale)">Exporter mes bibliothèques (JSON)</button>
         </div>
         <p id="biblio-status660" class="note" aria-live="polite"></p>
+        <p class="note" id="biblio-strat680-note">v6.8.0 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.0.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
       </fieldset>
     </details>
         </div>
@@ -2413,7 +2414,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.7.0';
+const APP_VERSION='6.8.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4240,8 +4241,8 @@ function promptPropositions610(params,data,ctx){
  if(typeof minimiserInline600==='function')hist=minimiserInline600(hist); // v6.1.1 : historique minimisé avant envoi (JSON)
  const docsTxt=ctx.docs.map(c=>'DOC '+c.doc+' | '+c.type+' | '+(c.year||'n/c')+' | '+c.name+'\n'+c.texte).join('\n\n---\n\n');
  const roleTxt=currentRole==='manager'?'MANAGER : tu prépares les objectifs du collaborateur (missions et résultats documentés, moyens d’accompagnement, critères transparents, distinguer ce qui est maîtrisable par le collaborateur des dépendances collectives)':'SALARIÉ : tu prépares TES objectifs (valoriser réalisations et compétences, tenir compte des aspirations, identifier les moyens à demander, préparer les points à discuter en entretien)';
- const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[]}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).\n10. JAMAIS de champ niveau/niveauCompetence : l’IA n’attribue JAMAIS un niveau de maîtrise ; une compétence n’est jamais une habilitation.'+'\n11. Biblioth\u00e8ques m\u00e9tiers fournies : inspire-toi-en (cite l’id de la ressource) pour des indicateurs/moyens r\u00e9alistes ; JAMAIS de r\u00e9f\u00e9rence, cible m\u00e9tier ou comp\u00e9tence acquise invent\u00e9e ; un quiz/ressource p\u00e9dagogique n’est ni une habilitation ni une validation automatique de comp\u00e9tence ; les contenus marqu\u00e9s exemple/fictif restent des exemples.';
- const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\n'+compsPrompt611(params)+biblioPrompt660(params)+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
+ const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[], stratRefs[] (ids d’orientations publiques fournies)}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).\n10. JAMAIS de champ niveau/niveauCompetence : l’IA n’attribue JAMAIS un niveau de maîtrise ; une compétence n’est jamais une habilitation.'+'\n11. Biblioth\u00e8ques m\u00e9tiers fournies : inspire-toi-en (cite l’id de la ressource) pour des indicateurs/moyens r\u00e9alistes ; JAMAIS de r\u00e9f\u00e9rence, cible m\u00e9tier ou comp\u00e9tence acquise invent\u00e9e ; un quiz/ressource p\u00e9dagogique n’est ni une habilitation ni une validation automatique de comp\u00e9tence ; les contenus marqu\u00e9s exemple/fictif restent des exemples.'+'\n12. Orientations stratégiques publiques fournies (socle versionné, ex. PIH 2030 Enedis) : inspire-t’en UNIQUEMENT pour des déclinaisons adaptées au poste, mesurables et maîtrisables par le salarié ; ne JAMAIS transposer directement une ambition nationale en objectif individuel ; en sécurité, seules des actions de prévention et la transparence des remontées d’événements — JAMAIS encourager la sous-déclaration ; cite l’id de l’orientation utilisée dans stratRefs[].';
+ const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\n'+compsPrompt611(params)+biblioPrompt660(params)+stratBlocPrompt680(params,stratTexteContexte610(ctx))+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
  return [{role:'system',content:sys},{role:'user',content:user}];
 }
 function _nums600(t){ // v6.1.3 C04 : valeurs numériques, pourcentages, unités, dates d'un texte. Unité = symbole collé, ou %/°/€/k€/m€ avec UNE espace max, ou 1-3 lettres collées ; un mot après une espace n'est PAS une unité (sinon « 2025 fictif » avalait le mot suivant)
@@ -4540,6 +4541,7 @@ function rendrePropositions610(props,rapport){
    +'<p class="note">Famille : '+esc610(p.famille||'—')+' · Exercice cible : '+esc610(p.exerciceCible)+' · Stratégie : '+esc610(stratLabel[p.strategie]||p.strategie||'—')+'</p>'
    +'<p class="note"><b>Indicateur :</b> '+esc610(ind.libelle||'—')+' — cible <b>'+esc610(cible)+' '+esc610(ind.unite||p.unite||'')+'</b>'+(ind.sens?' ('+esc610(ind.sens)+')':'')+(ind.sourceMesure?' · source : '+esc610(ind.sourceMesure):'')+(ind.frequence?' · '+esc610(ind.frequence):'')+'</p>'
    +'<p class="note">Justifications : '+(((p.justifications||[]).map(j=> j.verifie===false?('⚠ DOC '+esc610(j.doc)+' — citation REJETÉE (non vérifiable), non retenue comme source') :('DOC '+esc610(j.doc)+(j.extrait?' — « '+esc610(String(j.extrait).slice(0,140))+' »':''))).join('<br>'))||'—')+'</p>'
+   +((p.stratRefs&&p.stratRefs.length)?'<p class="note"><b>Alignement stratégique (orientations publiques) :</b><br>'+p.stratRefs.map(id=>{const d=(p.stratRefsDetail||[]).find(x=>String(x.id)===String(id))||{};return '• <b>'+esc610(String(id))+'</b> '+esc610(String(d.label||'').slice(0,110))+(d.hits&&d.hits.length?' — pertinent pour ce dossier : « '+esc610(d.hits.slice(0,4).join(' », « '))+' »':'')+(d.sourceUrl?' — source : <code>'+esc610(String(d.sourceUrl).slice(0,90))+'</code>':'')+(d.version?' (v'+esc610(String(d.version))+')':'')+'<br>';}).join('')+'<i>Aucune ambition nationale transposée telle quelle en objectif individuel ; exemples de déclinaison non officiels.</i></p>':'')
    +'<p class="note">Moyens : '+esc610(p.moyens||'à définir')+' · Dépendances : '+esc610(p.dependances||'—')+'</p>'
    +'<p class="note">Risques : '+(((p.risques||[]).map(esc610).join(' · '))||'—')+'</p>'
    +((p.variantes&&p.variantes.length)?'<p class="note"><b>Variantes d’ambition :</b><br>'+p.variantes.map(v=>'• <b>'+esc610(v.niveau)+'</b> — cible : <b>'+esc610(v.cible||'à définir')+'</b> — '+esc610(v.justification||'')).join('<br>')+'</p>':'')
@@ -4623,6 +4625,10 @@ async function genererPropositions610(forcer){
    p.competences=Array.isArray(p0.competences)?p0.competences.filter(x=>typeof x==='string'):[]; // v6.1.1 : lien compétences (ids du référentiel)
    p.biblioRefs=Array.isArray(p0.biblioRefs)?p0.biblioRefs.filter(x=>typeof x==='string'&&biblioTransmis660.has(String(x))):[]; // v6.6.0 + contre-audit : UNIQUEMENT les ressources des familles sélectionnées ET réellement transmises (fictives exclues hors mode démo) — jamais de référence inventée
    p.biblioRefsDetail=p.biblioRefs.map(id=>{const rr=(typeof biblioRessourceById660==='function')?biblioRessourceById660(id):null; return rr?{id:rr.id,version:rr.version,dateMaj:rr.dateMaj,provenance:rr.provenance,statut:rr.statut,biblio:rr.biblio}:{id:id};}); // version des ressources utilisées conservée (traçabilité historique)
+      const stratP680=(typeof stratPourProposition680==='function')?stratPourProposition680(p,stratTexteContexte610(ctx),!!(params.biblio&&params.biblio.strategie)):[]; // v6.8.0 : PAR PROPOSITION (pertinentes pour CET objectif) + sélection explicite respectée
+   p.stratRefs=stratP680.map(o=>String(o.id)); // v6.8.0 : déterministe, UNIQUEMENT si pertinent (aucun rattachement artificiel)
+   p.stratRefsDetail=stratP680.map(o=>({id:String(o.id),label:String(o.label||''),version:String(o.version||''),dateMaj:String(o.dateMaj||''),source:String(o.source||''),sourceUrl:String(o.sourceUrl||''),statut:String(o.statut||''),hits:(o.hits||[]).map(String)})); // version + source conservées (traçabilité)
+   if(Array.isArray(p0.stratRefs)){ for(const x0 of p0.stratRefs){ const s0=String(x0); if(stratP680.some(o=>String(o.id)===s0)&&p.stratRefs.indexOf(s0)<0)p.stratRefs.push(s0); } } // l'IA ne peut citer que des orientations réellement fournies
    if(p0.niveauxCompetences)delete p0.niveauxCompetences; // v6.1.1 : jamais de niveau attribué par l'IA
    p.generationId=genId; p.smart=smartCritere600(p); // v6.1.1 : diagnostic SMART recalculé APRÈS affectation échéance/jalons (jamais périmé)
    p.conservee=false; p.labelStatut='Proposition IA — à discuter';
@@ -4812,6 +4818,12 @@ function planObjectifs630(){ // v6.3.0 : plan annuel = propositions CONFIRMÉES 
 function competencesLabels630(ids){
  try{ const r=refLoad611(); return (ids||[]).map(id=>{ const c=r.competences.find(x=>x.id===String(id)); return c?c.label:String(id); }); }catch(e){ return []; }
 }
+function devMoyenLabel680(k,v){ // v6.8.0 : libellé humain d'un moyen de développement — jamais d'id technique (« parcours670-… ») ni d'objet brut affichés
+ const kk=String(k||''); const o=(v&&typeof v==='object'&&!Array.isArray(v))?v:null;
+ if(kk.indexOf('parcours670-')===0&&o){ let s=String(o.action||o.type||'action de développement'); if(o.moyens)s+=' — moyens : '+String(o.moyens); if(o.echeance)s+=' (échéance '+String(o.echeance).slice(0,10)+')'; return s; }
+ if(kk==='autre')return String(v||'autre moyen personnalisé');
+ return kk.charAt(0).toUpperCase()+kk.slice(1);
+}
 function renderPlan630(){ // v6.3.0 : restitution des seules informations disponibles et utiles, par échéance
  const el=$('planannuel630'); if(!el)return;
  const btn=$('plan-view630');
@@ -4822,15 +4834,17 @@ function renderPlan630(){ // v6.3.0 : restitution des seules informations dispon
   const inds=(p.indicateurs&&p.indicateurs.length?p.indicateurs:[{}]); const ind=inds[0]; // v6.3.0 Phase 1 : tous les indicateurs restitués
   const comps=competencesLabels630(p.competences);
   const dev=p.devMoyens||{};
-  const rep0=repere620(p).split(' \u00b7 ')[0];
+  const devExtra=Object.keys(dev).filter(k=>dev[k]&&k.indexOf('parcours670-')===0).map(k=>devMoyenLabel680(k,dev[k])); // v6.8.0 : moyens issus du parcours affichés en clair
+  const rep0=repere620(p).split(' · ')[0];
   return '<div class="card600 plan-card630" data-id="'+esc610(p.id)+'">'
    +'<h3 style="margin:.2em 0">'+(i+1)+'. '+esc610(p.intitule)+'</h3>'
    +'<p class="note">\u00c9ch\u00e9ance : <b>'+esc610(p.echeance||'\u00e0 d\u00e9finir')+'</b> \u00b7 Exercice cible : '+esc610(p.exerciceCible)+'</p>'
    +'<p><b>R\u00e9sultat attendu :</b> '+esc610(p.description||'\u2014')+'</p>'
    +'<p><b>Indicateur'+(inds.length>1?'s':'')+' :</b></p>'+inds.map(idc=>'<p class="note" style="margin:.1em 0">• '+esc610(idc.libelle||'—')+(idc.unite?' ('+esc610(idc.unite)+')':'')+' — '+esc610(repereInd630(idc,Object.assign({},p,{echeance:''})))+'</p>').join('')
    +'<p class="note">Actions et moyens : '+esc610(p.moyens||'\u00e0 d\u00e9finir')+(p.jalons&&p.jalons.length?' \u00b7 Jalons : '+esc610(p.jalons.join(' ; ')):'')+(p.dependances?' \u00b7 D\u00e9pendances : '+esc610(p.dependances):'')+'</p>'
-   +(comps.length?'<p class="note">Comp\u00e9tences mobilis\u00e9es : '+comps.map(esc610).join(', ')+'</p>':'')
-   +'<details><summary>Moyens de d\u00e9veloppement des comp\u00e9tences (facultatif)</summary>'
+   +(comps.length?'<p class="note">Compétences mobilisées : '+comps.map(esc610).join(', ')+'</p>':'')
+   +(devExtra.length?'<p class="note">Moyens de développement retenus : '+devExtra.map(esc610).join(' ; ')+'</p>':'')
+   +'<details><summary>Moyens de développement des compétences (facultatif)</summary>'
    +'<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:4px">'
    +['formation','accompagnement','mise en pratique','immersion'].map(k=>'<label class="note" style="margin:0"><input type="checkbox" data-dev="'+k+'" data-id="'+esc610(p.id)+'"'+(dev[k]?' checked':'')+'> '+k+'</label>').join('')
    +'</div>'
@@ -4854,7 +4868,7 @@ function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confir
    +plan.map((p,i)=>{
      const indsE=(p.indicateurs&&p.indicateurs.length?p.indicateurs:[{}]); const ind=indsE[0]; // v6.3.0 Phase 1 : export = TOUS les indicateurs
      const comps=competencesLabels630(p.competences);
-     const dev=p.devMoyens||{}; const devTxt=['formation','accompagnement','mise en pratique','immersion'].filter(k=>dev[k]).concat(dev.autre?[dev.autre]:[]).join(', ');
+     const dev=p.devMoyens||{}; const devTxt=Object.keys(dev).filter(k=>dev[k]).map(k=>devMoyenLabel680(k,dev[k])).join(', '); // v6.8.0 : libellés humains (jamais « parcours670-… » ni objet brut)
      return '<tr><td>'+(i+1)+'</td><td>'+escM(p.intitule)+'</td><td>'+escM(p.description||'\u2014')+'</td>'
       +'<td>'+indsE.map(idc=>escM(idc.libelle||'—')+(idc.unite?' ('+escM(idc.unite)+')':'')).join('<br>')+'</td>'
       +'<td>'+indsE.map(idc=>escM(repereInd630(idc,p).split(' · ')[0])).join('<br>')+'</td>'
@@ -5126,10 +5140,10 @@ function bilan650(ex){ // v6.5.0 Phase 4 + v6.5.1 : bilan dérivé des objectifs
   const hasMesure=lignes.some(l=>l.derniere);
   const postTot=lignes.reduce((n,l)=>n+(l.postCloture||0),0);
   if(/abandonn/i.test(String(p.description||''))||p.statut==='abandonne')statut='abandonne';
-  else if(pgs.length||constates>0||nonAtteint>0){ // contre-audit : « atteint » UNIQUEMENT si tous les indicateurs évalués à 100 %, AUCUN constat qualitatif non qualifié, AUCUN non atteint, sans incohérence, sans référence à confirmer ni indicateur à évaluer
+  else if(pgs.length||nonAtteint>0){ // contre-audit v6.8.0 : un constat qualitatif SEUL = non évaluable, JAMAIS « non atteint » — « atteint » UNIQUEMENT si tous les indicateurs évalués à 100 %, AUCUN constat qualitatif non qualifié, AUCUN non atteint, sans incohérence, sans référence à confirmer ni indicateur à évaluer
    if(attained===pgs.length&&pgs.length>0&&constates===0&&nonAtteint===0&&incoh===0&&aEvaluer===0&&aConfirmerL===0)statut='atteint';
    else if(attained>0||pgs.some(l=>l.progression>0))statut='partiellement_atteint';
-   else if(hasMesure)statut='non_atteint'; } // hors plage / 0 % avec constat = non atteint (pas « partiel »)
+   else if(nonAtteint>0||pgs.length>0)statut='non_atteint'; else statut='non_evaluable'; } // v6.8.0 : hors plage / 0 % = non atteint ; constat qualitatif seul = non évaluable (jamais « non atteint »)
   // qualitatif : un constat enregistré n'est PAS un résultat atteint — 4 états distincts : constat enregistré / atteint / non atteint / à évaluer
   return { id:p.id, intitule:p.intitule, echeance:p.echeance||null, exerciceCible:Number(p.exerciceCible||0)||exN, statut, cloture:clot, postCloture:postTot, aEvaluer:aEvaluer, constates:constates, etats:{atteints:attained,nonAtteints:nonAtteint,constates:constates,aEvaluer:aEvaluer}, lignes,
    jalons:(p.jalons||[]).length, mesuresQual:lignes.filter(l=>l.derniere&&l.derniere.valeur===null).map(l=>l.derniere.commentaire),
@@ -5236,7 +5250,7 @@ function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES M�
  const titre=(niveau===1?'Fiche EAP':(niveau===2?'Rapport synthétique':'Rapport complet'))+' — exercice '+ex;
  if(niveau===1) return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title><style>'+_restCss650()+'</style></head><body>'+head
   +'<div class="bloc"><h2>Réalisations majeures</h2><ul>'+(b.filter(o=>o.statut==='atteint'||o.statut==='partiellement_atteint').map(o=>'<li>'+escM(o.intitule)+'</li>').join('')||'<li class="note">Aucun objectif confirmé pour cet exercice.</li>')+'</ul></div>'
-  +'<div class="bloc"><h2>Projet professionnel</h2><p>'+(escM(b.map(o=>Object.keys(o.devMoyens||{}).filter(k=>o.devMoyens[k]).join(', ')).filter(Boolean).join(' ; '))||'À définir lors de l’entretien.')+'</p></div>'
+  +'<div class="bloc"><h2>Projet professionnel</h2><p>'+(escM(b.map(o=>Object.keys(o.devMoyens||{}).filter(k=>o.devMoyens[k]).map(k=>devMoyenLabel680(k,o.devMoyens[k])).join(', ')).filter(Boolean).join(' ; '))||'À définir lors de l’entretien.')+'</p></div>'
   +'<div class="bloc"><h2>Décisions à obtenir</h2><ul>'+(b.filter(o=>o.aConfirmer).map(o=>'<li>'+escM(o.intitule)+' — valeur(s) de référence à confirmer.</li>').join('')||'<li class="note">Aucune.</li>')+'</ul></div>'
   +'<div class="bloc"><h2>Points prioritaires à clarifier</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs contradictoires</th><th>Sources</th><th>Statut</th></tr>'+contraRows+'</table>':'<p class="note">Aucun point contradictoire détecté.</p>')+'</div>'
   +'<p class="note">Document local — aucune donnée envoyée. La confirmation dans Assist’RH reste une validation locale, pas un engagement RH.</p></body></html>';
@@ -5245,7 +5259,7 @@ function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES M�
   +'<div class="page"><h2>2 · Bilan de l’exercice '+ex+'</h2>'+(bilanRows?'<table><tr><th>Objectif</th><th>Statut</th><th>Indicateurs (réf. → mesure / cible)</th><th>Échéance</th></tr>'+bilanRows+'</table>':'<p class="note">Aucun objectif confirmé pour cet exercice.</p>')+'<p class="note">L’absence de mesure = non évaluable, jamais un échec. Aucun % sur objectif qualitatif. Aucune note globale.</p></div>'
   +'<div class="page"><h2>3 · Indicateurs significatifs</h2>'+(b.length?b.map(o=>'<div class="bloc"><b>'+escM(o.intitule)+'</b><br>'+o.lignes.map(l=>escM(l.libelle||'Indicateur')+' : '+(l.derniere?('mesure '+esc(l.derniere.at)+' = '+(l.derniere.valeur===null?'constat':String(l.derniere.valeur).replace('.',',')+(l.unite?' '+escM(l.unite):''))):'pas de mesure')+' · cible '+(l.cible===undefined||l.cible===null?'—':escM(l.cible))+(l.progression!==null?' · avancement '+String(l.progression).replace('.',',')+' %':'')+(l.horsPlage?' · hors plage impérative':'')).join('<br>')+'</div>').join(''):'<p class="note">Aucun.</p>')+'</div>'
   +'<div class="page"><h2>4 · Demandes et engagements en attente</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs contradictoires</th><th>Sources</th><th>Statut</th></tr>'+contraRows+'</table>':'<p class="note">Aucune contradiction non résolue.</p>')+(b.some(o=>o.aConfirmer)?'<p>'+b.filter(o=>o.aConfirmer).map(o=>escM(o.intitule)).join(' ; ')+' : valeur(s) de référence à confirmer.</p>':'')+'</div>'
-  +'<div class="page"><h2>5 · Professionnalisation</h2><ul>'+(b.map(o=>Object.keys(o.devMoyens||{}).filter(k=>o.devMoyens[k]).map(k=>'<li>'+escM(o.intitule)+' — '+esc(k)+'</li>')).flat().join('')||'<li class="note">Aucun moyen de développement renseigné (facultatif).</li>')+'</ul></div>'
+  +'<div class="page"><h2>5 · Professionnalisation</h2><ul>'+(b.map(o=>Object.keys(o.devMoyens||{}).filter(k=>o.devMoyens[k]).map(k=>'<li>'+escM(o.intitule)+' — '+esc(devMoyenLabel680(k,o.devMoyens[k]))+'</li>')).flat().join('')||'<li class="note">Aucun moyen de développement renseigné (facultatif).</li>')+'</ul></div>'
   +'<div class="page"><h2>6 · Objectifs du prochain exercice</h2><p class="note">« Le passé est utile pour éclairer l’avenir » — orientations proposées, à valider humainement :</p><ul>'+suggestions650(b).map(sg=>'<li><b>'+esc(sg.orientation)+'</b>'+(sg.validee?' (validée)':'')+' — '+escM(sg.intitule)+'</li>').join('')+'</ul></div>'
   +'</body></html>';
  const base=planExportHtml630(true); // niveau 3 = plan annuel + bilan + socle de faits + chapitres analytiques existants
@@ -5273,11 +5287,12 @@ window.__EAP650={extraireFaitsDoc650:extraireFaitsDoc650,faitsDossier650:faitsDo
 /* ================= v6.6.0 : bibliothèques métiers intelligentes (3 familles, exemples fictifs embarqués, import JSON local validé, exploitation explicite — 0 appel IA à la consultation, aucun nouvel onglet) ================= */
 const BIBLIO_KEY660='eap_biblio660'; // bibliothèques = globales (comme le référentiel 611) — PAS de données personnelles ; la sélection biblio est isolée dossier x perspective via params610
 const FAMILLES660=[
- {id:'apa', label:'APA', motsCles:['apa','appui aux agents','protection des agents','accompagnement social']}, // intitulé exact non confirmé : on garde « APA » tant que la source officielle n'est pas validée
+ {id:'apa', label:'APA', motsCles:['apa','accompagnement social']}, // v6.8.0 : mots-clés erronés retirés (« appui/protection des agents » ne désigne pas l'APA) // intitulé exact non confirmé : on garde « APA » tant que la source officielle n'est pas validée
  {id:'qf', label:'Qualité de fourniture (QF)', motsCles:['qualité de fourniture','défaut de fourniture','réclamation','délai de fourniture','pénalité qf']},
- {id:'agences-interventions', label:'Agences Interventions', motsCles:['agence d’intervention','intervention','dépannage','astreinte','compteur','exploitation réseau']}
+ {id:'agences-interventions', label:'Agences Interventions', motsCles:['agence d’intervention','intervention','dépannage','astreinte','compteur','exploitation réseau']},
+ {id:'strategie', label:'Stratégie d’entreprise — orientations publiques (ex. Enedis PIH 2030)', motsCles:['enedis','pih 2030','projet industriel et humain','stratégie d’entreprise','projet d’entreprise']}
 ];
-const TYPES_RESSOURCE660=['activite','competence','situation','modele-objectif','indicateur','moyen-dev','ressource-pedago'];
+const TYPES_RESSOURCE660=['activite','competence','situation','modele-objectif','indicateur','moyen-dev','ressource-pedago','orientation-strategique','exemple-declinaison'];
 function biblioExemples660(){ // exemples FICTIFS embarqués : démontrent le socle technique sans revendiquer de contenu réel (statut exemple-fictif-non-officiel)
  const meta={version:'0.1.0',dateMaj:'2026-12-18',perimetre:'exemple fictif de démonstration',statutValidation:'exemple-fictif-non-officiel',conditionsReutilisation:'contenu fictif — à remplacer par une bibliothèque validée métier avant tout usage réel'};
  return [
@@ -5304,7 +5319,10 @@ function biblioFamille660(id){ return FAMILLES660.find(f=>f.id===id)||null; }
 function biblioExiste660(id){ return biblioToutes660().some(l=>(l.ressources||[]).some(r=>r.id===String(id))); }
 function biblioDemo660(){ try{ return localStorage.getItem('eap_biblio_demo660')==='1'; }catch(e){ return false; } }
 function biblioTransmissible660(r){ // les contenus FICTIFS n'alimentent JAMAIS les objectifs réels : exclus du prompt et des biblioRefs hors mode démonstration
- const st=String((r&&r.statut)||''); return (!/exemple|fictif|\btest\b/i.test(st))||biblioDemo660();
+ const st=String((r&&r.statut)||''); if(biblioDemo660())return true; // mode démonstration : tout est transmissible
+ if(/exemple|fictif|\btest\b/i.test(st))return false;
+ if(/à valider|en attente|non valid|pas encore valid/i.test(st))return false; // v6.8.0 : ressources non autorisées (« à valider », « en attente »…) JAMAIS transmises à l'IA hors mode démo
+ return true;
 }
 function biblioRessourceById660(id){ for(const l of biblioToutes660()){ if((l.ressources||[]).some(r=>String(r.id)===String(id))) return {id:String(id),biblio:String(l.id||''),version:String((l.meta&&l.meta.version)||''),dateMaj:String((l.meta&&l.meta.dateMaj)||''),provenance:String(l.source||'exemple-fictif'),statut:String((l.meta&&l.meta.statutValidation)||'')}; } return null; }
 function biblioIdsTransmises660(params){ // ids EXACTEMENT transmis au prompt (familles sélectionnées × ressources retenues × transmissibles)
@@ -5360,15 +5378,19 @@ function biblioValider660(lib){ // validation stricte TOTALEMENT maîtrisée (au
 function biblioImporter660(jsonText, sourceLabel){ // import 100 % local (fichier JSON), aucun réseau ; provenance d'origine (lib.source) CONSERVÉE et distincte du nom du fichier (fichierImport) ; écriture vérifiée par relecture ; bibliothèque existante PRÉSERVÉE et restaurée en cas d'échec ; aucune exception non gérée
  try{
   let lib; try{ lib=JSON.parse(String(jsonText||'')); }catch(e){ return {ok:false,errors:['JSON illisible : '+e.message]}; }
-  const v=biblioValider660(lib); if(!v.ok)return v;
-  lib.fichierImport=sourceLabel||'import-local'; lib.importeLe=new Date().toISOString(); // le nom du fichier ne remplace JAMAIS la provenance d'origine (lib.source)
+  let aImporter=[lib];
+  if(lib&&typeof lib==='object'&&!Array.isArray(lib)&&Array.isArray(lib.libs)) aImporter=(lib.libs||[]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)); // v6.8.0 : réimport DIRECTE du fichier exporté (forme store {schemaVersion,libs[]}) sans manipulation JSON
+  if(!aImporter.length) return {ok:false,errors:['aucune bibliothèque à importer']};
   const precedent=biblioStore660();
-  const st={schemaVersion:'1.0.0',libs:(precedent.libs||[]).filter(l=>l.id!==lib.id).concat([lib])};
+  const valides=[];
+  for(const l0 of aImporter){ const v=biblioValider660(l0); if(!v.ok)return {ok:false,errors:v.errors}; const c=Object.assign({},l0); c.fichierImport=sourceLabel||'import-local'; c.importeLe=new Date().toISOString(); valides.push(c); } // le nom du fichier ne remplace JAMAIS la provenance d'origine (lib.source conservée)
+  const ids=new Set(valides.map(l=>String(l.id)));
+  const st={schemaVersion:'1.0.0',libs:(precedent.libs||[]).filter(l=>!ids.has(String(l.id))).concat(valides)};
   if(!writeLocal410(BIBLIO_KEY660, st)) return {ok:false,errors:['écriture locale refusée (stockage plein ?) — bibliothèque existante conservée']};
   const relu=biblioStore660(); // relecture + contrôle d'intégrité réel
-  const okEcrit=(relu.libs||[]).some(l=>String(l.id)===String(lib.id)&&Array.isArray(l.ressources)&&l.ressources.length===(lib.ressources||[]).length&&l.source===lib.source);
-  if(!okEcrit){ try{ writeLocal410(BIBLIO_KEY660, precedent); }catch(e2){} return {ok:false,errors:['écriture non vérifiée après relecture — bibliothèque précédente restaurée']}; }
-  return {ok:true, errors:[], lib:lib};
+  const okEcrit=valides.length>0&&valides.every(l=>{ const g=(relu.libs||[]).find(x=>String(x.id)===String(l.id)); return !!(g&&Array.isArray(g.ressources)&&g.ressources.length===(l.ressources||[]).length&&g.source===l.source); });
+  if(!okEcrit){ try{ writeLocal410(BIBLIO_KEY660, precedent); }catch(e2){} return {ok:false,errors:['écriture non vérifiée après relecture — état précédent restauré']}; }
+  return {ok:true, errors:[], lib:valides[valides.length-1], libs:valides};
  }catch(e){ return {ok:false,errors:['import interrompu : '+String(e&&e.message||e)+' — bibliothèque existante conservée']}; }
 }
 
@@ -5380,7 +5402,7 @@ function biblioFamillesDossier660(){ // détection locale (0 appel IA) des famil
  const t=biblioTexteDossier660();
  return FAMILLES660.map(f=>{
   const hits=f.motsCles.filter(m=>t.includes(String(m).toLowerCase()));
-  const nbRess=biblioToutes660().filter(l=>l.famille===f.id||(l.famille&&l.famille.id===f.id)).reduce((n,l)=>n+(l.ressources||[]).length,0);
+  const nbRess=biblioToutes660().filter(l=>l.famille===f.id||(l.famille&&l.famille.id===f.id)).reduce((n,l)=>n+(l.ressources||[]).length,0)+(f.id==='strategie'&&typeof stratOrientations680==='function'?stratOrientations680().length:0); // v6.8.0 : le socle public embarqué compte aussi
   return {id:f.id,label:f.label,detectee:hits.length>0,score:hits.length,nbRessources:nbRess};
  }).sort((a,b)=>((b.detectee?1:0)-(a.detectee?1:0))||(b.score-a.score));
 }
@@ -5392,7 +5414,8 @@ function biblioRessources660(familleId, max){ // ressources d'une famille, perti
   for(const r of (l.ressources||[])) rs.push({id:r.id,type:r.type,label:r.label,contenu:String(r.contenu||'').slice(0,300),famille:familleId,provenance:String(l.source||'exemple-fictif'),statut:st,version:String((l.meta&&l.meta.version)||''),dateMaj:String((l.meta&&l.meta.dateMaj)||''),biblio:String(l.id||''),transmissible:(!/exemple|fictif|\btest\b/i.test(st))||biblioDemo660(),competencesRefs:Array.isArray(r.competencesRefs)?r.competencesRefs:[],pertinent:(r.motsCles||[]).some(m=>t.includes(String(m).toLowerCase()))});
  }
  rs.sort((a,b)=>((b.pertinent?1:0)-(a.pertinent?1:0))||String(a.id).localeCompare(String(b.id)));
- return rs.slice(0, max||6);
+ const __seen=new Set(); const __out=[]; for(const r of rs){ const k=String(r.id); if(__seen.has(k))continue; __seen.add(k); __out.push(r); } // v6.8.0 : dédoublonnage (socle strategie embarqué + importé)
+ return __out.slice(0, max||6);
 }
 
 function _ligneBiblioSur660(l){ // masquage par ligne : identifiants d'abord EN LIGNE ([NNI]/[identifiant]) pour garder l'id de ressource citable ; exclusion structurelle UNIQUEMENT si medical/handicap/famille ; jamais de brut en cas d'échec
@@ -5405,11 +5428,11 @@ function _ligneBiblioSur660(l){ // masquage par ligne : identifiants d'abord EN 
  }catch(e){ return '[protection indisponible — contenu masqué]'; }
 }
 function biblioPrompt660(params){ // bloc bibliothèques du prompt — UNIQUEMENT selon la sélection explicite ; ressources FICTIVES exclues hors mode démonstration (jamais d'objectif réel alimenté par du fictif) ; version conservée ; minimisé ligne à ligne avant envoi
- const sel=(params&&params.biblio)||{}; const fams=Object.keys(sel).filter(k=>sel[k]);
+ const sel=(params&&params.biblio)||{}; const fams=Object.keys(sel).filter(k=>sel[k]&&k!=='strategie'); // v6.8.0 : la famille « strategie » est gérée par stratBlocPrompt680
  if(!fams.length)return '';
  const NL=String.fromCharCode(10);
  const lig=['', 'BIBLIOTHÈQUES MÉTIERS SÉLECTIONNÉES (ressources internes versionnées, provenance/statut indiqués — inspire-toi-en pour des indicateurs, objectifs, moyens et pistes cohérents en citant l’id ; JAMAIS de référence, cible métier ou compétence inventée ; un quiz/ressource pédagogique n’est ni une habilitation ni une validation de compétence) :'];
- for(const f of fams){ const fam=biblioFamille660(f); lig.push('', '## '+(fam?fam.label:f));
+ for(const f of fams){ if(f==='strategie')continue; // v6.8.0 : géré par stratBlocPrompt680 const fam=biblioFamille660(f); lig.push('', '## '+(fam?fam.label:f));
   const rs=biblioRessources660(f,6).filter(r=>biblioTransmissible660(r));
   if(!rs.length) lig.push('(aucune ressource validée transmise — les exemples fictifs sont exclus hors mode démonstration)');
   for(const r of rs) lig.push('- ['+r.id+'] ('+r.type+' · version '+(r.version||'?')+(r.dateMaj?' du '+r.dateMaj:'')+' · statut : '+r.statut+' · provenance : '+r.provenance+') '+r.label+' — '+r.contenu+(r.competencesRefs.length?' — compétences liées (référentiel GPEC) : '+r.competencesRefs.join(', '):''));
@@ -5464,7 +5487,16 @@ function parcDonnees670(){ // rassemble UNIQUEMENT les données existantes — 0
  let biblioValidees=[]; try{ biblioValidees=biblioToutes660().filter(l=>biblioTransmissible660({statut:String((l.meta&&l.meta.statutValidation)||'')})&&String(l.id||'')); }catch(e){}
  const texteDossier=docsSel.map(x=>String(x.text||'')+' '+String(x.name||'')).join(' ').toLowerCase();
  const fiche=docsSel.find(x=>/fiche de poste|poste/i.test(String(x.type||'')+' '+String(x.name||'')));
- return { sig:sig, data:d, docs:docsSel, comps:comps, params:params, bilan:bilan, biblioValidees:biblioValidees, texteDossier:texteDossier, metierActuel:(fiche?String(fiche.text||'').slice(0,140):''), aspirations:String(params.ctx||''), ex:exPlan630() };
+ return { sig:sig, data:d, docs:docsSel, comps:comps, params:params, bilan:bilan, biblioValidees:biblioValidees, texteDossier:texteDossier, strat:(typeof stratPertinentes680==='function')?stratPertinentes680(texteDossier,3,!!(params.biblio&&params.biblio.strategie)):[], metierActuel:(fiche?String(fiche.text||'').slice(0,140):''), aspirations:String(params.ctx||''), ex:exPlan630() }; // v6.8.0 : sélection explicite « strategie » respectée aussi dans le parcours (3e arg)
+}
+function parcIdStable670(s){ // v6.8.0 : id STABLE d'une suggestion (hash FNV du contenu métier) — les décisions (retenue/écartée/intégrée) survivent aux recalculs et à l'IA
+ let h=2166136261; const t=String((s&&s.origine)||'')+'|'+String((s&&s.type)||'')+'|'+String((s&&s.action)||'')+'|'+String((s&&s.interet)||'')+'|'+String((s&&s.resultat)||'')+'|'+String((s&&s.moyens)||'')+'|'+String((s&&s.echeance)||'')+'|'+String((s&&s.justification)||'').slice(0,300);
+ for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); }
+ return 'S670-'+((h>>>0).toString(36));
+}
+function parcFusionner670(nouveaux){ // v6.8.0 : fusion idempotente — jamais de doublon ; préserve statut/dateStatut/integree/objectifId des suggestions existantes (même id stable)
+ const anc=parcLoad670(); const map=new Map(((anc&&anc.suggestions)||[]).map(x=>[String(x.id),x]));
+ return (nouveaux||[]).map(n=>{ const id=parcIdStable670(n); const out=Object.assign({},n,{id:id}); const a=map.get(id); if(a){ ['statut','dateStatut','integree','objectifId'].forEach(k=>{ if(a[k]!==undefined&&a[k]!==null&&a[k]!=='')out[k]=a[k]; }); } map.delete(id); return out; });
 }
 function parcCalculer670(){ // moteur déterministe local — chaque suggestion justifiée par des faits/compétences existants ; RIEN d'inventé ; plafond 3
  const P=parcDonnees670(); const exN=P.ex; const out=[];
@@ -5476,7 +5508,7 @@ function parcCalculer670(){ // moteur déterministe local — chaque suggestion 
    if(!req)continue; const niv=Math.max(auto,man); if(!(niv>0&&niv<req))continue;
    const c=refById.get(String(cid))||{label:String(cid)}; const gap=req-niv;
    const bibM=P.biblioValidees.flatMap(l=>(l.ressources||[]).filter(r=>(r.competencesRefs||[]).map(String).indexOf(String(cid))>=0&&/moyen|pedago/i.test(String(r.type||''))));
-   out.push({ id:'S670-'+Date.now().toString(36)+'-'+out.length, statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:gap>=2?3:2,
+   out.push({ id:'', statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:gap>=2?3:2,
     type:(gap>=2?'acquisition':'consolidation'), action:(gap>=2?'Acquérir la compétence « ':'Consolider la compétence « ')+String(c.label||cid)+' »',
     interet:'Écart documenté au poste : niveau actuel '+niv+' pour un requis de '+req+' ('+cid+').',
     resultat:'Niveau '+req+' atteint et justifié à la prochaine campagne GPEC (échelle 0–4, une compétence n’est jamais une habilitation).',
@@ -5486,7 +5518,7 @@ function parcCalculer670(){ // moteur déterministe local — chaque suggestion 
  }catch(e){}
  try{ // 2) objectifs du bilan non atteints / partiels -> consolidation avec les moyens déjà connus
   for(const o of (P.bilan||[])){ if(o.statut==='non_atteint'||o.statut==='partiellement_atteint'){
-   out.push({ id:'S670-'+Date.now().toString(36)+'-'+out.length, statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:(o.statut==='non_atteint'?3:2),
+   out.push({ id:'', statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:(o.statut==='non_atteint'?3:2),
     type:'consolidation', action:'Consolider l’objectif « '+String(o.intitule||'').slice(0,80)+' » ('+o.statut.replace(/_/g,' ')+')',
     interet:'Le bilan de l’exercice '+exN+' constate un résultat incomplet — des moyens concrets sécurisent la prochaine échéance (aucune note de performance).',
     resultat:'Objectif atteint à la prochaine échéance ('+(o.echeance||((exN+1)+'-12-31'))+').',
@@ -5499,7 +5531,7 @@ function parcCalculer670(){ // moteur déterministe local — chaque suggestion 
   if(/mobilit|changer de m[eé]tier|autre m[eé]tier|reconversion|nouveau poste|envie d/i.test(a)){
    const m=a.match(/m[eé]tier\s*[:\u2013-]?\s*(?:de\s+|d['’]\s*)?([a-zàâäéèêëîïôöùûüç-]{3,40})/i);
    const metierEnvisage=m?(' « '+m[1].trim()+' »'):'';
-   out.push({ id:'S670-'+Date.now().toString(36)+'-'+out.length, statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:2,
+   out.push({ id:'', statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:2,
     type:'decouverte', action:'Découvrir le métier envisagé'+metierEnvisage+' (simple découverte, sans engagement)',
     interet:'Tu as exprimé une aspiration dans le contexte du dossier. Le métier actuellement exercé reste la référence ; le métier envisagé n’est qu’une piste à vérifier.',
     resultat:'Entretien métier + immersion réalisés ; éléments factuels pour décider ensuite (aucun poste vacant supposé, aucune mobilité imposée).',
@@ -5508,14 +5540,14 @@ function parcCalculer670(){ // moteur déterministe local — chaque suggestion 
   }
  }catch(e){}
  out.sort((x,y)=>(y.score-x.score)||String(x.action).localeCompare(String(y.action)));
- return out.slice(0,3).map((x,i)=>{ x.ordre=i+1; return x; });
+ return out.slice(0,3).map((x,i)=>{ x.ordre=i+1; x.id=parcIdStable670(x); return x; }); // v6.8.0 : ids stables (décisions persistées aux recalculs)
 }
 function parcours670(){ // suggestions courantes (persistées si déjà calculées/validées, sinon recalcul déterministe) — 0 appel IA
  try{ const gen=parcLoad670(); if(gen&&Array.isArray(gen.suggestions)&&gen.suggestions.length)return gen.suggestions;
-  const sug=parcCalculer670(); parcSaveRole670({at:new Date().toISOString(),mode:'deterministe',suggestions:sug}); return sug;
+  const sug=parcFusionner670(parcCalculer670()); parcSaveRole670({at:new Date().toISOString(),mode:'deterministe',suggestions:sug}); return sug;
  }catch(e){ return []; }
 }
-function parcoursRecalculer670(){ const sug=parcCalculer670(); const g={at:new Date().toISOString(),mode:'deterministe',suggestions:sug}; const ok=parcSaveRole670(g); return {ok:!!ok, suggestions:sug}; }
+function parcoursRecalculer670(){ const sug=parcFusionner670(parcCalculer670()); const g={at:new Date().toISOString(),mode:'deterministe',suggestions:sug}; const ok=parcSaveRole670(g); return {ok:!!ok, suggestions:sug}; } // v6.8.0 : fusion idempotente (décisions préservées, 0 doublon)
 function parcoursSetStatut670(id,statut){ // décision de l'utilisateur (retenue/écartée) — persistée, distincte d'une suggestion
  const gen=parcLoad670(); if(!gen)return false; const s=(gen.suggestions||[]).find(x=>x.id===id); if(!s)return false;
  s.statut=statut; s.dateStatut=new Date().toISOString(); return parcSaveRole670(gen);
@@ -5525,24 +5557,27 @@ function parcoursIntegrer670(sugId,objectifId){ // intègre une recommandation �
  const d=objLoad600(currentRole,objSig600()); if(!d)return {ok:false,errors:['store indisponible']};
  const props=d.propositions||[]; let cible=null; let brouillon=false;
  if(objectifId)cible=props.find(p=>String(p.id)===String(objectifId));
+ if(!cible&&s.integree&&s.objectifId)cible=props.find(p=>String(p.id)===String(s.objectifId)); // v6.8.0 : brouillon déjà créé = RÉUTILISÉ (pas de second brouillon)
  if(!cible){ brouillon=true; cible=nouvelleProposition600({origine:'parcours670',statut:'proposee',engagement:false,intitule:String(s.action||'Action de développement'),description:String(s.interet||''),exerciceCible:exPlan630(),indicateurs:[],justifications:[{doc:'parcours670',extrait:String(s.justification||''),note:'recommandation retenue par l’utilisateur'}]});
   cible.parcours670={suggestionId:s.id,type:s.type,moyens:String(s.moyens||''),echeance:String(s.echeance||'')}; props.push(cible); d.propositions=props; }
- else{ cible.devMoyens=cible.devMoyens||{}; cible.devMoyens['parcours670-'+s.id]={type:s.type,action:String(s.action||''),moyens:String(s.moyens||''),echeance:String(s.echeance||''),date:new Date().toISOString()}; cible.parcours670Refs=(cible.parcours670Refs||[]).concat([s.id]); }
+ else{ cible.devMoyens=cible.devMoyens||{}; const cle='parcours670-'+s.id; if(!cible.devMoyens[cle])cible.devMoyens[cle]={type:s.type,action:String(s.action||''),moyens:String(s.moyens||''),echeance:String(s.echeance||''),date:new Date().toISOString()}; // v6.8.0 : réécriture idempotente (jamais de doublon)
+  cible.parcours670Refs=(cible.parcours670Refs||[]); if(cible.parcours670Refs.indexOf(s.id)<0)cible.parcours670Refs.push(s.id); }
+ const deja=!!(s.integree&&s.objectifId&&cible&&String(s.objectifId)===String(cible.id)); // v6.8.0 : réintégration = déjà fait
  const r=objSave600(d,currentRole,objSig600()); if(!r||!r.ok)return {ok:false,errors:['écriture locale refusée — rien n’a été perdu']};
  s.statut='retenue'; s.integree=true; s.objectifId=String(cible.id); parcSaveRole670(gen);
- return {ok:true,objectifId:String(cible.id),brouillon:brouillon};
+ return {ok:true,objectifId:String(cible.id),brouillon:brouillon,deja:deja};
 }
 async function parcoursIA670(){ // personnalisation IA UNIQUEMENT sur action explicite (1 appel) — prompt minimisé ; résultats validés localement (whitelist de types), jamais de niveau de compétence
  const P=parcDonnees670();
- const payload={ docs:P.docs.map(d=>({id:d.id,type:d.type,year:d.year,text:String(d.text||'').slice(0,1200)})), comps:(P.comps&&P.comps.evaluations)||{}, bilan:(P.bilan||[]).map(o=>({intitule:o.intitule,statut:o.statut,etats:o.etats})), aspirations:String(P.params.ctx||'').slice(0,400), biblio:P.biblioValidees.map(l=>({id:l.id,ressources:(l.ressources||[]).map(r=>r.id)})) };
- const messages=[{role:'system',content:'Tu proposes AU MAXIMUM 3 actions de développement professionnel à partir des données fournies. JSON strict uniquement : {"suggestions":[{type,action,interet,resultat,moyens,echeance,justification}]}. Types autorisés UNIQUEMENT : '+PARC_TYPES670.join(', ')+'. Règles absolues : jamais de niveau/niveauCompetence (l’IA n’attribue jamais un niveau de maîtrise) ; une mobilité/découverte reste ENVISAGÉE, jamais imposée ; jamais d’invention (formation inexistante, prérequis, poste vacant, compétence acquise) ; aucune donnée médicale/familiale/handicap ; réponds en français.'},{role:'user',content:JSON.stringify(payload,null,1).split(String.fromCharCode(10)).map(_ligneBiblioSur660).join(String.fromCharCode(10))}];
+ const payload={ docs:P.docs.map(d=>({id:d.id,type:d.type,year:d.year,text:String(d.text||'').slice(0,1200)})), comps:(P.comps&&P.comps.evaluations)||{}, bilan:(P.bilan||[]).map(o=>({intitule:o.intitule,statut:o.statut,etats:o.etats})), aspirations:String(P.params.ctx||'').slice(0,400), biblio:P.biblioValidees.map(l=>({id:l.id,ressources:(l.ressources||[]).map(r=>r.id)})), orientationsStrategiques:(P.strat||[]).map(o=>({id:o.id,label:o.label,hits:(o.hits||[])})) };
+ const messages=[{role:'system',content:'Tu proposes AU MAXIMUM 3 actions de développement professionnel à partir des données fournies. JSON strict uniquement : {"suggestions":[{type,action,interet,resultat,moyens,echeance,justification}]}. Types autorisés UNIQUEMENT : '+PARC_TYPES670.join(', ')+'. Règles absolues : jamais de niveau/niveauCompetence (l’IA n’attribue jamais un niveau de maîtrise) ; une mobilité/découverte reste ENVISAGÉE, jamais imposée ; jamais d’invention (formation inexistante, prérequis, poste vacant, compétence acquise) ; aucune donnée médicale/familiale/handicap ; réponds en français. Règle stratégique : les orientations publiques fournies (orientationsStrategiques, ex. PIH 2030) ne sont JAMAIS transposées telles quelles en objectif individuel — déclinaisons adaptées au poste uniquement ; en sécurité, prévention et transparence des remontées uniquement, jamais de sous-déclaration.'},{role:'user',content:JSON.stringify(payload,null,1).split(String.fromCharCode(10)).map(_ligneBiblioSur660).join(String.fromCharCode(10))}];
  const call=await routeGemini('parcours670',(mdl,signal)=>trackReq439(mdl,'parcours670',messages,geminiIndexOnce(messages,4000,mdl,signal)));
  let j=null; try{ j=JSON.parse(call.result||''); }catch(e){ const raw=call.result||''; const a=raw.indexOf('{'),b=raw.lastIndexOf('}'); if(a>=0&&b>a){ try{ j=JSON.parse(raw.slice(a,b+1)); }catch(e2){} } }
  const base=parcours670(); const ia=[];
  if(j&&Array.isArray(j.suggestions)) for(const x of j.suggestions){ if(!x||typeof x!=='object')continue; if(!PARC_TYPES670.includes(x.type))continue; // type inconnu = rejeté
-  ia.push({ id:'S670-IA-'+ia.length+'-'+Date.now().toString(36), statut:'suggeree', origine:'ia', date:new Date().toISOString(), score:2, ordre:ia.length+1,
-   type:String(x.type), action:String(x.action||'').slice(0,160), interet:String(x.interet||'').slice(0,300), resultat:String(x.resultat||'').slice(0,300), moyens:String(x.moyens||'').slice(0,300), echeance:String(x.echeance||'').slice(0,20), justification:String(x.justification||'').slice(0,500) }); }
- const sug=(ia.length?ia.slice(0,3):base);
+   const oIA={ statut:'suggeree', origine:'ia', date:new Date().toISOString(), score:2, ordre:ia.length+1,
+   type:String(x.type), action:String(x.action||'').slice(0,160), interet:String(x.interet||'').slice(0,300), resultat:String(x.resultat||'').slice(0,300), moyens:String(x.moyens||'').slice(0,300), echeance:String(x.echeance||'').slice(0,20), justification:String(x.justification||'').slice(0,500) }; oIA.id='S670-IA-'+parcIdStable670(oIA).slice(5); ia.push(oIA); } // v6.8.0 : id IA stable
+ const sug=parcFusionner670(ia.length?ia.slice(0,3):base);
  parcSaveRole670({at:new Date().toISOString(),mode:ia.length?'ia+déterministe':'deterministe',suggestions:sug,ia:true});
  return {ok:true, nbIA:ia.length, suggestions:sug, model:call.model||''};
 }
@@ -5556,20 +5591,27 @@ function renderParcours670(){ // présentation directe : points forts / pistes /
  let html='<h3>Mes points forts</h3>';
  html+= forts.length?('<ul class="note">'+forts.slice(0,6).map(f=>'<li>'+esc610(f)+'</li>').join('')+'</ul>'):('<p class="note">Aucun point fort documenté pour l’instant — rien n’est inventé.</p>');
  html+='<h3>Mes pistes de progression (max 3)</h3>';
+ const strat680=(P.strat||[]);
+ if(strat680.length){ const famsDet=(typeof biblioFamillesDossier660==='function')?biblioFamillesDossier660().filter(f=>f.detectee).map(f=>f.id):[];
+  html+='<details class="strat680"><summary>Alignements stratégiques publics détectés ('+strat680.length+') — consultables, jamais imposés</summary><ul class="note">'
+   +strat680.map(o=>{ let decl=''; try{ const dp=o.declinaisonsParFamille||{}; const parts=[]; const ks=famsDet.length?famsDet:Object.keys(dp); for(const k of ks){ if(Array.isArray(dp[k]))parts.push('<b>'+esc610(k)+'</b> : '+dp[k].map(x=>esc610(String(x))).join(' ; ')); } decl=parts.length?(' — exemples de déclinaison (proposés par Assist’RH, non officiels) : '+parts.join(' | ').slice(0,420)):''; }catch(e){}
+    return '<li><b>'+esc610(o.id)+'</b> — '+esc610(o.label)+(o.hits&&o.hits.length?' (mots du dossier : « '+esc610(o.hits.slice(0,5).join(' », « '))+' » )':'')+(o.sourceUrl?' — source publique : <code>'+esc610(String(o.sourceUrl).slice(0,90))+'</code>':'')+' — v'+esc610(o.version||'?')+(o.dateMaj?', '+esc610(o.dateMaj):'')+decl+'</li>'; }).join('')
+   +'</ul><p class="note">Une orientation nationale n’est jamais transposée telle quelle en objectif individuel ; en sécurité, seules la prévention et la transparence des remontées sont valorisées (jamais la sous-déclaration). Aucun appel réseau vers ces sources : ce sont des références documentaires publiques.</p></details>'; }
  if(!sug.length) html+='<p class="note">Aucune piste calculable avec les données actuelles — un dossier incomplet reste parfaitement utilisable, aucune compétence n’est inventée.</p>';
  const plan=(()=>{ try{ return planObjectifs630(); }catch(e){ return []; } })();
- const opts=plan.length?('<select id="parcours-obj670">'+plan.map(o=>'<option value="'+esc610(o.id)+'">'+esc610(String(o.intitule||'').slice(0,60))+'</option>').join('')+'</select>'):'';
+ const opts=plan.length?('<select id="parcours-obj670">'+plan.map(o=>'<option value="'+esc610(o.id)+'">'+esc610(String(o.intitule||'').slice(0,60))+'</option>').join('')+'</select>'):''; // v6.8.0 : UNIQUE sélecteur, hors des cartes
+ html+='<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">'+(opts?'<label class="note" style="margin:0">Ajouter à l’objectif : '+opts+'</label>':'<span class="note">Aucun objectif confirmé pour l’instant — l’action sera ajoutée à un brouillon lié.</span>')+'</div>';
  for(const x of sug){
   const badge=x.statut==='retenue'?'<span class="badge600 ok600">retenue par vous (décision validée)</span>':(x.statut==='ecartee'?'<span class="badge600 ko600">écartée</span>':'<span class="badge600 inc600">suggestion (pas une décision)</span>');
   html+='<div class="card600 parcours-card670"><h4 style="margin:.2em 0">'+x.ordre+'. '+esc610(x.action)+'</h4>'+badge
    +'<p class="note" style="margin:.15em 0"><b>Intérêt :</b> '+esc610(x.interet||'')+'<br><b>Résultat attendu :</b> '+esc610(x.resultat||'')+'<br><b>Moyens :</b> '+esc610(x.moyens||'')+'<br><b>Échéance indicative :</b> '+esc610(x.echeance||'à définir')+(x.origine==='ia'?'<br><b>Origine :</b> suggestion IA (1 appel explicite)':'')+'</p>'
    +'<button type="button" class="parcours-retenir670" data-id="'+esc610(x.id)+'" '+(x.statut==='retenue'?'disabled':'')+'>✔ Retenir cette action</button> '
    +'<details><summary>Pourquoi cette suggestion ? (faits et sources) — autres actions</summary><p class="note">'+esc610(x.justification||'')+'</p>'
-   +'<div class="row" style="flex-wrap:wrap;gap:6px">'+opts+'<button type="button" class="parcours-integrer670" data-id="'+esc610(x.id)+'" '+(opts?'':'disabled')+'>Ajouter à cet objectif (plan / moyens)</button>'
+   +'<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="parcours-integrer670" data-id="'+esc610(x.id)+'">'+(opts?'Ajouter à l’objectif choisi (plan / moyens)':'Créer un brouillon lié')+'</button>'
    +'<button type="button" class="parcours-ecarter670" data-id="'+esc610(x.id)+'">Écarter</button></div></details></div>';
  }
  host.innerHTML=html;
- const st=$('parcours-status670'); if(st) st.textContent=(sug.length?sug.length+' piste(s) — calcul local déterministe, 0 appel IA':'Aucune piste — 0 appel IA')+(P.biblioValidees.length?' · '+P.biblioValidees.length+' bibliothèque(s) validée(s) mobilisable(s)':'');
+ const st=$('parcours-status670'); if(st) st.textContent=(sug.length?sug.length+' piste(s) — calcul local déterministe, 0 appel IA':'Aucune piste — 0 appel IA')+(P.biblioValidees.length?' · '+P.biblioValidees.length+' bibliothèque(s) validée(s) mobilisable(s)':''+((P.strat&&P.strat.length)?' · alignements stratégiques publics détectés : '+P.strat.length:''));
 }
 function majParcours670(){ try{ renderParcours670(); }catch(e){} }
 function initParcours670(){ // wiring local (0 appel IA) — délégation d'événements sur la section
@@ -5584,7 +5626,63 @@ function initParcours670(){ // wiring local (0 appel IA) — délégation d'év�
  const ia=$('parcours-ia670'); if(ia) ia.addEventListener('click',async ()=>{ const st=$('parcours-ia-status670'); try{ if(st)st.textContent='1 appel IA explicite en cours…'; const r=await parcoursIA670(); if(st)st.textContent='Personnalisation IA : '+r.nbIA+' suggestion(s) validée(s) localement (types autorisés uniquement) · '+r.model; renderParcours670(); }catch(e){ if(st)st.textContent='Appel IA interrompu — les pistes déterministes restent affichées (0 perte).'; } });
  try{ renderParcours670(); }catch(e){}
 }
-window.__EAP670={PARC_KEY670:PARC_KEY670,PARC_TYPES670:PARC_TYPES670,parcDonnees670:parcDonnees670,parcCalculer670:parcCalculer670,parcours670:parcours670,parcoursRecalculer670:parcoursRecalculer670,parcoursSetStatut670:parcoursSetStatut670,parcoursIntegrer670:parcoursIntegrer670,parcoursIA670:parcoursIA670,renderParcours670:renderParcours670,majParcours670:majParcours670,initParcours670:initParcours670};
+window.__EAP670={PARC_KEY670:PARC_KEY670,PARC_TYPES670:PARC_TYPES670,parcDonnees670:parcDonnees670,parcCalculer670:parcCalculer670,parcours670:parcours670,parcoursRecalculer670:parcoursRecalculer670,parcoursSetStatut670:parcoursSetStatut670,parcoursIntegrer670:parcoursIntegrer670,parcoursIA670:parcoursIA670,renderParcours670:renderParcours670,majParcours670:majParcours670,initParcours670:initParcours670,parcIdStable670:parcIdStable670,parcFusionner670:parcFusionner670};
+/* ================= v6.8.0 : alignement stratégique — socle PUBLIC versionné (ex. Enedis PIH 2030 « Agir en grand »), réutilise le mécanisme bibliothèques v6.6.0 (nouvelle famille « strategie ») ================= */
+const STRAT_FAM680='strategie';
+const STRAT_BUILTIN_ID680='biblio-strat-enedis-pih2030';
+function stratSocle680(){ return {"_note":"Socle strat\u00e9gique PUBLIC v1.1.0 (snapshot 2026-12-19) : orientations d'Enedis cit\u00e9es depuis des pages publiques (enedis.fr \u2014 voir sourceUrl/sourceUrl2 de chaque ressource : projet d'entreprise, sant\u00e9-s\u00e9curit\u00e9, communiqu\u00e9 de presse PIH 2030 du 24/04/2026, charte s\u00e9curit\u00e9 2021, plan de vigilance 2025 \u00ab Branch\u00e9s S\u00e9curit\u00e9 \u00bb, livret PIH 2030 PDF). Aucun contenu priv\u00e9. Les exemples de d\u00e9clinaison (declinaisonsParFamille) sont propos\u00e9s par Assist'RH et NON officiels. Mise \u00e0 jour sans refonte de l'app : modifier ce fichier (version/dateMaj), puis l'importer dans Assist'RH (biblioth\u00e8ques JSON local). Aucun appel r\u00e9seau n'est jamais fait vers ces sources.","schemaVersion":"1.0.0","id":"biblio-strat-enedis-pih2030","famille":{"id":"strategie","label":"Strat\u00e9gie d\u2019entreprise \u2014 orientations publiques (Enedis PIH 2030)"},"source":"public : enedis.fr (pages publiques, voir sourceUrl par ressource)","meta":{"version":"1.1.0","dateMaj":"2026-12-19","perimetre":"France \u2014 orientations publiques d'Enedis (PIH 2030 \u00ab Agir en grand \u00bb, sant\u00e9-s\u00e9curit\u00e9, communiqu\u00e9 de presse du 24/04/2026, charte s\u00e9curit\u00e9 2021, plan de vigilance 2025 \u00ab Branch\u00e9s S\u00e9curit\u00e9 \u00bb, livret PIH 2030 PDF)","statutValidation":"public","conditionsReutilisation":"citations de pages publiques enedis.fr (sourceUrl/sourceUrl2 + dateSource) ; exemples de d\u00e9clinaison propos\u00e9s par Assist'RH, non officiels ; aucun appel r\u00e9seau vers ces sources ; une orientation nationale n'est jamais transpos\u00e9e telle quelle en objectif individuel ; s\u00e9curit\u00e9 = pr\u00e9vention + transparence des remont\u00e9es, jamais de sous-d\u00e9claration"},"ressources":[{"id":"STRAT-SEC-01","type":"orientation-strategique","label":"Z\u00e9ro accident grave ou mortel \u2014 pr\u00e9vention et transparence des remont\u00e9es","contenu":"Ambition publique : \u00e9radiquer les accidents graves et mortels (salari\u00e9s et prestataires). 9 r\u00e8gles vitales, 7 risques majeurs identifi\u00e9s, principe du STOP S\u00e9curit\u00e9 (chacun peut interrompre une situation dangereuse) ; d\u00e9marche \u00ab Branch\u00e9s S\u00e9curit\u00e9 \u00bb fond\u00e9e sur le partage et la transparence des accidents, presqu\u2019accidents et situations \u00e0 risques \u2014 la sous-d\u00e9claration n\u2019est jamais encourag\u00e9e. Sources publiques compl\u00e9mentaires : charte s\u00e9curit\u00e9 2021 sign\u00e9e avec les entreprises partenaires (communiqu\u00e9 de presse enedis.fr/presse) et plan de vigilance 2025 \u00ab Branch\u00e9s S\u00e9curit\u00e9 \u00bb (enedis.fr/sante-et-securite). Sources publiques compl\u00e9mentaires : charte s\u00e9curit\u00e9 2021 sign\u00e9e avec les entreprises partenaires (communiqu\u00e9 de presse enedis.fr/presse) et plan de vigilance 2025 \u00ab Branch\u00e9s S\u00e9curit\u00e9 \u00bb (enedis.fr/sante-et-securite).","motsCles":["s\u00e9curit\u00e9","accident","r\u00e8gles vitales","stop s\u00e9curit\u00e9","chantier","consignation","epi","pr\u00e9vention","presqu\u2019accident","presqu'accident","situation \u00e0 risque","branch\u00e9s s\u00e9curit\u00e9","travaux","hauteur de chute","risque \u00e9lectrique"],"sourceUrl":"https://www.enedis.fr/sante-et-securite","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-TR-8"],"declinaisonsParFamille":{"agences-interventions":["100 % des interventions avec analyse de risque pr\u00e9alable document\u00e9e et STOP S\u00e9curit\u00e9 partag\u00e9 en \u00e9quipe"],"qf":["Remont\u00e9es de situations \u00e0 risque trac\u00e9es et trait\u00e9es, sans crainte de sanction"],"apa":["Sensibilisation des \u00e9quipes aux situations \u00e0 risque identifi\u00e9es sur le terrain"]},"sourceUrl2":"https://www.enedis.fr/presse/enedis-et-ses-entreprises-partenaires-sengagent-ensemble-pour-la-securite","dateSource2":"charte s\u00e9curit\u00e9 2021 (communiqu\u00e9 de presse, enedis.fr/presse) + plan de vigilance 2025 \u00ab Branch\u00e9s S\u00e9curit\u00e9 \u00bb (enedis.fr/sante-et-securite)"},{"id":"STRAT-RES-01","type":"orientation-strategique","label":"Un r\u00e9seau harmonieux, robuste et r\u00e9silient","contenu":"Priorit\u00e9 du PIH 2030 : un r\u00e9seau capable d\u2019absorber la mont\u00e9e en puissance des usages \u00e9lectriques et des \u00e9nergies renouvelables, plus pilotable, r\u00e9silient face aux effets du changement climatique et capable de fonctionner y compris en situation exceptionnelle.","motsCles":["r\u00e9seau","reseau","r\u00e9silience","r\u00e9silient","robuste","ouvrage","poste","al\u00e9a climatique","al\u00e9as climatiques","pilotage du r\u00e9seau","exploitation"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-ME-1"],"declinaisonsParFamille":{"agences-interventions":["Contribuer \u00e0 la fiabilit\u00e9 du r\u00e9seau local : diagnostics d\u2019ouvrages et remont\u00e9es terrain structur\u00e9es"],"qf":["Mieux anticiper les al\u00e9as pour r\u00e9duire les temps de r\u00e9tablissement"]},"sourceUrl2":"https://www.enedis.fr/sites/default/files/documents/pdf/enedis-livret-pih-2030.pdf","dateSource2":"livret PIH 2030 \u00ab Agir en grand \u00bb (PDF public), enedis.fr"},{"id":"STRAT-CLI-01","type":"orientation-strategique","label":"Une exp\u00e9rience client simple, fluide et fiable","contenu":"Prise en charge adapt\u00e9e d\u00e8s le premier contact, information pr\u00e9cise et suivi actualis\u00e9, pour des parcours clients plus lisibles, fluides et rapides \u2014 du raccordement jusqu\u2019au d\u00e9pannage.","motsCles":["client","satisfaction","accueil","r\u00e9clamation","reclamation","parcours client","information client","suivi client","service client"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-TR-6"],"declinaisonsParFamille":{"qf":["Chaque r\u00e9clamation trait\u00e9e comme une opportunit\u00e9 d\u2019am\u00e9lioration document\u00e9e"],"apa":["Informer le b\u00e9n\u00e9ficiaire \u00e0 chaque \u00e9tape de son dossier, en langage clair"],"agences-interventions":["Informer le client de l\u2019avancement de son intervention en temps r\u00e9el"]}},{"id":"STRAT-TER-01","type":"orientation-strategique","label":"L\u2019am\u00e9nagement \u00e9lectrique des territoires","contenu":"Chaque territoire dispose d\u2019un plan d\u2019optimisation local du r\u00e9seau, r\u00e9guli\u00e8rement actualis\u00e9, prenant en compte le plus en amont possible les grands projets industriels et d\u2019am\u00e9nagement territoriaux, en lien avec les collectivit\u00e9s.","motsCles":["territoire","collectivit\u00e9","collectivite","am\u00e9nagement","amenagement","plan local","urbanisme","concertation","grands projets"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-TR-1"],"declinaisonsParFamille":{"agences-interventions":["Alimenter le plan local par des donn\u00e9es terrain fiables sur l\u2019\u00e9tat du r\u00e9seau"],"qf":["Anticiper les travaux en zone en forte croissance pour tenir les d\u00e9lais de raccordement"]}},{"id":"STRAT-QF-01","type":"orientation-strategique","label":"La qualit\u00e9 de fourniture, m\u00eame dans l\u2019exceptionnel","contenu":"Engagement public : 90 % des clients r\u00e9aliment\u00e9s en moins de 48 heures, en toute s\u00e9curit\u00e9, y compris lors d\u2019\u00e9v\u00e9nements climatiques majeurs \u2014 un service public robuste m\u00eame dans l\u2019exceptionnel.","motsCles":["qualit\u00e9 de fourniture","qualite de fourniture","r\u00e9aliment\u00e9","realimente","48 h","48h","coupure","d\u00e9faut de fourniture","defaut de fourniture","temp\u00eate","crise climatique","\u00e9v\u00e9nement climatique"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-ME-4"],"declinaisonsParFamille":{"agences-interventions":["Pr\u00e9parer les interventions critiques (astreintes, moyens) pour tenir les d\u00e9lais de r\u00e9tablissement"],"qf":["Analyser les causes des coupures longues pour pr\u00e9venir leur r\u00e9currence"]}},{"id":"STRAT-ELEC-01","type":"orientation-strategique","label":"La grande \u00e9lectrification de la France","contenu":"L\u2019\u00e9lectricit\u00e9 devient l\u2019\u00e9nergie pilier du syst\u00e8me \u00e9nerg\u00e9tique fran\u00e7ais : raccordement des \u00e9nergies renouvelables, infrastructures de recharge (IRVE), compteurs Linky, et nouveaux usages (mobilit\u00e9, chauffage, industrie, num\u00e9rique) \u2014 plus d\u2019\u00e9lectricit\u00e9, partout, pour tous, plus vite.","motsCles":["\u00e9lectrification","electrification","enr","renouvelable","irve","linky","raccordement","autoconsommation","production d\u00e9centralis\u00e9e","borne de recharge","vehicule \u00e9lectrique","v\u00e9hicule \u00e9lectrique"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"communiqu\u00e9 de presse PIH 2030 (24/04/2026), enedis.fr/presse","competencesRefs":["CPT-ME-1","CPT-ME-8"],"declinaisonsParFamille":{"agences-interventions":["Traiter les demandes de raccordement (production, IRVE) dans les d\u00e9lais avec une information claire du demandeur"],"qf":["Accompagner les producteurs dans le suivi de leur raccordement"]},"sourceUrl2":"https://www.enedis.fr/sites/default/files/documents/pdf/enedis-livret-pih-2030.pdf","dateSource2":"communiqu\u00e9 de presse PIH 2030 du 24/04/2026 (\u22483 000 recrutements/an sur 2026-2028, investissements 5,7\u21926,8 Md\u20ac) + livret PIH 2030 (PDF public), enedis.fr"},{"id":"STRAT-ENV-01","type":"orientation-strategique","label":"Le respect de l\u2019environnement dans toutes les pratiques","contenu":"Les exigences environnementales sont int\u00e9gr\u00e9es syst\u00e9matiquement dans les modes de travail et les formations ; le bilan carbone est mesur\u00e9, suivi et publi\u00e9 en transparence ; une strat\u00e9gie biodiversit\u00e9 est d\u00e9ploy\u00e9e avec les territoires.","motsCles":["environnement","\u00e9cologie","ecologie","carbone","biodiversit\u00e9","biodiversite","d\u00e9chet","dechet","tri s\u00e9lectif","\u00e9coconception","ecoconception","transition \u00e9cologique"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-TR-7"],"declinaisonsParFamille":{"agences-interventions":["Gestion des d\u00e9chets de chantier et protection des milieux sur les interventions"],"qf":["Int\u00e9grer les crit\u00e8res environnementaux dans le traitement des dossiers clients"]}},{"id":"STRAT-NUM-01","type":"orientation-strategique","label":"La transformation num\u00e9rique","contenu":"Un r\u00e9seau plus digital et pilotable, des \u00e9changes d\u00e9mat\u00e9rialis\u00e9s et des outils num\u00e9riques au service des \u00e9quipes comme des clients, dans le cadre de la transformation de l\u2019entreprise.","motsCles":["num\u00e9rique","numerique","digital","d\u00e9mat\u00e9rialisation","dematerialisation","outil num\u00e9rique","outils num\u00e9riques","donn\u00e9e","donn\u00e9es","automatisation","applicatif","syst\u00e8me d\u2019information"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-ME-8"],"declinaisonsParFamille":{"qf":["Ma\u00eetriser les applicatifs m\u00e9tier et contribuer \u00e0 leur am\u00e9lioration (remont\u00e9es d\u2019anomalies)"],"apa":["D\u00e9mat\u00e9rialiser les \u00e9changes internes avec des outils valid\u00e9s"]}},{"id":"STRAT-COOP-01","type":"orientation-strategique","label":"La coop\u00e9ration transverse entre \u00e9quipes et m\u00e9tiers","contenu":"Chaque salari\u00e9 coop\u00e8re avec efficacit\u00e9 entre \u00e9quipes et m\u00e9tiers au service de la performance collective \u2014 un levier explicite du PIH 2030.","motsCles":["coop\u00e9ration","cooperation","transverse","pluridisciplinaire","inter-m\u00e9tiers","inter-metiers","partenariat","coordination","travail en \u00e9quipe"],"sourceUrl":"https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise","dateSource":"page publique consult\u00e9e le 2026-12-19","competencesRefs":["CPT-TR-2","CPT-TR-3"],"declinaisonsParFamille":{"agences-interventions":["Documenter et partager les bonnes pratiques entre agences"],"qf":["Co-organiser des points transverse avec les \u00e9quipes raccordement et d\u00e9pannage"]}},{"id":"STRAT-COMP-01","type":"orientation-strategique","label":"Le d\u00e9veloppement et la transmission des comp\u00e9tences","contenu":"Chaque salari\u00e9 dispose des comp\u00e9tences n\u00e9cessaires pour exercer son m\u00e9tier aujourd\u2019hui et \u00e9voluer demain ; l\u2019entreprise maintient une dynamique de recrutements (environ 3 000 par an sur 2026-2028) et soutient la transmission des savoir-faire.","motsCles":["comp\u00e9tence","comp\u00e9tences","formation","transmission","savoir-faire","mont\u00e9e en comp\u00e9tence","tutorat","apprentissage","\u00e9volution professionnelle","\u00e9volution de carri\u00e8re"],"sourceUrl":"https://www.enedis.fr/presse/enedis-devoile-son-projet-industriel-et-humain-2030-agir-en-grand-pour-reussir-la-grande","dateSource":"communiqu\u00e9 de presse PIH 2030 (24/04/2026), enedis.fr/presse","competencesRefs":["CPT-TR-1"],"declinaisonsParFamille":{"apa":["Tutorat d\u2019un nouvel arrivant document\u00e9 et valoris\u00e9 dans l\u2019\u00e9quipe"],"qf":["Formation suivie avec restitution \u00e0 l\u2019\u00e9quipe (retour d\u2019exp\u00e9rience)"],"agences-interventions":["Transmission des gestes m\u00e9tier s\u00e9curis\u00e9s aux nouveaux intervenants"]},"sourceUrl2":"https://www.enedis.fr/sites/default/files/documents/pdf/enedis-livret-pih-2030.pdf","dateSource2":"communiqu\u00e9 de presse PIH 2030 du 24/04/2026 (\u22483 000 recrutements/an sur 2026-2028, investissements 5,7\u21926,8 Md\u20ac) + livret PIH 2030 (PDF public), enedis.fr"}]}; } // snapshot embarqué (sources publiques uniquement) — mise à jour sans refonte par import JSON du même id (remplacement) ; aucun appel réseau vers les sources citées
+function stratLibs680(){ const out=[]; try{ const st=biblioStore660(); for(const l of (st.libs||[])){ const f=l&&l.famille; if((typeof f==='string'&&f===STRAT_FAM680)||(f&&typeof f==='object'&&!Array.isArray(f)&&f.id===STRAT_FAM680))out.push(l); } }catch(e){} out.push(stratSocle680()); return out; } // v6.8.0 : importées AVANT l'embarqué — une version importée valide REMPLACE effectivement l'embarquée (dedup par id, 1er arrivé gagne)
+function stratOrientations680(){ // aplat toutes les orientations (socle embarqué + bibliothèques importées de la famille « strategie »), sans doublon d'id, avec métadonnées complètes (source, date, périmètre, version, statut, transmissible)
+ const seen=new Set(); const out=[];
+ for(const l of stratLibs680()){ const meta=(l&&l.meta&&typeof l.meta==='object'&&!Array.isArray(l.meta))?l.meta:{}; const biblio=String((l&&l.id)||'');
+  for(const r of ((l&&l.ressources)||[])){ const id=String((r&&r.id)||''); if(!id||seen.has(id))continue; seen.add(id);
+   const st=String(meta.statutValidation||'');
+   out.push({id:id,type:String((r&&r.type)||''),label:String((r&&r.label)||''),contenu:String((r&&r.contenu)||''),
+    motsCles:Array.isArray(r&&r.motsCles)?r.motsCles.map(String):[],
+    declinaisonsParFamille:(r&&r.declinaisonsParFamille&&typeof r.declinaisonsParFamille==='object'&&!Array.isArray(r.declinaisonsParFamille))?r.declinaisonsParFamille:{},
+    competencesRefs:Array.isArray(r&&r.competencesRefs)?r.competencesRefs.map(String):[],
+    biblio:biblio,source:String((l&&l.source)||''),sourceUrl:String((r&&r.sourceUrl)||''),dateSource:String((r&&r.dateSource)||''),sourceUrl2:String((r&&r.sourceUrl2)||''),dateSource2:String((r&&r.dateSource2)||''), // v6.8.0 : sources publiques complémentaires (CP, charte, livret)
+    version:String(meta.version||''),dateMaj:String(meta.dateMaj||''),perimetre:String(meta.perimetre||''),statut:st,
+    transmissible:biblioTransmissible660({statut:st})});
+  } }
+ return out; }
+function stratTexteContexte610(ctx){ // texte réellement transmis à l'IA (extraits des docs du contexte + contexte saisi) — le rattachement stratégique ne porte que sur ce périmètre
+ try{ const t=[]; if(ctx&&Array.isArray(ctx.docs))for(const c of ctx.docs)t.push(String((c&&c.texte)||''));
+  let p=null; try{ p=params610(objSig600(),currentRole); }catch(e){}
+  if(p&&p.ctx)t.push(String(p.ctx||''));
+  return t.join(' ').toLowerCase(); }catch(e){ return ''; } }
+function stratMotPresent680(mot,texte){ // v6.8.0 : correspondance par MOT ENTIER (bornes non alphanumériques) — « poste » ne matche pas « posteur », « client » ne matche pas « clientèle »
+ const m=String(mot||'').toLowerCase().trim(); if(!m)return false;
+ const esc=m.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const A='a-z0-9àâäéèêëîïôöùûüç';
+ const re=new RegExp('(^|[^'+A+'])'+esc+'([^'+A+']|$)','i');
+ return re.test(String(texte||'').toLowerCase());
+}
+function stratPourProposition680(p,texteDossier,avecImportees){ // v6.8.0 : rattachement PAR PROPOSITION — chaque objectif ne reçoit QUE les orientations pertinentes pour LUI (intitulé + description + moyens + indicateurs + extraits cités)
+ const t=[p&&p.intitule,p&&p.description,p&&p.moyens,(p&&p.indicateurs||[]).map(i=>String((i&&i.libelle)||'')).join(' '),(p&&p.justifications||[]).map(j=>String((j&&j.extrait)||'')).join(' ')].filter(Boolean).join(' ');
+ return stratPertinentes680(t||String(texteDossier||''),3,!!avecImportees); // texte de la proposition SEULE (repli : dossier si la proposition est vide)
+}
+function stratPertinentes680(texte,max,avecImportees){ // pertinence 100 % locale et déterministe (mots-clés ENTIERS présents dans le texte) — AUCUN rattachement artificiel si aucun match ; plafond max (3) ; avecImportees=true : inclut aussi les biblios « strategie » importées (sélection explicite)
+ const t=String(texte||'').toLowerCase(); const out=[];
+ for(const o of stratOrientations680()){ if(!o.transmissible)continue; if(!avecImportees&&o.biblio!==STRAT_BUILTIN_ID680)continue; // v6.8.0 : sans sélection explicite, seul le socle embarqué est rattaché
+  const hits=(o.motsCles||[]).filter(m=>stratMotPresent680(m,t));
+  if(hits.length)out.push(Object.assign({},o,{score:hits.length,hits:hits})); }
+ out.sort((a,b)=>((b.score-a.score)||String(a.id).localeCompare(String(b.id))));
+ return out.slice(0,max||3); }
+function stratDetail680(id){ return stratOrientations680().find(o=>String(o.id)===String(id))||null; }
+function stratBlocPrompt680(params,texte){ // bloc du prompt de génération : socle public embarqué inclus d'office quand pertinent ; bibliothèques « strategie » importées UNIQUEMENT sur sélection explicite (params.biblio.strategie) ; fictifs exclus hors mode démo ; lignes minimisées ; 0 appel IA en soi
+ const NL=String.fromCharCode(10); const sel=(params&&params.biblio)||{}; const t=String(texte||'');
+ const tous=stratPertinentes680(t,6,true); const picks=[]; const seen=new Set(); // v6.8.0 : le bloc évalue socle + importées (la sélection explicite est appliquée juste après)
+ for(const o of tous){ if(o.biblio===STRAT_BUILTIN_ID680&&!seen.has(o.id)){seen.add(o.id);picks.push(o);} }
+ if(sel.strategie){ for(const o of tous){ if(o.biblio!==STRAT_BUILTIN_ID680&&!seen.has(o.id)){seen.add(o.id);picks.push(o);} } }
+ const top=picks.slice(0,3);
+ if(!top.length)return '';
+ const lig=['','ORIENTATIONS STRATÉGIQUES PUBLIQUES pertinentes pour ce dossier (socle versionné, sources publiques citées — AUCUN appel réseau vers ces sources) :'];
+ for(const o of top) lig.push('- ['+o.id+'] '+o.label+' — '+o.contenu.slice(0,220)+(o.sourceUrl?' — source : '+o.sourceUrl:'')+' (version '+o.version+(o.dateMaj?', '+o.dateMaj:'')+')');
+ lig.push('RÈGLE : ne JAMAIS transposer directement une ambition nationale en objectif individuel — déclinaisons adaptées au poste, mesurables et maîtrisables par le salarié uniquement ; en sécurité, prévention et transparence des remontées d’événements UNIQUEMENT, jamais de sous-déclaration ; cite l’id utilisé dans stratRefs[].');
+ return lig.map(_ligneBiblioSur660).join(NL)+NL; }
+window.__EAP680={STRAT_FAM680:STRAT_FAM680,STRAT_BUILTIN_ID680:STRAT_BUILTIN_ID680,stratSocle680:stratSocle680,stratLibs680:stratLibs680,stratOrientations680:stratOrientations680,stratTexteContexte610:stratTexteContexte610,stratPertinentes680:stratPertinentes680,stratDetail680:stratDetail680,stratBlocPrompt680:stratBlocPrompt680,devMoyenLabel680:devMoyenLabel680,stratMotPresent680:stratMotPresent680,stratPourProposition680:stratPourProposition680,parcIdStable670:parcIdStable670,parcFusionner670:parcFusionner670};
+
 
 
 
@@ -5677,7 +5775,7 @@ function renderEval611(){
  (ref.competences||[]).forEach(c=>{
   const e=ev.evaluations[c.id]||{};
   const row=document.createElement('div'); row.className='row'; row.style.gap='6px'; row.style.flexWrap='wrap';
-  const lab=document.createElement('span'); lab.textContent=c.id+' · '+c.label; lab.style.minWidth='180px';
+  const lab=document.createElement('span'); lab.textContent=c.label; lab.title='réf. '+c.id; lab.style.minWidth='180px'; // v6.8.0 : id CPT-… en info-bulle, jamais affiché
   const mk=(key,cur)=>{const s=sel611(cur,key+' '+c.id); s.addEventListener('change',()=>{e[key]=+s.value; ev.evaluations[c.id]=e; compSave611(ev); renderRadar611();}); return s;};
   const st=document.createElement('select'); ['a_valider','valide_humain','interne-non-officiel'].forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;if((e.statutValidation||'a_valider')===v)o.selected=true;st.appendChild(o);});
   st.addEventListener('change',()=>{e.statutValidation=st.value; ev.evaluations[c.id]=e; compSave611(ev);});

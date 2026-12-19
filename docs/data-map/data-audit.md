@@ -7,19 +7,19 @@ Méthode : inspection directe du dépôt (code, config, workflows, historique) +
 
 | Indicateur | Valeur | Règle de calcul |
 |---|---|---|
-| Items recensés | **103** (87 présents + 16 manquantes) | `items[]` |
+| Items recensés | **104** (88 présents + 16 manquantes) | `items[]` |
 | Familles | 13 (F1–F9 produit + **F10 opportunités interprojets V6/V7, NON implémenté** + F11 GPEC v6.1.1 + F12 plan annuel & exports v6.3.0 + F13 suivi annuel v6.4.0) | `families[]` |
-| ★ stratégiques | 52 | `strategic=true` |
-| 🟢 exploitées | 73 (70.9 % de 103) | `exploitation=exploited` / 103 |
-| 🟠 sous-exploitées | 7 (7.4 %) | idem |
+| ★ stratégiques | 53 | `strategic=true` |
+| 🟢 exploitées | 74 (71.2 % de 104) | `exploitation=exploited` / 104 |
+| 🟠 sous-exploitées | 7 (6.7 %) | idem |
 | 🔴 non exploitées | **0** | idem — le dépôt est resserré ; 7 items ⚪ à qualifier (D32, D50, D66 + D74, D75, D81, D82) |
 | 🟣 manquantes | 16 (dont 8 de la famille F10 = opportunités futures documentées, ex. référentiels externes non importés) | `exploitation=missing` |
-| Taux d'exploitation | (73 + 0,5×7) / (103−16) = **87.9 %** | règle affichée dans le tableau de bord |
-| Taux d'exploitation **produit** (hors F10) | (73 + 0,5×7) / (91−8) = **92.2 %** | items hors famille F10 « NON implémenté » — le tableau de bord affiche les deux taux (la famille F10 est une opportunité documentée, pas une donnée perdue) |
+| Taux d'exploitation | (74 + 0,5×7) / (104−16) = **88.1 %** | règle affichée dans le tableau de bord |
+| Taux d'exploitation **produit** (hors F10) | (74 + 0,5×7) / (92−8) = **92.3 %** | items hors famille F10 « NON implémenté » — le tableau de bord affiche les deux taux (la famille F10 est une opportunité documentée, pas une donnée perdue) |
 | Flux cartographiés | 6 | `flows[]` |
 | Risques/anomalies | 12 (4 hautes/moyennes marquantes ci-dessous) | `risks[]` |
 
-Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donnée ou groupe homogène). La famille **F10** (ajoutée le 2026-12-17, branche `vibe/roadmap-v6v7-docs-04aa88`, mission `312ce3d6`) ne contient que des opportunités **documentées mais non implémentées** — voir `docs/strategic-v6v7/` ; elle fait baisser mécaniquement le taux d'exploitation (les items F10 sont `missing`/`toQualify` par construction) sans refléter de données perdues du produit. La famille **F12** (v6.3.0, branche `vibe/plan-annuel-630-04aa88`, mission `4d1455f4`) ajoute 5 items D89–D93, tous exploités, **sans aucun nouveau stockage** : `valeurInitialeSource`, `devMoyens`, `doublons` des régénérations, plan annuel dérivé et export A4/PDF — tout vit dans `eap_objectifs600` (isolation dossier × perspective × exercice conservée) ou est calculé à la volée (0 appel IA). La famille **F13** (v6.4.0, branche `vibe/suivi-annuel-640-04aa88`, mission `2b16e3e4`) ajoute 3 items D94–D96 : mesures constatées `p.suivi[]` (correction traçable, jamais d'écrasement), avancement vers la cible calculé localement (jamais une note de performance), liens de correction — 0 appel IA, prêt pour le bilan v6.5.0.
+Tous ces chiffres sont **calculés**, jamais estimés (règle : 1 item = 1 donnée ou groupe homogène). La famille **F10** (ajoutée le 2026-12-17, branche `vibe/roadmap-v6v7-docs-04aa88`, mission `312ce3d6`) ne contient que des opportunités **documentées mais non implémentées** — voir `docs/strategic-v6v7/` ; elle fait baisser mécaniquement le taux d'exploitation (les items F10 sont `missing`/`toQualify` par construction) sans refléter de données perdues du produit. La famille **F12** (v6.3.0, branche `vibe/plan-annuel-630-04aa88`, mission `4d1455f4`) ajoute 5 items D89–D93, tous exploités, **sans aucun nouveau stockage** : `valeurInitialeSource`, `devMoyens`, `doublons` des régénérations, plan annuel dérivé et export A4/PDF — tout vit dans `eap_objectifs600` (isolation dossier × perspective × exercice conservée) ou est calculé à la volée (0 appel IA). La famille **F13** (v6.4.0, branche `vibe/suivi-annuel-640-04aa88`, mission `2b16e3e4`) ajoute 3 items D94–D96 : mesures constatées `p.suivi[]` (correction traçable, jamais d'écrasement), avancement vers la cible calculé localement (jamais une note de performance), liens de correction — 0 appel IA, prêt pour le bilan v6.5.0. La **v6.8.0** (branche `vibe/alignement-strategique-680-04aa88`) ajoute l'item **D97** : le domaine `www.enedis.fr` n'est qu'une **référence documentaire publique** du socle stratégique embarqué (0 appel réseau, aucun stockage nouveau, mise à jour par import JSON).
 
 ## 2. Anomalies avérées (constatées, avec preuve)
 

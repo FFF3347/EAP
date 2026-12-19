@@ -2,9 +2,9 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "6.7.0",
-  "commit": "3b6339f1702ee7245b3477c4a7e24cffc614239e",
-  "analyzedAt": "2026-12-19T11:07:57Z",
+  "version": "6.8.0",
+  "commit": "7e1ada193670c6573ed6be4b24f5744058876292",
+  "analyzedAt": "2026-12-19T16:27:48Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88 | F12 ajoutée (v6.3.0, branche vibe/plan-annuel-630-04aa88, mission 4d1455f4) : 5 items D89–D93 (valeurInitialeSource, devMoyens, doublons régénérations, plan annuel dérivé, export A4/PDF) — aucun nouveau stockage, tout dans eap_objectifs600 ou dérivé | F13 ajoutée (v6.4.0, branche vibe/suivi-annuel-640-04aa88, mission 2b16e3e4) : 3 items D94–D96 (suivi[], avancement calculé, corrections traçées) — dans eap_objectifs600 ou dérivés, 0 appel IA",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v6_7_0.html",
-   "appVersion": "6.7.0",
-   "commit": "3b6339f1702ee7245b3477c4a7e24cffc614239e",
+   "appFile": "AssistRH-v6_8_0.html",
+   "appVersion": "6.8.0",
+   "commit": "7e1ada193670c6573ed6be4b24f5744058876292",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -154,7 +154,8 @@
     "generativelanguage.googleapis.com",
     "integrate.api.nvidia.com",
     "oai.endpoints.kepler.ai.cloud.ovh.net",
-    "openrouter.ai"
+    "openrouter.ai",
+    "www.enedis.fr"
    ],
    "endpoints": [
     "api.github.com",
@@ -175,7 +176,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-19T11:07:57Z",
+   "generatedAt": "2026-12-19T16:27:48Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -339,6 +340,24 @@
     "date": "2026-12-19T11:07:57Z",
     "commit": "3b6339f1702ee7245b3477c4a7e24cffc614239e",
     "version": "6.7.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T13:09:01Z",
+    "commit": "ad981879fe8d6e206d2b669a79a81dc97a698679",
+    "version": "6.8.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T16:17:05Z",
+    "commit": "285bca997a97246d2ba68da89bdf0e8fc9b68d94",
+    "version": "6.8.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T16:27:48Z",
+    "commit": "7e1ada193670c6573ed6be4b24f5744058876292",
+    "version": "6.8.0",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]
@@ -4480,6 +4499,45 @@
     "jamais de suppression même corrigée"
    ],
    "links": [],
+   "auto": false
+  },
+  {
+   "id": "D97",
+   "family": "F8",
+   "label": "enedis.fr — référence documentaire PUBLIQUE (socle stratégique v6.8.0, AUCUN appel réseau)",
+   "tech": "https://www.enedis.fr/... — URLs textuelles (sourceUrl) embarquées dans stratSocle680() (module __EAP680) et dans docs/objectifs-smart/fixtures/enedis-pih2030-v1.0.0.json",
+   "desc": "Domaine détecté par le scan (meta.auto.externalDomains) mais JAMAIS appelé : simples références de source publiques (PIH 2030 « Agir en grand », santé-sécurité, presse) pour le socle stratégique embarqué. 0 requête, aucun contenu privé ; mise à jour du socle par réimport du JSON à jour (même id = remplacement), sans refonte de l'app.",
+   "source": "depot-git",
+   "location": "app — module __EAP680 (stratSocle680, stratBlocPrompt680) ; fixture JSON ; PRIVACY.md §13",
+   "type": "référence textuelle (URL)",
+   "format": "HTTPS (non appelée)",
+   "values": "0 requête ; hors ligne strict sans effet",
+   "refresh": "à chaque mise à jour manuelle du socle (JSON)",
+   "exploitation": "exploited",
+   "strategic": true,
+   "sensitivity": "public",
+   "consumers": [
+    "D17"
+   ],
+   "relations": [
+    "D17"
+   ],
+   "transforms": [
+    "minimisation ligne à ligne avant envoi IA (_ligneBiblioSur660)"
+   ],
+   "quality": "sources publiques citées et versionnées (version/dateMaj/sourceUrl par orientation)",
+   "potential": [
+    "nouvelles communications Enedis = nouveau JSON importé, sans refonte"
+   ],
+   "recommendations": [
+    "ne jamais appeler automatiquement ce domaine",
+    "conserver la distinction orientations publiques vs exemples de déclinaison non officiels (Assist'RH)"
+   ],
+   "links": [
+    "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+    "https://www.enedis.fr/sante-et-securite",
+    "https://www.enedis.fr/presse"
+   ],
    "auto": false
   }
  ],

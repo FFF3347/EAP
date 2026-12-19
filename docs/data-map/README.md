@@ -13,7 +13,7 @@ Outil de pilotage du patrimoine de données du projet, **100 % local et autonome
 | Fichier | Rôle |
 |---|---|
 | `index.html` + `styles.css` + `app.js` | Interface interactive de la carte (séparation données / logique / présentation) |
-| `data-map.json` | **Source de vérité** : méta, 13 familles (F1–F9 produit + F10 opportunités V6/V7 non implémentées + F11 GPEC v6.1.1 + F12 plan annuel & exports v6.3.0 + F13 suivi annuel v6.4.0), 103 items, 6 flux, 12 risques |
+| `data-map.json` | **Source de vérité** : méta, 13 familles (F1–F9 produit + F10 opportunités V6/V7 non implémentées + F11 GPEC v6.1.1 + F12 plan annuel & exports v6.3.0 + F13 suivi annuel v6.4.0), 104 items, 6 flux, 12 risques |
 | `data-dictionary.md` / `.csv` | Dictionnaire des données (généré depuis le JSON — ne pas éditer à la main) |
 | `data-flows.md` | Flux Source → … → Restitution en diagrammes Mermaid + sources de vérité + désynchronisations |
 | `data-audit.md` | Audit qualité & gouvernance (anomalies avérées vs risques, preuves) |

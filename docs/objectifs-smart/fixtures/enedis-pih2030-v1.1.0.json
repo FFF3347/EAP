@@ -1,0 +1,359 @@
+{
+  "_note": "Socle stratégique PUBLIC v1.1.0 (snapshot 2026-12-19) : orientations d'Enedis citées depuis des pages publiques (enedis.fr — voir sourceUrl/sourceUrl2 de chaque ressource : projet d'entreprise, santé-sécurité, communiqué de presse PIH 2030 du 24/04/2026, charte sécurité 2021, plan de vigilance 2025 « Branchés Sécurité », livret PIH 2030 PDF). Aucun contenu privé. Les exemples de déclinaison (declinaisonsParFamille) sont proposés par Assist'RH et NON officiels. Mise à jour sans refonte de l'app : modifier ce fichier (version/dateMaj), puis l'importer dans Assist'RH (bibliothèques JSON local). Aucun appel réseau n'est jamais fait vers ces sources.",
+  "schemaVersion": "1.0.0",
+  "id": "biblio-strat-enedis-pih2030",
+  "famille": {
+    "id": "strategie",
+    "label": "Stratégie d’entreprise — orientations publiques (Enedis PIH 2030)"
+  },
+  "source": "public : enedis.fr (pages publiques, voir sourceUrl par ressource)",
+  "meta": {
+    "version": "1.1.0",
+    "dateMaj": "2026-12-19",
+    "perimetre": "France — orientations publiques d'Enedis (PIH 2030 « Agir en grand », santé-sécurité, communiqué de presse du 24/04/2026, charte sécurité 2021, plan de vigilance 2025 « Branchés Sécurité », livret PIH 2030 PDF)",
+    "statutValidation": "public",
+    "conditionsReutilisation": "citations de pages publiques enedis.fr (sourceUrl/sourceUrl2 + dateSource) ; exemples de déclinaison proposés par Assist'RH, non officiels ; aucun appel réseau vers ces sources ; une orientation nationale n'est jamais transposée telle quelle en objectif individuel ; sécurité = prévention + transparence des remontées, jamais de sous-déclaration"
+  },
+  "ressources": [
+    {
+      "id": "STRAT-SEC-01",
+      "type": "orientation-strategique",
+      "label": "Zéro accident grave ou mortel — prévention et transparence des remontées",
+      "contenu": "Ambition publique : éradiquer les accidents graves et mortels (salariés et prestataires). 9 règles vitales, 7 risques majeurs identifiés, principe du STOP Sécurité (chacun peut interrompre une situation dangereuse) ; démarche « Branchés Sécurité » fondée sur le partage et la transparence des accidents, presqu’accidents et situations à risques — la sous-déclaration n’est jamais encouragée. Sources publiques complémentaires : charte sécurité 2021 signée avec les entreprises partenaires (communiqué de presse enedis.fr/presse) et plan de vigilance 2025 « Branchés Sécurité » (enedis.fr/sante-et-securite). Sources publiques complémentaires : charte sécurité 2021 signée avec les entreprises partenaires (communiqué de presse enedis.fr/presse) et plan de vigilance 2025 « Branchés Sécurité » (enedis.fr/sante-et-securite).",
+      "motsCles": [
+        "sécurité",
+        "accident",
+        "règles vitales",
+        "stop sécurité",
+        "chantier",
+        "consignation",
+        "epi",
+        "prévention",
+        "presqu’accident",
+        "presqu'accident",
+        "situation à risque",
+        "branchés sécurité",
+        "travaux",
+        "hauteur de chute",
+        "risque électrique"
+      ],
+      "sourceUrl": "https://www.enedis.fr/sante-et-securite",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-TR-8"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "100 % des interventions avec analyse de risque préalable documentée et STOP Sécurité partagé en équipe"
+        ],
+        "qf": [
+          "Remontées de situations à risque tracées et traitées, sans crainte de sanction"
+        ],
+        "apa": [
+          "Sensibilisation des équipes aux situations à risque identifiées sur le terrain"
+        ]
+      },
+      "sourceUrl2": "https://www.enedis.fr/presse/enedis-et-ses-entreprises-partenaires-sengagent-ensemble-pour-la-securite",
+      "dateSource2": "charte sécurité 2021 (communiqué de presse, enedis.fr/presse) + plan de vigilance 2025 « Branchés Sécurité » (enedis.fr/sante-et-securite)"
+    },
+    {
+      "id": "STRAT-RES-01",
+      "type": "orientation-strategique",
+      "label": "Un réseau harmonieux, robuste et résilient",
+      "contenu": "Priorité du PIH 2030 : un réseau capable d’absorber la montée en puissance des usages électriques et des énergies renouvelables, plus pilotable, résilient face aux effets du changement climatique et capable de fonctionner y compris en situation exceptionnelle.",
+      "motsCles": [
+        "réseau",
+        "reseau",
+        "résilience",
+        "résilient",
+        "robuste",
+        "ouvrage",
+        "poste",
+        "aléa climatique",
+        "aléas climatiques",
+        "pilotage du réseau",
+        "exploitation"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-ME-1"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "Contribuer à la fiabilité du réseau local : diagnostics d’ouvrages et remontées terrain structurées"
+        ],
+        "qf": [
+          "Mieux anticiper les aléas pour réduire les temps de rétablissement"
+        ]
+      },
+      "sourceUrl2": "https://www.enedis.fr/sites/default/files/documents/pdf/enedis-livret-pih-2030.pdf",
+      "dateSource2": "livret PIH 2030 « Agir en grand » (PDF public), enedis.fr"
+    },
+    {
+      "id": "STRAT-CLI-01",
+      "type": "orientation-strategique",
+      "label": "Une expérience client simple, fluide et fiable",
+      "contenu": "Prise en charge adaptée dès le premier contact, information précise et suivi actualisé, pour des parcours clients plus lisibles, fluides et rapides — du raccordement jusqu’au dépannage.",
+      "motsCles": [
+        "client",
+        "satisfaction",
+        "accueil",
+        "réclamation",
+        "reclamation",
+        "parcours client",
+        "information client",
+        "suivi client",
+        "service client"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-TR-6"
+      ],
+      "declinaisonsParFamille": {
+        "qf": [
+          "Chaque réclamation traitée comme une opportunité d’amélioration documentée"
+        ],
+        "apa": [
+          "Informer le bénéficiaire à chaque étape de son dossier, en langage clair"
+        ],
+        "agences-interventions": [
+          "Informer le client de l’avancement de son intervention en temps réel"
+        ]
+      }
+    },
+    {
+      "id": "STRAT-TER-01",
+      "type": "orientation-strategique",
+      "label": "L’aménagement électrique des territoires",
+      "contenu": "Chaque territoire dispose d’un plan d’optimisation local du réseau, régulièrement actualisé, prenant en compte le plus en amont possible les grands projets industriels et d’aménagement territoriaux, en lien avec les collectivités.",
+      "motsCles": [
+        "territoire",
+        "collectivité",
+        "collectivite",
+        "aménagement",
+        "amenagement",
+        "plan local",
+        "urbanisme",
+        "concertation",
+        "grands projets"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-TR-1"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "Alimenter le plan local par des données terrain fiables sur l’état du réseau"
+        ],
+        "qf": [
+          "Anticiper les travaux en zone en forte croissance pour tenir les délais de raccordement"
+        ]
+      }
+    },
+    {
+      "id": "STRAT-QF-01",
+      "type": "orientation-strategique",
+      "label": "La qualité de fourniture, même dans l’exceptionnel",
+      "contenu": "Engagement public : 90 % des clients réalimentés en moins de 48 heures, en toute sécurité, y compris lors d’événements climatiques majeurs — un service public robuste même dans l’exceptionnel.",
+      "motsCles": [
+        "qualité de fourniture",
+        "qualite de fourniture",
+        "réalimenté",
+        "realimente",
+        "48 h",
+        "48h",
+        "coupure",
+        "défaut de fourniture",
+        "defaut de fourniture",
+        "tempête",
+        "crise climatique",
+        "événement climatique"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-ME-4"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "Préparer les interventions critiques (astreintes, moyens) pour tenir les délais de rétablissement"
+        ],
+        "qf": [
+          "Analyser les causes des coupures longues pour prévenir leur récurrence"
+        ]
+      }
+    },
+    {
+      "id": "STRAT-ELEC-01",
+      "type": "orientation-strategique",
+      "label": "La grande électrification de la France",
+      "contenu": "L’électricité devient l’énergie pilier du système énergétique français : raccordement des énergies renouvelables, infrastructures de recharge (IRVE), compteurs Linky, et nouveaux usages (mobilité, chauffage, industrie, numérique) — plus d’électricité, partout, pour tous, plus vite.",
+      "motsCles": [
+        "électrification",
+        "electrification",
+        "enr",
+        "renouvelable",
+        "irve",
+        "linky",
+        "raccordement",
+        "autoconsommation",
+        "production décentralisée",
+        "borne de recharge",
+        "vehicule électrique",
+        "véhicule électrique"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "communiqué de presse PIH 2030 (24/04/2026), enedis.fr/presse",
+      "competencesRefs": [
+        "CPT-ME-1",
+        "CPT-ME-8"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "Traiter les demandes de raccordement (production, IRVE) dans les délais avec une information claire du demandeur"
+        ],
+        "qf": [
+          "Accompagner les producteurs dans le suivi de leur raccordement"
+        ]
+      },
+      "sourceUrl2": "https://www.enedis.fr/sites/default/files/documents/pdf/enedis-livret-pih-2030.pdf",
+      "dateSource2": "communiqué de presse PIH 2030 du 24/04/2026 (≈3 000 recrutements/an sur 2026-2028, investissements 5,7→6,8 Md€) + livret PIH 2030 (PDF public), enedis.fr"
+    },
+    {
+      "id": "STRAT-ENV-01",
+      "type": "orientation-strategique",
+      "label": "Le respect de l’environnement dans toutes les pratiques",
+      "contenu": "Les exigences environnementales sont intégrées systématiquement dans les modes de travail et les formations ; le bilan carbone est mesuré, suivi et publié en transparence ; une stratégie biodiversité est déployée avec les territoires.",
+      "motsCles": [
+        "environnement",
+        "écologie",
+        "ecologie",
+        "carbone",
+        "biodiversité",
+        "biodiversite",
+        "déchet",
+        "dechet",
+        "tri sélectif",
+        "écoconception",
+        "ecoconception",
+        "transition écologique"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-TR-7"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "Gestion des déchets de chantier et protection des milieux sur les interventions"
+        ],
+        "qf": [
+          "Intégrer les critères environnementaux dans le traitement des dossiers clients"
+        ]
+      }
+    },
+    {
+      "id": "STRAT-NUM-01",
+      "type": "orientation-strategique",
+      "label": "La transformation numérique",
+      "contenu": "Un réseau plus digital et pilotable, des échanges dématérialisés et des outils numériques au service des équipes comme des clients, dans le cadre de la transformation de l’entreprise.",
+      "motsCles": [
+        "numérique",
+        "numerique",
+        "digital",
+        "dématérialisation",
+        "dematerialisation",
+        "outil numérique",
+        "outils numériques",
+        "donnée",
+        "données",
+        "automatisation",
+        "applicatif",
+        "système d’information"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-ME-8"
+      ],
+      "declinaisonsParFamille": {
+        "qf": [
+          "Maîtriser les applicatifs métier et contribuer à leur amélioration (remontées d’anomalies)"
+        ],
+        "apa": [
+          "Dématérialiser les échanges internes avec des outils validés"
+        ]
+      }
+    },
+    {
+      "id": "STRAT-COOP-01",
+      "type": "orientation-strategique",
+      "label": "La coopération transverse entre équipes et métiers",
+      "contenu": "Chaque salarié coopère avec efficacité entre équipes et métiers au service de la performance collective — un levier explicite du PIH 2030.",
+      "motsCles": [
+        "coopération",
+        "cooperation",
+        "transverse",
+        "pluridisciplinaire",
+        "inter-métiers",
+        "inter-metiers",
+        "partenariat",
+        "coordination",
+        "travail en équipe"
+      ],
+      "sourceUrl": "https://www.enedis.fr/enedis-en-bref/notre-projet-dentreprise",
+      "dateSource": "page publique consultée le 2026-12-19",
+      "competencesRefs": [
+        "CPT-TR-2",
+        "CPT-TR-3"
+      ],
+      "declinaisonsParFamille": {
+        "agences-interventions": [
+          "Documenter et partager les bonnes pratiques entre agences"
+        ],
+        "qf": [
+          "Co-organiser des points transverse avec les équipes raccordement et dépannage"
+        ]
+      }
+    },
+    {
+      "id": "STRAT-COMP-01",
+      "type": "orientation-strategique",
+      "label": "Le développement et la transmission des compétences",
+      "contenu": "Chaque salarié dispose des compétences nécessaires pour exercer son métier aujourd’hui et évoluer demain ; l’entreprise maintient une dynamique de recrutements (environ 3 000 par an sur 2026-2028) et soutient la transmission des savoir-faire.",
+      "motsCles": [
+        "compétence",
+        "compétences",
+        "formation",
+        "transmission",
+        "savoir-faire",
+        "montée en compétence",
+        "tutorat",
+        "apprentissage",
+        "évolution professionnelle",
+        "évolution de carrière"
+      ],
+      "sourceUrl": "https://www.enedis.fr/presse/enedis-devoile-son-projet-industriel-et-humain-2030-agir-en-grand-pour-reussir-la-grande",
+      "dateSource": "communiqué de presse PIH 2030 (24/04/2026), enedis.fr/presse",
+      "competencesRefs": [
+        "CPT-TR-1"
+      ],
+      "declinaisonsParFamille": {
+        "apa": [
+          "Tutorat d’un nouvel arrivant documenté et valorisé dans l’équipe"
+        ],
+        "qf": [
+          "Formation suivie avec restitution à l’équipe (retour d’expérience)"
+        ],
+        "agences-interventions": [
+          "Transmission des gestes métier sécurisés aux nouveaux intervenants"
+        ]
+      },
+      "sourceUrl2": "https://www.enedis.fr/sites/default/files/documents/pdf/enedis-livret-pih-2030.pdf",
+      "dateSource2": "communiqué de presse PIH 2030 du 24/04/2026 (≈3 000 recrutements/an sur 2026-2028, investissements 5,7→6,8 Md€) + livret PIH 2030 (PDF public), enedis.fr"
+    }
+  ]
+}
