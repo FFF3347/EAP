@@ -53,13 +53,13 @@ Méthode : Playwright chromium, **mode défaut** (Options avancées repliées), 
 ## 4. Recette automatisée
 
 - `node tests/check-html.js` : **ALL CHECKS PASSED**.
-- `tests/e2e-681.spec.js` : **10/10** (n°280-289) — version/module/boutons 1 clic ; simulateur (moteurs réutilisés, fenêtre 10 ans dynamique, ancré, tableau 60/62/64, rythmes, verdict, cohérence rapport) ; données insuffisantes ; scénario distinct ; conservation décisions à la reformulation (parcours + propositions) ; rétrocompat v6.8.0 ; gains UX mesurés (−45,2 % contrôles, −25 % clics, 1 clic simulateur, 0 required, 0 appel IA, 320/390/430 px) ; synthèse dans le rapport ; non-régression PIH/strat.
+- `tests/e2e-681.spec.js` : **19/19** (n°280-298) — n°280-289 (lot initial) + **Phase 1 contre-audit n°290-298** : n°290 stagnation NR = points réels, projection ET fenêtre 10 ans ancrées sur la dernière observation (2024, pas le dernier changement 2022) ; n°291 période réellement couverte affichée par tendance ; n°292 aucun chiffre/projection pour un âge déjà dépassé ; n°293 unification exacte des calculs simulateur↔rapport (mêmes dates décimales, mêmes observations triées : |Δ estimate| < 1e-9) ; n°294 scénario perso isolé par dossier + progression nulle (0) acceptée et persistée ; n°295 décisions jamais transférées sur la seule similarité textuelle (type + indicateur/cible chiffré + moyens + contexte + compétences + échéance ; ambigus signalés « à valider manuellement » ; doublons intra-génération éliminés) ; n°296 doublons de propositions au sein d'un même lot IA ; n°297 décisions historiques conservées et restituées (« Décisions passées ») même si la suggestion disparaît ; n°298 graphique mobile unique (1 seul SVG, viewBox 360, axes chiffrés NR + années, légende lisible), 0 débordement 320/390/430 px — version/module/boutons 1 clic ; simulateur (moteurs réutilisés, fenêtre 10 ans dynamique, ancré, tableau 60/62/64, rythmes, verdict, cohérence rapport) ; données insuffisantes ; scénario distinct ; conservation décisions à la reformulation (parcours + propositions) ; rétrocompat v6.8.0 ; gains UX mesurés (−45,2 % contrôles, −25 % clics, 1 clic simulateur, 0 required, 0 appel IA, 320/390/430 px) ; synthèse dans le rapport ; non-régression PIH/strat.
 - **Suite complète** : voir §5 (résultat final).
 - `python3 tools/inventory-data.py --check` : OK après rescan au HEAD.
 
 ## 5. Résultat final de la suite
 
-Suite complète Playwright (chromium, `npx playwright test`, 9,6 min) au HEAD de la branche : **321 passed / 1 failed**, l'unique échec étant `e2e-datamap` en attente du rescan `inventory-data.py --update --docs` au HEAD final (résolu ci-dessous, re-jeu après rescan : **PASS → 322/322**). Aucun échec fonctionnel : check-html ALL CHECKS PASSED, e2e-681 10/10 (n°280-289), e2e-680 15/15, e2e-613 n°169 OK (« Mes compétences » reste un espace de premier niveau), e2e-630 n°204 OK (dédoublonnage borné au même exercice).
+Suite complète Playwright (chromium, `npx playwright test`) : **322/322** au HEAD `4c27d12` (après rescan data-map), puis **331/331** après la Phase 1 contre-audit (9,7 min, 0 échec) au HEAD final de la branche. check-html : ALL CHECKS PASSED. e2e-681 19/19 (n°280-298), e2e-680 15/15, e2e-613 n°169 OK (« Mes compétences » reste un espace de premier niveau), e2e-630 n°204 OK (dédoublonnage borné au même exercice), e2e-433/434/670 non régressés (projection434 unifiée : mêmes dates/observations que le simulateur).
 
 ## 6. Évaluation des critères de validation pour engager la v7.0.0
 
@@ -72,6 +72,7 @@ Suite complète Playwright (chromium, `npx playwright test`, 9,6 min) au HEAD de
 | 0 perte fonctionnelle / 0 nouvel onglet / 0 saisie obligatoire | oui | oui (n°287) | ✅ |
 | Conservation décisions + compat sauvegardes | oui | n°284/285/286 | ✅ |
 | Cohérence GF/NR + données absentes | oui | n°281/282 | ✅ |
+| Correctifs contre-audit Phase 1 (ancrage obs, stagnation, période, âge dépassé, dates unifiées, scénario isolé/0, multi-critères décisions, doublons, historique, mobile) | oui | n°290-298 (9/9) | ✅ |
 
 **Conclusion** : les critères sont satisfaits → la **v7.0.0 peut être engagée** (évolution vers un assistant de développement professionnel : indicateurs SMART du futur EAP introduits par « Le passé est utile pour éclairer l'avenir », consolidation PIH 2030 contextualisée au métier sans inventer d'objectifs/indicateurs individuels, passerelle IEG facultative indépendante et cloisonnée). La v7.0.0 fera l'objet d'une **PR distincte, présentée avant fusion** — aucune fusion dans cette PR.
 

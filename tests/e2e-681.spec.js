@@ -397,3 +397,252 @@ test('v6.8.1 n°289 — acquis conservés : socle PIH v1.1.0 (10 orientations, f
   expect(r.note).toContain('v6.8.1');
   expect(r.note).toContain('enedis-pih2030-v1.1.0.json');
 });
+
+// ================= PHASE 1 (contre-audit) — n°290-298 =================
+
+// ---------- n°290 : stagnation documentée prise en compte, ancre = DERNIÈRE OBSERVATION NR (pas le dernier changement) ----------
+test('v6.8.1 n°290 — stagnation NR (plateau) = points réels ; projection ET fenêtre 10 ans ancrées sur la dernière observation documentée (2024), pas sur le dernier changement (2022)', async ({ page }) => {
+  await pushDocs(page);
+  await page.evaluate(() => {
+    docs.push({ id: 'C01C', type: 'Fiche C01', year: '2022', name: 'C01 2021-2022 fictive.pdf', pdfFile: null, text: 'Fiche C01 fictive\n01/05/2022 avancement GF 11 NR 137 échelon 5', short: false, unsure: false, alias: '' });
+    // C01B a déjà 01/03/2024 avancement GF 11 NR 137 -> plateau 2022-2024 (stagnation documentée)
+  });
+  const r = await page.evaluate(() => {
+    const E = window.__EAP681;
+    const rows = E.gfnrRows681();
+    const obs = E.gfnrObs681(rows);
+    const car = E.projectionCarriere681(rows);
+    const fen = E.projectionFenetre681(rows);
+    return {
+      nbRows: rows.length, nbObs: obs.length,
+      lastNR: car && car.last.y, lastX: car && Math.round(car.last.x),
+      nbPtsCar: car && car.nbPts, pente: car && car.pente,
+      fenFrom: fen && fen.from, fenTo: fen && fen.to, lastXCar: car && car.last.x,
+      fenAncreeSurObs: fen && (car.last.x - fen.from) <= 10.01 && fen.to === car.last.x,
+      plateau: obs.filter(o => +o.NR === 137).length, // 2 obs à NR 137 (2022 + 2024) : la stagnation est comptée, rien d'inventé
+    };
+  });
+  console.log('STAG681', JSON.stringify(r));
+  expect(r.nbObs).toBe(6);                    // TOUTES les observations, plateau compris
+  expect(r.plateau).toBe(2);                   // 2022 et 2024 à NR 137 : stagnation documentée conservée
+  expect(r.nbPtsCar).toBe(6);                  // régression sur toutes les obs (pas seulement les changements)
+  expect(r.lastNR).toBe(137);
+  expect(r.lastX).toBe(2024);                 // ancre = dernière observation (2024), PAS le dernier changement (2022)
+  expect(r.fenAncreeSurObs).toBe(true);        // fenêtre 10 ans ancrée sur la dernière observation
+});
+
+// ---------- n°291 : la période réellement couverte par chaque tendance est affichée ----------
+test('v6.8.1 n°291 — période couverte affichée : historique / tendance carrière / 10 ans glissants (années + nb points)', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const sig = dossierSignature();
+    const st = readLocal410('eap434-projection', {}) || {}; st[sig] = { enabled: true, age: 64, birth: '1985-05-12' }; writeLocal410('eap434-projection', st);
+    document.querySelector('.tabs [data-tab="evopro"]').click();
+    document.getElementById('gfnr-open681').click();
+    const html = document.getElementById('gfnr-panel681').innerHTML;
+    return { html };
+  });
+  console.log('PERIODE681', r.html.match(/Période couverte[^<]*/)?.[0]);
+  expect(r.html).toContain('Période couverte');
+  expect(r.html).toMatch(/historique : \d{4}–2024 \(5 obs\.\)/);
+  expect(r.html).toMatch(/tendance carrière : \d{4}–2024 \(5 pts\)/);
+  expect(r.html).toMatch(/10 ans glissants : 2016–2024 \(3 pts\)/);
+});
+
+// ---------- n°292 : aucune projection future pour un âge déjà dépassé ----------
+test('v6.8.1 n°292 — âge déjà dépassé : aucune projection future (tableau « déjà atteint », pas de courbe), horizon futur projeté normalement', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E = window.__EAP681;
+    const rows = E.gfnrRows681();
+    const tPasse = E.gfnrTableau681(rows, { birth: '1955-01-01', age: 64 });   // ~71 ans en 2026 : 60/62/64 déjà atteints
+    const tFutur = E.gfnrTableau681(rows, { birth: '1985-05-12', age: 75 });  // 75 ans dans le futur
+    const chartPasse = E.gfnrChart681(rows, { age: 64, birth: '1955-01-01' });
+    const ageNow = E.gfnrAgeActuel681('1955-01-01');
+    return { tPasse, tFutur, chartPasse, ageNow: Math.round(ageNow) };
+  });
+  console.log('AGE681', JSON.stringify({ ageNow: r.ageNow, passe: r.tPasse.includes('déjà atteint'), futur: r.tFutur.includes('~') }));
+  expect(r.ageNow).toBeGreaterThan(64);
+  expect(r.tPasse).toContain('déjà atteint');          // 60/62/64 = passé -> aucune projection chiffrée
+  expect(r.tPasse).not.toMatch(/~\d+/);                // aucun « ~NNN » pour les âges passés
+  expect(r.tFutur).toContain('~');                      // horizon 75 ans (futur) -> projection affichée
+  expect(r.chartPasse).toContain('aucune projection future'); // note explicite, pas de courbe trompeuse
+});
+
+// ---------- n°293 : unification des calculs simulateur <-> rapport (mêmes dates, mêmes observations) ----------
+test('v6.8.1 n°293 — projection434 (rapport) et simulateur utilisent les MÊMES dates et les MÊMES observations : estimates identiques (stagnation comprise)', async ({ page }) => {
+  await pushDocs(page);
+  await page.evaluate(() => {
+    docs.push({ id: 'C01C', type: 'Fiche C01', year: '2022', name: 'C01 2021-2022 fictive.pdf', pdfFile: null, text: 'Fiche C01 fictive\n01/05/2022 avancement GF 11 NR 137 échelon 5', short: false, unsure: false, alias: '' });
+    const sig = dossierSignature();
+    const st = readLocal410('eap434-projection', {}) || {}; st[sig] = { enabled: true, age: 64, birth: '1985-05-12' }; writeLocal410('eap434-projection', st);
+  });
+  const r = await page.evaluate(() => {
+    const E = window.__EAP681;
+    const rows = E.gfnrRows681();
+    const rapport = projection434(rows);                    // moteur du rapport
+    const car = E.projectionCarriere681(rows);               // moteur du simulateur
+    const est = E.gfnrEstime681(car, birth434(), 64);
+    return { rapportOK: !!rapport, rapportEst: rapport && rapport.estimate, simEst: est, diff: rapport && Math.abs(rapport.estimate - est), lastRapport: rapport && Math.round(+rapport.last.date.start / 31557600000 + 1970) };
+  });
+  console.log('UNIF681', JSON.stringify(r));
+  expect(r.rapportOK).toBe(true);
+  expect(r.diff).toBeLessThan(0.01);           // mêmes dates (années décimales), mêmes obs -> même estimate
+});
+
+// ---------- n°294 : scénario perso ISOLÉ PAR DOSSIER + progression nulle (0) acceptée et persistée ----------
+test('v6.8.1 n°294 — scénario perso persisté dans la config DU dossier (isolé par dossier) ; progression nulle (0) acceptée comme simulation', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const sig = dossierSignature();
+    const st = readLocal410('eap434-projection', {}) || {};
+    st[sig] = { enabled: true, age: 64, birth: '1985-05-12', scenario: { pente: 0 } };
+    st['AUTRE-DOSSIER-FICTIF'] = { enabled: true, age: 62, birth: '1980-01-01', scenario: { pente: 2.5 } };
+    writeLocal410('eap434-projection', st);
+    document.querySelector('.tabs [data-tab="evopro"]').click();
+    document.getElementById('gfnr-open681').click();
+    const cfg = gfnrCfg681();
+    const htmlApres = document.getElementById('gfnr-panel681').innerHTML;
+    // soumission du formulaire avec scénario = 0 (progression nulle)
+    const f = document.getElementById('gfnr-form681');
+    f.querySelector('[name="scenario"]').value = '0';
+    f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    const cfg2 = gfnrCfg681();
+    const html0 = document.getElementById('gfnr-panel681').innerHTML;
+    const st2 = readLocal410('eap434-projection', {}) || {};
+    return {
+      cfgPente: cfg.scenario && cfg.scenario.pente, htmlSim: htmlApres.includes('scénario (simulation') && htmlApres.includes('progression nulle'),
+      cfg2Pente: cfg2.scenario && cfg2.scenario.pente, html0: html0.includes('progression nulle'),
+      isole: st2['AUTRE-DOSSIER-FICTIF'].scenario.pente === 2.5 && cfg2.scenario.pente === 0, // le scénario de l'autre dossier ne touche pas le courant
+    };
+  });
+  console.log('SCEN681', JSON.stringify(r));
+  expect(r.cfgPente).toBe(0);                  // 0 accepté (pas traité comme vide)
+  expect(r.htmlSim).toBe(true);                // libellé « progression nulle »
+  expect(r.cfg2Pente).toBe(0);                 // persisté après submit
+  expect(r.html0).toBe(true);
+  expect(r.isole).toBe(true);                 // isolé par dossier
+});
+
+// ---------- n°295 : décisions — jamais de transfert auto sur la seule similarité textuelle ; multi-critères ; ambigus signalés ; doublons intra-génération ----------
+test('v6.8.1 n°295 — conservation des décisions : transfert auto UNIQUEMENT si type + indicateur/cible + moyens + contexte concordent (jamais la seule similarité) ; rapprochement ambigu signalé sans transfert ; doublons intra-génération éliminés', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E67 = window.__EAP670;
+    parcSaveRole670({ suggestions: [{ id: 'S1', type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', statut: 'retenue', dateStatut: '2026-01-01' }], historique: [] });
+    const base = { interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31' };
+    const typeDiff = E67.parcFusionner670([Object.assign({ type: 'mobilite', action: 'Monter en compétence dépannage réseau' }, base)]);
+    const resDiff = E67.parcFusionner670([Object.assign({}, base, { type: 'formation', action: 'Monter en compétence dépannage réseau', resultat: 'taux de couverture 50 %' })]);
+    const ok = E67.parcFusionner670([Object.assign({ type: 'formation', action: 'Monter en compétence sur le dépannage réseau (précisé par l’IA)' }, base)]);
+    const ambigu = E67.parcFusionner670([{ type: 'formation', action: 'Dépannage réseau astreinte', interet: 'autre sujet', resultat: 'x', moyens: 'y', echeance: '2028' }]);
+    const doublons = E67.parcFusionner670([Object.assign({ type: 'formation', action: 'Action identique génération' }, base), Object.assign({ type: 'formation', action: 'Action identique génération' }, base)]);
+    const score = E67.parcScoreRapprochement681(Object.assign({ type: 'formation', action: 'Monter en compétence dépannage réseau' }, base), { type: 'formation', action: 'Monter en compétence dépannage réseau', ...base });
+    return {
+      typeDiffStatut: typeDiff[0].statut, typeDiffAmb: !!typeDiff[0].rapprochementAmbigu,
+      resDiffStatut: resDiff[0].statut, resDiffAmb: !!resDiff[0].rapprochementAmbigu,
+      okId: ok[0].id, okStatut: ok[0].statut,
+      ambiguStatut: ambigu[0].statut, ambiguFlag: ambigu[0].rapprochementAmbigu && ambigu[0].rapprochementAmbigu.avec,
+      nbDoublons: doublons.length, scoreAuto: score.auto,
+    };
+  });
+  console.log('DEC295', JSON.stringify(r));
+  expect(r.typeDiffStatut).not.toBe('retenue');            // type différent = PAS de transfert auto (similarité textuelle seule insuffisante)
+  expect(r.typeDiffAmb).toBe(true);                        // signalé comme ambigu (validation humaine)
+  expect(r.resDiffStatut).not.toBe('retenue');             // cible/indicateur différent = pas de transfert auto
+  expect(r.okId).toBe('S1');                               // reformulation + tous critères concordants -> id d'origine conservé
+  expect(r.okStatut).toBe('retenue');                      // décision transférée (multi-critères OK)
+  expect(r.ambiguStatut).not.toBe('retenue');              // ambigu : jamais transféré automatiquement
+  expect(r.ambiguFlag).toBe('S1');
+  expect(r.nbDoublons).toBe(1);                            // doublons au sein d'une même génération éliminés
+  expect(r.scoreAuto).toBe(true);
+});
+
+// ---------- n°296 : doublons de propositions AU SEIN d'une même génération IA ----------
+test('v6.8.1 n°296 — (re)génération IA : deux propositions quasi identiques dans le MÊME lot = un seul ajout (doublons intra-génération éliminés)', async ({ page }) => {
+  await pushDocs(page);
+  await setKey(page);
+  const mk = (id, intitule) => ({ id, intitule, description: 'desc fictive détaillée', famille: 'Production', strategie: 'progression', exerciceCible: 2026, justification: 'Justification documentée du dossier fictif (DOC1).', justifications: [{ doc: 'DOC1', extrait: 'Chantier : consignation, sécurité, EPI', note: 'fait' }], indicateurs: [{ type: 'resultat', libelle: 'analyses de risque', unite: '%', cible: 100 }], moyens: 'formation' });
+  const RESP = JSON.stringify({ propositions: [mk('A', 'Sécuriser les chantiers fictifs'), mk('B', 'Sécuriser les chantiers fictifs (reformulé)'), mk('C', 'Objectif qualité client fictif distinct')] });
+  const r = await page.evaluate(async (resp) => {
+    window.__calls = 0;
+    window.routeGemini = async () => { window.__calls++; return { result: resp, model: 'm' }; };
+    await window.__EAP610.genererPropositions610(true);
+    const d = window.__EAP600.objLoad600('employee');
+    const gen = d.generations[d.generations.length - 1];
+    return { calls: window.__calls, doublons: gen.doublons, ajoutes: gen.nbPropositions, intitule: d.propositions.filter(p => p.generationId).map(p => p.intitule) };
+  }, RESP);
+  console.log('DEDUP296', JSON.stringify(r));
+  expect(r.calls).toBe(1);
+  expect(r.ajoutes).toBe(2);      // A (ou B) + C — le quasi-doublon intra-lot n'est ajouté qu'une fois
+  expect(r.doublons).toBe(1);
+  expect(r.intitule.length).toBe(2);
+});
+
+// ---------- n°297 : décisions historiques préservées même si la suggestion disparaît temporairement ----------
+test('v6.8.1 n°297 — la suggestion disparaît au recalcul (donnée retirée) : la décision reste dans l’historique et est restituée (« Décisions passées »)', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E67 = window.__EAP670;
+    const ref = refLoad611(); const ev = compLoad611(objSig600(), currentRole) || { evaluations: {} };
+    const c0 = (ref.competences || [])[0];
+    ev.evaluations = { [c0.id]: { requis: 3, auto: 1, manager: null, cible: 0, statutValidation: 'a_valider' } };
+    compSave611(ev);
+    const r1 = E67.parcoursRecalculer670();
+    const s0 = r1.suggestions[0];
+    E67.parcoursSetStatut670(s0.id, 'retenue');
+    // la donnée disparaît (écart retiré) -> recalcul : la suggestion n'est plus générée
+    const ev2 = compLoad611(objSig600(), currentRole); ev2.evaluations = {}; compSave611(ev2);
+    const r2 = E67.parcoursRecalculer670();
+    const gen = parcLoad670();
+    E67.renderParcours670();
+    const html = document.getElementById('parcours670').innerHTML;
+    return {
+      id0: s0.id, nbApres: r2.suggestions.length, idsApres: r2.suggestions.map(x => x.id),
+      hist: (gen.historique || []).map(h => ({ id: h.id, statut: h.statut })),
+      htmlPassees: html.includes('Décisions passées'),
+    };
+  });
+  console.log('HIST297', JSON.stringify(r));
+  expect(r.nbApres).toBe(0);                                   // suggestion disparue du calcul
+  expect(r.hist.some(h => h.id === r.id0 && h.statut === 'retenue')).toBe(true); // décision conservée dans l'historique
+  expect(r.htmlPassees).toBe(true);                             // restituée à l'utilisateur
+});
+
+// ---------- n°298 : graphique mobile lisible et non redondant (un seul SVG, viewBox mobile, axes chiffrés, pas de débordement 320/390/430) ----------
+test('v6.8.1 n°298 — simulateur mobile : UN SEUL graphique (non redondant), viewBox 360, axes chiffrés (ticks NR + années), légende lisible, 0 débordement 320/390/430 px', async ({ page }) => {
+  await pushDocs(page);
+  await page.evaluate(() => {
+    const sig = dossierSignature();
+    const st = readLocal410('eap434-projection', {}) || {}; st[sig] = { enabled: true, age: 64, birth: '1985-05-12' }; writeLocal410('eap434-projection', st);
+    document.querySelector('.tabs [data-tab="evopro"]').click();
+    document.getElementById('gfnr-open681').click();
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const r = await page.evaluate(() => {
+    const p = document.getElementById('gfnr-panel681');
+    const html = p.innerHTML;
+    return {
+      nbSvg: (html.match(/<svg/g) || []).length,
+      viewBox360: html.includes('viewBox="0 0 360 300"'),
+      ticksNR: (html.match(/<text x="2" y="[^"]+" fill="#5a7186">\d+<\/text>/g) || []).length,
+      ticksAns: (html.match(/text-anchor="middle" fill="#5a7186">\d{4}</g) || []).length,
+      legende: html.includes('tendance carrière') && html.includes('10 ans glissants') && html.includes('historique (C01)'),
+      periode: html.includes('Période couverte'),
+    };
+  });
+  const sw = {};
+  for (const w of [320, 390, 430]) {
+    await page.setViewportSize({ width: w, height: 844 });
+    await page.waitForTimeout(200);
+    sw[w] = await page.evaluate(() => document.documentElement.scrollWidth);
+  }
+  console.log('MOB681', JSON.stringify({ r, sw }));
+  expect(r.nbSvg).toBe(1);            // un seul graphique dans le panneau (careerChart433 retiré du panneau, reste dans le rapport)
+  expect(r.viewBox360).toBe(true);    // viewBox mobile (lisible à 390 px, police relative)
+  expect(r.ticksNR).toBeGreaterThanOrEqual(3);  // axe NR chiffré
+  expect(r.ticksAns).toBeGreaterThanOrEqual(2);  // axe années chiffré
+  expect(r.legende).toBe(true);
+  expect(r.periode).toBe(true);
+  for (const w of [320, 390, 430]) expect(sw[w]).toBeLessThanOrEqual(w + 1);
+});
