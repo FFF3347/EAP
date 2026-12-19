@@ -377,6 +377,7 @@ body.launch-assiste #guide-panel{display:block!important}
 <style>
 /* v5.2.0 : interface simplifiée — mode essentiel par défaut, « Options avancées » pour tout afficher */
 body:not(.adv-on520) .adv520{display:none!important}
+#gpec-ref-gestion611:not([open])>*:not(summary),#gpec-eval-gestion681:not([open])>*:not(summary){display:none!important} /* v6.8.1 : contenu des details fermés GPEC réellement masqué (comportement standard des navigateurs) */
 .adv520-toggle{display:flex;gap:6px;align-items:center;font-size:12px;margin:6px 14px;color:var(--mute)}
 #sec-guide520 .guide{margin:6px 0;padding-left:20px}
 #sec-guide520 .guide li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
@@ -444,6 +445,10 @@ body:not(.adv-on520) .adv520{display:none!important}
       <button type="button" class="ultra-btn580" id="ultra-import580">📁 Importer mes documents</button>
       <button type="button" class="ultra-btn580 primary" id="ultra-analyse580">▶ Lancer l’analyse</button>
       <button type="button" class="ultra-btn580" id="ultra-rapports580">📄 Voir mes rapports</button>
+    </div>
+        <div class="row" style="flex-wrap:wrap;gap:8px;margin-top:6px">
+      <button type="button" id="gfnr-accueil681" class="primary">📈 Simulateur GF/NR</button>
+      <span class="note">Accès direct depuis l’accueil — 1 clic, 0 appel IA.</span>
     </div>
     <p class="note"><b>Fonctionnalités clefs :</b> rapports cités par chapitre · fiche A4 éditable · exports PDF/Word · simulation d’entretien · vision 360° · historique 100 % local · IA au choix (fournisseur en ligne ou IA dans le navigateur — hors ligne strict possible).</p>
   </section>
@@ -659,7 +664,7 @@ body:not(.adv-on520) .adv520{display:none!important}
           <button id="biblio-export660" type="button" title="Exporter mes bibliothèques importées en JSON (sauvegarde locale)">Exporter mes bibliothèques (JSON)</button>
         </div>
         <p id="biblio-status660" class="note" aria-live="polite"></p>
-        <p class="note" id="biblio-strat680-note">v6.8.0 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.0.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
+        <p class="note" id="biblio-strat680-note">v6.8.1 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.1.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
       </fieldset>
     </details>
         </div>
@@ -931,6 +936,13 @@ body:not(.adv-on520) .adv520{display:none!important}
     <h2>🎯 Évolution professionnelle</h2>
     <p class="note">Depuis ton dossier (CV, EA/EP, C01, PIF, contrat CERNE, historique RPC…), rédige un <b>CV structuré</b> et une <b>lettre de motivation adaptée à une annonce</b>. Les textes proposés sont modifiables ici avant copie ou téléchargement — envoyés uniquement à Gemini (anonymisation si activée dans les réglages).</p>
   </section>
+  <section id="sec-gfnr681">
+    <div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">
+      <button type="button" id="gfnr-open681" class="primary" aria-expanded="false" aria-controls="gfnr-panel681">📈 Simulateur GF/NR</button>
+      <span class="note">« Le passé est utile pour éclairer l’avenir » — historique réel (fiches C01) + projections indicatives, 100 % local, 0 appel IA, indépendant du rapport.</span>
+    </div>
+    <div id="gfnr-panel681" hidden></div>
+  </section>
   <section id="sec-parcours670">
     <h2>🧭 Mon parcours de professionnalisation</h2>
     <p class="note"><b>Le passé est utile pour éclairer l’avenir</b></p>
@@ -984,7 +996,7 @@ Localisation / mobilité | 15
     <h3>Lettre proposée (modifiable)</h3>
     <div id="lm-out440" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="La lettre de motivation apparaîtra ici — modifie-la librement avant de copier ou télécharger."></div>
   </section>
-  <section id="sec-tools440">
+  <section id="sec-tools440" class="adv520">
     <h2>🧰 Boîte à outils « évolution pro »</h2>
     <p class="note">Chaque outil s’appuie sur l’annonce collée ci-dessus (quand c’est pertinent) et sur les relevés de ton dossier. Le résultat s’affiche ci-dessous, modifiable avant copie / téléchargement.</p>
         <div class="row" style="flex-wrap:wrap">
@@ -1040,6 +1052,7 @@ Localisation / mobilité | 15
     </div>
     <div id="ae-out501" class="evo-out440" contenteditable="true" spellcheck="true" data-ph="Le bilan d’auto-évaluation apparaîtra ici — modifiable avant copie / téléchargement."></div>
   </section>
+  <p class="note" id="gpec-synthese681" aria-live="polite"></p>
   <section id="sec-gpec611">
     <h2>🧩 Mes compétences</h2>
     <p class="note">Un seul espace : tes niveaux actuels, les écarts à développer, ton évolution et tes souhaits professionnels (auto-évaluation ci-dessus — un intérêt pour un métier n’est pas une maîtrise). Référentiel <b>interne éditable</b> (10+10 par défaut, exemples <b>fictifs</b>, statut « interne — non officiel » : le référentiel APA 10+10 n’est pas validé et aucun contenu privé n’est repris). Échelle <b>0–4</b> : 0 = non renseigné, jamais interprété comme un niveau de maîtrise (distinct du niveau 1). Évaluations isolées par dossier × perspective et historisées par campagne. Une compétence n’est <b>jamais une habilitation</b> ; l’IA n’attribue <b>jamais</b> de niveau de maîtrise.</p>
@@ -1066,7 +1079,9 @@ Localisation / mobilité | 15
         <label class="note" style="margin:0">Campagne <input id="gpec-eval-campagne611" type="text" style="width:110px" placeholder="2026"></label>
         <button id="gpec-eval-save611" type="button">💾 Enregistrer la campagne (historise)</button>
       </div>
+      <details id="gpec-eval-gestion681"><summary>Modifier mes niveaux (avancé)</summary>
       <div id="gpec-eval-list611" style="margin-top:6px"></div>
+      </details>
     </div>
     <div id="gpec-view-radar611" hidden>
       <label class="note">Vue <select id="gpec-radar-vue611"><option value="transverse">Compétences transverses</option><option value="metier">Compétences métier</option></select></label>
@@ -2217,22 +2232,26 @@ function projection434(rows){
  const config=readLocal410('eap434-projection',{})[dossierSignature()]||{};
  if(!birth||config.enabled!==true)return null;
  const age=Number(config.age||64);
- const until=new Date(birth.start);
- until.setUTCFullYear(until.getUTCFullYear()+age);
- const known=rows.filter(row=>row.NR&&!row.NRPending&&!row.NRIssue);
- const steps=known.filter((row,i)=>!i||+row.NR!==+known[i-1].NR);
- if(steps.length<2||+until<=known.at(-1).date.start)return null;
- const origin=steps[0].date.start;
- const xs=steps.map(row=>(row.date.start-origin)/31557600000);
- const ys=steps.map(row=>+row.NR);
+ const ad=(typeof anneeDec681==='function')?anneeDec681:function(ts){ const d=new Date(ts); return d.getUTCFullYear()+d.getUTCMonth()/12+(d.getUTCDate()-1)/365.25; }; // v6.8.1 : MÊME gestion des dates que le simulateur (années décimales UTC)
+ const bStart=(birth.start||birth.date||birth);
+ const until=new Date(bStart); until.setUTCFullYear(until.getUTCFullYear()+age); // conservé en ms pour careerChart433
+ const untilX=ad(bStart)+age; // même calcul d'âge que gfnrXAge681
+ const known=(typeof gfnrObs681==='function')?gfnrObs681(rows):rows.filter(row=>row.NR&&!row.NRPending&&!row.NRIssue).sort((a,b)=>(+a.date.start)-(+b.date.start)); // v6.8.1 : mêmes observations triées que le simulateur
+ if(known.length<2)return null;
+ const last=known.at(-1); // v6.8.1 : ancre = DERNIÈRE OBSERVATION NR documentée (stagnation comprise), comme le simulateur
+ const lastX=ad(last.date.start);
+ if(untilX<=lastX)return null;
+ const origin=ad(known[0].date.start);
+ const xs=known.map(row=>ad(row.date.start)-origin); // v6.8.1 : régression sur TOUTES les observations (stagnation = points réels, rien d'inventé)
+ const ys=known.map(row=>+row.NR);
  const average=values=>values.reduce((sum,value)=>sum+value,0)/values.length;
  const [mx,my]=[average(xs),average(ys)];
  const denominator=xs.reduce((sum,x)=>sum+(x-mx)**2,0);
  if(!denominator)return null;
  const slope=xs.reduce((sum,x,i)=>sum+(x-mx)*(ys[i]-my),0)/denominator;
- const last=known.at(-1);
- return {age,until:+until,last,lastNR:+last.NR,estimate:+last.NR+slope*(+until-last.date.start)/31557600000,from:steps[0].date.date,to:steps.at(-1).date.date};
+ return {age,until:+until,last,lastNR:+last.NR,estimate:+last.NR+slope*(untilX-lastX),from:known[0].date.date,to:last.date.date};
 }
+
 function careerChart433(rows){
  if(!rows.length)return '';
  const future=projection434(rows);
@@ -2414,7 +2433,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.8.0';
+const APP_VERSION='6.8.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4642,7 +4661,10 @@ async function genererPropositions610(forcer){
   const cle630=p=>_norm600(p.intitule)+'|'+String((p.indicateurs&&p.indicateurs[0]&&p.indicateurs[0].cible)??'')+'|'+String((p.indicateurs&&p.indicateurs[0]&&p.indicateurs[0].unite)??'')+'|'+String(p.echeance||'')+'|'+String(p.exerciceCible||''); // v6.3.0 Phase 1 : l'exercice fait partie de la clé anti-doublon
   const keysExist=new Set(existants.filter(p=>p.statut!=='ecartee').map(cle630));
   const ajoutes=[]; let doublons=0;
-  for(const p of props){ if(keysExist.has(cle630(p))){doublons++;continue;} keysExist.add(cle630(p)); ajoutes.push(p); }
+  for(const p of props){ if(keysExist.has(cle630(p))){doublons++;continue;}
+   // v6.8.1 : proposition REFORMULÉE (intitulé similaire à une proposition existante non écartée) = doublon évité — la proposition (et sa décision) existante est conservée, jamais remplacée
+   const pool=existants.concat(ajoutes); if(pool.some(q=>q.statut!=='ecartee'&&String(q.exerciceCible||'')===String(p.exerciceCible||'')&&similariteTexte681(q.intitule,p.intitule)>=0.6)){ doublons++; continue; } // v6.8.1 : portée = même exercice ; doublons aussi éliminés AU SEIN de la génération en cours (ajoutes)
+   keysExist.add(cle630(p)); ajoutes.push(p); }
   data.propositions=existants.concat(ajoutes); // v6.3.0 : les propositions existantes (modifiées/conservées/confirmées) ne sont JAMAIS écrasées
   props.length=0; ajoutes.forEach(p=>props.push(p));
 const rapport={id:genId,at:new Date().toISOString(),paramsHash:paramsHash,params:params,nbDemande:params.nb,nbTronque:nbTronque,nbPropositions:ajoutes.length,valides:props.length,rejetes:erreurs.length,doublons:doublons,ecartsExercice:ecartsExercice,erreurs:erreurs,provider:provider,model:model,appels:1,octetsContexte:octetsContexte,octets:raw.length,dureeMs:Date.now()-t0,contexte:snapshot,nonAnalyses:ctx.nonAnalyses,minimisation:ctx.minimisation||null,sig:snapshot.sig,role:snapshot.role,rpc:snapshot.rpc};
@@ -4756,6 +4778,7 @@ function initGen610(){
   try{ majOrient650(); }catch(e5){}
   try{ initBiblio660(); }catch(eB){} // v6.6.0 : bibliothèques métiers (consultation locale, 0 appel IA)
   try{ initParcours670(); }catch(eP){} // v6.7.0 : parcours pro (0 appel IA)
+  try{ initGfnr681(); }catch(eG){} // v6.8.1 : simulateur GF/NR (0 appel IA)
   const gr650=$('gen-orient-reuse650'); if(gr650)gr650.addEventListener('click',()=>{ try{ const ctx=$('gen-ctx610'); const txt=orientationsValidees650().map(o=>o.orientation+' — '+(o.intitule||'')).join('\n'); if(ctx&&txt){ ctx.value=(ctx.value?ctx.value+'\n':'')+txt; ctx.dispatchEvent(new Event('input')); try{toast432('Orientations validées recopiées dans la précision libre (modifiable avant envoi ; aucun envoi automatique).','ok');}catch(e6){} } }catch(e7){} });
   const exEl650=$('gen-exercice610'); if(exEl650)exEl650.addEventListener('change',()=>{ try{ const bl=$('bilan650'); if(bl&&!bl.hidden)renderBilan650(); }catch(e){} try{ majOrient650(); }catch(e9){} try{ majBiblio660(); }catch(e8){} }); // v6.6.0 // v6.5.0 + v6.5.1 : le bilan et les orientations validées suivent l'exercice sélectionné
   const exEl=$('gen-exercice610'); if(exEl)exEl.addEventListener('change',()=>{ try{ const n=planObjectifs630().length; const b=$('plan-view630'); if(b)b.textContent='📄 Mon plan annuel ('+n+')'; const el=$('planannuel630'); if(el&&!el.hidden)renderPlan630(); }catch(e){} }); // v6.3.0 Phase 1 : le plan suit l'exercice sélectionné
@@ -5249,13 +5272,14 @@ function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES M�
  const contraRows=contra.map(c=>'<tr><td>'+escM(c.sujet)+'</td><td>'+c.valeurs.map(escM).join(' / ')+'</td><td>'+c.docs.map(escM).join(', ')+'</td><td>non résolue</td></tr>').join('');
  const titre=(niveau===1?'Fiche EAP':(niveau===2?'Rapport synthétique':'Rapport complet'))+' — exercice '+ex;
  if(niveau===1) return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title><style>'+_restCss650()+'</style></head><body>'+head
+  +gfnrSyntheseHtml681()
   +'<div class="bloc"><h2>Réalisations majeures</h2><ul>'+(b.filter(o=>o.statut==='atteint'||o.statut==='partiellement_atteint').map(o=>'<li>'+escM(o.intitule)+'</li>').join('')||'<li class="note">Aucun objectif confirmé pour cet exercice.</li>')+'</ul></div>'
   +'<div class="bloc"><h2>Projet professionnel</h2><p>'+(escM(b.map(o=>Object.keys(o.devMoyens||{}).filter(k=>o.devMoyens[k]).map(k=>devMoyenLabel680(k,o.devMoyens[k])).join(', ')).filter(Boolean).join(' ; '))||'À définir lors de l’entretien.')+'</p></div>'
   +'<div class="bloc"><h2>Décisions à obtenir</h2><ul>'+(b.filter(o=>o.aConfirmer).map(o=>'<li>'+escM(o.intitule)+' — valeur(s) de référence à confirmer.</li>').join('')||'<li class="note">Aucune.</li>')+'</ul></div>'
   +'<div class="bloc"><h2>Points prioritaires à clarifier</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs contradictoires</th><th>Sources</th><th>Statut</th></tr>'+contraRows+'</table>':'<p class="note">Aucun point contradictoire détecté.</p>')+'</div>'
   +'<p class="note">Document local — aucune donnée envoyée. La confirmation dans Assist’RH reste une validation locale, pas un engagement RH.</p></body></html>';
  if(niveau===2) return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>'+esc(titre)+'</title><style>'+_restCss650()+'</style></head><body>'+head
-  +'<div class="page"><h2>1 · Synthèse du parcours</h2>'+_syntheseParcours650(docsList,faits650,b)+'</div>'
+  +'<div class="page"><h2>1 · Synthèse du parcours</h2>'+_syntheseParcours650(docsList,faits650,b)+'</div>'+gfnrSyntheseHtml681()
   +'<div class="page"><h2>2 · Bilan de l’exercice '+ex+'</h2>'+(bilanRows?'<table><tr><th>Objectif</th><th>Statut</th><th>Indicateurs (réf. → mesure / cible)</th><th>Échéance</th></tr>'+bilanRows+'</table>':'<p class="note">Aucun objectif confirmé pour cet exercice.</p>')+'<p class="note">L’absence de mesure = non évaluable, jamais un échec. Aucun % sur objectif qualitatif. Aucune note globale.</p></div>'
   +'<div class="page"><h2>3 · Indicateurs significatifs</h2>'+(b.length?b.map(o=>'<div class="bloc"><b>'+escM(o.intitule)+'</b><br>'+o.lignes.map(l=>escM(l.libelle||'Indicateur')+' : '+(l.derniere?('mesure '+esc(l.derniere.at)+' = '+(l.derniere.valeur===null?'constat':String(l.derniere.valeur).replace('.',',')+(l.unite?' '+escM(l.unite):''))):'pas de mesure')+' · cible '+(l.cible===undefined||l.cible===null?'—':escM(l.cible))+(l.progression!==null?' · avancement '+String(l.progression).replace('.',',')+' %':'')+(l.horsPlage?' · hors plage impérative':'')).join('<br>')+'</div>').join(''):'<p class="note">Aucun.</p>')+'</div>'
   +'<div class="page"><h2>4 · Demandes et engagements en attente</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs contradictoires</th><th>Sources</th><th>Statut</th></tr>'+contraRows+'</table>':'<p class="note">Aucune contradiction non résolue.</p>')+(b.some(o=>o.aConfirmer)?'<p>'+b.filter(o=>o.aConfirmer).map(o=>escM(o.intitule)).join(' ; ')+' : valeur(s) de référence à confirmer.</p>':'')+'</div>'
@@ -5264,7 +5288,7 @@ function restitutionHtml650(niveau){ // v6.5.0 Phase 6 : 3 niveaux depuis LES M�
   +'</body></html>';
  const base=planExportHtml630(true); // niveau 3 = plan annuel + bilan + socle de faits + chapitres analytiques existants
  const chap=_chapitresRapport650(); // v6.5.1 : les chapitres d'analyse déjà produits sont réutilisés tels quels (0 appel IA) — jamais régénérés pour changer de format
- const extra=(chap?chap:'')+'<h2>Bilan de l’exercice '+ex+'</h2>'+(bilanRows?'<table><tr><th>Objectif</th><th>Statut</th><th>Indicateurs</th><th>Échéance</th></tr>'+bilanRows+'</table>':'<p>Aucun objectif confirmé.</p>')
+ const extra=gfnrSyntheseHtml681()+(chap?chap:'')+'<h2>Bilan de l’exercice '+ex+'</h2>'+(bilanRows?'<table><tr><th>Objectif</th><th>Statut</th><th>Indicateurs</th><th>Échéance</th></tr>'+bilanRows+'</table>':'<p>Aucun objectif confirmé.</p>')
   +'<h2>Contradictions non résolues ('+contra.length+')</h2>'+(contra.length?'<table><tr><th>Sujet</th><th>Valeurs</th><th>Sources</th></tr>'+contra.map(c=>'<tr><td>'+escM(c.sujet)+'</td><td>'+c.valeurs.map(escM).join(' / ')+'</td><td>'+c.docs.map(escM).join(', ')+'</td></tr>').join('')+'</table>':'<p>Aucune.</p>')
   +'<h2>Faits extraits (socle commun, '+faits650.length+', sélection documentaire respectée, passages protégés)</h2><table><tr><th>Sujet</th><th>Valeur</th><th>Unité</th><th>Provenance</th><th>Source</th><th>Passage</th></tr>'+faits650.slice(0,200).map(f=>'<tr><td>'+escM(f.sujet)+'</td><td>'+escM(f.valeur)+'</td><td>'+escM(f.unite)+'</td><td>'+escM(f.provenance)+'</td><td>'+escM(f.docId)+'</td><td>'+escM(f.passage)+'</td></tr>').join('')+'</table>';
  return base.replace('</head>','<style>.report-section{margin:0 0 12px} h3{page-break-after:avoid} article.message{page-break-inside:avoid}</style></head>').replace('</body>', extra+'</body>');
@@ -5489,15 +5513,57 @@ function parcDonnees670(){ // rassemble UNIQUEMENT les données existantes — 0
  const fiche=docsSel.find(x=>/fiche de poste|poste/i.test(String(x.type||'')+' '+String(x.name||'')));
  return { sig:sig, data:d, docs:docsSel, comps:comps, params:params, bilan:bilan, biblioValidees:biblioValidees, texteDossier:texteDossier, strat:(typeof stratPertinentes680==='function')?stratPertinentes680(texteDossier,3,!!(params.biblio&&params.biblio.strategie)):[], metierActuel:(fiche?String(fiche.text||'').slice(0,140):''), aspirations:String(params.ctx||''), ex:exPlan630() }; // v6.8.0 : sélection explicite « strategie » respectée aussi dans le parcours (3e arg)
 }
+function similariteTexte681(a,b){ // v6.8.1 : similarité de Jaccard sur tokens normalisés (accents retirés) — reconnaît une suggestion/proposition reformulée
+ const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>2);
+ const A=new Set(norm(a)), B=new Set(norm(b)); if(!A.size||!B.size)return 0;
+ let inter=0; for(const w of A)if(B.has(w))inter++;
+ return inter/(A.size+B.size-inter);
+}
 function parcIdStable670(s){ // v6.8.0 : id STABLE d'une suggestion (hash FNV du contenu métier) — les décisions (retenue/écartée/intégrée) survivent aux recalculs et à l'IA
  let h=2166136261; const t=String((s&&s.origine)||'')+'|'+String((s&&s.type)||'')+'|'+String((s&&s.action)||'')+'|'+String((s&&s.interet)||'')+'|'+String((s&&s.resultat)||'')+'|'+String((s&&s.moyens)||'')+'|'+String((s&&s.echeance)||'')+'|'+String((s&&s.justification)||'').slice(0,300);
  for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); }
  return 'S670-'+((h>>>0).toString(36));
 }
-function parcFusionner670(nouveaux){ // v6.8.0 : fusion idempotente — jamais de doublon ; préserve statut/dateStatut/integree/objectifId des suggestions existantes (même id stable)
- const anc=parcLoad670(); const map=new Map(((anc&&anc.suggestions)||[]).map(x=>[String(x.id),x]));
- return (nouveaux||[]).map(n=>{ const id=parcIdStable670(n); const out=Object.assign({},n,{id:id}); const a=map.get(id); if(a){ ['statut','dateStatut','integree','objectifId'].forEach(k=>{ if(a[k]!==undefined&&a[k]!==null&&a[k]!=='')out[k]=a[k]; }); } map.delete(id); return out; });
+function parcTokens681(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>2); }
+function parcCrit681(a,b,seuil){ const A=parcTokens681(a),B=parcTokens681(b); if(!A.length||!B.length)return true; // champ vide d'un côté = pas de signal, pas de contradiction
+ const B2=new Set(B); let inter=0; for(const w of A)if(B2.has(w))inter++; return inter/(A.length+B.length-inter)>=seuil; }
+function parcNumsOK681(a,b){ const A=(String(a||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')), B=(String(b||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')); if(!A.length||!B.length)return true; return A.some(x=>B.indexOf(x)>=0); } // cibles/indicateurs chiffrés différents = contradiction
+function parcScoreRapprochement681(n,o){ // v6.8.1 : rapprochement MULTI-CRITÈRES — JAMAIS la seule similarité textuelle (type d'action, indicateur/cible + nombres, moyens, contexte métier, compétences, échéance)
+ const sA=similariteTexte681(n.action,o.action);
+ const typeOK=String(n.type||'')===String(o.type||'')||!n.type||!o.type;
+ const critR=parcCrit681(n.resultat,o.resultat,0.5)&&parcNumsOK681(n.resultat,o.resultat); // indicateur/cible (texte + nombres)
+ const critM=parcCrit681(n.moyens,o.moyens,0.4);       // moyens de développement
+ const critI=parcCrit681(n.interet,o.interet,0.5);     // contexte métier / intérêt
+ const critC=parcCrit681((n.competences||[]).join(' '),(o.competences||[]).join(' '),0.5); // compétences visées
+ const critE=String(n.echeance||'')===String(o.echeance||'')||!n.echeance||!o.echeance;
+ const score=(2*sA+(typeOK?1:0)+(critR?1:0)+(critM?1:0)+(critI?1:0)+(critC?1:0)+(critE?0.5:0))/7.5;
+ const auto=sA>=0.5&&typeOK&&critR&&critM&&critI; // transfert AUTO uniquement si l'action ET tous les critères concordent
+ return {score:score, auto:auto, ambigu:(sA>=0.35&&!auto)}; // ambigu = soumis à validation humaine (aucun transfert automatique)
 }
+
+function parcFusionner670(nouveaux){ // v6.8.0 + v6.8.1 : fusion idempotente — jamais de doublon (y compris au sein de la génération) ; décisions préservées par id stable ET par rapprochement multi-critères ; rapprochements ambigus SIGNALÉS, jamais transférés automatiquement
+ const anc=parcLoad670(); const anciens=(anc&&anc.suggestions)||[];
+ const map=new Map(anciens.map(x=>[String(x.id),x]));
+ const used=new Set(); const seen=new Set();
+ const preserve=(out,a)=>{ ['statut','dateStatut','integree','objectifId'].forEach(k=>{ if(a[k]!==undefined&&a[k]!==null&&a[k]!=='')out[k]=a[k]; }); };
+ return (nouveaux||[]).filter(n=>{ const id0=parcIdStable670(n); if(seen.has(id0))return false; seen.add(id0); return true; }).map(n=>{
+  let id=parcIdStable670(n); let a=map.get(id); let ambigu=null;
+  if(!a){ // v6.8.1 : reformulation → même décision UNIQUEMENT si rapprochement multi-critères confirmé (jamais la seule similarité textuelle)
+   let best=null, bs=0;
+   for(const old of anciens){ if(used.has(String(old.id)))continue;
+    const decide=old.integree===true||old.statut==='retenue'||old.statut==='ecartee'; if(!decide)continue;
+    const sc=parcScoreRapprochement681(n,old);
+    if(sc.auto&&sc.score>bs){ bs=sc.score; best=old; }
+    else if(sc.ambigu&&(!ambigu||sc.score>ambigu.score)) ambigu={old:old,score:sc.score};
+   }
+   if(best){ a=best; id=String(best.id); }
+  }
+  if(a)used.add(String(a.id));
+  const out=Object.assign({},n,{id:id}); if(a)preserve(out,a);
+  else if(ambigu)out.rapprochementAmbigu={avec:String(ambigu.old.id),action:String(ambigu.old.action||'').slice(0,120),statut:String(ambigu.old.statut||'')}; // v6.8.1 : ambigu → validation humaine requise, décision NON transférée
+  map.delete(id); return out; });
+}
+
 function parcCalculer670(){ // moteur déterministe local — chaque suggestion justifiée par des faits/compétences existants ; RIEN d'inventé ; plafond 3
  const P=parcDonnees670(); const exN=P.ex; const out=[];
  try{ // 1) écarts GPEC documentés (requis vs niveau actuel)
@@ -5544,13 +5610,15 @@ function parcCalculer670(){ // moteur déterministe local — chaque suggestion 
 }
 function parcours670(){ // suggestions courantes (persistées si déjà calculées/validées, sinon recalcul déterministe) — 0 appel IA
  try{ const gen=parcLoad670(); if(gen&&Array.isArray(gen.suggestions)&&gen.suggestions.length)return gen.suggestions;
-  const sug=parcFusionner670(parcCalculer670()); parcSaveRole670({at:new Date().toISOString(),mode:'deterministe',suggestions:sug}); return sug;
+  const sug=parcFusionner670(parcCalculer670()); parcSaveRole670({at:new Date().toISOString(),mode:'deterministe',suggestions:sug,historique:((gen&&gen.historique)||[])}); return sug; // v6.8.1 : historique des décisions préservé
  }catch(e){ return []; }
 }
-function parcoursRecalculer670(){ const sug=parcFusionner670(parcCalculer670()); const g={at:new Date().toISOString(),mode:'deterministe',suggestions:sug}; const ok=parcSaveRole670(g); return {ok:!!ok, suggestions:sug}; } // v6.8.0 : fusion idempotente (décisions préservées, 0 doublon)
+function parcoursRecalculer670(){ const sug=parcFusionner670(parcCalculer670()); const g={at:new Date().toISOString(),mode:'deterministe',suggestions:sug,historique:((parcLoad670()||{}).historique)||[]}; const ok=parcSaveRole670(g); return {ok:!!ok, suggestions:sug}; } // v6.8.0 + v6.8.1 : fusion idempotente + historique préservé
 function parcoursSetStatut670(id,statut){ // décision de l'utilisateur (retenue/écartée) — persistée, distincte d'une suggestion
  const gen=parcLoad670(); if(!gen)return false; const s=(gen.suggestions||[]).find(x=>x.id===id); if(!s)return false;
- s.statut=statut; s.dateStatut=new Date().toISOString(); return parcSaveRole670(gen);
+ s.statut=statut; s.dateStatut=new Date().toISOString();
+ gen.historique=(Array.isArray(gen.historique)?gen.historique:[]).concat([{id:String(id),statut:String(statut),at:s.dateStatut,action:String(s.action||'').slice(0,160),type:String(s.type||''),moyens:String(s.moyens||'').slice(0,80)}]).slice(-50); // v6.8.1 : historique des décisions (rétrocompatible : sauvegardes v6.8.0 sans historique = []) — conservé même si la suggestion disparaît ensuite
+ return parcSaveRole670(gen);
 }
 function parcoursIntegrer670(sugId,objectifId){ // intègre une recommandation à un objectif existant (plan annuel / moyens de développement) ou crée un brouillon lié — aucune double saisie, 0 appel IA
  const gen=parcLoad670(); const s=(gen&&gen.suggestions||[]).find(x=>x.id===sugId); if(!s)return {ok:false,errors:['suggestion introuvable']};
@@ -5564,7 +5632,9 @@ function parcoursIntegrer670(sugId,objectifId){ // intègre une recommandation �
   cible.parcours670Refs=(cible.parcours670Refs||[]); if(cible.parcours670Refs.indexOf(s.id)<0)cible.parcours670Refs.push(s.id); }
  const deja=!!(s.integree&&s.objectifId&&cible&&String(s.objectifId)===String(cible.id)); // v6.8.0 : réintégration = déjà fait
  const r=objSave600(d,currentRole,objSig600()); if(!r||!r.ok)return {ok:false,errors:['écriture locale refusée — rien n’a été perdu']};
- s.statut='retenue'; s.integree=true; s.objectifId=String(cible.id); parcSaveRole670(gen);
+ s.statut='retenue'; s.integree=true; s.objectifId=String(cible.id);
+ gen.historique=(Array.isArray(gen.historique)?gen.historique:[]).concat([{id:String(s.id),statut:'retenue',integree:true,objectifId:String(cible.id),at:new Date().toISOString(),action:String(s.action||'').slice(0,160)}]).slice(-50); // v6.8.1 : historique des décisions
+ parcSaveRole670(gen);
  return {ok:true,objectifId:String(cible.id),brouillon:brouillon,deja:deja};
 }
 async function parcoursIA670(){ // personnalisation IA UNIQUEMENT sur action explicite (1 appel) — prompt minimisé ; résultats validés localement (whitelist de types), jamais de niveau de compétence
@@ -5578,7 +5648,7 @@ async function parcoursIA670(){ // personnalisation IA UNIQUEMENT sur action exp
    const oIA={ statut:'suggeree', origine:'ia', date:new Date().toISOString(), score:2, ordre:ia.length+1,
    type:String(x.type), action:String(x.action||'').slice(0,160), interet:String(x.interet||'').slice(0,300), resultat:String(x.resultat||'').slice(0,300), moyens:String(x.moyens||'').slice(0,300), echeance:String(x.echeance||'').slice(0,20), justification:String(x.justification||'').slice(0,500) }; oIA.id='S670-IA-'+parcIdStable670(oIA).slice(5); ia.push(oIA); } // v6.8.0 : id IA stable
  const sug=parcFusionner670(ia.length?ia.slice(0,3):base);
- parcSaveRole670({at:new Date().toISOString(),mode:ia.length?'ia+déterministe':'deterministe',suggestions:sug,ia:true});
+ const ancGen=parcLoad670(); parcSaveRole670({at:new Date().toISOString(),mode:ia.length?'ia+déterministe':'deterministe',suggestions:sug,ia:true,historique:((ancGen&&ancGen.historique)||[])}); // v6.8.1 : historique des décisions préservé aussi après l'IA
  return {ok:true, nbIA:ia.length, suggestions:sug, model:call.model||''};
 }
 function renderParcours670(){ // présentation directe : points forts / pistes / prochaines actions — détails repliés ; 0 appel IA
@@ -5603,13 +5673,17 @@ function renderParcours670(){ // présentation directe : points forts / pistes /
  html+='<div class="row" style="flex-wrap:wrap;gap:6px;align-items:center">'+(opts?'<label class="note" style="margin:0">Ajouter à l’objectif : '+opts+'</label>':'<span class="note">Aucun objectif confirmé pour l’instant — l’action sera ajoutée à un brouillon lié.</span>')+'</div>';
  for(const x of sug){
   const badge=x.statut==='retenue'?'<span class="badge600 ok600">retenue par vous (décision validée)</span>':(x.statut==='ecartee'?'<span class="badge600 ko600">écartée</span>':'<span class="badge600 inc600">suggestion (pas une décision)</span>');
-  html+='<div class="card600 parcours-card670"><h4 style="margin:.2em 0">'+x.ordre+'. '+esc610(x.action)+'</h4>'+badge
+  const badgeAmb=x.rapprochementAmbigu?'<span class="badge600 warn600">⚠ rapprochement ambigu avec une décision antérieure (« '+esc610(x.rapprochementAmbigu.action)+' » — '+esc610(x.rapprochementAmbigu.statut)+') : à valider manuellement, aucun transfert automatique</span>':'';
+  html+='<div class="card600 parcours-card670"><h4 style="margin:.2em 0">'+x.ordre+'. '+esc610(x.action)+'</h4>'+badge+badgeAmb
    +'<p class="note" style="margin:.15em 0"><b>Intérêt :</b> '+esc610(x.interet||'')+'<br><b>Résultat attendu :</b> '+esc610(x.resultat||'')+'<br><b>Moyens :</b> '+esc610(x.moyens||'')+'<br><b>Échéance indicative :</b> '+esc610(x.echeance||'à définir')+(x.origine==='ia'?'<br><b>Origine :</b> suggestion IA (1 appel explicite)':'')+'</p>'
    +'<button type="button" class="parcours-retenir670" data-id="'+esc610(x.id)+'" '+(x.statut==='retenue'?'disabled':'')+'>✔ Retenir cette action</button> '
    +'<details><summary>Pourquoi cette suggestion ? (faits et sources) — autres actions</summary><p class="note">'+esc610(x.justification||'')+'</p>'
    +'<div class="row" style="flex-wrap:wrap;gap:6px"><button type="button" class="parcours-integrer670" data-id="'+esc610(x.id)+'">'+(opts?'Ajouter à l’objectif choisi (plan / moyens)':'Créer un brouillon lié')+'</button>'
    +'<button type="button" class="parcours-ecarter670" data-id="'+esc610(x.id)+'">Écarter</button></div></details></div>';
  }
+ const gen0=parcLoad670(); const hist=(gen0&&gen0.historique)||[]; const idsNow=new Set(sug.map(x=>String(x.id)));
+ const past=hist.filter(h=>!idsNow.has(String(h.id)));
+ if(past.length) html+='<details class="hist670"><summary>Décisions passées conservées ('+past.length+') — même si la suggestion disparaît temporairement</summary><ul class="note">'+past.slice(-10).reverse().map(h=>'<li><b>'+esc610(String(h.statut||''))+'</b> — '+esc610(String(h.action||h.id||''))+' <span class="note">('+esc610(String(h.at||'').slice(0,10))+')</span></li>').join('')+'</ul></details>';
  host.innerHTML=html;
  const st=$('parcours-status670'); if(st) st.textContent=(sug.length?sug.length+' piste(s) — calcul local déterministe, 0 appel IA':'Aucune piste — 0 appel IA')+(P.biblioValidees.length?' · '+P.biblioValidees.length+' bibliothèque(s) validée(s) mobilisable(s)':''+((P.strat&&P.strat.length)?' · alignements stratégiques publics détectés : '+P.strat.length:''));
 }
@@ -5626,7 +5700,7 @@ function initParcours670(){ // wiring local (0 appel IA) — délégation d'év�
  const ia=$('parcours-ia670'); if(ia) ia.addEventListener('click',async ()=>{ const st=$('parcours-ia-status670'); try{ if(st)st.textContent='1 appel IA explicite en cours…'; const r=await parcoursIA670(); if(st)st.textContent='Personnalisation IA : '+r.nbIA+' suggestion(s) validée(s) localement (types autorisés uniquement) · '+r.model; renderParcours670(); }catch(e){ if(st)st.textContent='Appel IA interrompu — les pistes déterministes restent affichées (0 perte).'; } });
  try{ renderParcours670(); }catch(e){}
 }
-window.__EAP670={PARC_KEY670:PARC_KEY670,PARC_TYPES670:PARC_TYPES670,parcDonnees670:parcDonnees670,parcCalculer670:parcCalculer670,parcours670:parcours670,parcoursRecalculer670:parcoursRecalculer670,parcoursSetStatut670:parcoursSetStatut670,parcoursIntegrer670:parcoursIntegrer670,parcoursIA670:parcoursIA670,renderParcours670:renderParcours670,majParcours670:majParcours670,initParcours670:initParcours670,parcIdStable670:parcIdStable670,parcFusionner670:parcFusionner670};
+window.__EAP670={PARC_KEY670:PARC_KEY670,PARC_TYPES670:PARC_TYPES670,parcDonnees670:parcDonnees670,parcCalculer670:parcCalculer670,parcours670:parcours670,parcoursRecalculer670:parcoursRecalculer670,parcoursSetStatut670:parcoursSetStatut670,parcoursIntegrer670:parcoursIntegrer670,parcoursIA670:parcoursIA670,renderParcours670:renderParcours670,majParcours670:majParcours670,initParcours670:initParcours670,parcIdStable670:parcIdStable670,parcFusionner670:parcFusionner670,parcScoreRapprochement681:parcScoreRapprochement681,similariteTexte681:similariteTexte681};
 /* ================= v6.8.0 : alignement stratégique — socle PUBLIC versionné (ex. Enedis PIH 2030 « Agir en grand »), réutilise le mécanisme bibliothèques v6.6.0 (nouvelle famille « strategie ») ================= */
 const STRAT_FAM680='strategie';
 const STRAT_BUILTIN_ID680='biblio-strat-enedis-pih2030';
@@ -5682,6 +5756,170 @@ function stratBlocPrompt680(params,texte){ // bloc du prompt de génération : s
  lig.push('RÈGLE : ne JAMAIS transposer directement une ambition nationale en objectif individuel — déclinaisons adaptées au poste, mesurables et maîtrisables par le salarié uniquement ; en sécurité, prévention et transparence des remontées d’événements UNIQUEMENT, jamais de sous-déclaration ; cite l’id utilisé dans stratRefs[].');
  return lig.map(_ligneBiblioSur660).join(NL)+NL; }
 window.__EAP680={STRAT_FAM680:STRAT_FAM680,STRAT_BUILTIN_ID680:STRAT_BUILTIN_ID680,stratSocle680:stratSocle680,stratLibs680:stratLibs680,stratOrientations680:stratOrientations680,stratTexteContexte610:stratTexteContexte610,stratPertinentes680:stratPertinentes680,stratDetail680:stratDetail680,stratBlocPrompt680:stratBlocPrompt680,devMoyenLabel680:devMoyenLabel680,stratMotPresent680:stratMotPresent680,stratPourProposition680:stratPourProposition680,parcIdStable670:parcIdStable670,parcFusionner670:parcFusionner670};
+/* ================= v6.8.1 : simulateur GF/NR (« Mon évolution » + accueil) — moteurs RÉUTILISÉS (careerLevels433 / birth434 / projection434 / careerChart433), fenêtre 10 ans glissante DYNAMIQUE (aucune année fixe), 0 appel IA ================= */
+let gfnrScenario681=null; // scénario perso (session) — simulation, jamais une donnée réelle
+function gfnrRows681(){ try{ return careerLevels433()||[]; }catch(e){ return []; } }
+function gfnrBirth681(){ try{ return birth434(); }catch(e){ return null; } }
+function gfnrCfg681(){ try{ return (readLocal410('eap434-projection',{})||{})[dossierSignature()]||{}; }catch(e){ return {}; } }
+function gfnrSaveCfg681(c){ try{ const st=readLocal410('eap434-projection',{})||{}; st[dossierSignature()]=c; writeLocal410('eap434-projection',st); }catch(e){} }
+function anneeDec681(ts){ const d=new Date(ts); return d.getUTCFullYear()+d.getUTCMonth()/12+(d.getUTCDate()-1)/365.25; }
+function gfnrObs681(rows){ // v6.8.1 : TOUTES les observations NR documentées, triées — une stagnation (NR constant sur plusieurs dates) est un point RÉEL ; aucune donnée manquante inventée
+ const known=(rows||[]).filter(r=>r.NR&&!r.NRPending&&!r.NRIssue); return known.slice().sort((a,b)=>(+a.date.start)-(+b.date.start)); }
+function gfnrSteps681(rows){ const known=gfnrObs681(rows); return known.filter((r,i)=>!i||+r.NR!==+known[i-1].NR); } // changements de NR (affichage)
+function gfnrAgeActuel681(birth){ try{ if(!birth)return null; return anneeDec681(Date.now())-anneeDec681((birth&&(birth.start||birth.date))||birth); }catch(e){ return null; } }
+function regression681(pts){ if(!pts||pts.length<2)return null; const n=pts.length; let sx=0,sy=0,sxy=0,sxx=0; for(const p of pts){ sx+=p.x; sy+=p.y; sxy+=p.x*p.y; sxx+=p.x*p.x; } const d=n*sxx-sx*sx; if(!d)return null; const k=(n*sxy-sx*sy)/d; return {k:k, b:(sy-k*sx)/n}; }
+function projectionCarriere681(rows){ // tendance sur TOUTE la carrière, ancrée sur la DERNIÈRE OBSERVATION NR documentée (stagnation comprise — pas seulement le dernier changement de NR)
+ const obs=gfnrObs681(rows); if(obs.length<2)return null;
+ const pts=obs.map(r=>({x:anneeDec681(r.date.start), y:+r.NR})); const reg=regression681(pts); if(!reg)return null;
+ return {pente:reg.k, last:pts[pts.length-1], from:pts[0].x, to:pts[pts.length-1].x, pts:pts, nbPts:pts.length, nbObs:obs.length};
+}
+function projectionFenetre681(rows){ // v6.8.1 : fenêtre GLISSANTE de 10 ans calculée dynamiquement, ancrée sur la DERNIÈRE OBSERVATION (last.x-10 … last.x) — JAMAIS d'année fixe (piège 2013 de la Moulinette évité)
+ const car=projectionCarriere681(rows); if(!car)return null;
+ const pts=car.pts, last=pts[pts.length-1];
+ const fen=pts.filter(p=>p.x>=last.x-10);
+ if(fen.length<2)return {insuffisant:true, fenetre10:false, pente:car.pente, last:last, pts:pts};
+ const reg=regression681(fen); if(!reg)return {insuffisant:true, fenetre10:false, pente:car.pente, last:last, pts:pts};
+ return {insuffisant:false, fenetre10:true, pente:reg.k, last:last, from:fen[0].x, to:last.x, pts:fen, nbPts:fen.length};
+}
+function gfnrXAge681(birth,age){ // v6.8.1 : même année décimale qu'anneeDec681 + âge — identique à projection434 (unification des dates)
+ const b=new Date((birth&&(birth.start||birth.date))||birth); return anneeDec681(+b)+Number(age||64); }
+function gfnrEstime681(proj,birth,age){ if(!proj||!birth)return null; return proj.last.y+proj.pente*(gfnrXAge681(birth,age)-proj.last.x); } // ancré sur le dernier NR documenté
+function gfnrVerdict681(car,fen){ if(!car)return 'données insuffisantes'; if(!fen||fen.insuffisant)return 'fenêtre 10 ans insuffisante — tendance carrière seule'; const r=fen.pente/car.pente; if(r>=1.15)return 'accélération du rythme NR (10 ans vs carrière)'; if(r<=0.85)return 'ralentissement du rythme NR (10 ans vs carrière)'; return 'stabilité du rythme NR'; }
+function gfnrChart681(rows,opts){ // SVG responsive (mobile d'abord) : historique NR + projections ; axes chiffrés, légende lisible, période réellement couverte affichée ; aucune projection pour un âge déjà dépassé
+ opts=opts||{};
+ const obs=gfnrObs681(rows); if(!obs.length)return '<p class="note">Aucun NR documenté dans les C01 sélectionnés.</p>';
+ const car=projectionCarriere681(rows), fen=projectionFenetre681(rows), birth=(opts.birth||gfnrBirth681()), age=opts.age||64;
+ const pts=obs.map(r=>({x:anneeDec681(r.date.start), y:+r.NR})); const last=pts[pts.length-1];
+ const nowX=anneeDec681(Date.now()); const ageNow=gfnrAgeActuel681(birth);
+ const xaAge=a=>(birth?gfnrXAge681(birth,a):null);
+ const estCar=(birth&&car&&xaAge(age)>nowX)?gfnrEstime681(car,birth,age):null;
+ const estFen=(birth&&fen&&!fen.insuffisant&&xaAge(age)>nowX)?gfnrEstime681(fen,birth,age):null;
+ const estSce=(birth&&opts.scenario&&xaAge(age)>nowX)?(last.y+opts.scenario.pente*(xaAge(age)-last.x)):null;
+ const xs=pts.map(p=>p.x); if(birth&&xaAge(age))xs.push(xaAge(age)); const ys=pts.map(p=>p.y);
+ [estCar,estFen,estSce].forEach(v=>{ if(v!==null&&Number.isFinite(v))ys.push(v); });
+ const x0=Math.floor(Math.min.apply(null,xs)), x1=Math.ceil(Math.max.apply(null,xs))+1;
+ const y0=Math.floor(Math.min.apply(null,ys)/5)*5, y1=Math.ceil(Math.max.apply(null,ys)/5)*5;
+ const L=40,R=350,T=46,B=262;
+ const sx=x=>(L+(x-x0)/(x1-x0)*(R-L)).toFixed(1), sy=y=>(B-(y-y0)/((y1-y0)||1)*(B-T)).toFixed(1);
+ let s='<svg viewBox="0 0 360 300" style="width:100%;max-width:720px;background:#fff" role="img" aria-label="NR historique et projections à 60, 62, 64 ans" font-family="Arial" font-size="11">';
+ s+='<text x="'+L+'" y="14" fill="#17324a" font-weight="bold">NR — historique (C01)</text>'
+   +'<text x="'+L+'" y="28" fill="#28699b">— tendance carrière (ancrée)</text>'
+   +'<text x="205" y="14" fill="#eb6834">··· 10 ans glissants</text>'
+   +(opts.scenario?'<text x="205" y="28" fill="#7c3aed">-.- scénario (simulation'+(opts.scenario.pente===0?', progression nulle':'')+')</text>':'<text x="205" y="28" fill="#5a7186">âge →</text>');
+ s+='<line x1="'+L+'" y1="'+T+'" x2="'+L+'" y2="'+B+'" stroke="#a8bbc9"/><line x1="'+L+'" y1="'+B+'" x2="'+R+'" y2="'+B+'" stroke="#a8bbc9"/>';
+ for(let i=0;i<=3;i++){ const yv=y0+(y1-y0)*i/3; s+='<line x1="'+(L-4)+'" y1="'+sy(yv)+'" x2="'+L+'" y2="'+sy(yv)+'" stroke="#a8bbc9"/><text x="2" y="'+(+sy(yv)+4)+'" fill="#5a7186">'+Math.round(yv)+'</text>'; }
+ for(let xt=x0;xt<=x1;xt+=5){ s+='<text x="'+sx(xt)+'" y="'+(B+14)+'" text-anchor="middle" fill="#5a7186">'+xt+'</text>'; }
+ s+='<text x="'+L+'" y="'+(B+28)+'" fill="#5a7186">année</text><text x="2" y="'+(T-6)+'" fill="#5a7186">NR</text>';
+ if(birth)[60,62,64].forEach(a=>{ const xa=xaAge(a); if(xa<x0||xa>x1)return; s+='<line x1="'+sx(xa)+'" y1="'+T+'" x2="'+sx(xa)+'" y2="'+B+'" stroke="#c9d6e2" stroke-dasharray="3 3"/><text x="'+sx(xa)+'" y="'+(T+12)+'" text-anchor="middle" fill="#5a7186">'+a+'</text>'; });
+ let d='M'+sx(pts[0].x)+' '+sy(pts[0].y); pts.forEach(p=>{ d+='L'+sx(p.x)+' '+sy(p.y); });
+ s+='<path d="'+d+'" fill="none" stroke="#28699b" stroke-width="2"/>';
+ pts.forEach(p=>{ s+='<circle cx="'+sx(p.x)+'" cy="'+sy(p.y)+'" r="3.5" fill="#28699b"><title>'+Math.round(p.x)+' · NR '+p.y+'</title></circle>'; });
+ if(estCar!==null)s+='<line x1="'+sx(last.x)+'" y1="'+sy(last.y)+'" x2="'+sx(xaAge(age))+'" y2="'+sy(estCar)+'" stroke="#28699b" stroke-width="2" stroke-dasharray="6 4"/>';
+ if(estFen!==null)s+='<line x1="'+sx(last.x)+'" y1="'+sy(last.y)+'" x2="'+sx(xaAge(age))+'" y2="'+sy(estFen)+'" stroke="#eb6834" stroke-width="2" stroke-dasharray="2 3"/>';
+ if(estSce!==null)s+='<line x1="'+sx(last.x)+'" y1="'+sy(last.y)+'" x2="'+sx(xaAge(age))+'" y2="'+sy(estSce)+'" stroke="#7c3aed" stroke-width="2" stroke-dasharray="10 3 2 3"/>';
+ s+='</svg>';
+ s+='<p class="note">Période couverte — historique : '+Math.round(pts[0].x)+'–'+Math.round(last.x)+' ('+pts.length+' obs.) · tendance carrière : '+Math.round(car.from)+'–'+Math.round(car.to)+' ('+(car.nbPts||pts.length)+' pts) · 10 ans glissants : '+(fen&&!fen.insuffisant?(Math.round(fen.from)+'–'+Math.round(fen.to)+' ('+fen.nbPts+' pts)'):'données insuffisantes')+(ageNow!==null?' · âge actuel ~'+Math.floor(ageNow)+' ans':'')+'.</p>';
+ if(fen&&fen.insuffisant)s+='<p class="note">Fenêtre 10 ans glissants insuffisante ('+(fen.nbPts||0)+' point(s)) : aucune courbe 10 ans tracée — seule la tendance carrière est affichée, pour ne pas produire de résultat trompeur.</p>';
+ if(birth&&ageNow!==null&&xaAge(age)<=nowX)s+='<p class="note">Âge de l’horizon déjà dépassé : aucune projection future affichée (seul l’historique documenté est montré).</p>';
+ return s;
+}
+
+function gfnrTableau681(rows,o){ // tableau comparatif NR à 60/62/64 + horizon perso + rythmes + verdict + période couverte ; aucun chiffre pour un âge déjà dépassé
+ o=o||{}; const car=projectionCarriere681(rows), fen=projectionFenetre681(rows), birth=o.birth, age=o.age||64;
+ const obs=gfnrObs681(rows); const lastRow=obs.length?obs[obs.length-1]:null; const last=lastRow?+lastRow.NR:null; const lastX=lastRow?anneeDec681(lastRow.date.start):null;
+ const nowX=anneeDec681(Date.now());
+ const ages=[60,62,64]; if(age&&ages.indexOf(age)<0)ages.push(age);
+ let h='<table class="gfnr-tab681" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left">Âge</th><th>NR estimé · tendance carrière</th><th>NR estimé · 10 ans glissants</th>'+(o.scenario?'<th>Scénario perso (simulation'+(o.scenario.pente===0?', progression nulle':'')+')</th>':'')+'</tr>';
+ for(const a of ages){
+  const xa=birth?gfnrXAge681(birth,a):null; const passe=xa!==null&&xa<=nowX; // v6.8.1 : âge déjà dépassé = aucune projection future
+  const c=(birth&&car&&!passe)?Math.round(gfnrEstime681(car,birth,a)):null;
+  const f=(birth&&fen&&!fen.insuffisant&&!passe)?Math.round(gfnrEstime681(fen,birth,a)):null;
+  const sc=(birth&&o.scenario&&last!==null&&!passe)?Math.round(last+o.scenario.pente*(xa-lastX)):null;
+  h+='<tr><td>'+a+' ans'+(a===age?' (horizon perso)':'')+(passe?' — déjà atteint':'')+'</td><td>'+(passe?'— (âge déjà atteint)':(c===null?'—':'~'+c))+'</td><td>'+(passe?'—':(fen&&fen.insuffisant?'données insuffisantes (10 ans)':(f===null?'—':'~'+f)))+'</td>'+(o.scenario?'<td>'+(passe?'—':(sc===null?'—':'~'+sc))+'</td>':'')+'</tr>';
+ }
+ h+='</table><p class="note">Rythme moyen de progression du NR : carrière '+(car?(car.pente.toFixed(2)+' NR/an'):'—')+' · 10 ans glissants '+(fen&&!fen.insuffisant?(fen.pente.toFixed(2)+' NR/an'):'données insuffisantes')+' — verdict factuel : <b>'+gfnrVerdict681(car,fen)+'</b>. Période couverte : carrière '+(car?Math.round(car.from)+'–'+Math.round(car.to):'—')+' ('+(car?car.nbPts:0)+' pts'+(lastRow?', dernière obs. '+Math.round(lastX):'')+') · 10 ans '+(fen&&!fen.insuffisant?Math.round(fen.from)+'–'+Math.round(fen.to)+' ('+fen.nbPts+' pts)':'insuffisante')+'.</p>';
+ return h;
+}
+
+function gfnrSyntheseHtml681(){ // v6.8.1 : synthèse du simulateur dans le rapport Assist'RH (indicatif, 0 appel IA)
+ try{
+  const rows=gfnrRows681(); if(!rows.length)return '';
+  const lastNR=[...rows].reverse().find(r=>r.NR&&!r.NRPending&&!r.NRIssue);
+  const lastGF=[...rows].reverse().find(r=>r.GF&&!r.GFPending);
+  const car=projectionCarriere681(rows), fen=projectionFenetre681(rows), birth=gfnrBirth681();
+  const cfg=gfnrCfg681(); const age=Number(cfg.age||64)||64;
+  let txt='Dernier documenté : '+(lastGF?('GF '+lastGF.GF+' · '):'GF non documenté · ')+(lastNR?('NR '+lastNR.NR+' au '+lastNR.date.date):'NR non documenté');
+  if(birth&&car){ txt+=' — projection indicative ancrée sur le dernier NR : ~'+Math.round(gfnrEstime681(car,birth,age))+' à '+age+' ans (tendance carrière)';
+   if(fen&&!fen.insuffisant)txt+=' ; ~'+Math.round(gfnrEstime681(fen,birth,age))+' (10 ans glissants) — '+gfnrVerdict681(car,fen); }
+  return '<div class="bloc"><h2>Simulateur GF/NR (indicatif)</h2><p>'+String(txt).replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</p><p class="note">Calcul 100 % local à partir des fiches C01 — aucune promotion GF hypothétique présentée comme acquise ; seule la CNIEG fait foi (passerelle IEG facultative et cloisonnée). 0 appel IA.</p></div>';
+ }catch(e){ return ''; }
+}
+function renderGfnr681(){
+ const host=$('gfnr-panel681'); if(!host)return;
+ const rows=gfnrRows681(), birth=gfnrBirth681(), cfg=gfnrCfg681();
+ const age=Math.min(80,Math.max(45,Number(cfg.age||64)||64));
+ const lastNR=[...rows].reverse().find(r=>r.NR&&!r.NRPending&&!r.NRIssue);
+ const lastGF=[...rows].reverse().find(r=>r.GF&&!r.GFPending);
+ const car=projectionCarriere681(rows), fen=projectionFenetre681(rows);
+ let rapport=null; try{ rapport=projection434(rows); }catch(e){} // moteur du rapport réutilisé (cohérence affichée)
+ gfnrScenario681=(cfg.scenario&&Number.isFinite(+cfg.scenario.pente))?{pente:+cfg.scenario.pente}:null; // v6.8.1 : scénario relu depuis la config DU DOSSIER (isolé par dossier) ; progression nulle (0) acceptée
+ const opts={age:age, scenario:gfnrScenario681};
+ let html='<p class="note"><b>Dernier documenté :</b> '+(lastGF?('GF '+lastGF.GF+' · '):'GF non documenté · ')+(lastNR?('NR '+lastNR.NR+' au '+lastNR.date.date+(lastNR.dateSource?' ('+lastNR.dateSource+')':'')):'NR non documenté')+'</p>';
+ if(!rows.length){
+  html+='<p class="note">Aucune donnée GF/NR lisible dans les fiches C01 sélectionnées — importe tes C01 (onglet « Mes documents ») pour activer le simulateur. Aucune donnée n’est inventée, aucune extrapolation.</p>';
+ }else{
+  html+='<details open><summary>Graphique — historique NR (C01) puis projections (un seul graphique)</summary>'+gfnrChart681(rows,opts)+'</details>'; // v6.8.1 : graphique non redondant (careerChart433 reste dans le rapport)
+  html+=gfnrTableau681(rows,{age:age,birth:birth,scenario:opts.scenario});
+  html+='<details><summary>Paramètres avancés (naissance, horizon, scénario perso)</summary>'
+   +'<form id="gfnr-form681" class="row" style="flex-wrap:wrap;gap:8px;align-items:center">'
+   +'<label class="note">Date de naissance <input type="date" name="birth" value="'+(cfg.birth||(birth&&birth.date)||'')+'"></label>'
+   +'<label class="note">Horizon (âge) <input type="number" name="age" min="'+Math.max(45,Math.floor(gfnrAgeActuel681(birth)||0)+1)+'" max="80" value="'+age+'"></label>' // v6.8.1 : horizon min = âge actuel + 1 (jamais de projection pour un âge déjà dépassé)
+   +'<label class="note">Scénario perso (rythme NR/an) <input type="number" name="scenario" min="0" max="10" step="0.1" value="'+(opts.scenario?opts.scenario.pente:'')+'" placeholder="ex. 0,5"> <span class="note">simulation — jamais une donnée réelle</span></label>'
+   +'<button type="submit">Appliquer</button></form></details>';
+  const srcs=[...new Set(rows.map(r=>r.dateSource).filter(Boolean))];
+  html+='<details><summary>Sources et hypothèses</summary><ul class="note">'
+   +'<li>Sources : '+(srcs.length?srcs.map(s2=>'« '+s2+' »').join(', '):'fiches C01 sélectionnées')+' — historique réel chaîné depuis l’embauche (chaque C01).</li>'
+   +'<li>Méthode : régression linéaire du NR (années décimales), <b>ancrée sur le dernier NR documenté</b> ; tendance carrière (toute la carrière) + tendance <b>fenêtre de 10 ans glissante calculée dynamiquement</b> (aucune année fixe).</li>'
+   +'<li>Âges 60 / 62 / 64 calculés depuis la date de naissance ; horizon personnalisable ci-dessus (aucun chiffre pour un âge déjà dépassé).</li>'
+   +'<li>La période réellement couverte par chaque tendance est affichée sous le graphique (carrière / 10 ans glissants).</li>'
+   +'<li>Scénario perso enregistré par dossier (isolé) — progression nulle (0) acceptée ; c’est toujours une simulation.</li>'
+   +'<li>Verdict = comparaison factuelle des deux rythmes moyens (accélération / stabilité / ralentissement).</li>'
+   +'<li>Scénarios personnalisés = <b>simulations</b> (courbe violette en tirets-pointillés), jamais confondues avec l’historique ; aucune promotion GF hypothétique présentée comme acquise.</li>'
+   +'<li>Résultat <b>indicatif</b> : seule la CNIEG fait foi (passerelle IEG facultative, indépendante et cloisonnée). Données insuffisantes → aucune courbe trompeuse.</li>'
+   +'<li>100 % local : 0 appel IA, 0 quota consommé, aucune donnée personnelle transmise, indépendant de la génération du rapport.</li>'
+   +'</ul></details>';
+  if(rapport)html+='<p class="note">Cohérent avec le rapport (projection434) : NR ~'+Math.round(rapport.estimate)+' à '+rapport.age+' ans.</p>';
+ }
+ host.innerHTML=html;
+}
+function majGfnr681(){ try{ const p=$('gfnr-panel681'); if(p&&!p.hidden)renderGfnr681(); }catch(e){} }
+function majGpecSynthese681(){ // v6.8.1 : résumé GPEC toujours visible (la grille détaillée passe en « Options avancées »)
+ try{ const el=$('gpec-synthese681'); if(!el)return;
+  const ref=refLoad611(); const ev=compLoad611();
+  const n=(ref.competences||[]).length; const evs=Object.keys((ev&&ev.evaluations)||{}); let ecarts=0;
+  for(const id of evs){ const e=ev.evaluations[id]||{}; const req=+e.requis||0, niv=Math.max(+e.auto||0,+e.manager||0); if(req>0&&niv>0&&niv<req)ecarts++; }
+  el.textContent='GPEC : '+n+' compétences · '+evs.length+' évaluée(s) · '+ecarts+' écart(s) requis/niveau — modifier en dépliant « Modifier mes niveaux » ci-dessous.';
+ }catch(e){} }
+function initGfnr681(){ // v6.8.1 : wiring local (0 appel IA) — délégation sur le panneau (form recréé à chaque rendu)
+ const b=$('gfnr-open681');
+ if(b)b.addEventListener('click',()=>{ const p=$('gfnr-panel681'); if(!p)return; const open=p.hidden; p.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false'); if(open)renderGfnr681(); });
+ const a=$('gfnr-accueil681');
+ if(a)a.addEventListener('click',()=>{ try{ switchTab('evopro'); }catch(e){} const p=$('gfnr-panel681'), b2=$('gfnr-open681'); if(p&&b2){ p.hidden=false; b2.setAttribute('aria-expanded','true'); renderGfnr681(); try{ p.scrollIntoView({block:'start'}); }catch(e){} } });
+ const host=$('gfnr-panel681');
+ if(host)host.addEventListener('submit',(ev)=>{ if(!ev.target||ev.target.id!=='gfnr-form681')return; ev.preventDefault();
+  try{ const c=gfnrCfg681(); const fd=new FormData(ev.target);
+   if(fd.get('birth'))c.birth=String(fd.get('birth'));
+   if(fd.get('age'))c.age=Math.min(80,Math.max(45,parseInt(fd.get('age'),10)||64));
+   c.enabled=true;
+   const r=parseFloat(String(fd.get('scenario')||'').replace(',','.'));
+   gfnrScenario681=Number.isFinite(r)?{pente:r}:null; // v6.8.1 : progression nulle (0) acceptée — c'est une simulation
+   c.scenario=gfnrScenario681; // v6.8.1 : scénario persisté DANS la config du dossier (isolé par dossier)
+   gfnrSaveCfg681(c);
+   renderGfnr681(); }catch(e){} });
+ try{ majGpecSynthese681(); }catch(e){}
+}
+window.__EAP681={gfnrRows681:gfnrRows681,gfnrObs681:gfnrObs681,gfnrAgeActuel681:gfnrAgeActuel681,gfnrBirth681:gfnrBirth681,projectionCarriere681:projectionCarriere681,projectionFenetre681:projectionFenetre681,gfnrChart681:gfnrChart681,gfnrTableau681:gfnrTableau681,gfnrVerdict681:gfnrVerdict681,gfnrEstime681:gfnrEstime681,gfnrXAge681:gfnrXAge681,gfnrSyntheseHtml681:gfnrSyntheseHtml681,renderGfnr681:renderGfnr681,majGfnr681:majGfnr681,majGpecSynthese681:majGpecSynthese681,initGfnr681:initGfnr681,similariteTexte681:similariteTexte681};
+
 
 
 
@@ -8707,7 +8945,7 @@ function switchTab(name){
  try{
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'));
   document.querySelectorAll('.tabpane').forEach(p=>{p.hidden=p.dataset.tabpane!==name;});
-  if(name==='evopro'){ try{ if(typeof majParcours670==='function')majParcours670(); }catch(e){} } // v6.7.0 : parcours pro (0 appel IA à l'ouverture)
+  if(name==='evopro'){ try{ if(typeof majParcours670==='function')majParcours670(); }catch(e){} try{ if(typeof majGfnr681==='function')majGfnr681(); }catch(e2){} try{ if(typeof majGpecSynthese681==='function')majGpecSynthese681(); }catch(e3){} } // v6.7.0 + v6.8.1 : parcours pro + simulateur GF/NR (0 appel IA à l'ouverture)
  }catch(e){}
  try{localStorage.setItem(EAP_TAB_KEY,name);}catch(e){}
  // feedback visible même si la barre latérale est hors champ (fenêtre étroite) :

@@ -1,0 +1,55 @@
+{
+  "titre": "Mesure UX v6.8.0 (avant) vs v6.8.1 (après) — Assist'RH",
+  "date": "2026-12-19",
+  "methode": {
+    "moteur": "Playwright chromium (headless shell), script /tmp/pwtest/uxfinal.js rejoué en CI locale",
+    "mode": "défaut utilisateur : eap_adv439=0, eap_adv520=0 (Options avancées repliées), eap-assistant420=false",
+    "viewport": "mobile 390x844 (métriques pane-scopées), puis 320/390/430 pour le débordement horizontal",
+    "donnees": "fictives identiques des deux côtés : EA 2025 + fiche de poste + 2 fiches C01 chaînées (embauche 2008 NR 100 -> 2024 NR 137) + 3 écarts GPEC + 1 objectif confirmé + parcours recalculé + config projection434 (naissance 1985-05-12, horizon 64 ans)",
+    "metrique_controles": "button,input,select,textarea,details>summary avec getClientRects().length>0, circonscrits au panneau d'onglet actif (.tabpane[data-tabpane]) — pas le total HTML",
+    "parcours_clics": "4 parcours réels : T1 simulateur depuis l'accueil, T2 parcours pro, T3 lancer l'analyse, T4 voir les rapports"
+  },
+  "avant_v6_8_0": {
+    "fichier": "AssistRH-v6_8_0.html (main @ 24a03f6)",
+    "loadMs": 656,
+    "perTab": { "accueil": 14, "dossier": 12, "analyser": 18, "evopro": 105, "reglages": 17 },
+    "totalCtrls": 166,
+    "clicksT1aT4": 8,
+    "simulateurDepuisAccueil": "absent (pas de bouton)",
+    "callsIA": 0,
+    "sw": { "320": 320, "390": 390, "430": 430 }
+  },
+  "apres_v6_8_1": {
+    "fichier": "AssistRH-v6_8_1.html (branche vibe/simulateur-gfnr-681-04aa88)",
+    "loadMs": 645,
+    "perTab": { "accueil": 15, "dossier": 12, "analyser": 18, "evopro": 29, "reglages": 17 },
+    "totalCtrls": 91,
+    "clicksT1aT4": 6,
+    "simulateurDepuisAccueil": "1 clic (bouton 📈 Simulateur GF/NR sur l'accueil -> onglet Mon évolution + panneau ouvert)",
+    "callsIA": 0,
+    "sw": { "320": 320, "390": 390, "430": 430 },
+    "required": 0
+  },
+  "gains": {
+    "controlesVisiblesTotal": { "avant": 166, "apres": 91, "delta": -75, "deltaPct": -45.2, "cible": "-30 %", "ok": true },
+    "controlesEvopro": { "avant": 105, "apres": 29, "deltaPct": -72.4 },
+    "clicsParcoursReels": { "avant": 8, "apres": 6, "deltaPct": -25.0, "cible": "-20 %", "ok": true },
+    "simulateurAccueil": { "avant": "absent", "apres": "1 clic", "ok": true },
+    "nouveauxChampsObligatoires": 0,
+    "nouveauxOnglets": 0,
+    "appelsIA": 0,
+    "debordementHorizontal": "aucun à 320/390/430 px",
+    "chargementMs": { "avant": 656, "apres": 645 }
+  },
+  "e2e": {
+    "test": "tests/e2e-681.spec.js n°287",
+    "resultat": "total mesuré 90 <= 116 (166 x 0,7), required=0, simu 1 clic / 0 appel IA, sw 320/390/430 OK — PASS"
+  },
+  "captures": [
+    "avant-v680-accueil-desktop.png", "avant-v680-accueil-mobile390.png",
+    "avant-v680-evopro-desktop.png", "avant-v680-evopro-mobile390.png",
+    "apres-v681-accueil-desktop.png", "apres-v681-accueil-mobile390.png",
+    "apres-v681-evopro-desktop.png", "apres-v681-evopro-mobile390.png",
+    "apres-v681-simulateur-desktop.png", "apres-v681-simulateur-scenario.png", "apres-v681-simulateur-mobile390.png"
+  ]
+}
