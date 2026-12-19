@@ -650,6 +650,16 @@ body:not(.adv-on520) .adv520{display:none!important}
           <label class="note" style="margin-right:10px"><input type="checkbox" id="gen-comp-aspirations610"> aspirations déclarées</label>
         </div>
       </fieldset>
+      <fieldset style="margin-top:6px"><legend class="note">Bibliothèques métiers (facultatif — consultation 100 % locale, 0 appel IA)</legend>
+        <div id="biblio-familles660"></div>
+        <label class="note" style="display:block;margin-top:4px"><input type="checkbox" id="biblio-demo660"> Mode démonstration (transmet aussi les exemples fictifs — démo uniquement, jamais en usage réel)</label>
+        <div class="row" style="gap:8px;margin-top:4px;flex-wrap:wrap">
+          <button id="biblio-import660" type="button" title="Importer une bibliothèque JSON versionnée et validée (fichier local uniquement, aucune dépendance réseau, aucun envoi)">Importer une bibliothèque JSON (local)</button>
+          <input type="file" id="biblio-file660" accept="application/json,.json" hidden>
+          <button id="biblio-export660" type="button" title="Exporter mes bibliothèques importées en JSON (sauvegarde locale)">Exporter mes bibliothèques (JSON)</button>
+        </div>
+        <p id="biblio-status660" class="note" aria-live="polite"></p>
+      </fieldset>
     </details>
         </div>
     <div class="gen-step610"><p class="note step610-label"><b>3 · Construire mes objectifs</b> — <span id="gen-motto620">Le passé est utile pour éclairer l’avenir</span></p>
@@ -2389,7 +2399,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.5.1';
+const APP_VERSION='6.6.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4191,6 +4201,7 @@ function params610(sig,role){
   ctx:String(mm.ctx||''),
   comps:Object.assign({poste:false,ecarts:false,besoins:false,maintenir:false,aspirations:false},(mm.comps&&typeof mm.comps==='object')?mm.comps:{}) // v6.1.1 : sélection explicite des compétences pour le générateur
   ,cloture:String(mm.cloture||'') // v6.5.1 : date de clôture facultative de l'exercice (bilan) — jamais obligatoire
+  ,biblio:Object.assign({},(mm.biblio&&typeof mm.biblio==='object')?mm.biblio:{}) // v6.6.0 : sélection explicite des bibliothèques métiers (0 appel IA au changement)
  };
 }
 function paramsSave610(p,sig,role){
@@ -4215,8 +4226,8 @@ function promptPropositions610(params,data,ctx){
  if(typeof minimiserInline600==='function')hist=minimiserInline600(hist); // v6.1.1 : historique minimisé avant envoi (JSON)
  const docsTxt=ctx.docs.map(c=>'DOC '+c.doc+' | '+c.type+' | '+(c.year||'n/c')+' | '+c.name+'\n'+c.texte).join('\n\n---\n\n');
  const roleTxt=currentRole==='manager'?'MANAGER : tu prépares les objectifs du collaborateur (missions et résultats documentés, moyens d’accompagnement, critères transparents, distinguer ce qui est maîtrisable par le collaborateur des dépendances collectives)':'SALARIÉ : tu prépares TES objectifs (valoriser réalisations et compétences, tenir compte des aspirations, identifier les moyens à demander, préparer les points à discuter en entretien)';
- const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[]}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).\n10. JAMAIS de champ niveau/niveauCompetence : l’IA n’attribue JAMAIS un niveau de maîtrise ; une compétence n’est jamais une habilitation.';
- const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\n'+compsPrompt611(params)+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
+ const sys='Tu es un générateur d’OBJECTIFS ANNUELS SMART pour un dossier RH français. Tu réponds UNIQUEMENT par un objet JSON strict, sans texte autour : {"propositions":[…]} (tableau de '+params.nb+' propositions maximum).\n\nChaque proposition : {id (libre), intitule, description (opérationnelle), famille, strategie, exerciceCible (entier), justification (personnalisée, cite les faits du dossier), justifications:[{doc,extrait,note}], indicateurs:[{type,libelle,definition,unite,formule,sourceMesure,frequence,valeurInitiale,cible,sens,jalon}], echeance, jalons[], moyens, dependances, risques[], aConfirmer[], variantes[]}.\nstrategie ∈ '+JSON.stringify(STRATEGIES610)+' : continuite = reconduire ce qui reste pertinent (JAMAIS un objectif obsolète) ; progression = évolution raisonnable depuis les résultats historiques (jamais d’extrapolation mécanique) ; innovation = nouvelle opportunité cohérente avec missions/projets documentés ; developpement = montée en compétences, formation, autonomie, aspirations. Ne répartis pas artificiellement à parts égales.\nvariantes (quand justifiable) : [{niveau: consolidation|progression|ambition_renforcee, cible, justification, hypotheses, moyens, dependances}] — pour chaque variante explique cible, justification, hypothèses, moyens, dépendances. Si aucune cible chiffrée raisonnable : cible = "à définir" + méthode de détermination proposée. Jamais de valeur historique inventée.\nRÈGLES ABSOLUES :\n1. JAMAIS de proposition générique indépendante du dossier : chaque proposition justifiée par des faits cités (doc + extrait).\n2. justifications[].doc DOIT exister parmi les DOC fournis — jamais de citation inventée.\n3. Indicateurs compréhensibles, vérifiables, reliés à une source de mesure identifiable, proportionnés aux missions, suffisamment maîtrisables ; distinguer résultat vs réalisation ; éviter redondants/contradictoires/contre-productifs ; sécurité = prévention sans décourager la déclaration d’incidents.\n4. Objectifs qualitatifs : critères de réussite OBSERVABLES (jalon), pas de % artificiels.\n5. Pas de pondération imposée sans règle métier documentée.\n6. Pas de notation, classement, recommandation de rémunération ou de sanction ; pas de données sensibles sans rapport avec les missions.\n7. valeurInitiale = valeur documentée ou null (jamais inventée) ; cible proposée raisonnable.\n8. statut implicite "proposee" ; AUCUN engagement acté (engagement=false côté app).\n9. aConfirmer[] = informations à confirmer (moyens, faisabilité, dépendances externes).\n10. JAMAIS de champ niveau/niveauCompetence : l’IA n’attribue JAMAIS un niveau de maîtrise ; une compétence n’est jamais une habilitation.'+'\n11. Biblioth\u00e8ques m\u00e9tiers fournies : inspire-toi-en (cite l’id de la ressource) pour des indicateurs/moyens r\u00e9alistes ; JAMAIS de r\u00e9f\u00e9rence, cible m\u00e9tier ou comp\u00e9tence acquise invent\u00e9e ; un quiz/ressource p\u00e9dagogique n’est ni une habilitation ni une validation automatique de comp\u00e9tence ; les contenus marqu\u00e9s exemple/fictif restent des exemples.';
+ const user='PARAMÈTRES : exerciceCible='+params.exercice+' ; nombre max='+params.nb+' ; ambition='+params.ambition+' ; stratégies souhaitées='+params.strategies.join(', ')+'\nPERSPECTIVE : '+roleTxt+'\n'+compsPrompt611(params)+biblioPrompt660(params)+'\nCONTEXTE COMPLÉMENTAIRE SAISI PAR L’UTILISATEUR : '+(ctxU||'(aucun)')+'\nRÈGLE RPC DU DOSSIER : '+(payOptions432().rpc!==false?'entretien année N = exercice N-1':'exercice = année de l\u2019entretien')+'\nHISTORIQUE STRUCTURÉ (objectifs extraits, schéma v'+SMART_SCHEMA_VERSION+', analyse incluse) :\n'+hist+'\n\nDOCUMENTS (extraits ciblés : tête, fenêtres mots-clés, fin) :\n'+docsTxt+'\n\nDOCUMENTS/PASSAGES NON ANALYSÉS : '+JSON.stringify(ctx.nonAnalyses)+'\n\nPropose les objectifs au format JSON strict.';
  return [{role:'system',content:sys},{role:'user',content:user}];
 }
 function _nums600(t){ // v6.1.3 C04 : valeurs numériques, pourcentages, unités, dates d'un texte. Unité = symbole collé, ou %/°/€/k€/m€ avec UNE espace max, ou 1-3 lettres collées ; un mot après une espace n'est PAS une unité (sinon « 2025 fictif » avalait le mot suivant)
@@ -4581,6 +4592,7 @@ async function genererPropositions610(forcer){
   }
   const genId='G'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
   const props=[]; const erreurs=[]; let ecartsExercice=0; // v6.1.1
+  const biblioTransmis660=(typeof biblioIdsTransmises660==='function')?biblioIdsTransmises660(params):new Set(); // v6.6.0 contre-audit : ids réellement transmis au prompt (sélection × plafond × transmissibles)
   for(const p0 of j.propositions){
    const v=validateProposition610(p0,idsDocs,params,docsById);
    if(!v.ok){erreurs.push({intitule:p0&&p0.intitule,erreurs:v.errors});continue;}
@@ -4595,6 +4607,8 @@ async function genererPropositions610(forcer){
    p.risques=Array.isArray(p0.risques)?p0.risques:[]; p.aConfirmer=Array.isArray(p0.aConfirmer)?p0.aConfirmer:[];
    p.variantes=Array.isArray(p0.variantes)?p0.variantes:[];
    p.competences=Array.isArray(p0.competences)?p0.competences.filter(x=>typeof x==='string'):[]; // v6.1.1 : lien compétences (ids du référentiel)
+   p.biblioRefs=Array.isArray(p0.biblioRefs)?p0.biblioRefs.filter(x=>typeof x==='string'&&biblioTransmis660.has(String(x))):[]; // v6.6.0 + contre-audit : UNIQUEMENT les ressources des familles sélectionnées ET réellement transmises (fictives exclues hors mode démo) — jamais de référence inventée
+   p.biblioRefsDetail=p.biblioRefs.map(id=>{const rr=(typeof biblioRessourceById660==='function')?biblioRessourceById660(id):null; return rr?{id:rr.id,version:rr.version,dateMaj:rr.dateMaj,provenance:rr.provenance,statut:rr.statut,biblio:rr.biblio}:{id:id};}); // version des ressources utilisées conservée (traçabilité historique)
    if(p0.niveauxCompetences)delete p0.niveauxCompetences; // v6.1.1 : jamais de niveau attribué par l'IA
    p.generationId=genId; p.smart=smartCritere600(p); // v6.1.1 : diagnostic SMART recalculé APRÈS affectation échéance/jalons (jamais périmé)
    p.conservee=false; p.labelStatut='Proposition IA — à discuter';
@@ -4647,6 +4661,7 @@ function majParamsUI610(){ // v6.1.1 : affiche les paramètres de la partition c
   const cx=$('gen-ctx610'); if(cx)cx.value=p.ctx;
   for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.checked=p.strategies.includes(st);}
   const cp=p.comps||{}; for(const k of ['poste','ecarts','besoins','maintenir','aspirations']){const c=$('gen-comp-'+k+'610'); if(c)c.checked=!!cp[k];}
+  const bb=p.biblio||{}; document.querySelectorAll('#biblio-familles660 input[type=checkbox]').forEach(c=>{ if(c.dataset&&c.dataset.fam)c.checked=!!bb[c.dataset.fam]; }); // v6.6.0
  }catch(e){}
 }
 function initGen610(){
@@ -4657,7 +4672,7 @@ function initGen610(){
  const cx=$('gen-ctx610'); if(cx)cx.value=p.ctx;
  for(const st of STRATEGIES610){const c=$('gen-strat-'+st); if(c)c.checked=p.strategies.includes(st);}
  const save=()=>{ // v6.1.0 : 0 appel IA lors d'une modification des paramètres
-  const okP=paramsSave610({exercice:parseInt($('gen-exercice610').value,10)||new Date().getFullYear(),nb:parseInt($('gen-nb610').value,10)||5,ambition:$('gen-amb610').value,strategies:STRATEGIES610.filter(st=>{const c=$('gen-strat-'+st);return c&&c.checked;}),ctx:$('gen-ctx610').value,comps:{poste:!!$('gen-comp-poste610').checked,ecarts:!!$('gen-comp-ecarts610').checked,besoins:!!$('gen-comp-besoins610').checked,maintenir:!!$('gen-comp-maintenir610').checked,aspirations:!!$('gen-comp-aspirations610').checked}},objSig600(),currentRole); // v6.1.1 : isolé dossier × perspective
+  const okP=paramsSave610({exercice:parseInt($('gen-exercice610').value,10)||new Date().getFullYear(),nb:parseInt($('gen-nb610').value,10)||5,ambition:$('gen-amb610').value,strategies:STRATEGIES610.filter(st=>{const c=$('gen-strat-'+st);return c&&c.checked;}),ctx:$('gen-ctx610').value,comps:{poste:!!$('gen-comp-poste610').checked,ecarts:!!$('gen-comp-ecarts610').checked,besoins:!!$('gen-comp-besoins610').checked,maintenir:!!$('gen-comp-maintenir610').checked,aspirations:!!$('gen-comp-aspirations610').checked},biblio:(()=>{const o={};document.querySelectorAll('#biblio-familles660 input[type=checkbox]').forEach(c=>{if(c.dataset&&c.dataset.fam)o[c.dataset.fam]=!!c.checked;});return o;})()},objSig600(),currentRole); // v6.6.0 : sélection biblio persistée (0 appel IA) // v6.1.1 : isolé dossier × perspective
    if(!okP)try{toast432('Paramètres non enregistrés (stockage plein ?)','err');}catch(e){} // v6.1.1 : retour d'écriture vérifié
  };
  for(const id of ['gen-exercice610','gen-nb610','gen-amb610','gen-ctx610','gen-comp-poste610','gen-comp-ecarts610','gen-comp-besoins610','gen-comp-maintenir610','gen-comp-aspirations610']){const el=$(id); if(el){el.addEventListener('input',save); el.addEventListener('change',save);}}
@@ -4719,8 +4734,9 @@ function initGen610(){
    if(t&&t.id==='bilan-cloture650'){ try{ const p=params610(objSig600(),currentRole); p.cloture=String(t.value||''); paramsSave610(p); renderBilan650(); }catch(e4){} }
   });
   try{ majOrient650(); }catch(e5){}
+  try{ initBiblio660(); }catch(eB){} // v6.6.0 : bibliothèques métiers (consultation locale, 0 appel IA)
   const gr650=$('gen-orient-reuse650'); if(gr650)gr650.addEventListener('click',()=>{ try{ const ctx=$('gen-ctx610'); const txt=orientationsValidees650().map(o=>o.orientation+' — '+(o.intitule||'')).join('\n'); if(ctx&&txt){ ctx.value=(ctx.value?ctx.value+'\n':'')+txt; ctx.dispatchEvent(new Event('input')); try{toast432('Orientations validées recopiées dans la précision libre (modifiable avant envoi ; aucun envoi automatique).','ok');}catch(e6){} } }catch(e7){} });
-  const exEl650=$('gen-exercice610'); if(exEl650)exEl650.addEventListener('change',()=>{ try{ const bl=$('bilan650'); if(bl&&!bl.hidden)renderBilan650(); }catch(e){} try{ majOrient650(); }catch(e9){} }); // v6.5.0 + v6.5.1 : le bilan et les orientations validées suivent l'exercice sélectionné
+  const exEl650=$('gen-exercice610'); if(exEl650)exEl650.addEventListener('change',()=>{ try{ const bl=$('bilan650'); if(bl&&!bl.hidden)renderBilan650(); }catch(e){} try{ majOrient650(); }catch(e9){} try{ majBiblio660(); }catch(e8){} }); // v6.6.0 // v6.5.0 + v6.5.1 : le bilan et les orientations validées suivent l'exercice sélectionné
   const exEl=$('gen-exercice610'); if(exEl)exEl.addEventListener('change',()=>{ try{ const n=planObjectifs630().length; const b=$('plan-view630'); if(b)b.textContent='📄 Mon plan annuel ('+n+')'; const el=$('planannuel630'); if(el&&!el.hidden)renderPlan630(); }catch(e){} }); // v6.3.0 Phase 1 : le plan suit l'exercice sélectionné
   const pl=$('planannuel630');
   if(pl){
@@ -4994,14 +5010,14 @@ function _sujet650(t){ return _norm600(String(t||'')).slice(0,48); }
 function _texteSur650(t){ // v6.5.1 : protections existantes appliquées à TOUT texte exporté/restitué — lignes/valeurs sensibles exclues, identifiants masqués — dans TOUS les modes, y compris local ; en cas d'échec : JAMAIS le texte brut
  try{ const r=masquerLignesSensibles600(String(t||'')); return masquerIdentifiants600(r.texte).texte; }catch(e){ return '[protection indisponible — contenu masqué]'; }
 }
-function _htmlSur650(html){ // v6.5.1 P1 + contre-audit : HTML (chapitres analytiques réutilisés) protégé AU NIVEAU DU BLOC SÉMANTIQUE (p/li/div/tr/td/th/h1-h6/blockquote/section/article) : un libellé sensible suivi d'une valeur DANS UN AUTRE NŒUD (<b>Diagnostic</b> : X) = valeur masquée en franchissant les balises inline (balises conservées) ; si un mot-clé sensible survit dans le texte du bloc (doute) = bloc entier exclu, structure HTML préservée ; identifiants masqués ; en cas d'échec : JAMAIS de brut
+function _htmlSur650(html){ // v6.5.1 P1 + contre-audit : HTML (chapitres analytiques réutilisés) protégé AU NIVEAU DU BLOC SÉMANTIQUE (p/li/div/tr/td/th/h1-h6/blockquote/section/article) : un libellé sensible suivi d'une valeur DANS UN AUTRE NŒUD (<b>Diagnostic</b> : X) = valeur masquée en franchissant les balises inline (balises conservées) ; si un libellé a été masqué dans le bloc ou qu'un mot-clé sensible survit (doute) = TOUT le bloc exclu, structure HTML préservée ; identifiants masqués ; en cas d'échec : JAMAIS de brut
  try{
   let h=masquerIdentifiants600(String(html||'')).texte;
-  const src=RX_SENS_LIGNE600.map(x=>x[1].source.replace(/\((?!\?)/g,'(?:')).join('|'); // groupes internes non capturants : pas de décalage d'arguments du replacer
+  const src=RX_SENS_LIGNE600.map(x=>x[1].source.replace(/\((?!\?)/g,'(?:')).join('|');
   const rxVal=new RegExp('(?:'+src+')((?:<[^>]*>)*\\s*[:\\-\\u2013\\u2014]?\\s*(?:<[^>]*>)*)[^<\\n"]{0,120}','gi');
   h=h.replace(rxVal,function(m,sep){ const tags=(sep.match(/<[^>]*>/g)||[]).join(''); return tags+'[exclu]'; });
   const rxBloc=new RegExp('<(p|li|div|tr|td|th|h[1-6]|blockquote|section|article)[^>]*>([\\s\\S]*?)</\\1>','gi');
-  h=h.replace(rxBloc,function(m,tag,inner){ if(/\[exclu\]/.test(inner)||new RegExp('(?:'+src+')','i').test(m))return '<'+tag+'>[ligne exclue — donnée sensible non transmise]</'+tag+'>'; return m; }); // un libellé masqué dans le bloc (même valeur dans un autre nœud) ou un mot-clé survivant = TOUT le bloc exclu, balises préservées
+  h=h.replace(rxBloc,function(m,tag,inner){ if(/\[exclu\]/.test(inner)||new RegExp('(?:'+src+')','i').test(m))return '<'+tag+'>[ligne exclue — donnée sensible non transmise]</'+tag+'>'; return m; });
   return h;
  }catch(e){ return '[protection indisponible — contenu masqué]'; }
 }
@@ -5079,7 +5095,7 @@ function bilan650(ex){ // v6.5.0 Phase 4 + v6.5.1 : bilan dérivé des objectifs
    let etat;
    if(!dm)etat='a_evaluer';
    else if(pg&&Number.isFinite(pg.taux))etat=(pg.taux>=100&&!pg.incoherent&&!pg.horsPlage)?'atteint':'non_atteint';
-   else if((idc.valeurInitialeSource||'')!=='documentee'&&(idc.valeurInitialeSource||'')!=='saisie_manuelle')etat='a_confirmer'; // référence non confirmée : aucun calcul, JAMAIS compté comme constat
+   else if((idc.valeurInitialeSource||'')!=='documentee'&&(idc.valeurInitialeSource||'')!=='saisie_manuelle')etat='a_confirmer'; // réf non confirmée : aucun calcul, JAMAIS compté comme constat
    else etat=(dm.valeur===null&&_NEG650.test(String(dm.commentaire||'')))?'non_atteint':'constate'; // constat qualitatif : JAMAIS interprété automatiquement comme une réussite
    return { ind:ii, libelle:String(idc.libelle||''), unite:String(idc.unite||''), cible:idc.cible, valeurInitiale:idc.valeurInitiale, src:idc.valeurInitialeSource||'', etat:etat,
     derniere:dm?{at:dm.at,valeur:dm.valeur,commentaire:dm.commentaire||'',difficulte:dm.difficulte||''}:null,
@@ -5239,6 +5255,185 @@ function restitutionExport650(niveau){ // v6.5.0 : même moteur d'export (popup 
  setTimeout(()=>{ if(!popup.closed)popup.print(); },250);
 }
 window.__EAP650={extraireFaitsDoc650:extraireFaitsDoc650,faitsDossier650:faitsDossier650,contradictions650:contradictions650,bilan650:bilan650,suggestions650:suggestions650,statutBilanLabel650:statutBilanLabel650,renderBilan650:renderBilan650,restitutionHtml650:restitutionHtml650,restitutionExport650:restitutionExport650,clotureExercice650:clotureExercice650,orientationsValidees650:orientationsValidees650,majOrient650:majOrient650,_nature650:_nature650,_chapitresRapport650:_chapitresRapport650,_syntheseParcours650:_syntheseParcours650,_texteSur650:_texteSur650,_htmlSur650:_htmlSur650,_passageSur650:_passageSur650};
+/* ================= v6.6.0 : bibliothèques métiers intelligentes (3 familles, exemples fictifs embarqués, import JSON local validé, exploitation explicite — 0 appel IA à la consultation, aucun nouvel onglet) ================= */
+const BIBLIO_KEY660='eap_biblio660'; // bibliothèques = globales (comme le référentiel 611) — PAS de données personnelles ; la sélection biblio est isolée dossier x perspective via params610
+const FAMILLES660=[
+ {id:'apa', label:'APA', motsCles:['apa','appui aux agents','protection des agents','accompagnement social']}, // intitulé exact non confirmé : on garde « APA » tant que la source officielle n'est pas validée
+ {id:'qf', label:'Qualité de fourniture (QF)', motsCles:['qualité de fourniture','défaut de fourniture','réclamation','délai de fourniture','pénalité qf']},
+ {id:'agences-interventions', label:'Agences Interventions', motsCles:['agence d’intervention','intervention','dépannage','astreinte','compteur','exploitation réseau']}
+];
+const TYPES_RESSOURCE660=['activite','competence','situation','modele-objectif','indicateur','moyen-dev','ressource-pedago'];
+function biblioExemples660(){ // exemples FICTIFS embarqués : démontrent le socle technique sans revendiquer de contenu réel (statut exemple-fictif-non-officiel)
+ const meta={version:'0.1.0',dateMaj:'2026-12-18',perimetre:'exemple fictif de démonstration',statutValidation:'exemple-fictif-non-officiel',conditionsReutilisation:'contenu fictif — à remplacer par une bibliothèque validée métier avant tout usage réel'};
+ return [
+  {id:'biblio-ex-apa',famille:'apa',source:'exemple-fictif',importeLe:null,meta:meta,ressources:[
+   {id:'APA-IND-01',type:'indicateur',label:'Taux de dossiers APA traités dans les délais (fictif)',contenu:'Indicateur fictif : % de dossiers APA instruits dans le délai réglementaire. Source de mesure : suivi d’activité (fictif).',motsCles:['apa','délai','dossier'],competencesRefs:['CPT-ME-9']},
+   {id:'APA-MOY-01',type:'moyen-dev',label:'Formation à l’appui aux agents (fictif)',contenu:'Moyen fictif : module de formation interne + mise en pratique supervisée + tutorat.',motsCles:['apa','formation','tutorat'],competencesRefs:['CPT-ME-9','CPT-TR-1']},
+   {id:'APA-RES-01',type:'ressource-pedago',label:'Quiz pédagogique APA (fictif)',contenu:'Ressource fictive : quiz de sensibilisation. Un quiz ne constitue ni une habilitation ni une validation automatique de compétence.',motsCles:['apa','quiz'],competencesRefs:[]}
+  ]},
+  {id:'biblio-ex-qf',famille:'qf',source:'exemple-fictif',importeLe:null,meta:meta,ressources:[
+   {id:'QF-IND-01',type:'indicateur',label:'Taux de réclamations clients QF (fictif)',contenu:'Indicateur fictif : nombre de réclamations fondées / clients servis. Seuil d’alerte fictif : au-delà de 2 %.',motsCles:['qf','réclamation','client'],competencesRefs:['CPT-ME-4']},
+   {id:'QF-MOY-01',type:'moyen-dev',label:'Accompagnement qualité fourniture (fictif)',contenu:'Moyen fictif : accompagnement par un référent QF + analyse des causes récurrentes.',motsCles:['qf','accompagnement','cause'],competencesRefs:['CPT-TR-7','CPT-ME-4']},
+   {id:'QF-RES-01',type:'ressource-pedago',label:'Quiz QF (fictif — ni habilitation ni validation)',contenu:'Ressource fictive : quiz de procédures QF. Aucun effet d’habilitation.',motsCles:['qf','quiz','procédure'],competencesRefs:[]}
+  ]},
+  {id:'biblio-ex-ai',famille:'agences-interventions',source:'exemple-fictif',importeLe:null,meta:meta,ressources:[
+   {id:'AI-IND-01',type:'indicateur',label:'Délai moyen d’intervention (fictif)',contenu:'Indicateur fictif : délai entre appel et arrivée sur site, en heures. Cible fictive : < 4 h en zone prioritaire.',motsCles:['intervention','délai','astreinte','dépannage'],competencesRefs:['CPT-ME-1']},
+   {id:'AI-MOY-01',type:'moyen-dev',label:'Immersion en agence d’intervention (fictif)',contenu:'Moyen fictif : immersion d’une journée + débrief avec le responsable d’agence.',motsCles:['intervention','immersion','agence'],competencesRefs:['CPT-ME-1','CPT-TR-3']},
+   {id:'AI-RES-01',type:'ressource-pedago',label:'Quiz sécurité intervention (fictif)',contenu:'Ressource fictive : quiz sécurité (consignation, EPI). Un quiz n’habilite pas.',motsCles:['intervention','sécurité','epi','quiz'],competencesRefs:['CPT-TR-8']}
+  ]}
+ ];
+}
+function biblioStore660(){ try{ const d=readLocal410(BIBLIO_KEY660,null); if(d&&typeof d==='object'&&Array.isArray(d.libs))return d; }catch(e){} return {schemaVersion:'1.0.0',libs:[]}; }
+function biblioToutes660(){ return biblioExemples660().concat(biblioStore660().libs||[]); }
+function biblioFamille660(id){ return FAMILLES660.find(f=>f.id===id)||null; }
+function biblioExiste660(id){ return biblioToutes660().some(l=>(l.ressources||[]).some(r=>r.id===String(id))); }
+function biblioDemo660(){ try{ return localStorage.getItem('eap_biblio_demo660')==='1'; }catch(e){ return false; } }
+function biblioTransmissible660(r){ // les contenus FICTIFS n'alimentent JAMAIS les objectifs réels : exclus du prompt et des biblioRefs hors mode démonstration
+ const st=String((r&&r.statut)||''); return (!/exemple|fictif|\btest\b/i.test(st))||biblioDemo660();
+}
+function biblioRessourceById660(id){ for(const l of biblioToutes660()){ if((l.ressources||[]).some(r=>String(r.id)===String(id))) return {id:String(id),biblio:String(l.id||''),version:String((l.meta&&l.meta.version)||''),dateMaj:String((l.meta&&l.meta.dateMaj)||''),provenance:String(l.source||'exemple-fictif'),statut:String((l.meta&&l.meta.statutValidation)||'')}; } return null; }
+function biblioIdsTransmises660(params){ // ids EXACTEMENT transmis au prompt (familles sélectionnées × ressources retenues × transmissibles)
+ const sel=(params&&params.biblio)||{}; const set=new Set();
+ for(const f of Object.keys(sel)){ if(!sel[f])continue; for(const r of biblioRessources660(f,6)) if(biblioTransmissible660(r)) set.add(String(r.id)); }
+ return set;
+}
+
+function biblioValider660(lib){ // validation stricte TOTALEMENT maîtrisée (aucune exception non gérée) : types stricts des champs/tableaux/métadonnées, schéma 1.0.0, famille connue, ids stables uniques, métadonnées complètes, jamais de contenu privé/confidentiel ; un statut « officiel/validé métier » exige meta.autorisationEcrite — une validation technique ne vaut PAS autorisation métier
+ try{
+  const errs=[];
+  const isStr=v=>typeof v==='string'&&v.trim().length>0;
+  if(!lib||typeof lib!=='object'||Array.isArray(lib))return {ok:false,errors:['bibliothèque illisible (objet attendu)']};
+  if(String(lib.schemaVersion||'')!=='1.0.0')errs.push('schemaVersion doit être "1.0.0"');
+  if(!isStr(lib.id)||!/^[A-Za-z0-9_-]{3,40}$/.test(String(lib.id)))errs.push('id de bibliothèque requis (3-40 car. [A-Za-z0-9_-])');
+  if(!lib.famille||typeof lib.famille!=='object'||Array.isArray(lib.famille)||!isStr(lib.famille.id)||!isStr(lib.famille.label))errs.push('famille {id,label} requise (chaînes non vides)');
+  else if(!FAMILLES660.some(f=>f.id===lib.famille.id))errs.push('famille inconnue : '+lib.famille.id+' (attendu : '+FAMILLES660.map(f=>f.id).join(', ')+')');
+  if(lib.source!==undefined&&typeof lib.source!=='string')errs.push('source doit être une chaîne');
+  const src=String(lib.source||'').toLowerCase();
+  if(/priv|confidentiel|secret/.test(src))errs.push('source marquée privée/confidentielle : import refusé (aucun contenu privé importé)');
+  if(lib.meta===undefined||typeof lib.meta!=='object'||Array.isArray(lib.meta)){ errs.push('meta requis (objet)'); }
+  const meta=(lib.meta&&typeof lib.meta==='object'&&!Array.isArray(lib.meta))?lib.meta:{};
+  if(!isStr(meta.statutValidation))errs.push('meta.statutValidation requis (chaîne non vide)');
+  else{ const st=String(meta.statutValidation);
+   if(/officiel|valid[ée] m[ée]tier/i.test(st)&&!/exemple|fictif|\btest\b/i.test(st)&&!isStr(meta.autorisationEcrite))
+    errs.push('statut « officiel/validé métier » exige meta.autorisationEcrite (licence/validation écrite) — une validation technique ne vaut pas autorisation métier'); }
+  if(!isStr(meta.conditionsReutilisation))errs.push('meta.conditionsReutilisation requis (chaîne non vide)');
+  if(!isStr(meta.perimetre))errs.push('meta.perimetre requis (chaîne non vide)');
+  if(!isStr(meta.version)||!/^\d+\.\d+\.\d+$/.test(String(meta.version).trim()))errs.push('meta.version requis (format X.Y.Z)');
+  if(!isStr(meta.dateMaj)||!(/^(?:\d{4}-\d{2}-\d{2}|\d{1,2}[\/.-]\d{1,2}[\/.-]\d{4})$/.test(String(meta.dateMaj).trim())))errs.push('meta.dateMaj requis (AAAA-MM-JJ ou JJ/MM/AAAA)');
+  if(meta.autorisationEcrite!==undefined&&typeof meta.autorisationEcrite!=='string')errs.push('meta.autorisationEcrite doit être une chaîne');
+  if(!Array.isArray(lib.ressources)||!lib.ressources.length)errs.push('ressources[] requis (tableau non vide)');
+  const existIds=new Set();
+  for(const l of biblioExemples660()) for(const r of (l.ressources||[])) existIds.add(String(r.id)); // exemples : ids toujours réservés
+  for(const l of (biblioStore660().libs||[])){ if(lib.id&&String(l.id)===String(lib.id))continue; for(const r of (l.ressources||[])) existIds.add(String(r.id)); } // réimport du même id = remplacement autorisé
+  const seen=new Set();
+  (Array.isArray(lib.ressources)?lib.ressources:[]).forEach((r,i)=>{
+   if(!r||typeof r!=='object'||Array.isArray(r)){errs.push('ressource['+i+'] illisible (objet attendu)');return;}
+   if(!isStr(r.id)||!/^[A-Za-z0-9_-]{3,40}$/.test(String(r.id)))errs.push('ressource['+i+'] : id stable requis (3-40 car. [A-Za-z0-9_-])');
+   else if(seen.has(String(r.id)))errs.push('id ressource en double dans la bibliothèque : '+r.id);
+   else if(existIds.has(String(r.id)))errs.push('id ressource déjà utilisé par une autre bibliothèque : '+r.id);
+   else seen.add(String(r.id));
+   if(!TYPES_RESSOURCE660.includes(r.type))errs.push('ressource['+i+'] : type invalide ('+String(r.type)+') — attendu : '+TYPES_RESSOURCE660.join('/'));
+   if(!isStr(r.label)||String(r.label).length>200)errs.push('ressource['+i+'] : label requis (chaîne ≤ 200 car.)');
+   if(r.contenu!==undefined&&typeof r.contenu!=='string')errs.push('ressource['+i+'] : contenu doit être une chaîne');
+   if(r.motsCles!==undefined&&(!Array.isArray(r.motsCles)||r.motsCles.some(m=>typeof m!=='string')))errs.push('ressource['+i+'] : motsCles doit être un tableau de chaînes');
+   if(r.competencesRefs!==undefined&&(!Array.isArray(r.competencesRefs)||r.competencesRefs.some(c=>typeof c!=='string')))errs.push('ressource['+i+'] : competencesRefs doit être un tableau de chaînes (ids du référentiel GPEC)');
+  });
+  return {ok:!errs.length, errors:errs};
+ }catch(e){ return {ok:false,errors:['validation interrompue (structure illisible) : '+String(e&&e.message||e)]}; }
+}
+
+function biblioImporter660(jsonText, sourceLabel){ // import 100 % local (fichier JSON), aucun réseau ; provenance d'origine (lib.source) CONSERVÉE et distincte du nom du fichier (fichierImport) ; écriture vérifiée par relecture ; bibliothèque existante PRÉSERVÉE et restaurée en cas d'échec ; aucune exception non gérée
+ try{
+  let lib; try{ lib=JSON.parse(String(jsonText||'')); }catch(e){ return {ok:false,errors:['JSON illisible : '+e.message]}; }
+  const v=biblioValider660(lib); if(!v.ok)return v;
+  lib.fichierImport=sourceLabel||'import-local'; lib.importeLe=new Date().toISOString(); // le nom du fichier ne remplace JAMAIS la provenance d'origine (lib.source)
+  const precedent=biblioStore660();
+  const st={schemaVersion:'1.0.0',libs:(precedent.libs||[]).filter(l=>l.id!==lib.id).concat([lib])};
+  if(!writeLocal410(BIBLIO_KEY660, st)) return {ok:false,errors:['écriture locale refusée (stockage plein ?) — bibliothèque existante conservée']};
+  const relu=biblioStore660(); // relecture + contrôle d'intégrité réel
+  const okEcrit=(relu.libs||[]).some(l=>String(l.id)===String(lib.id)&&Array.isArray(l.ressources)&&l.ressources.length===(lib.ressources||[]).length&&l.source===lib.source);
+  if(!okEcrit){ try{ writeLocal410(BIBLIO_KEY660, precedent); }catch(e2){} return {ok:false,errors:['écriture non vérifiée après relecture — bibliothèque précédente restaurée']}; }
+  return {ok:true, errors:[], lib:lib};
+ }catch(e){ return {ok:false,errors:['import interrompu : '+String(e&&e.message||e)+' — bibliothèque existante conservée']}; }
+}
+
+function biblioExporterJson660(){ return JSON.stringify(biblioStore660(),null,2); } // JSON du stock local — cycle export/import vérifiable (aucune clé API : le coffre est à part)
+function biblioExporter660(){ const blob=new Blob([biblioExporterJson660()],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='assistrh-bibliotheques-'+new Date().toISOString().slice(0,10)+'.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),10000); }
+
+function biblioTexteDossier660(){ try{ return pick().map(d=>String(d.text||'')).join('\n').toLowerCase(); }catch(e){ return ''; } }
+function biblioFamillesDossier660(){ // détection locale (0 appel IA) des familles présentes dans le dossier courant
+ const t=biblioTexteDossier660();
+ return FAMILLES660.map(f=>{
+  const hits=f.motsCles.filter(m=>t.includes(String(m).toLowerCase()));
+  const nbRess=biblioToutes660().filter(l=>l.famille===f.id||(l.famille&&l.famille.id===f.id)).reduce((n,l)=>n+(l.ressources||[]).length,0);
+  return {id:f.id,label:f.label,detectee:hits.length>0,score:hits.length,nbRessources:nbRess};
+ }).sort((a,b)=>((b.detectee?1:0)-(a.detectee?1:0))||(b.score-a.score));
+}
+function biblioRessources660(familleId, max){ // ressources d'une famille, pertinentes d'abord (mots-clés présents dans le dossier), plafonnées — 0 appel IA ; version/dateMaj/biblio/transmissible exposés (traçabilité)
+ const t=biblioTexteDossier660();
+ const rs=[];
+ for(const l of biblioToutes660()){ if(l.famille!==familleId&&!(l.famille&&l.famille.id===familleId))continue;
+  const st=String((l.meta&&l.meta.statutValidation)||'');
+  for(const r of (l.ressources||[])) rs.push({id:r.id,type:r.type,label:r.label,contenu:String(r.contenu||'').slice(0,300),famille:familleId,provenance:String(l.source||'exemple-fictif'),statut:st,version:String((l.meta&&l.meta.version)||''),dateMaj:String((l.meta&&l.meta.dateMaj)||''),biblio:String(l.id||''),transmissible:(!/exemple|fictif|\btest\b/i.test(st))||biblioDemo660(),competencesRefs:Array.isArray(r.competencesRefs)?r.competencesRefs:[],pertinent:(r.motsCles||[]).some(m=>t.includes(String(m).toLowerCase()))});
+ }
+ rs.sort((a,b)=>((b.pertinent?1:0)-(a.pertinent?1:0))||String(a.id).localeCompare(String(b.id)));
+ return rs.slice(0, max||6);
+}
+
+function _ligneBiblioSur660(l){ // masquage par ligne : identifiants d'abord EN LIGNE ([NNI]/[identifiant]) pour garder l'id de ressource citable ; exclusion structurelle UNIQUEMENT si medical/handicap/famille ; jamais de brut en cas d'échec
+ try{
+  const x=masquerIdentifiants600(String(l||'')).texte;
+  const ls=masquerLignesSensibles600(x);
+  const c=ls.stats.categories||{};
+  if(ls.stats.valeursExclues>0||c.medical||c.handicap||c.famille)return ls.texte;
+  return x;
+ }catch(e){ return '[protection indisponible — contenu masqué]'; }
+}
+function biblioPrompt660(params){ // bloc bibliothèques du prompt — UNIQUEMENT selon la sélection explicite ; ressources FICTIVES exclues hors mode démonstration (jamais d'objectif réel alimenté par du fictif) ; version conservée ; minimisé ligne à ligne avant envoi
+ const sel=(params&&params.biblio)||{}; const fams=Object.keys(sel).filter(k=>sel[k]);
+ if(!fams.length)return '';
+ const NL=String.fromCharCode(10);
+ const lig=['', 'BIBLIOTHÈQUES MÉTIERS SÉLECTIONNÉES (ressources internes versionnées, provenance/statut indiqués — inspire-toi-en pour des indicateurs, objectifs, moyens et pistes cohérents en citant l’id ; JAMAIS de référence, cible métier ou compétence inventée ; un quiz/ressource pédagogique n’est ni une habilitation ni une validation de compétence) :'];
+ for(const f of fams){ const fam=biblioFamille660(f); lig.push('', '## '+(fam?fam.label:f));
+  const rs=biblioRessources660(f,6).filter(r=>biblioTransmissible660(r));
+  if(!rs.length) lig.push('(aucune ressource validée transmise — les exemples fictifs sont exclus hors mode démonstration)');
+  for(const r of rs) lig.push('- ['+r.id+'] ('+r.type+' · version '+(r.version||'?')+(r.dateMaj?' du '+r.dateMaj:'')+' · statut : '+r.statut+' · provenance : '+r.provenance+') '+r.label+' — '+r.contenu+(r.competencesRefs.length?' — compétences liées (référentiel GPEC) : '+r.competencesRefs.join(', '):''));
+ }
+ return lig.map(_ligneBiblioSur660).join(NL)+NL;
+}
+
+function majBiblio660(){ // affiche les familles (détectées ou non) + statut — 100 % local
+ const host=$('biblio-familles660'); if(!host)return;
+ const p=params610(objSig600(),currentRole);
+ host.innerHTML='';
+ for(const f of biblioFamillesDossier660()){
+  const lb=document.createElement('label'); lb.className='note'; lb.style.marginRight='10px';
+  const cb=document.createElement('input'); cb.type='checkbox'; cb.id='gen-biblio-'+f.id+'660'; cb.dataset.fam=f.id; cb.checked=!!(p.biblio&&p.biblio[f.id]);
+  lb.append(cb, document.createTextNode(' '+f.label+' ('+f.nbRessources+' ressource'+(f.nbRessources>1?'s':'')+(f.detectee?', détectée dans ce dossier':'')+')'));
+  host.appendChild(lb);
+ }
+ const st=$('biblio-status660'); if(st){ const st0=biblioStore660(); st.textContent=(st0.libs||[]).length+' bibliothèque(s) importée(s) localement + '+biblioExemples660().length+' exemple(s) fictif(s) embarqué(s) — consultation 100 % locale, aucune donnée envoyée. Les exemples fictifs ne sont jamais transmis à l’IA hors mode démonstration.'; }
+}
+function initBiblio660(){ // wiring : cases (persistées, 0 appel IA) + import/export JSON local
+ const host=$('biblio-familles660');
+ if(host)host.addEventListener('change',e=>{ const t=e.target; if(!t||!t.dataset||!t.dataset.fam)return;
+  try{ const p=params610(objSig600(),currentRole); p.biblio=p.biblio||{}; p.biblio[t.dataset.fam]=!!t.checked; paramsSave610(p); }catch(err){}
+ });
+ const bi=$('biblio-import660'), bf=$('biblio-file660');
+ if(bi&&bf){ bi.addEventListener('click',()=>bf.click());
+  bf.addEventListener('change',()=>{ const f=bf.files&&bf.files[0]; if(!f)return;
+   const rd=new FileReader();
+   rd.onload=()=>{ try{ const r=biblioImporter660(String(rd.result||''), f.name); const st=$('biblio-status660'); if(st)st.textContent=r.ok?('Bibliothèque « '+f.name+' » importée et validée ('+(r.lib.ressources||[]).length+' ressource(s)).'):'Import refusé : '+r.errors.join(' ; '); }catch(e){}
+    majBiblio660(); };
+   rd.readAsText(f); bf.value='';
+  });
+ }
+ const bd=$('biblio-demo660'); if(bd){ try{ bd.checked=biblioDemo660(); }catch(e){} bd.addEventListener('change',()=>{ try{ localStorage.setItem('eap_biblio_demo660',bd.checked?'1':'0'); }catch(e){} majBiblio660(); }); }
+ const be=$('biblio-export660'); if(be)be.addEventListener('click',()=>{ try{biblioExporter660();}catch(e){} });
+ try{ majBiblio660(); }catch(e){}
+}
+window.__EAP660={BIBLIO_KEY660:BIBLIO_KEY660,FAMILLES660:FAMILLES660,TYPES_RESSOURCE660:TYPES_RESSOURCE660,biblioExemples660:biblioExemples660,biblioToutes660:biblioToutes660,biblioFamille660:biblioFamille660,biblioExiste660:biblioExiste660,biblioValider660:biblioValider660,biblioImporter660:biblioImporter660,biblioExporter660:biblioExporter660,biblioFamillesDossier660:biblioFamillesDossier660,biblioRessources660:biblioRessources660,biblioPrompt660:biblioPrompt660,biblioDemo660:biblioDemo660,biblioTransmissible660:biblioTransmissible660,biblioRessourceById660:biblioRessourceById660,biblioIdsTransmises660:biblioIdsTransmises660,biblioExporterJson660:biblioExporterJson660,majBiblio660:majBiblio660,initBiblio660:initBiblio660};
+
 
 window.__EAP630={planObjectifs630:planObjectifs630,renderPlan630:renderPlan630,planExportHtml630:planExportHtml630,planExport630:planExport630,competencesLabels630:competencesLabels630};
 /* ================= v6.1.1 : GPEC & compétences (enrichit D33 — pas de second module ; connecté au générateur SMART) ================= */
@@ -9667,7 +9862,7 @@ async function wipeAllDevice593(){ // v5.9.3 : « Tout effacer (cet appareil) »
   if(!window.confirm('Dernière confirmation — aucune récupération possible. Tout effacer maintenant ?'))return;
   const echecs=[];
   try{
-    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501','eap_refcomps611','eap_competences611']; // v6.1.1 : nouvelles clés GPEC/compétences // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
+    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501','eap_refcomps611','eap_competences611','eap_biblio660','eap_biblio_demo660']; // v6.6.0 : bibliothèques métiers // v6.1.1 : nouvelles clés GPEC/compétences // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
     const pref=['eap_','eap-','moulinette-','assitrh_','assistrh_']; // v6.1.1 : les deux orthographes historiques (assitrh_* et assistrh_*) sont purgées
     for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.toLowerCase().indexOf(p)===0)) localStorage.removeItem(k); } // v6.1.1 : préfixes insensibles à la casse
   }catch(e){echecs.push('localStorage : '+(e&&e.message||e));}

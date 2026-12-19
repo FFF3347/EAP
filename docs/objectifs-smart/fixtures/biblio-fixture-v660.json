@@ -1,0 +1,31 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "biblio-test-qf",
+  "famille": { "id": "qf", "label": "Qualité de fourniture (QF)" },
+  "source": "fixture-test-fictive",
+  "meta": {
+    "version": "0.2.0",
+    "dateMaj": "2026-12-18",
+    "perimetre": "fixture de test 100 % fictive",
+    "statutValidation": "exemple-fictif-non-officiel",
+    "conditionsReutilisation": "test uniquement — contenu fictif, jamais en production"
+  },
+  "ressources": [
+    {
+      "id": "QF-TEST-01",
+      "type": "indicateur",
+      "label": "Taux de défauts QF (fixture fictive)",
+      "contenu": "Indicateur fictif de test : défauts constatés / fournitures réalisées. Données fictives de test, dont un NNI fictif 1 85 05 78 123 456 78 qui doit être masqué avant tout envoi.",
+      "motsCles": ["qf", "défaut", "fourniture"],
+      "competencesRefs": ["CPT-ME-4"]
+    },
+    {
+      "id": "QF-TEST-02",
+      "type": "moyen-dev",
+      "label": "Accompagnement QF (fixture fictive)",
+      "contenu": "Moyen fictif de test : accompagnement par un référent QF + analyse des causes.",
+      "motsCles": ["qf", "accompagnement"],
+      "competencesRefs": []
+    }
+  ]
+}
