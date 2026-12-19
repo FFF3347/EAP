@@ -930,6 +930,20 @@ body:not(.adv-on520) .adv520{display:none!important}
     <h2>🎯 Évolution professionnelle</h2>
     <p class="note">Depuis ton dossier (CV, EA/EP, C01, PIF, contrat CERNE, historique RPC…), rédige un <b>CV structuré</b> et une <b>lettre de motivation adaptée à une annonce</b>. Les textes proposés sont modifiables ici avant copie ou téléchargement — envoyés uniquement à Gemini (anonymisation si activée dans les réglages).</p>
   </section>
+  <section id="sec-parcours670">
+    <h2>🧭 Mon parcours de professionnalisation</h2>
+    <p class="note"><b>Le passé est utile pour éclairer l’avenir</b></p>
+    <p class="note">Pistes calculées 100 % en local et de façon déterministe à partir de tes données existantes (documents sélectionnés, GPEC, bilan de l’exercice, bibliothèques validées) — <b>0 appel IA pour consulter</b>. Aucune compétence inventée, aucune mobilité imposée : une suggestion n’est jamais une décision — tu retiens, écartes ou intègres ce que tu veux.</p>
+    <div class="row" style="flex-wrap:wrap;gap:8px">
+      <button id="parcours-recalc670" type="button" title="Recalcul local et déterministe (0 appel IA)">Recalculer mes pistes (local)</button>
+      <details class="adv670"><summary>Personnaliser avec l’IA (1 appel explicite)</summary>
+        <button id="parcours-ia670" type="button">Affiner avec l’IA (1 appel)</button>
+        <p class="note" id="parcours-ia-status670" aria-live="polite"></p>
+      </details>
+    </div>
+    <div id="parcours670" class="parcours670"></div>
+    <p id="parcours-status670" class="note" aria-live="polite"></p>
+  </section>
   <section id="sec-cv440">
     <h2>📄 Mon CV</h2>
     <div class="row" style="flex-wrap:wrap">
@@ -2399,7 +2413,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='6.6.0';
+const APP_VERSION='6.7.0';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -4735,6 +4749,7 @@ function initGen610(){
   });
   try{ majOrient650(); }catch(e5){}
   try{ initBiblio660(); }catch(eB){} // v6.6.0 : bibliothèques métiers (consultation locale, 0 appel IA)
+  try{ initParcours670(); }catch(eP){} // v6.7.0 : parcours pro (0 appel IA)
   const gr650=$('gen-orient-reuse650'); if(gr650)gr650.addEventListener('click',()=>{ try{ const ctx=$('gen-ctx610'); const txt=orientationsValidees650().map(o=>o.orientation+' — '+(o.intitule||'')).join('\n'); if(ctx&&txt){ ctx.value=(ctx.value?ctx.value+'\n':'')+txt; ctx.dispatchEvent(new Event('input')); try{toast432('Orientations validées recopiées dans la précision libre (modifiable avant envoi ; aucun envoi automatique).','ok');}catch(e6){} } }catch(e7){} });
   const exEl650=$('gen-exercice610'); if(exEl650)exEl650.addEventListener('change',()=>{ try{ const bl=$('bilan650'); if(bl&&!bl.hidden)renderBilan650(); }catch(e){} try{ majOrient650(); }catch(e9){} try{ majBiblio660(); }catch(e8){} }); // v6.6.0 // v6.5.0 + v6.5.1 : le bilan et les orientations validées suivent l'exercice sélectionné
   const exEl=$('gen-exercice610'); if(exEl)exEl.addEventListener('change',()=>{ try{ const n=planObjectifs630().length; const b=$('plan-view630'); if(b)b.textContent='📄 Mon plan annuel ('+n+')'; const el=$('planannuel630'); if(el&&!el.hidden)renderPlan630(); }catch(e){} }); // v6.3.0 Phase 1 : le plan suit l'exercice sélectionné
@@ -5433,6 +5448,144 @@ function initBiblio660(){ // wiring : cases (persistées, 0 appel IA) + import/e
  try{ majBiblio660(); }catch(e){}
 }
 window.__EAP660={BIBLIO_KEY660:BIBLIO_KEY660,FAMILLES660:FAMILLES660,TYPES_RESSOURCE660:TYPES_RESSOURCE660,biblioExemples660:biblioExemples660,biblioToutes660:biblioToutes660,biblioFamille660:biblioFamille660,biblioExiste660:biblioExiste660,biblioValider660:biblioValider660,biblioImporter660:biblioImporter660,biblioExporter660:biblioExporter660,biblioFamillesDossier660:biblioFamillesDossier660,biblioRessources660:biblioRessources660,biblioPrompt660:biblioPrompt660,biblioDemo660:biblioDemo660,biblioTransmissible660:biblioTransmissible660,biblioRessourceById660:biblioRessourceById660,biblioIdsTransmises660:biblioIdsTransmises660,biblioExporterJson660:biblioExporterJson660,majBiblio660:majBiblio660,initBiblio660:initBiblio660};
+/* ================= v6.7.0 : parcours personnalisés de professionnalisation (onglet « Mon évolution », 0 appel IA par défaut, déterministe local) ================= */
+const PARC_KEY670='eap_parcours670'; // {sigHash:{role:{at,mode,suggestions:[]}}} — isolé dossier × perspective
+const PARC_TYPES670=['consolidation','approfondissement','acquisition','formation','tutorat','immersion','mise en pratique','decouverte','mobilite'];
+function parcStore670(){ try{ const d=readLocal410(PARC_KEY670,null); if(d&&typeof d==='object')return d; }catch(e){} return {}; }
+function parcLoad670(){ try{ const st=parcStore670(); const h=objSig600(); return (st[h]&&st[h][currentRole])||null; }catch(e){ return null; } }
+function parcSaveRole670(gen){ try{ const st=parcStore670(); const h=objSig600(); st[h]=st[h]||{}; st[h][currentRole]=gen; return writeLocal410(PARC_KEY670,st); }catch(e){ return false; } }
+function parcDonnees670(){ // rassemble UNIQUEMENT les données existantes — 0 appel IA, 100 % local
+ const sig=objSig600();
+ let d={}; try{ d=objLoad600(currentRole,sig)||{}; }catch(e){}
+ let docsSel=[]; try{ docsSel=pick(); }catch(e){ docsSel=[]; }
+ let comps=null; try{ comps=(typeof compLoad611==='function')?compLoad611(sig,currentRole):null; }catch(e){ comps=null; }
+ let params={}; try{ params=(typeof params610==='function')?params610(sig,currentRole):{}; }catch(e){}
+ let bilan=[]; try{ bilan=(typeof bilan650==='function')?bilan650(exPlan630()):[]; }catch(e){ bilan=[]; }
+ let biblioValidees=[]; try{ biblioValidees=biblioToutes660().filter(l=>biblioTransmissible660({statut:String((l.meta&&l.meta.statutValidation)||'')})&&String(l.id||'')); }catch(e){}
+ const texteDossier=docsSel.map(x=>String(x.text||'')+' '+String(x.name||'')).join(' ').toLowerCase();
+ const fiche=docsSel.find(x=>/fiche de poste|poste/i.test(String(x.type||'')+' '+String(x.name||'')));
+ return { sig:sig, data:d, docs:docsSel, comps:comps, params:params, bilan:bilan, biblioValidees:biblioValidees, texteDossier:texteDossier, metierActuel:(fiche?String(fiche.text||'').slice(0,140):''), aspirations:String(params.ctx||''), ex:exPlan630() };
+}
+function parcCalculer670(){ // moteur déterministe local — chaque suggestion justifiée par des faits/compétences existants ; RIEN d'inventé ; plafond 3
+ const P=parcDonnees670(); const exN=P.ex; const out=[];
+ try{ // 1) écarts GPEC documentés (requis vs niveau actuel)
+  const evals=(P.comps&&P.comps.evaluations)||{};
+  let ref=null; try{ ref=(typeof refLoad611==='function')?refLoad611():null; }catch(e){}
+  const refById=new Map(((ref&&ref.competences)||[]).map(c=>[String(c.id),c]));
+  for(const cid of Object.keys(evals)){ const ev=evals[cid]||{}; const req=Number(ev.requis||0), auto=Number(ev.auto||0), man=Number(ev.manager||0);
+   if(!req)continue; const niv=Math.max(auto,man); if(!(niv>0&&niv<req))continue;
+   const c=refById.get(String(cid))||{label:String(cid)}; const gap=req-niv;
+   const bibM=P.biblioValidees.flatMap(l=>(l.ressources||[]).filter(r=>(r.competencesRefs||[]).map(String).indexOf(String(cid))>=0&&/moyen|pedago/i.test(String(r.type||''))));
+   out.push({ id:'S670-'+Date.now().toString(36)+'-'+out.length, statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:gap>=2?3:2,
+    type:(gap>=2?'acquisition':'consolidation'), action:(gap>=2?'Acquérir la compétence « ':'Consolider la compétence « ')+String(c.label||cid)+' »',
+    interet:'Écart documenté au poste : niveau actuel '+niv+' pour un requis de '+req+' ('+cid+').',
+    resultat:'Niveau '+req+' atteint et justifié à la prochaine campagne GPEC (échelle 0–4, une compétence n’est jamais une habilitation).',
+    moyens:(bibM.length?bibM.slice(0,2).map(b=>b.label):['formation','mise en pratique','tutorat']).join(' ; '),
+    echeance:(exN+1)+'-12-31', justification:'GPEC '+cid+' : auto='+auto+', manager='+man+', requis='+req+(bibM.length?' ; ressources biblio validées : '+bibM.slice(0,2).map(b=>b.id).join(', '):''), competences:[String(cid)] });
+  }
+ }catch(e){}
+ try{ // 2) objectifs du bilan non atteints / partiels -> consolidation avec les moyens déjà connus
+  for(const o of (P.bilan||[])){ if(o.statut==='non_atteint'||o.statut==='partiellement_atteint'){
+   out.push({ id:'S670-'+Date.now().toString(36)+'-'+out.length, statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:(o.statut==='non_atteint'?3:2),
+    type:'consolidation', action:'Consolider l’objectif « '+String(o.intitule||'').slice(0,80)+' » ('+o.statut.replace(/_/g,' ')+')',
+    interet:'Le bilan de l’exercice '+exN+' constate un résultat incomplet — des moyens concrets sécurisent la prochaine échéance (aucune note de performance).',
+    resultat:'Objectif atteint à la prochaine échéance ('+(o.echeance||((exN+1)+'-12-31'))+').',
+    moyens:String(o.moyens||'')||Object.keys(o.devMoyens||{}).map(k=>o.devMoyens[k]).filter(Boolean).join(' ; ')||'moyens à définir avec le responsable',
+    echeance:o.echeance||((exN+1)+'-12-31'), justification:'bilan650 exercice '+exN+' : statut '+o.statut+', détail '+JSON.stringify(o.etats||{}), objectifId:String(o.id) });
+  }}
+ }catch(e){}
+ try{ // 3) aspirations déclarées -> découverte ENVISAGÉE (jamais une obligation ; l'absence de données n'est PAS une insuffisance)
+  const a=P.aspirations.toLowerCase();
+  if(/mobilit|changer de m[eé]tier|autre m[eé]tier|reconversion|nouveau poste|envie d/i.test(a)){
+   const m=a.match(/m[eé]tier\s*[:\u2013-]?\s*(?:de\s+|d['’]\s*)?([a-zàâäéèêëîïôöùûüç-]{3,40})/i);
+   const metierEnvisage=m?(' « '+m[1].trim()+' »'):'';
+   out.push({ id:'S670-'+Date.now().toString(36)+'-'+out.length, statut:'suggeree', origine:'deterministe', date:new Date().toISOString(), score:2,
+    type:'decouverte', action:'Découvrir le métier envisagé'+metierEnvisage+' (simple découverte, sans engagement)',
+    interet:'Tu as exprimé une aspiration dans le contexte du dossier. Le métier actuellement exercé reste la référence ; le métier envisagé n’est qu’une piste à vérifier.',
+    resultat:'Entretien métier + immersion réalisés ; éléments factuels pour décider ensuite (aucun poste vacant supposé, aucune mobilité imposée).',
+    moyens:'immersion ; entretien avec un collègue exerçant ce métier ; ressources des bibliothèques validées',
+    echeance:(exN+1)+'-06-30', justification:'aspiration déclarée dans le contexte du dossier'+(P.metierActuel?' ; poste actuel (fiche de poste) : '+P.metierActuel.slice(0,80):''), metierActuel:P.metierActuel||null, metierEnvisage:(m?m[1].trim():null) });
+  }
+ }catch(e){}
+ out.sort((x,y)=>(y.score-x.score)||String(x.action).localeCompare(String(y.action)));
+ return out.slice(0,3).map((x,i)=>{ x.ordre=i+1; return x; });
+}
+function parcours670(){ // suggestions courantes (persistées si déjà calculées/validées, sinon recalcul déterministe) — 0 appel IA
+ try{ const gen=parcLoad670(); if(gen&&Array.isArray(gen.suggestions)&&gen.suggestions.length)return gen.suggestions;
+  const sug=parcCalculer670(); parcSaveRole670({at:new Date().toISOString(),mode:'deterministe',suggestions:sug}); return sug;
+ }catch(e){ return []; }
+}
+function parcoursRecalculer670(){ const sug=parcCalculer670(); const g={at:new Date().toISOString(),mode:'deterministe',suggestions:sug}; const ok=parcSaveRole670(g); return {ok:!!ok, suggestions:sug}; }
+function parcoursSetStatut670(id,statut){ // décision de l'utilisateur (retenue/écartée) — persistée, distincte d'une suggestion
+ const gen=parcLoad670(); if(!gen)return false; const s=(gen.suggestions||[]).find(x=>x.id===id); if(!s)return false;
+ s.statut=statut; s.dateStatut=new Date().toISOString(); return parcSaveRole670(gen);
+}
+function parcoursIntegrer670(sugId,objectifId){ // intègre une recommandation à un objectif existant (plan annuel / moyens de développement) ou crée un brouillon lié — aucune double saisie, 0 appel IA
+ const gen=parcLoad670(); const s=(gen&&gen.suggestions||[]).find(x=>x.id===sugId); if(!s)return {ok:false,errors:['suggestion introuvable']};
+ const d=objLoad600(currentRole,objSig600()); if(!d)return {ok:false,errors:['store indisponible']};
+ const props=d.propositions||[]; let cible=null; let brouillon=false;
+ if(objectifId)cible=props.find(p=>String(p.id)===String(objectifId));
+ if(!cible){ brouillon=true; cible=nouvelleProposition600({origine:'parcours670',statut:'proposee',engagement:false,intitule:String(s.action||'Action de développement'),description:String(s.interet||''),exerciceCible:exPlan630(),indicateurs:[],justifications:[{doc:'parcours670',extrait:String(s.justification||''),note:'recommandation retenue par l’utilisateur'}]});
+  cible.parcours670={suggestionId:s.id,type:s.type,moyens:String(s.moyens||''),echeance:String(s.echeance||'')}; props.push(cible); d.propositions=props; }
+ else{ cible.devMoyens=cible.devMoyens||{}; cible.devMoyens['parcours670-'+s.id]={type:s.type,action:String(s.action||''),moyens:String(s.moyens||''),echeance:String(s.echeance||''),date:new Date().toISOString()}; cible.parcours670Refs=(cible.parcours670Refs||[]).concat([s.id]); }
+ const r=objSave600(d,currentRole,objSig600()); if(!r||!r.ok)return {ok:false,errors:['écriture locale refusée — rien n’a été perdu']};
+ s.statut='retenue'; s.integree=true; s.objectifId=String(cible.id); parcSaveRole670(gen);
+ return {ok:true,objectifId:String(cible.id),brouillon:brouillon};
+}
+async function parcoursIA670(){ // personnalisation IA UNIQUEMENT sur action explicite (1 appel) — prompt minimisé ; résultats validés localement (whitelist de types), jamais de niveau de compétence
+ const P=parcDonnees670();
+ const payload={ docs:P.docs.map(d=>({id:d.id,type:d.type,year:d.year,text:String(d.text||'').slice(0,1200)})), comps:(P.comps&&P.comps.evaluations)||{}, bilan:(P.bilan||[]).map(o=>({intitule:o.intitule,statut:o.statut,etats:o.etats})), aspirations:String(P.params.ctx||'').slice(0,400), biblio:P.biblioValidees.map(l=>({id:l.id,ressources:(l.ressources||[]).map(r=>r.id)})) };
+ const messages=[{role:'system',content:'Tu proposes AU MAXIMUM 3 actions de développement professionnel à partir des données fournies. JSON strict uniquement : {"suggestions":[{type,action,interet,resultat,moyens,echeance,justification}]}. Types autorisés UNIQUEMENT : '+PARC_TYPES670.join(', ')+'. Règles absolues : jamais de niveau/niveauCompetence (l’IA n’attribue jamais un niveau de maîtrise) ; une mobilité/découverte reste ENVISAGÉE, jamais imposée ; jamais d’invention (formation inexistante, prérequis, poste vacant, compétence acquise) ; aucune donnée médicale/familiale/handicap ; réponds en français.'},{role:'user',content:JSON.stringify(payload,null,1).split(String.fromCharCode(10)).map(_ligneBiblioSur660).join(String.fromCharCode(10))}];
+ const call=await routeGemini('parcours670',(mdl,signal)=>trackReq439(mdl,'parcours670',messages,geminiIndexOnce(messages,4000,mdl,signal)));
+ let j=null; try{ j=JSON.parse(call.result||''); }catch(e){ const raw=call.result||''; const a=raw.indexOf('{'),b=raw.lastIndexOf('}'); if(a>=0&&b>a){ try{ j=JSON.parse(raw.slice(a,b+1)); }catch(e2){} } }
+ const base=parcours670(); const ia=[];
+ if(j&&Array.isArray(j.suggestions)) for(const x of j.suggestions){ if(!x||typeof x!=='object')continue; if(!PARC_TYPES670.includes(x.type))continue; // type inconnu = rejeté
+  ia.push({ id:'S670-IA-'+ia.length+'-'+Date.now().toString(36), statut:'suggeree', origine:'ia', date:new Date().toISOString(), score:2, ordre:ia.length+1,
+   type:String(x.type), action:String(x.action||'').slice(0,160), interet:String(x.interet||'').slice(0,300), resultat:String(x.resultat||'').slice(0,300), moyens:String(x.moyens||'').slice(0,300), echeance:String(x.echeance||'').slice(0,20), justification:String(x.justification||'').slice(0,500) }); }
+ const sug=(ia.length?ia.slice(0,3):base);
+ parcSaveRole670({at:new Date().toISOString(),mode:ia.length?'ia+déterministe':'deterministe',suggestions:sug,ia:true});
+ return {ok:true, nbIA:ia.length, suggestions:sug, model:call.model||''};
+}
+function renderParcours670(){ // présentation directe : points forts / pistes / prochaines actions — détails repliés ; 0 appel IA
+ const host=$('parcours670'); if(!host)return;
+ const P=parcDonnees670(); const sug=parcours670();
+ const forts=[];
+ try{ const evals=(P.comps&&P.comps.evaluations)||{}; let ref=null; try{ ref=refLoad611(); }catch(e){} const refById=new Map(((ref&&ref.competences)||[]).map(c=>[String(c.id),c]));
+  for(const cid of Object.keys(evals)){ const ev=evals[cid]||{}; const req=Number(ev.requis||0); if(!req)continue; const niv=Math.max(Number(ev.auto||0),Number(ev.manager||0)); if(niv>=req&&niv>0){ const c=refById.get(String(cid))||{label:cid}; forts.push(String(c.label||cid)+' — niveau '+niv+' ≥ requis '+req); } } }catch(e){}
+ try{ for(const o of (P.bilan||[])) if(o.statut==='atteint') forts.push('Objectif atteint : '+String(o.intitule||'')); }catch(e){}
+ let html='<h3>Mes points forts</h3>';
+ html+= forts.length?('<ul class="note">'+forts.slice(0,6).map(f=>'<li>'+esc610(f)+'</li>').join('')+'</ul>'):('<p class="note">Aucun point fort documenté pour l’instant — rien n’est inventé.</p>');
+ html+='<h3>Mes pistes de progression (max 3)</h3>';
+ if(!sug.length) html+='<p class="note">Aucune piste calculable avec les données actuelles — un dossier incomplet reste parfaitement utilisable, aucune compétence n’est inventée.</p>';
+ const plan=(()=>{ try{ return planObjectifs630(); }catch(e){ return []; } })();
+ const opts=plan.length?('<select id="parcours-obj670">'+plan.map(o=>'<option value="'+esc610(o.id)+'">'+esc610(String(o.intitule||'').slice(0,60))+'</option>').join('')+'</select>'):'';
+ for(const x of sug){
+  const badge=x.statut==='retenue'?'<span class="badge600 ok600">retenue par vous (décision validée)</span>':(x.statut==='ecartee'?'<span class="badge600 ko600">écartée</span>':'<span class="badge600 inc600">suggestion (pas une décision)</span>');
+  html+='<div class="card600 parcours-card670"><h4 style="margin:.2em 0">'+x.ordre+'. '+esc610(x.action)+'</h4>'+badge
+   +'<p class="note" style="margin:.15em 0"><b>Intérêt :</b> '+esc610(x.interet||'')+'<br><b>Résultat attendu :</b> '+esc610(x.resultat||'')+'<br><b>Moyens :</b> '+esc610(x.moyens||'')+'<br><b>Échéance indicative :</b> '+esc610(x.echeance||'à définir')+(x.origine==='ia'?'<br><b>Origine :</b> suggestion IA (1 appel explicite)':'')+'</p>'
+   +'<button type="button" class="parcours-retenir670" data-id="'+esc610(x.id)+'" '+(x.statut==='retenue'?'disabled':'')+'>✔ Retenir cette action</button> '
+   +'<details><summary>Pourquoi cette suggestion ? (faits et sources) — autres actions</summary><p class="note">'+esc610(x.justification||'')+'</p>'
+   +'<div class="row" style="flex-wrap:wrap;gap:6px">'+opts+'<button type="button" class="parcours-integrer670" data-id="'+esc610(x.id)+'" '+(opts?'':'disabled')+'>Ajouter à cet objectif (plan / moyens)</button>'
+   +'<button type="button" class="parcours-ecarter670" data-id="'+esc610(x.id)+'">Écarter</button></div></details></div>';
+ }
+ host.innerHTML=html;
+ const st=$('parcours-status670'); if(st) st.textContent=(sug.length?sug.length+' piste(s) — calcul local déterministe, 0 appel IA':'Aucune piste — 0 appel IA')+(P.biblioValidees.length?' · '+P.biblioValidees.length+' bibliothèque(s) validée(s) mobilisable(s)':'');
+}
+function majParcours670(){ try{ renderParcours670(); }catch(e){} }
+function initParcours670(){ // wiring local (0 appel IA) — délégation d'événements sur la section
+ const host=$('parcours670'); if(host) host.addEventListener('click',(e)=>{ const b=e.target; if(!b||!b.dataset)return; const id=b.dataset.id; if(!id)return;
+  try{
+   if(b.classList.contains('parcours-retenir670')){ parcoursSetStatut670(id,'retenue'); renderParcours670(); }
+   else if(b.classList.contains('parcours-ecarter670')){ parcoursSetStatut670(id,'ecartee'); renderParcours670(); }
+   else if(b.classList.contains('parcours-integrer670')){ const sel=$('parcours-obj670'); const r=parcoursIntegrer670(id, sel?sel.value:null); const st=$('parcours-status670'); if(st)st.textContent=r.ok?('Intégré à l’objectif '+r.objectifId+(r.brouillon?' (brouillon créé, aucune double saisie)':'')+' — 0 appel IA.'):'Échec : '+(r.errors||[]).join('; '); renderParcours670(); }
+  }catch(err){}
+ });
+ const rc=$('parcours-recalc670'); if(rc) rc.addEventListener('click',()=>{ try{ const r=parcoursRecalculer670(); const st=$('parcours-status670'); if(st)st.textContent='Recalcul local effectué ('+r.suggestions.length+' piste(s), 0 appel IA).'; renderParcours670(); }catch(e){} });
+ const ia=$('parcours-ia670'); if(ia) ia.addEventListener('click',async ()=>{ const st=$('parcours-ia-status670'); try{ if(st)st.textContent='1 appel IA explicite en cours…'; const r=await parcoursIA670(); if(st)st.textContent='Personnalisation IA : '+r.nbIA+' suggestion(s) validée(s) localement (types autorisés uniquement) · '+r.model; renderParcours670(); }catch(e){ if(st)st.textContent='Appel IA interrompu — les pistes déterministes restent affichées (0 perte).'; } });
+ try{ renderParcours670(); }catch(e){}
+}
+window.__EAP670={PARC_KEY670:PARC_KEY670,PARC_TYPES670:PARC_TYPES670,parcDonnees670:parcDonnees670,parcCalculer670:parcCalculer670,parcours670:parcours670,parcoursRecalculer670:parcoursRecalculer670,parcoursSetStatut670:parcoursSetStatut670,parcoursIntegrer670:parcoursIntegrer670,parcoursIA670:parcoursIA670,renderParcours670:renderParcours670,majParcours670:majParcours670,initParcours670:initParcours670};
+
 
 
 window.__EAP630={planObjectifs630:planObjectifs630,renderPlan630:renderPlan630,planExportHtml630:planExportHtml630,planExport630:planExport630,competencesLabels630:competencesLabels630};
@@ -8456,6 +8609,7 @@ function switchTab(name){
  try{
   document.querySelectorAll('.tabs [data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===name?'true':'false'));
   document.querySelectorAll('.tabpane').forEach(p=>{p.hidden=p.dataset.tabpane!==name;});
+  if(name==='evopro'){ try{ if(typeof majParcours670==='function')majParcours670(); }catch(e){} } // v6.7.0 : parcours pro (0 appel IA à l'ouverture)
  }catch(e){}
  try{localStorage.setItem(EAP_TAB_KEY,name);}catch(e){}
  // feedback visible même si la barre latérale est hors champ (fenêtre étroite) :
@@ -9862,7 +10016,7 @@ async function wipeAllDevice593(){ // v5.9.3 : « Tout effacer (cet appareil) »
   if(!window.confirm('Dernière confirmation — aucune récupération possible. Tout effacer maintenant ?'))return;
   const echecs=[];
   try{
-    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501','eap_refcomps611','eap_competences611','eap_biblio660','eap_biblio_demo660']; // v6.6.0 : bibliothèques métiers // v6.1.1 : nouvelles clés GPEC/compétences // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
+    const known=['eap_tab_v1','eap-assistant420','eap-welcome420','eap_adv439','eap_adv520','eap_launch_mode580','eap_prov571','eap_anon571','eap_strict_offline571','eap_lmirror570','eap_theme420','eap_gh_pat','eap_discret521','eap_objectifs600','eap_gen610','assitrh_autoeval501','eap_refcomps611','eap_competences611','eap_biblio660','eap_biblio_demo660','eap_parcours670']; // v6.6.0 : bibliothèques métiers // v6.1.1 : nouvelles clés GPEC/compétences // v6.1.1 : clé historique GPEC ajoutée explicitement (contre-audit)
     const pref=['eap_','eap-','moulinette-','assitrh_','assistrh_']; // v6.1.1 : les deux orthographes historiques (assitrh_* et assistrh_*) sont purgées
     for(const k of Object.keys(localStorage)){ if(known.includes(k)||pref.some(p=>k.toLowerCase().indexOf(p)===0)) localStorage.removeItem(k); } // v6.1.1 : préfixes insensibles à la casse
   }catch(e){echecs.push('localStorage : '+(e&&e.message||e));}

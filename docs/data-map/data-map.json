@@ -2,9 +2,9 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "6.6.0",
-  "commit": "ee1a84fa90e4cabdfb4edf0352494bf9cff5e1b0",
-  "analyzedAt": "2026-12-19T10:56:31Z",
+  "version": "6.7.0",
+  "commit": "3b6339f1702ee7245b3477c4a7e24cffc614239e",
+  "analyzedAt": "2026-12-19T11:07:57Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88 | F12 ajoutée (v6.3.0, branche vibe/plan-annuel-630-04aa88, mission 4d1455f4) : 5 items D89–D93 (valeurInitialeSource, devMoyens, doublons régénérations, plan annuel dérivé, export A4/PDF) — aucun nouveau stockage, tout dans eap_objectifs600 ou dérivé | F13 ajoutée (v6.4.0, branche vibe/suivi-annuel-640-04aa88, mission 2b16e3e4) : 3 items D94–D96 (suivi[], avancement calculé, corrections traçées) — dans eap_objectifs600 ou dérivés, 0 appel IA",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v6_6_0.html",
-   "appVersion": "6.6.0",
-   "commit": "ee1a84fa90e4cabdfb4edf0352494bf9cff5e1b0",
+   "appFile": "AssistRH-v6_7_0.html",
+   "appVersion": "6.7.0",
+   "commit": "3b6339f1702ee7245b3477c4a7e24cffc614239e",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -117,6 +117,7 @@
     "MODELS_CACHE561": "eap_models561",
     "OBJ_KEY600": "eap_objectifs600",
     "OCR_DB": "moulinette-eap-ocr",
+    "PARC_KEY670": "eap_parcours670",
     "PERF_KEY": "assitrh_perf531",
     "REF_KEY611": "eap_refcomps611",
     "SKEY": "eap_discret521",
@@ -174,7 +175,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-19T10:56:31Z",
+   "generatedAt": "2026-12-19T11:07:57Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -317,15 +318,27 @@
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    },
    {
-    "date": "2026-12-19T10:26:42Z",
-    "commit": "1eb6af4f202972d0d2887abd15bf9572722b2593",
-    "version": "6.6.0",
+    "date": "2026-12-19T10:09:28Z",
+    "commit": "133214b87a1f93a16df58e0f54bd436349188ed8",
+    "version": "6.7.0",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    },
    {
-    "date": "2026-12-19T10:56:31Z",
-    "commit": "ee1a84fa90e4cabdfb4edf0352494bf9cff5e1b0",
-    "version": "6.6.0",
+    "date": "2026-12-19T10:27:52Z",
+    "commit": "c6ee9c04d7c84e3eb5bd3c5990254657261049c5",
+    "version": "6.7.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T10:28:34Z",
+    "commit": "af88ccc8f249e9d181c89cb005f80e22fd156399",
+    "version": "6.7.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T11:07:57Z",
+    "commit": "3b6339f1702ee7245b3477c4a7e24cffc614239e",
+    "version": "6.7.0",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]

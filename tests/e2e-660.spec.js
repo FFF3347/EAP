@@ -53,8 +53,8 @@ async function genStub(page, resp) {
   }, resp || RESP_GEN);
 }
 
-// ---------- n°247 : v6.6.0 — version, module exposé, 3 familles (APA sans interprétation), exemples fictifs, UI repliée, aucun nouvel onglet ----------
-test('v6.6.0 n°247 — version 6.6.0, __EAP660 exposé, 3 familles (label APA = « APA » tant que non confirmé) + exemples fictifs (statut non-officiel), UI biblio dans le panneau avancé replié, 5 onglets, devise exacte', async ({ page }) => {
+// ---------- n°247 : v6.7.0 — version, module exposé, 3 familles (APA sans interprétation), exemples fictifs, UI repliée, aucun nouvel onglet ----------
+test('v6.7.0 n°247 — version 6.7.0, __EAP660 exposé, 3 familles (label APA = « APA » tant que non confirmé) + exemples fictifs (statut non-officiel), UI biblio dans le panneau avancé replié, 5 onglets, devise exacte', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP660;
     const libs = E.biblioExemples660();
@@ -72,8 +72,8 @@ test('v6.6.0 n°247 — version 6.6.0, __EAP660 exposé, 3 familles (label APA =
     };
   });
   console.log('V660', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_6_0\.html$/);
-  expect(r.ver).toBe('6.6.0');
+  expect(appFile).toMatch(/AssistRH-v6_7_0\.html$/);
+  expect(r.ver).toBe('6.7.0');
   expect(r.e660).toBe(true);
   expect(r.familles.sort()).toEqual(['agences-interventions', 'apa', 'qf']);
   expect(r.apaLabel).toBe('APA');                      // intitulé exact non confirmé = « APA » seul
@@ -86,7 +86,7 @@ test('v6.6.0 n°247 — version 6.6.0, __EAP660 exposé, 3 familles (label APA =
 });
 
 // ---------- n°248 : validation stricte (types/meta/autorisation) + import : rejets propres, préservation en cas d'échec, provenance conservée, cycle export/import ----------
-test('v6.6.0 n°248 — biblioValider660/biblioImporter660 : schéma strict (types, meta X.Y.Z, date, statut officiel exige autorisationEcrite) sans exception ; source privée refusée ; id dupliqué refusé ; remplacement par id ; échec d’écriture = bibliothèque existante préservée ; export/import = cycle OK avec provenance d’origine conservée (≠ nom du fichier)', async ({ page }) => {
+test('v6.7.0 n°248 — biblioValider660/biblioImporter660 : schéma strict (types, meta X.Y.Z, date, statut officiel exige autorisationEcrite) sans exception ; source privée refusée ; id dupliqué refusé ; remplacement par id ; échec d’écriture = bibliothèque existante préservée ; export/import = cycle OK avec provenance d’origine conservée (≠ nom du fichier)', async ({ page }) => {
   const r = await page.evaluate((fix) => {
     const E = window.__EAP660;
     const F = JSON.parse(fix);
@@ -159,7 +159,7 @@ test('v6.6.0 n°248 — biblioValider660/biblioImporter660 : schéma strict (typ
 });
 
 // ---------- n°249 : détection locale des familles dans le dossier (0 appel IA) + rendu des cases ----------
-test('v6.6.0 n°249 — biblioFamillesDossier660 détecte « Agences Interventions » depuis la fiche de poste (0 appel IA) ; majBiblio660 rend les cases dans le panneau replié', async ({ page }) => {
+test('v6.7.0 n°249 — biblioFamillesDossier660 détecte « Agences Interventions » depuis la fiche de poste (0 appel IA) ; majBiblio660 rend les cases dans le panneau replié', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -186,7 +186,7 @@ test('v6.6.0 n°249 — biblioFamillesDossier660 détecte « Agences Interventio
 });
 
 // ---------- n°250 : sélection persistée + prompt : fictifs EXCLUS hors mode démo ; mode démo = fictifs transmis (ids, version, statut) + règle 11 + NNI fictif masqué ----------
-test('v6.6.0 n°250 — case biblio cochée = persistée dans params (0 appel IA) ; prompt « Bibliothèques métiers » : hors mode démo AUCUN contenu fictif transmis ; en mode démo ressources fictives transmises avec version + statut, NNI fictif masqué, règle 11', async ({ page }) => {
+test('v6.7.0 n°250 — case biblio cochée = persistée dans params (0 appel IA) ; prompt « Bibliothèques métiers » : hors mode démo AUCUN contenu fictif transmis ; en mode démo ressources fictives transmises avec version + statut, NNI fictif masqué, règle 11', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -231,7 +231,7 @@ test('v6.6.0 n°250 — case biblio cochée = persistée dans params (0 appel IA
 });
 
 // ---------- n°251 : génération — biblioRefs filtrées aux seules ressources SÉLECTIONNÉES et TRANSMISES (fictives exclues hors mode démo) + version conservée ----------
-test('v6.6.0 n°251 — génération avec biblio : biblioRefs = uniquement ressources des familles cochées ET réellement transmises ; INVENT-99 et fictifs supprimés ; biblioRefsDetail conserve version/provenance', async ({ page }) => {
+test('v6.7.0 n°251 — génération avec biblio : biblioRefs = uniquement ressources des familles cochées ET réellement transmises ; INVENT-99 et fictifs supprimés ; biblioRefsDetail conserve version/provenance', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -264,7 +264,7 @@ test('v6.6.0 n°251 — génération avec biblio : biblioRefs = uniquement resso
 });
 
 // ---------- n°252 : 0 appel IA à la consultation des bibliothèques (navigation comprise) ----------
-test('v6.6.0 n°252 — majBiblio660 / biblioRessources660 / bilan650 / restitution : 0 appel IA ; fonctionnement sans bibliothèque importée', async ({ page }) => {
+test('v6.7.0 n°252 — majBiblio660 / biblioRessources660 / bilan650 / restitution : 0 appel IA ; fonctionnement sans bibliothèque importée', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -287,7 +287,7 @@ test('v6.6.0 n°252 — majBiblio660 / biblioRessources660 / bilan650 / restitut
 });
 
 // ---------- n°253 : non-régression UX — 5 onglets, bilan + 3 restitutions OK, mobile 390 px sans débordement ----------
-test('v6.6.0 n°253 — non-régression : 5 onglets, bilan + 3 restitutions OK, panneau biblio replié, mobile 390 px sans débordement horizontal', async ({ page }) => {
+test('v6.7.0 n°253 — non-régression : 5 onglets, bilan + 3 restitutions OK, panneau biblio replié, mobile 390 px sans débordement horizontal', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await setKey(page);
@@ -321,7 +321,7 @@ test('v6.6.0 n°253 — non-régression : 5 onglets, bilan + 3 restitutions OK, 
 });
 
 // ---------- n°254 : mode démonstration isolé (case #biblio-demo660 persistée) — les fictifs ne alimentent jamais les objectifs réels hors mode démo ----------
-test('v6.6.0 n°254 — mode démonstration : biblioDemo660/biblioTransmissible660 ; la case #biblio-demo660 persiste le flag (localStorage) ; hors démo les ressources fictives ne sont jamais transmissibles', async ({ page }) => {
+test('v6.7.0 n°254 — mode démonstration : biblioDemo660/biblioTransmissible660 ; la case #biblio-demo660 persiste le flag (localStorage) ; hors démo les ressources fictives ne sont jamais transmissibles', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP660;
