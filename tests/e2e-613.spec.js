@@ -206,7 +206,7 @@ test('v6.1.3 n°169 — UX : « Mes compétences » unifié, générateur simpli
   }));
   const h2local = await page.evaluate(() => { const p = document.getElementById('prov'); p.value = 'local'; p.dispatchEvent(new Event('change')); if (typeof syncProvLabels595 === 'function') syncProvLabels595(); return document.getElementById('prov-h2595').textContent; });
   console.log('UX613', JSON.stringify(r), 'h2local=', h2local);
-  expect(r.ver).toBe('6.8.0');
+  expect(r.ver).toBe('6.8.1');
   expect(r.h2gen).toContain('Définir mes objectifs');
   expect(r.h2gen).not.toMatch(/v\d/);
   expect(r.go).toContain('Proposer mes objectifs');
@@ -285,9 +285,9 @@ test('v6.1.3 n°171 — « Régénérer » visible uniquement après génératio
 
 // ---------- n°172 : version + nom de fichier ----------
 test('v6.1.3 n°172 — APP_VERSION courante et fichier AssistRH courant', async ({ page }) => {
-  expect(appFile).toMatch(/AssistRH-v6_8_0\.html$/);
+  expect(appFile).toMatch(/AssistRH-v6_8_1\.html$/);
   const ver = await page.evaluate(() => APP_VERSION);
-  expect(ver).toBe('6.8.0');
+  expect(ver).toBe('6.8.1');
 });
 
 // ---------- n°173 : C03 renforcé — échec d'ARCHIVAGE après réussite des autres écritures => original CONSERVÉ ----------

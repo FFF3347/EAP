@@ -42,8 +42,8 @@ async function setKey(page) {
 
 const RESP_GEN = JSON.stringify(FIXP.reponseIA);
 
-// ---------- n°264 : socle v6.8.0 — version, module exposé, famille « strategie », 10 orientations publiques sourcées, fixture importable, 5 onglets, devise exacte, 0 appel IA ----------
-test('v6.8.0 n°264 — version 6.8.0, __EAP680 exposé, famille « strategie » + type « orientation-strategique », socle public de 10 orientations (source/date/périmètre/version), fixture JSON valide (biblioValider660), 5 onglets, devise exacte, 0 appel IA', async ({ page }) => {
+// ---------- n°264 : socle v6.8.1 — version, module exposé, famille « strategie », 10 orientations publiques sourcées, fixture importable, 5 onglets, devise exacte, 0 appel IA ----------
+test('v6.8.1 n°264 — version 6.8.1, __EAP680 exposé, famille « strategie » + type « orientation-strategique », socle public de 10 orientations (source/date/périmètre/version), fixture JSON valide (biblioValider660), 5 onglets, devise exacte, 0 appel IA', async ({ page }) => {
   const r = await page.evaluate((fix) => {
     window.__calls = 0;
     const E = window.__EAP680, E6 = window.__EAP660;
@@ -68,8 +68,8 @@ test('v6.8.0 n°264 — version 6.8.0, __EAP680 exposé, famille « strategie »
     };
   }, FIXS);
   console.log('V680', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v6_8_0\.html$/);
-  expect(r.ver).toBe('6.8.0');
+  expect(appFile).toMatch(/AssistRH-v6_8_1\.html$/);
+  expect(r.ver).toBe('6.8.1');
   expect(r.ok).toBe(true);
   expect(r.calls).toBe(0);
   expect(r.fams).toEqual(['apa', 'qf', 'agences-interventions', 'strategie']);
@@ -87,7 +87,7 @@ test('v6.8.0 n°264 — version 6.8.0, __EAP680 exposé, famille « strategie »
 });
 
 // ---------- n°265 : pertinence 100 % locale — match sécurité/réseau ; AUCUN rattachement artificiel sans match ----------
-test('v6.8.0 n°265 — stratPertinentes680 déterministe : dossier sécurité/réseau → STRAT-SEC-01 + STRAT-RES-01 (≤ 3, hits) ; dossier sans rapport → [] (pas de rattachement artificiel) ; 0 appel IA', async ({ page }) => {
+test('v6.8.1 n°265 — stratPertinentes680 déterministe : dossier sécurité/réseau → STRAT-SEC-01 + STRAT-RES-01 (≤ 3, hits) ; dossier sans rapport → [] (pas de rattachement artificiel) ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -111,7 +111,7 @@ test('v6.8.0 n°265 — stratPertinentes680 déterministe : dossier sécurité/r
 });
 
 // ---------- n°266 : le prompt de génération intègre le bloc stratégique (même appel IA) quand pertinent, avec règle anti-transposition ; NNI d'une biblio stratégie importée masqué ; fictif exclu hors démo ----------
-test('v6.8.0 n°266 — promptPropositions610 : bloc « ORIENTATIONS STRATÉGIQUES » + règle « ne JAMAIS transposer » quand pertinent, absent sinon ; biblio stratégie importée : incluse seulement si sélectionnée, NNI masqué en ligne, fictif exclu hors mode démo', async ({ page }) => {
+test('v6.8.1 n°266 — promptPropositions610 : bloc « ORIENTATIONS STRATÉGIQUES » + règle « ne JAMAIS transposer » quand pertinent, absent sinon ; biblio stratégie importée : incluse seulement si sélectionnée, NNI masqué en ligne, fictif exclu hors mode démo', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E680 = window.__EAP680, E6 = window.__EAP660;
@@ -163,7 +163,7 @@ test('v6.8.0 n°266 — promptPropositions610 : bloc « ORIENTATIONS STRATÉGIQU
 });
 
 // ---------- n°267 : génération IA (stub) — rattachement PAR PROPOSITION : chaque objectif ne reçoit QUE les orientations pertinentes pour LUI ; détail version/source ; carte repliée ; 1 seul appel IA ----------
-test('v6.8.0 n°267 — génération (1 appel IA stub) : rattachement par proposition — proposition générique (comptabilité) → stratRefs [], proposition sécurité (chantier/consignation/EPI) → STRAT-SEC-01 ; stratRefsDetail version 1.1.0 + source enedis.fr ; carte « Alignement stratégique » repliée', async ({ page }) => {
+test('v6.8.1 n°267 — génération (1 appel IA stub) : rattachement par proposition — proposition générique (comptabilité) → stratRefs [], proposition sécurité (chantier/consignation/EPI) → STRAT-SEC-01 ; stratRefsDetail version 1.1.0 + source enedis.fr ; carte « Alignement stratégique » repliée', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   const RESP2 = JSON.stringify({ propositions: [
@@ -199,7 +199,7 @@ test('v6.8.0 n°267 — génération (1 appel IA stub) : rattachement par propos
 });
 
 // ---------- n°268 : parcours 670 — bloc « Alignements stratégiques publics détectés » replié (0 appel IA) ; personnalisation IA (1 appel) : payload + règle anti-transposition ----------
-test('v6.8.0 n°268 — parcours : alignements affichés en replié (source publique, version, déclinaisons non officielles), 0 appel IA à la consultation ; bouton IA : 1 appel, payload orientationsStrategiques + règle « JAMAIS transposées »', async ({ page }) => {
+test('v6.8.1 n°268 — parcours : alignements affichés en replié (source publique, version, déclinaisons non officielles), 0 appel IA à la consultation ; bouton IA : 1 appel, payload orientationsStrategiques + règle « JAMAIS transposées »', async ({ page }) => {
   await pushDocs(page);
   const r1 = await page.evaluate(() => {
     window.__calls = 0;
@@ -233,7 +233,7 @@ test('v6.8.0 n°268 — parcours : alignements affichés en replié (source publ
 });
 
 // ---------- n°269 : import/validation du socle — fixture OK, JSON invalide refusé sans exception, doublons évités, cycle export/import ----------
-test('v6.8.0 n°269 — import du socle : fixture valide ; JSON invalide refusé proprement ; réimport = remplacement sans doublon (biblioRessources660 dédoublonné) ; cycle export/import ; biblio existante préservée en cas d’échec', async ({ page }) => {
+test('v6.8.1 n°269 — import du socle : fixture valide ; JSON invalide refusé proprement ; réimport = remplacement sans doublon (biblioRessources660 dédoublonné) ; cycle export/import ; biblio existante préservée en cas d’échec', async ({ page }) => {
   const r = await page.evaluate((fix) => {
     const E6 = window.__EAP660, E680 = window.__EAP680;
     const avant = biblioStore660();
@@ -269,7 +269,7 @@ test('v6.8.0 n°269 — import du socle : fixture valide ; JSON invalide refusé
 });
 
 // ---------- n°270 : non-régression navigation/mobile — 0 appel IA, 390 px sans débordement avec le bloc stratégique rendu, devise exacte ----------
-test('v6.8.0 n°270 — non-régression : navigation + parcours + bilan = 0 appel IA ; mobile 390 px sans débordement horizontal avec alignements rendus ; devise exacte conservée', async ({ page }) => {
+test('v6.8.1 n°270 — non-régression : navigation + parcours + bilan = 0 appel IA ; mobile 390 px sans débordement horizontal avec alignements rendus ; devise exacte conservée', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   const r = await page.evaluate(() => {
@@ -289,7 +289,7 @@ test('v6.8.0 n°270 — non-régression : navigation + parcours + bilan = 0 appe
 });
 
 // ---------- n°271 : parcours — ids stables, décisions (retenue/écartée/intégrée) préservées aux recalculs et à l'IA, fusion sans doublon ----------
-test('v6.8.0 n°271 — parcours : ids stables (S670-hash), décisions préservées au recalcul (retenue) et après IA, aucune fusion en doublon ; 0 appel IA hors bouton IA explicite', async ({ page }) => {
+test('v6.8.1 n°271 — parcours : ids stables (S670-hash), décisions préservées au recalcul (retenue) et après IA, aucune fusion en doublon ; 0 appel IA hors bouton IA explicite', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(async () => {
     const E67 = window.__EAP670;
@@ -331,7 +331,7 @@ test('v6.8.0 n°271 — parcours : ids stables (S670-hash), décisions préserv�
 });
 
 // ---------- n°272 : UN SEUL sélecteur d'objectif (hors cartes) ; intégration idempotente (deja) ; brouillon effectif sans objectif confirmé ----------
-test('v6.8.0 n°272 — parcours : un seul sélecteur #parcours-obj670 (hors cartes) ; intégration idempotente (deja:true, 0 doublon de moyens) ; brouillon créé et RÉUTILISÉ même sans objectif confirmé', async ({ page }) => {
+test('v6.8.1 n°272 — parcours : un seul sélecteur #parcours-obj670 (hors cartes) ; intégration idempotente (deja:true, 0 doublon de moyens) ; brouillon créé et RÉUTILISÉ même sans objectif confirmé', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
@@ -369,7 +369,7 @@ test('v6.8.0 n°272 — parcours : un seul sélecteur #parcours-obj670 (hors car
 });
 
 // ---------- n°273 : moyens de développement lisibles partout (carte plan, export A4, restitutions 650 niveaux 1/2/3) — jamais « parcours670-… » ni objet brut ----------
-test('v6.8.0 n°273 — moyens de développement en libellés humains (devMoyenLabel680) : carte plan + export A4/PDF + restitutions niveaux 1, 2 et 3 ; aucun id technique « parcours670- » affiché', async ({ page }) => {
+test('v6.8.1 n°273 — moyens de développement en libellés humains (devMoyenLabel680) : carte plan + export A4/PDF + restitutions niveaux 1, 2 et 3 ; aucun id technique « parcours670- » affiché', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const d = objLoad600('employee', objSig600()) || { propositions: [] };
@@ -393,7 +393,7 @@ test('v6.8.0 n°273 — moyens de développement en libellés humains (devMoyenL
 });
 
 // ---------- n°274 : bilan — constat qualitatif neutre = non évaluable (JAMAIS « non atteint ») ; « pas réalisé » = non atteint ----------
-test('v6.8.0 n°274 — bilan : constat qualitatif neutre → etat « constate » + statut « non_evaluable » (jamais « non_atteint ») ; commentaire « pas réalisé » → etat/statut « non_atteint »', async ({ page }) => {
+test('v6.8.1 n°274 — bilan : constat qualitatif neutre → etat « constate » + statut « non_evaluable » (jamais « non_atteint ») ; commentaire « pas réalisé » → etat/statut « non_atteint »', async ({ page }) => {
   const r = await page.evaluate(() => {
     const ex = exPlan630();
     const d = objLoad600('employee', objSig600()) || { propositions: [] };
@@ -419,7 +419,7 @@ test('v6.8.0 n°274 — bilan : constat qualitatif neutre → etat « constate �
 });
 
 // ---------- n°275 : réimport DIRECTE du fichier exporté (forme store {schemaVersion,libs[]}) sans manipulation JSON ----------
-test('v6.8.0 n°275 — cycle export/import : le fichier exporté (forme store) se réimporte TEL QUEL (remplacement par id, 0 doublon) ; store vide refusé proprement', async ({ page }) => {
+test('v6.8.1 n°275 — cycle export/import : le fichier exporté (forme store) se réimporte TEL QUEL (remplacement par id, 0 doublon) ; store vide refusé proprement', async ({ page }) => {
   const r = await page.evaluate((fix) => {
     const E6 = window.__EAP660;
     const imp = E6.biblioImporter660(fix, 'enedis-pih2030-v1.1.0.json');
@@ -439,7 +439,7 @@ test('v6.8.0 n°275 — cycle export/import : le fichier exporté (forme store) 
 });
 
 // ---------- n°276 : « à valider » JAMAIS transmissible ; version importée valide (même id) REMPLACE l'embarquée ; retour à l'embarquée après retrait ----------
-test('v6.8.0 n°276 — ressources « à valider / en attente » non transmissibles à l’IA (hors démo) ; import v9.9.9 du même id = remplace effectivement l’embarqué (1.1.0) ; retrait = retour à l’embarqué', async ({ page }) => {
+test('v6.8.1 n°276 — ressources « à valider / en attente » non transmissibles à l’IA (hors démo) ; import v9.9.9 du même id = remplace effectivement l’embarqué (1.1.0) ; retrait = retour à l’embarqué', async ({ page }) => {
   const r = await page.evaluate((fix) => {
     const E6 = window.__EAP660, E680 = window.__EAP680;
     const tAValider = E6.biblioTransmissible660({ statut: 'à valider' });
@@ -463,7 +463,7 @@ test('v6.8.0 n°276 — ressources « à valider / en attente » non transmissib
 });
 
 // ---------- n°277 : matching par MOT ENTIER (pas de correspondances accidentelles) ----------
-test('v6.8.0 n°277 — stratMotPresent680 : « poste » matche « un poste de travail » mais PAS « posteur » ; « client » matche « accueil client » mais PAS « clientèle » ; pertinence sans match partiel', async ({ page }) => {
+test('v6.8.1 n°277 — stratMotPresent680 : « poste » matche « un poste de travail » mais PAS « posteur » ; « client » matche « accueil client » mais PAS « clientèle » ; pertinence sans match partiel', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP680;
     return {
@@ -485,7 +485,7 @@ test('v6.8.0 n°277 — stratMotPresent680 : « poste » matche « un poste de t
 });
 
 // ---------- n°278 : lisibilité — aucun id « CPT-… » affiché dans l'évaluation GPEC (info-bulle), 320/390/430 px sans débordement, devise exacte, compte des contrôles visibles par onglet ----------
-test('v6.8.0 n°278 — lisibilité : évaluation GPEC sans id « CPT-… » visible (title « réf. … » uniquement) ; onglets 5 ; compte des contrôles visibles journalisé ; devise exacte conservée ; mobile 320/390/430 px sans débordement horizontal', async ({ page }) => {
+test('v6.8.1 n°278 — lisibilité : évaluation GPEC sans id « CPT-… » visible (title « réf. … » uniquement) ; onglets 5 ; compte des contrôles visibles journalisé ; devise exacte conservée ; mobile 320/390/430 px sans débordement horizontal', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
