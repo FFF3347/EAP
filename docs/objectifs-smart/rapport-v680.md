@@ -1,7 +1,7 @@
 # Rapport de recette — Assist'RH v6.8.0
 ## Alignement stratégique (socle public versionné, ex. Enedis PIH 2030 « Agir en grand »)
 
-Branche `vibe/alignement-strategique-680-04aa88` — PR en **brouillon**, base `main` @ `07c8e35` (v6.7.0 en ligne). Aucun merge sans « GO PROD ».
+Branche `vibe/alignement-strategique-680-04aa88` — **PR #105 MERGEE** (squash `24a03f6`, GO PROD du 2026-12-19) : v6.8.0 en ligne, base `main` @ `07c8e35`. CI de la PR verte avant merge (check-html 15 s, playwright 9 m 44 s) ; CI main + Pages vérifiées après merge.
 Date de recette : 2026-12-19. Données de test : **fictives uniquement**.
 
 ---
