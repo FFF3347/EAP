@@ -1,7 +1,7 @@
 # Dictionnaire des données — Assist'RH
 
 - **Projet** : Assist'RH (ex-« Moulinette EAP ») — dépôt `github.com/FFF3347/EAP`
-- **Version analysée** : v7.0.0 — commit `1b2b23a996334589d2ba89d6e4a5a5fea7974833` — analyse du 2026-12-19T20:10:52Z
+- **Version analysée** : v7.0.0 — commit `847ee83f6fa63c52e8400e7c1a83230f5c277f5b` — analyse du 2026-12-19T20:27:03Z
 - **Source de vérité** : `data-map.json` (ce dictionnaire en est généré ; ne pas éditer à la main — régénérer via `tools/inventory-data.py --docs`)
 - **Règle de comptage** : Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.
 
