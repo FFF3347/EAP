@@ -38,8 +38,8 @@ async function setKey(page) {
   await page.evaluate(k => { const el = document.getElementById('key'); el.value = k; el.dispatchEvent(new Event('input')); }, KEY);
 }
 
-// ---------- n°280 : v7.0.0 — version, module __EAP681, boutons simulateur (evopro + accueil), 5 onglets, 0 appel IA ----------
-test('v7.0.0 n°280 — version 7.0.0, __EAP681 exposé, bouton « Simulateur GF/NR » dans Mon évolution ET sur l’accueil (1 clic), 5 onglets conservés, 0 appel IA', async ({ page }) => {
+// ---------- n°280 : v7.0.1 — version, module __EAP681, boutons simulateur (evopro + accueil), 5 onglets, 0 appel IA ----------
+test('v7.0.1 n°280 — version 7.0.1, __EAP681 exposé, bouton « Simulateur GF/NR » dans Mon évolution ET sur l’accueil (1 clic), 5 onglets conservés, 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -67,8 +67,8 @@ test('v7.0.0 n°280 — version 7.0.0, __EAP681 exposé, bouton « Simulateur GF
     calls: window.__calls || 0,
   }));
   console.log('V681', JSON.stringify({ r, r2 }));
-  expect(appFile).toMatch(/AssistRH-v7_0_0\.html$/);
-  expect(r.ver).toBe('7.0.0');
+  expect(appFile).toMatch(/AssistRH-v7_0_1\.html$/);
+  expect(r.ver).toBe('7.0.1');
   expect(r.ok).toBe(true);
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']); // 5 onglets, aucun ajout
   expect(r.btnAccueil).toBe(true);
@@ -83,7 +83,7 @@ test('v7.0.0 n°280 — version 7.0.0, __EAP681 exposé, bouton « Simulateur GF
 });
 
 // ---------- n°281 : simulateur GF/NR — moteurs réutilisés, historique chaîné, 3 courbes, fenêtre 10 ans DYNAMIQUE, tableau 60/62/64, ancré sur le dernier NR ----------
-test('v7.0.0 n°281 — simulateur GF/NR : dernier GF/NR documenté, graphique 3 courbes (carrière / 10 ans glissants dynamique / historique), tableau NR à 60/62/64 + horizon perso, rythmes + verdict, ancré sur le dernier NR, cohérent avec projection434 (rapport) ; 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°281 — simulateur GF/NR : dernier GF/NR documenté, graphique 3 courbes (carrière / 10 ans glissants dynamique / historique), tableau NR à 60/62/64 + horizon perso, rythmes + verdict, ancré sur le dernier NR, cohérent avec projection434 (rapport) ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -143,7 +143,7 @@ test('v7.0.0 n°281 — simulateur GF/NR : dernier GF/NR documenté, graphique 3
 });
 
 // ---------- n°282 : données absentes / insuffisantes — aucun résultat trompeur ----------
-test('v7.0.0 n°282 — données insuffisantes : 1 seul point NR → aucune projection (carrière ni 10 ans), message explicite, aucune extrapolation ; C01 sans NR → « aucune donnée »', async ({ page }) => {
+test('v7.0.1 n°282 — données insuffisantes : 1 seul point NR → aucune projection (carrière ni 10 ans), message explicite, aucune extrapolation ; C01 sans NR → « aucune donnée »', async ({ page }) => {
   await page.evaluate(() => {
     docs.push({ id: 'C01S', type: 'Fiche C01', year: '2026', name: 'C01 unique fictive.pdf', pdfFile: null, text: 'Fiche C01 fictive\nDate de naissance : 12/05/1985\n01/03/2024 avancement GF 11 NR 137 échelon 5', short: false, unsure: false, alias: '' });
   });
@@ -175,7 +175,7 @@ test('v7.0.0 n°282 — données insuffisantes : 1 seul point NR → aucune proj
 });
 
 // ---------- n°283 : scénario personnalisé — simulation, visuellement distincte, jamais présentée comme acquise ----------
-test('v7.0.0 n°283 — scénario perso : courbe violette « simulation », colonne dédiée dans le tableau, distincte de l’historique ; jamais « acquise »', async ({ page }) => {
+test('v7.0.1 n°283 — scénario perso : courbe violette « simulation », colonne dédiée dans le tableau, distincte de l’historique ; jamais « acquise »', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const sig = dossierSignature();
@@ -199,7 +199,7 @@ test('v7.0.0 n°283 — scénario perso : courbe violette « simulation », colo
 });
 
 // ---------- n°284 : conservation des décisions à la reformulation (IA) — id d’origine + statut préservés, pas de doublon, historique ----------
-test('v7.0.0 n°284 — suggestion reformulée par l’IA : décision « retenue » conservée (même id d’origine), aucun doublon, historique des décisions alimenté ; 1 appel IA', async ({ page }) => {
+test('v7.0.1 n°284 — suggestion reformulée par l’IA : décision « retenue » conservée (même id d’origine), aucun doublon, historique des décisions alimenté ; 1 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(async () => {
     const E67 = window.__EAP670, E681 = window.__EAP681;
@@ -214,7 +214,7 @@ test('v7.0.0 n°284 — suggestion reformulée par l’IA : décision « retenue
     E67.parcoursSetStatut670(id0, 'retenue');
     // l'IA reformule la même action (tokens communs + suffixe)
     const reformulee = s0.action + ' (précisé par l’IA)';
-    const RESP = JSON.stringify({ suggestions: [{ type: s0.type, action: reformulee, interet: s0.interet, resultat: s0.resultat, moyens: s0.moyens, echeance: s0.echeance, justification: s0.justification }] });
+    const RESP = JSON.stringify({ suggestions: [{ type: s0.type, action: reformulee, interet: s0.interet, resultat: s0.resultat, moyens: s0.moyens, echeance: s0.echeance, competences: s0.competences || [], justification: s0.justification }] });
     window.geminiIndexOnce = () => Promise.resolve(RESP);
     window.routeGemini = async (job, fn) => { window.__calls++; return { result: await fn('m', null), model: 'm' }; };
     const rIA = await E67.parcoursIA670();
@@ -240,14 +240,14 @@ test('v7.0.0 n°284 — suggestion reformulée par l’IA : décision « retenue
 });
 
 // ---------- n°285 : compatibilité des sauvegardes v6.8.0 (sans historique) ----------
-test('v7.0.0 n°285 — rétrocompatibilité : sauvegarde v6.8.0 (sans historique) lisible, décision modifiable, historique créé à la volée', async ({ page }) => {
+test('v7.0.1 n°285 — rétrocompatibilité : sauvegarde v6.8.0 (sans historique) lisible, décision modifiable, historique créé à la volée', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
     const sig = objSig600();
     // sauvegarde à l'ancienne forme v6.8.0 (pas de champ historique)
     const st = {};
-    st[sig] = { employee: { at: '2026-12-19T10:00:00Z', mode: 'deterministe', suggestions: [{ id: 'S670-OLD1', statut: 'retenue', integree: true, objectifId: 'P9', type: 'formation', action: 'Action ancienne fictive', interet: 'i', resultat: 'r', moyens: 'm', echeance: '2027-12-31', justification: 'j' }] } };
+    st[sig] = { employee: { at: '2026-12-19T10:00:00Z', mode: 'deterministe', suggestions: [{ id: 'S670-OLD1', statut: 'retenue', integree: true, objectifId: 'P9', type: 'formation', action: 'Action ancienne fictive', interet: 'sécurité des chantiers fictifs', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-FICT-1'], justification: 'justification fictive détaillée' }] } };
     writeLocal410('eap_parcours670', st);
     const gen = parcLoad670();
     const oldOK = !!(gen && gen.suggestions && gen.suggestions.length === 1 && gen.suggestions[0].statut === 'retenue' && !('historique' in gen));
@@ -255,7 +255,7 @@ test('v7.0.0 n°285 — rétrocompatibilité : sauvegarde v6.8.0 (sans historiqu
     const gen2 = parcLoad670();
     const histOK = Array.isArray(gen2.historique) && gen2.historique.length === 1 && gen2.historique[0].statut === 'ecartee';
     const sug = E67.parcours670();
-    const fusion = E67.parcFusionner670([{ type: 'formation', action: 'Action ancienne fictive (reformulée)', interet: 'i', resultat: 'r', moyens: 'm', echeance: '2027-12-31', justification: 'j' }]);
+    const fusion = E67.parcFusionner670([{ type: 'formation', action: 'Action ancienne fictive (reformulée)', interet: 'sécurité des chantiers fictifs', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-FICT-1'], justification: 'justification fictive détaillée' }]);
     return { oldOK, okMaj, histOK, sugOK: sug.length === 1, fusionId: fusion[0] && fusion[0].id, fusionStatut: fusion[0] && fusion[0].statut };
   });
   console.log('COMPAT681', JSON.stringify(r));
@@ -268,7 +268,7 @@ test('v7.0.0 n°285 — rétrocompatibilité : sauvegarde v6.8.0 (sans historiqu
 });
 
 // ---------- n°286 : anti-doublon à la (re)génération des propositions — décision existante conservée ----------
-test('v7.0.0 n°286 — régénération IA : proposition reformulée (intitulé similaire) non ajoutée en double ; proposition existante (et sa décision) conservée ; 1 appel par génération', async ({ page }) => {
+test('v7.0.1 n°286 — régénération IA : proposition reformulée (intitulé similaire) non ajoutée en double ; proposition existante (et sa décision) conservée ; 1 appel par génération', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   const mkResp = (intitule) => JSON.stringify({ propositions: [
@@ -298,7 +298,7 @@ test('v7.0.0 n°286 — régénération IA : proposition reformulée (intitulé 
 });
 
 // ---------- n°287 : UX mesurée — −30 % de contrôles visibles (mode défaut, panneau actif, mobile), 5 onglets, 0 saisie obligatoire, simulateur 1 clic, 320/390/430 px ----------
-test('v7.0.0 n°287 — gains UX réels : contrôles visibles (mode défaut, par panneau, mobile 390 px) ≤ −30 % vs v6.8.0 (166 → ≤ 116), 5 onglets, 0 champ obligatoire, simulateur ouvert en 1 clic depuis l’accueil, 0 appel IA, 320/390/430 px sans débordement', async ({ page }) => {
+test('v7.0.1 n°287 — gains UX réels : contrôles visibles (mode défaut, par panneau, mobile 390 px) ≤ −30 % vs v6.8.0 (166 → ≤ 116), 5 onglets, 0 champ obligatoire, simulateur ouvert en 1 clic depuis l’accueil, 0 appel IA, 320/390/430 px sans débordement', async ({ page }) => {
   await pushDocs(page);
   await page.evaluate(() => {
     document.body.classList.remove('adv-on520'); // mode défaut : « Options avancées » repliées (sans reload, INIT remettrait adv=1)
@@ -351,7 +351,7 @@ test('v7.0.0 n°287 — gains UX réels : contrôles visibles (mode défaut, par
 });
 
 // ---------- n°288 : synthèse GF/NR conservée dans le rapport Assist'RH (niveaux 1/2/3) ----------
-test('v7.0.0 n°288 — rapport : synthèse « Simulateur GF/NR (indicatif) » présente aux niveaux 1, 2 et 3 quand des C01 sont présentes ; 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°288 — rapport : synthèse « Simulateur GF/NR (indicatif) » présente aux niveaux 1, 2 et 3 quand des C01 sont présentes ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -370,7 +370,7 @@ test('v7.0.0 n°288 — rapport : synthèse « Simulateur GF/NR (indicatif) » p
 });
 
 // ---------- n°289 : non-régression PIH 2030 / stratégie / parcours conservés ----------
-test('v7.0.0 n°289 — acquis conservés : socle PIH v1.1.0 (10 orientations, famille « strategie »), parcours 670 (bloc alignements replié), devise exacte, biblio note v7.0.0 + fixture v1.1.0', async ({ page }) => {
+test('v7.0.1 n°289 — acquis conservés : socle PIH v1.1.0 (10 orientations, famille « strategie »), parcours 670 (bloc alignements replié), devise exacte, biblio note v7.0.1 + fixture v1.1.0', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -394,14 +394,14 @@ test('v7.0.0 n°289 — acquis conservés : socle PIH v1.1.0 (10 orientations, f
   expect(r.fams).toContain('strategie');
   expect(r.parcours).toBe(true);
   expect(r.devise).toContain('Le passé est utile pour éclairer l’avenir');
-  expect(r.note).toContain('v7.0.0');
+  expect(r.note).toContain('v7.0.1');
   expect(r.note).toContain('enedis-pih2030-v1.1.0.json');
 });
 
 // ================= PHASE 1 (contre-audit) — n°290-298 =================
 
 // ---------- n°290 : stagnation documentée prise en compte, ancre = DERNIÈRE OBSERVATION NR (pas le dernier changement) ----------
-test('v7.0.0 n°290 — stagnation NR (plateau) = points réels ; projection ET fenêtre 10 ans ancrées sur la dernière observation documentée (2024), pas sur le dernier changement (2022)', async ({ page }) => {
+test('v7.0.1 n°290 — stagnation NR (plateau) = points réels ; projection ET fenêtre 10 ans ancrées sur la dernière observation documentée (2024), pas sur le dernier changement (2022)', async ({ page }) => {
   await pushDocs(page);
   await page.evaluate(() => {
     docs.push({ id: 'C01C', type: 'Fiche C01', year: '2022', name: 'C01 2021-2022 fictive.pdf', pdfFile: null, text: 'Fiche C01 fictive\n01/05/2022 avancement GF 11 NR 137 échelon 5', short: false, unsure: false, alias: '' });
@@ -432,7 +432,7 @@ test('v7.0.0 n°290 — stagnation NR (plateau) = points réels ; projection ET 
 });
 
 // ---------- n°291 : la période réellement couverte par chaque tendance est affichée ----------
-test('v7.0.0 n°291 — période couverte affichée : historique / tendance carrière / 10 ans glissants (années + nb points)', async ({ page }) => {
+test('v7.0.1 n°291 — période couverte affichée : historique / tendance carrière / 10 ans glissants (années + nb points)', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const sig = dossierSignature();
@@ -450,7 +450,7 @@ test('v7.0.0 n°291 — période couverte affichée : historique / tendance carr
 });
 
 // ---------- n°292 : aucune projection future pour un âge déjà dépassé ----------
-test('v7.0.0 n°292 — âge déjà dépassé : aucune projection future (tableau « déjà atteint », pas de courbe), horizon futur projeté normalement', async ({ page }) => {
+test('v7.0.1 n°292 — âge déjà dépassé : aucune projection future (tableau « déjà atteint », pas de courbe), horizon futur projeté normalement', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
@@ -470,7 +470,7 @@ test('v7.0.0 n°292 — âge déjà dépassé : aucune projection future (tablea
 });
 
 // ---------- n°293 : unification des calculs simulateur <-> rapport (mêmes dates, mêmes observations) ----------
-test('v7.0.0 n°293 — projection434 (rapport) et simulateur utilisent les MÊMES dates et les MÊMES observations : estimates identiques (stagnation comprise)', async ({ page }) => {
+test('v7.0.1 n°293 — projection434 (rapport) et simulateur utilisent les MÊMES dates et les MÊMES observations : estimates identiques (stagnation comprise)', async ({ page }) => {
   await pushDocs(page);
   await page.evaluate(() => {
     docs.push({ id: 'C01C', type: 'Fiche C01', year: '2022', name: 'C01 2021-2022 fictive.pdf', pdfFile: null, text: 'Fiche C01 fictive\n01/05/2022 avancement GF 11 NR 137 échelon 5', short: false, unsure: false, alias: '' });
@@ -491,7 +491,7 @@ test('v7.0.0 n°293 — projection434 (rapport) et simulateur utilisent les MÊM
 });
 
 // ---------- n°294 : scénario perso ISOLÉ PAR DOSSIER + progression nulle (0) acceptée et persistée ----------
-test('v7.0.0 n°294 — scénario perso persisté dans la config DU dossier (isolé par dossier) ; progression nulle (0) acceptée comme simulation', async ({ page }) => {
+test('v7.0.1 n°294 — scénario perso persisté dans la config DU dossier (isolé par dossier) ; progression nulle (0) acceptée comme simulation', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const sig = dossierSignature();
@@ -525,12 +525,12 @@ test('v7.0.0 n°294 — scénario perso persisté dans la config DU dossier (iso
 });
 
 // ---------- n°295 : décisions — jamais de transfert auto sur la seule similarité textuelle ; multi-critères ; ambigus signalés ; doublons intra-génération ----------
-test('v7.0.0 n°295 — conservation des décisions : transfert auto UNIQUEMENT si type + indicateur/cible + moyens + contexte concordent (jamais la seule similarité) ; rapprochement ambigu signalé sans transfert ; doublons intra-génération éliminés', async ({ page }) => {
+test('v7.0.1 n°295 — conservation des décisions : transfert auto UNIQUEMENT si type + indicateur/cible + moyens + contexte concordent (jamais la seule similarité) ; rapprochement ambigu signalé sans transfert ; doublons intra-génération éliminés', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
-    parcSaveRole670({ suggestions: [{ id: 'S1', type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', statut: 'retenue', dateStatut: '2026-01-01' }], historique: [] });
-    const base = { interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31' };
+    parcSaveRole670({ suggestions: [{ id: 'S1', type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-RESEAU-1'], statut: 'retenue', dateStatut: '2026-01-01' }], historique: [] });
+    const base = { interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-RESEAU-1'] };
     const typeDiff = E67.parcFusionner670([Object.assign({ type: 'mobilite', action: 'Monter en compétence dépannage réseau' }, base)]);
     const resDiff = E67.parcFusionner670([Object.assign({}, base, { type: 'formation', action: 'Monter en compétence dépannage réseau', resultat: 'taux de couverture 50 %' })]);
     const ok = E67.parcFusionner670([Object.assign({ type: 'formation', action: 'Monter en compétence sur le dépannage réseau (précisé par l’IA)' }, base)]);
@@ -558,7 +558,7 @@ test('v7.0.0 n°295 — conservation des décisions : transfert auto UNIQUEMENT 
 });
 
 // ---------- n°296 : doublons de propositions AU SEIN d'une même génération IA ----------
-test('v7.0.0 n°296 — (re)génération IA : deux propositions quasi identiques dans le MÊME lot = un seul ajout (doublons intra-génération éliminés)', async ({ page }) => {
+test('v7.0.1 n°296 — (re)génération IA : deux propositions quasi identiques dans le MÊME lot = un seul ajout (doublons intra-génération éliminés)', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   const mk = (id, intitule) => ({ id, intitule, description: 'desc fictive détaillée', famille: 'Production', strategie: 'progression', exerciceCible: 2026, justification: 'Justification documentée du dossier fictif (DOC1).', justifications: [{ doc: 'DOC1', extrait: 'Chantier : consignation, sécurité, EPI', note: 'fait' }], indicateurs: [{ type: 'resultat', libelle: 'analyses de risque', unite: '%', cible: 100 }], moyens: 'formation' });
@@ -579,7 +579,7 @@ test('v7.0.0 n°296 — (re)génération IA : deux propositions quasi identiques
 });
 
 // ---------- n°297 : décisions historiques préservées même si la suggestion disparaît temporairement ----------
-test('v7.0.0 n°297 — la suggestion disparaît au recalcul (donnée retirée) : la décision reste dans l’historique et est restituée (« Décisions passées »)', async ({ page }) => {
+test('v7.0.1 n°297 — la suggestion disparaît au recalcul (donnée retirée) : la décision reste dans l’historique et est restituée (« Décisions passées »)', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
@@ -609,7 +609,7 @@ test('v7.0.0 n°297 — la suggestion disparaît au recalcul (donnée retirée) 
 });
 
 // ---------- n°298 : graphique mobile lisible et non redondant (un seul SVG, viewBox mobile, axes chiffrés, pas de débordement 320/390/430) ----------
-test('v7.0.0 n°298 — simulateur mobile : UN SEUL graphique (non redondant), viewBox 360, axes chiffrés (ticks NR + années), légende lisible, 0 débordement 320/390/430 px', async ({ page }) => {
+test('v7.0.1 n°298 — simulateur mobile : UN SEUL graphique (non redondant), viewBox 360, axes chiffrés (ticks NR + années), légende lisible, 0 débordement 320/390/430 px', async ({ page }) => {
   await pushDocs(page);
   await page.evaluate(() => {
     const sig = dossierSignature();

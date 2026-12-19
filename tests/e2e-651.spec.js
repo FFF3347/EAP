@@ -52,8 +52,8 @@ async function genStub(page, resp) {
   }, resp || RESP_GEN);
 }
 
-// ---------- n°235 : v7.0.0 — version, module exposé (+ nouvelles fonctions), devise exacte, aucun nouvel onglet ----------
-test('v7.0.0 n°235 — version 7.0.0, fichier v7_0_0, __EAP650 + clotureExercice650/orientationsValidees650/majOrient650 exposés, devise exacte, 5 onglets', async ({ page }) => {
+// ---------- n°235 : v7.0.1 — version, module exposé (+ nouvelles fonctions), devise exacte, aucun nouvel onglet ----------
+test('v7.0.1 n°235 — version 7.0.1, fichier v7_0_1, __EAP650 + clotureExercice650/orientationsValidees650/majOrient650 exposés, devise exacte, 5 onglets', async ({ page }) => {
   const r = await page.evaluate(() => ({
     ver: APP_VERSION,
     e650: !!window.__EAP650 && ['extraireFaitsDoc650', 'faitsDossier650', 'contradictions650', 'bilan650', 'suggestions650', 'renderBilan650', 'restitutionHtml650', 'restitutionExport650', 'clotureExercice650', 'orientationsValidees650', 'majOrient650', '_chapitresRapport650'].every(k => typeof window.__EAP650[k] === 'function'),
@@ -62,8 +62,8 @@ test('v7.0.0 n°235 — version 7.0.0, fichier v7_0_0, __EAP650 + clotureExercic
     orientUI: !!document.getElementById('gen-orient650') && !!document.getElementById('gen-orient-reuse650'),
   }));
   console.log('V651', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_0_0\.html$/);
-  expect(r.ver).toBe('7.0.0');
+  expect(appFile).toMatch(/AssistRH-v7_0_1\.html$/);
+  expect(r.ver).toBe('7.0.1');
   expect(r.e650).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']);
@@ -71,7 +71,7 @@ test('v7.0.0 n°235 — version 7.0.0, fichier v7_0_0, __EAP650 + clotureExercic
 });
 
 // ---------- n°236 : faitsDossier650 — sélection documentaire stricte + données sensibles exclues/masquées ----------
-test('v7.0.0 n°236 — faitsDossier650 : STRICTEMENT les documents sélectionnés (filtre années) ; passages protégés (NNI/email/ligne médicale) ; [NNI]/[exclu] présents', async ({ page }) => {
+test('v7.0.1 n°236 — faitsDossier650 : STRICTEMENT les documents sélectionnés (filtre années) ; passages protégés (NNI/email/ligne médicale) ; [NNI]/[exclu] présents', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP650;
@@ -107,7 +107,7 @@ test('v7.0.0 n°236 — faitsDossier650 : STRICTEMENT les documents sélectionn�
 });
 
 // ---------- n°237 : contradictions650 — comparaison UNIQUEMENT même nature + même unité ----------
-test('v7.0.0 n°237 — contradictions650 : date vs % / montant vs nombre / « 90 % »=« 90% » jamais des contradictions ; GF 10 vs 11 et 2 dates différentes = contradictions', async ({ page }) => {
+test('v7.0.1 n°237 — contradictions650 : date vs % / montant vs nombre / « 90 % »=« 90% » jamais des contradictions ; GF 10 vs 11 et 2 dates différentes = contradictions', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP650;
     const faits = [
@@ -136,7 +136,7 @@ test('v7.0.0 n°237 — contradictions650 : date vs % / montant vs nombre / « 9
 });
 
 // ---------- n°238 : bilan650 — plus de Math.max (multi-indicateurs) + plage impérative 90-95 % vs mesure 100 % ----------
-test('v7.0.0 n°238 — bilan650 : 1 indicateur atteint + 1 non atteint = partiel (jamais « atteint ») ; plage impérative 90-95 % : mesure 100 % = non atteint (horsPlage), mesure 93 % = atteint', async ({ page }) => {
+test('v7.0.1 n°238 — bilan650 : 1 indicateur atteint + 1 non atteint = partiel (jamais « atteint ») ; plage impérative 90-95 % : mesure 100 % = non atteint (horsPlage), mesure 93 % = atteint', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -177,7 +177,7 @@ test('v7.0.0 n°238 — bilan650 : 1 indicateur atteint + 1 non atteint = partie
 });
 
 // ---------- n°239 : clôture de l'exercice — mesures postérieures exclues du bilan (historique conservé) ----------
-test('v7.0.0 n°239 — clotureExercice650 (défaut 31/12, param JJ/MM/AAAA) ; bilan : mesure post-clôture exclue, postCloture compté, historique intact', async ({ page }) => {
+test('v7.0.1 n°239 — clotureExercice650 (défaut 31/12, param JJ/MM/AAAA) ; bilan : mesure post-clôture exclue, postCloture compté, historique intact', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -226,7 +226,7 @@ test('v7.0.0 n°239 — clotureExercice650 (défaut 31/12, param JJ/MM/AAAA) ; b
 });
 
 // ---------- n°240 : confidentialité des 3 restitutions avec données sensibles fictives ----------
-test('v7.0.0 n°240 — restitutionHtml650 niveaux 1/2/3 : aucun NNI/email/ligne médicale en clair, marqueurs de protection, sélection respectée, 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°240 — restitutionHtml650 niveaux 1/2/3 : aucun NNI/email/ligne médicale en clair, marqueurs de protection, sélection respectée, 0 appel IA', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await page.evaluate(() => { document.getElementById('yrs').value = '2026'; }); // sélection : DOC1 (2025) exclu (la sélection participe à la signature du dossier)
@@ -265,7 +265,7 @@ test('v7.0.0 n°240 — restitutionHtml650 niveaux 1/2/3 : aucun NNI/email/ligne
 });
 
 // ---------- n°241 : rapport synthétique = VRAIE synthèse + aucun saut de page forcé ----------
-test('v7.0.0 n°241 — niveau 2 : synthèse du parcours réelle (pas une liste de fichiers), progression indiciaire, devise exacte, pas de page-break-after:always', async ({ page }) => {
+test('v7.0.1 n°241 — niveau 2 : synthèse du parcours réelle (pas une liste de fichiers), progression indiciaire, devise exacte, pas de page-break-after:always', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await setKey(page);
@@ -294,7 +294,7 @@ test('v7.0.0 n°241 — niveau 2 : synthèse du parcours réelle (pas une liste 
 });
 
 // ---------- n°242 : niveau 3 = plan + bilan + faits + chapitres analytiques existants (0 appel IA) ----------
-test('v7.0.0 n°242 — niveau 3 : plan annuel + bilan + socle de faits + chapitres analytiques (réutilisés ou note explicite), 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°242 — niveau 3 : plan annuel + bilan + socle de faits + chapitres analytiques (réutilisés ou note explicite), 0 appel IA', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await setKey(page);
@@ -320,7 +320,7 @@ test('v7.0.0 n°242 — niveau 3 : plan annuel + bilan + socle de faits + chapit
 });
 
 // ---------- n°243 : validation d'une orientation = ENREGISTRÉE et réutilisable dans l'atelier SMART ----------
-test('v7.0.0 n°243 — cocher une orientation la persiste (orientation650, validePar humain) ; réaffichée cochée ; visible dans l’atelier + réaffectation manuelle explicite dans la précision libre ; 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°243 — cocher une orientation la persiste (orientation650, validePar humain) ; réaffichée cochée ; visible dans l’atelier + réaffectation manuelle explicite dans la précision libre ; 0 appel IA', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await setKey(page);
@@ -370,7 +370,7 @@ test('v7.0.0 n°243 — cocher une orientation la persiste (orientation650, vali
 });
 
 // ---------- n°244 : bilan multi-indicateurs — « atteint » UNIQUEMENT si tous les indicateurs évalués à 100 % ----------
-test('v7.0.0 n°244 — bilan : 100%+0% / 100%+sans mesure / 100%+qualitatif non évalué / mesure post-clôture / réf non confirmée => jamais « atteint » ; résultats constatés distingués de ceux à évaluer', async ({ page }) => {
+test('v7.0.1 n°244 — bilan : 100%+0% / 100%+sans mesure / 100%+qualitatif non évalué / mesure post-clôture / réf non confirmée => jamais « atteint » ; résultats constatés distingués de ceux à évaluer', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   const r = await page.evaluate(() => {
@@ -407,7 +407,7 @@ test('v7.0.0 n°244 — bilan : 100%+0% / 100%+sans mesure / 100%+qualitatif non
 });
 
 // ---------- n°245 : contradictions — seulement des faits réellement comparables (exercice, unité, nature) ----------
-test('v7.0.0 n°245 — contradictions650 : même sujet mais exercice différent = rien ; unités différentes = rien ; 2 dates même sujet = contradiction ; événements distincts = rien', async ({ page }) => {
+test('v7.0.1 n°245 — contradictions650 : même sujet mais exercice différent = rien ; unités différentes = rien ; 2 dates même sujet = contradiction ; événements distincts = rien', async ({ page }) => {
   const r = await page.evaluate(() => {
     const faits = [
       { sujet: 'echelon gf', exercice: 2025, valeur: 'GF 10', docId: 'A' },
@@ -429,7 +429,7 @@ test('v7.0.0 n°245 — contradictions650 : même sujet mais exercice différent
 });
 
 // ---------- n°246 : confidentialité TOTALE des exports (tous les champs, tous modes) + clôture dans le rapport complet ----------
-test('v7.0.0 n°246 — exports : libellés/unités/cibles, refs doc, chapitres, descriptions, commentaires, compétences tous protégés (mode local compris) ; repli jamais de brut ; mesure post-clôture absente du complet', async ({ page }) => {
+test('v7.0.1 n°246 — exports : libellés/unités/cibles, refs doc, chapitres, descriptions, commentaires, compétences tous protégés (mode local compris) ; repli jamais de brut ; mesure post-clôture absente du complet', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   const r = await page.evaluate(() => {

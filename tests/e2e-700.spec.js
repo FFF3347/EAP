@@ -38,8 +38,8 @@ async function setKey(page) {
   await page.evaluate(k => { const el = document.getElementById('key'); el.value = k; el.dispatchEvent(new Event('input')); }, KEY);
 }
 
-// ---------- n°300 : v7.0.0 — version, itinéraire 3 questions, phrase exacte, passerelle IEG, 5 onglets ----------
-test('v7.0.0 n°300 — version 7.0.0, itinéraire « Où en suis-je / Où puis-je aller / Comment y parvenir », phrase exacte « Le passé est utile pour éclairer l’avenir » (evopro + générateur), passerelle IEG cloisonnée, 5 onglets', async ({ page }) => {
+// ---------- n°300 : v7.0.1 — version, itinéraire 3 questions, phrase exacte, passerelle IEG, 5 onglets ----------
+test('v7.0.1 n°300 — version 7.0.1, itinéraire « Où en suis-je / Où puis-je aller / Comment y parvenir », phrase exacte « Le passé est utile pour éclairer l’avenir » (evopro + générateur), passerelle IEG cloisonnée, 5 onglets', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -59,8 +59,8 @@ test('v7.0.0 n°300 — version 7.0.0, itinéraire « Où en suis-je / Où puis-
     };
   });
   console.log('V700', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_0_0\.html$/);
-  expect(r.ver).toBe('7.0.0');
+  expect(appFile).toMatch(/AssistRH-v7_0_1\.html$/);
+  expect(r.ver).toBe('7.0.1');
   expect(r.E700).toBe(true);
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']); // 5 onglets, aucun ajout
   expect(r.itin).toEqual(['bilan|1 · Où en suis-je ?', 'aller|2 · Où puis-je aller ?', 'parvenir|3 · Comment y parvenir ?']);
@@ -75,7 +75,7 @@ test('v7.0.0 n°300 — version 7.0.0, itinéraire « Où en suis-je / Où puis-
 });
 
 // ---------- n°301 : l'itinéraire fonctionne (1 clic par question, 0 appel IA) ----------
-test('v7.0.0 n°301 — itinéraire : « Où puis-je aller ? » ouvre le simulateur GF/NR, « Comment y parvenir ? » mène au plan/objectifs, « Où en suis-je ? » aux compétences — 1 clic chacun, 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°301 — itinéraire : « Où puis-je aller ? » ouvre le simulateur GF/NR, « Comment y parvenir ? » mène au plan/objectifs, « Où en suis-je ? » aux compétences — 1 clic chacun, 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const sig = dossierSignature();
@@ -100,7 +100,7 @@ test('v7.0.0 n°301 — itinéraire : « Où puis-je aller ? » ouvre le simulat
 });
 
 // ---------- n°302 : générateur — max 3 recommandations prioritaires, badges de nature (faits / hypothèses / à valider) ----------
-test('v7.0.0 n°302 — futur EAP : 3 propositions prioritaires affichées, le reste replié ; chaque carte distingue faits documentés / hypothèses / à valider', async ({ page }) => {
+test('v7.0.1 n°302 — futur EAP : 3 propositions prioritaires affichées, le reste replié ; chaque carte distingue faits documentés / hypothèses / à valider', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   const mk = (id, i) => ({ id, intitule: ['Sécuriser les chantiers de consignation fictifs','Améliorer la qualité de fourniture réseau fictive','Développer le pilotage de projets transverses fictifs','Renforcer la prévention des risques électriques fictifs','Optimiser la relation client et fournisseurs fictive'][i-1] + ' n°' + i, description: 'desc fictive détaillée ' + i, famille: 'Production', strategie: 'progression', exerciceCible: 2026, justification: 'Justification documentée du dossier fictif (DOC1).', justifications: [{ doc: 'DOC1', extrait: 'Chantier : consignation, sécurité, EPI', note: 'fait' }], indicateurs: [{ type: 'resultat', libelle: 'analyses de risque ' + i, unite: '%', cible: 90 + i }], moyens: 'formation', aConfirmer: i === 1 ? ['moyens à confirmer'] : [], variantes: i === 2 ? [{ niveau: 'progression', cible: 95, justification: 'hypothèse' }] : [] });
@@ -136,7 +136,7 @@ test('v7.0.0 n°302 — futur EAP : 3 propositions prioritaires affichées, le r
 });
 
 // ---------- n°303 : PIH 2030 — thèmes explicites + anti-transposition toujours actif ----------
-test('v7.0.0 n°303 — PIH 2030 : les 6 thèmes sont listés dans le parcours pro ; la règle « jamais de transposition directe » reste dans le prompt IA', async ({ page }) => {
+test('v7.0.1 n°303 — PIH 2030 : les 6 thèmes sont listés dans le parcours pro ; la règle « jamais de transposition directe » reste dans le prompt IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const ref = refLoad611(); const ev = compLoad611(objSig600(), currentRole) || { evaluations: {} };
@@ -162,7 +162,7 @@ test('v7.0.0 n°303 — PIH 2030 : les 6 thèmes sont listés dans le parcours p
 });
 
 // ---------- n°304 : passerelle IEG cloisonnée — aucun contenu retraite/IEG dans les prompts IA ----------
-test('v7.0.0 n°304 — confidentialité passerelle IEG : lien manuel uniquement ; AUCUN prompt IA ne contient de donnée retraite/IEG (Moulinette/CNIEG/retraite)', async ({ page }) => {
+test('v7.0.1 n°304 — confidentialité passerelle IEG : lien manuel uniquement ; AUCUN prompt IA ne contient de donnée retraite/IEG (Moulinette/CNIEG/retraite)', async ({ page }) => {
   await pushDocs(page);
   await setKey(page);
   const RESP = JSON.stringify({ propositions: [{ id: 'PX', intitule: 'Objectif fictif sécurité', description: 'd', famille: 'Production', strategie: 'continuite', exerciceCible: 2026, justification: 'j', justifications: [{ doc: 'DOC1', extrait: 'chantier sécurité' }], indicateurs: [{ libelle: 'x', unite: '%', cible: 100 }] }] });
@@ -192,8 +192,8 @@ test('v7.0.0 n°304 — confidentialité passerelle IEG : lien manuel uniquement
   expect(r.pasDeFetch).toBe(true);
 });
 
-// ---------- n°305 : UX v7.0.0 — pas plus complexe que v6.8.1 (contrôles ≤ 116, 5 onglets, 0 obligatoire, simulateur 1 clic, 320/390/430) ----------
-test('v7.0.0 n°305 — gains UX v6.8.1 maintenus : contrôles visibles ≤ 116 (v6.8.0=166, v6.8.1=91, v7.0.0 avec itinéraire+passerelle), 5 onglets, 0 champ obligatoire, simulateur 1 clic depuis l’accueil, 0 appel IA, pas de débordement', async ({ page }) => {
+// ---------- n°305 : UX v7.0.1 — pas plus complexe que v6.8.1 (contrôles ≤ 116, 5 onglets, 0 obligatoire, simulateur 1 clic, 320/390/430) ----------
+test('v7.0.1 n°305 — gains UX v6.8.1 maintenus : contrôles visibles ≤ 116 (v6.8.0=166, v6.8.1=91, v7.0.1 avec itinéraire+passerelle), 5 onglets, 0 champ obligatoire, simulateur 1 clic depuis l’accueil, 0 appel IA, pas de débordement', async ({ page }) => {
   await pushDocs(page);
   await page.evaluate(() => {
     document.body.classList.remove('adv-on520');
@@ -225,7 +225,7 @@ test('v7.0.0 n°305 — gains UX v6.8.1 maintenus : contrôles visibles ≤ 116 
   const sw = {};
   for (const w of [320, 390, 430]) { await page.setViewportSize({ width: w, height: 844 }); await page.waitForTimeout(200); sw[w] = await page.evaluate(() => document.documentElement.scrollWidth); }
   console.log('UX700', JSON.stringify({ perTab, total, simu, sw }));
-  expect(total).toBeLessThanOrEqual(116);            // cible −30 % vs 166 conservée (v6.8.1 = 91 ; v7.0.0 ajoute l'itinéraire +3 et la passerelle +1)
+  expect(total).toBeLessThanOrEqual(116);            // cible −30 % vs 166 conservée (v6.8.1 = 91 ; v7.0.1 ajoute l'itinéraire +3 et la passerelle +1)
   expect(Object.values(perTab).every(t => t.required === 0)).toBe(true);
   expect(simu.ouvert).toBe(true);                  // simulateur 1 clic
   expect(simu.calls).toBe(0);
@@ -233,15 +233,15 @@ test('v7.0.0 n°305 — gains UX v6.8.1 maintenus : contrôles visibles ≤ 116 
 });
 
 // ---------- n°306 : acquis v6.8.1 conservés (simulateur, décisions multi-critères, dédoublons) ----------
-test('v7.0.0 n°306 — non-régression des acquis v6.8.1 : simulateur GF/NR (fenêtre 10 ans dynamique ancrée), décisions multi-critères, anti-doublons, synthèse rapport', async ({ page }) => {
+test('v7.0.1 n°306 — non-régression des acquis v6.8.1 : simulateur GF/NR (fenêtre 10 ans dynamique ancrée), décisions multi-critères, anti-doublons, synthèse rapport', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E681 = window.__EAP681, E67 = window.__EAP670;
     const rows = E681.gfnrRows681();
     const car = E681.projectionCarriere681(rows), fen = E681.projectionFenetre681(rows);
     const dyn = fen && (car.last.x - fen.from) <= 10.01 && fen.from > 2013;
-    const scoreAuto = E67.parcScoreRapprochement681({ type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027' }, { type: 'formation', action: 'Monter en compétence dépannage réseau (précisé)', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027' });
-    const scoreNonAuto = E67.parcScoreRapprochement681({ type: 'mobilite', action: 'Monter en compétence dépannage réseau', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027' }, { type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027' });
+    const scoreAuto = E67.parcScoreRapprochement681({ type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027', competences: ['CPT-RESEAU-1'] }, { type: 'formation', action: 'Monter en compétence dépannage réseau (précisé)', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027', competences: ['CPT-RESEAU-1'] });
+    const scoreNonAuto = E67.parcScoreRapprochement681({ type: 'mobilite', action: 'Monter en compétence dépannage réseau', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027', competences: ['CPT-RESEAU-1'] }, { type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité', resultat: 'taux 100 %', moyens: 'formation', echeance: '2027', competences: ['CPT-RESEAU-1'] });
     const synth = E681.gfnrSyntheseHtml681();
     return { dyn, lastX: Math.round(car.last.x), scoreAuto: scoreAuto.auto, scoreNonAuto: scoreNonAuto.auto, ambiguNonAuto: scoreNonAuto.ambigu, synthOK: synth.includes('Simulateur GF/NR') };
   });
@@ -255,7 +255,7 @@ test('v7.0.0 n°306 — non-régression des acquis v6.8.1 : simulateur GF/NR (fe
 });
 
 // ---------- n°307 : confidentialité maintenue — « à valider » jamais transmis, aucune clé API dans les exports ----------
-test('v7.0.0 n°307 — confidentialité : ressources « à valider » non transmissibles à l’IA ; synthèse GF/NR 100 % locale (0 appel)', async ({ page }) => {
+test('v7.0.1 n°307 — confidentialité : ressources « à valider » non transmissibles à l’IA ; synthèse GF/NR 100 % locale (0 appel)', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
