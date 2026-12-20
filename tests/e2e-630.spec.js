@@ -64,8 +64,8 @@ test('v7.1.1 n°194 — version 6.3.0, fichier v6_3_0, __EAP630 exposé, boutons
     tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab')),
   }));
   console.log('V630', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.e630).toBe(true);
   expect(r.ids).toBe(true);
   expect(r.btnPlan.length).toBe(2); // un seul bouton consulter + un seul bouton exporter

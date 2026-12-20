@@ -115,5 +115,10 @@ for (const f of ['lib/pdf.min.js', 'lib/pdf.worker.min.js', 'lib/xlsx.full.min.j
   else console.warn('warn: ' + f + ' absent — lancer tools/fetch-libs.sh (fallback CDN actif)');
 }
 
+// --- 5. moteur GF/NR : régression déterministe des C01, sans navigateur ni IA ---
+const c01 = spawnSync(process.execPath, ['--test', path.join(root,'tests/c01-712-unit.cjs')], {encoding:'utf8',timeout:30000});
+process.stdout.write(c01.stdout||'');process.stderr.write(c01.stderr||'');
+ok(c01.status===0,'régression chronologie C01 / projections GF/NR v7.1.2');
+
 console.log(failures === 0 ? 'ALL CHECKS PASSED' : `${failures} CHECK(S) FAILED`);
 process.exit(failures === 0 ? 0 : 1);

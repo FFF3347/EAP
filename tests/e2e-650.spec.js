@@ -63,7 +63,7 @@ test('v7.1.1 n°228 — version 7.1.1, fichier v7_1_1, __EAP650 exposé, boutons
     tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab')),
   }));
   console.log('V650', JSON.stringify(r));
-  expect(r.ver).toBe('7.1.1');
+  expect(r.ver).toBe('7.1.2');
   expect(r.e650).toBe(true);
   expect(r.btnBilan).toBe(true);
   expect(r.selNiv).toEqual(['1', '2', '3']);

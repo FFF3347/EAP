@@ -53,7 +53,7 @@ test('v7.1.1 n°330 — 4 services sur l’accueil (entretien / simulateur GF/NR
     return { ver: APP_VERSION, tabs, svcs, asideHidden, inCentral, required, eap710: !!window.__EAP710 && typeof window.__EAP710.svc710Go === 'function' };
   });
   console.log('V710-330', JSON.stringify(r));
-  expect(r.ver).toBe('7.1.1');
+  expect(r.ver).toBe('7.1.2');
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']);
   expect(r.svcs).toEqual(['entretien', 'gfnr', 'devpro', 'mobilite']);
   expect(r.asideHidden).toBe(true);
