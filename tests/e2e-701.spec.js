@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-// v7.0.1 — correctifs Phase 1 : simulateur GF/NR (éligibilité centralisée, car=null, repères 60/62/64,
+// v7.1.0 — correctifs Phase 1 : simulateur GF/NR (éligibilité centralisée, car=null, repères 60/62/64,
 // tendances nulle/négative, données anciennes, âge dépassé, historique GF) + décisions (critC/critE, données manquantes)
 const root = path.join(__dirname, '..');
 const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
@@ -38,7 +38,7 @@ async function pushDocs(page) {
 }
 
 // ---------- n°308 : 1 seule observation NR -> gfnrChart681 ne plante PAS, historique seul, aucune projection ----------
-test('v7.0.1 n°308 — simulateur : 1 seule obs NR = pas de crash, historique seul affiché, aucune courbe projetée', async ({ page }) => {
+test('v7.1.0 n°308 — simulateur : 1 seule obs NR = pas de crash, historique seul affiché, aucune courbe projetée', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
     const rows = [{ date: { start: Date.UTC(2008, 8, 1), date: '01/09/2008' }, NR: 100, GF: 8 }];
@@ -65,7 +65,7 @@ test('v7.0.1 n°308 — simulateur : 1 seule obs NR = pas de crash, historique s
 });
 
 // ---------- n°309 : plusieurs observations à la MÊME date -> régression impossible (d=0) -> historique seul ----------
-test('v7.0.1 n°309 — obs NR à la même date (d=0) : pas de crash, aucune projection trompeuse', async ({ page }) => {
+test('v7.1.0 n°309 — obs NR à la même date (d=0) : pas de crash, aucune projection trompeuse', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
     const rows = [
@@ -86,7 +86,7 @@ test('v7.0.1 n°309 — obs NR à la même date (d=0) : pas de crash, aucune pro
 });
 
 // ---------- n°310 : âge de l’horizon déjà dépassé -> projection434 null, synthèse sans projection, chart/tableau « déjà atteint » ----------
-test('v7.0.1 n°310 — âge déjà dépassé (naissance 1955, horizon 64) : projection434()=null, gfnrSyntheseHtml681 sans projection, éligibilité centralisée cohérente', async ({ page }) => {
+test('v7.1.0 n°310 — âge déjà dépassé (naissance 1955, horizon 64) : projection434()=null, gfnrSyntheseHtml681 sans projection, éligibilité centralisée cohérente', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
@@ -119,7 +119,7 @@ test('v7.0.1 n°310 — âge déjà dépassé (naissance 1955, horizon 64) : pro
 });
 
 // ---------- n°311 : données normales -> éligible, cohérence graphique/tableau/synthèse (une seule règle) ----------
-test('v7.0.1 n°311 — dossier complet (naissance 1985) : gfnrEligible681 ok, graphique + tableau + synthèse cohérents (projection partout)', async ({ page }) => {
+test('v7.1.0 n°311 — dossier complet (naissance 1985) : gfnrEligible681 ok, graphique + tableau + synthèse cohérents (projection partout)', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
@@ -150,7 +150,7 @@ test('v7.0.1 n°311 — dossier complet (naissance 1985) : gfnrEligible681 ok, g
 });
 
 // ---------- n°312 : repères 60/62/64 sur le graphique — aucun chevauchement de libellés ----------
-test('v7.0.1 n°312 — repères 60/62/64 : libellés jamais superposés (niveaux décalés si < 16 px)', async ({ page }) => {
+test('v7.1.0 n°312 — repères 60/62/64 : libellés jamais superposés (niveaux décalés si < 16 px)', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
@@ -170,7 +170,7 @@ test('v7.0.1 n°312 — repères 60/62/64 : libellés jamais superposés (niveau
 });
 
 // ---------- n°313 : tendance NR nulle (stagnation) -> verdict « stagnation », jamais NaN ----------
-test('v7.0.1 n°313 — tendance NR nulle (pente 0) : verdict stagnation explicite, aucun NaN', async ({ page }) => {
+test('v7.1.0 n°313 — tendance NR nulle (pente 0) : verdict stagnation explicite, aucun NaN', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
     const rows = [
@@ -193,7 +193,7 @@ test('v7.0.1 n°313 — tendance NR nulle (pente 0) : verdict stagnation explici
 });
 
 // ---------- n°314 : tendance NR négative -> verdict factuel « tendance négative », pas de NaN ----------
-test('v7.0.1 n°314 — tendance NR négative : verdict « ralentissement marqué », aucun NaN, graphique rendu', async ({ page }) => {
+test('v7.1.0 n°314 — tendance NR négative : verdict « ralentissement marqué », aucun NaN, graphique rendu', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
     const rows = [
@@ -215,7 +215,7 @@ test('v7.0.1 n°314 — tendance NR négative : verdict « ralentissement marqu�
 });
 
 // ---------- n°315 : données anciennes (1990–2005) -> période réellement couverte affichée ----------
-test('v7.0.1 n°315 — données anciennes : la légende « Période couverte » reflète les vraies dates documentaires (1990–2005)', async ({ page }) => {
+test('v7.1.0 n°315 — données anciennes : la légende « Période couverte » reflète les vraies dates documentaires (1990–2005)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
     const rows = [
@@ -234,7 +234,7 @@ test('v7.0.1 n°315 — données anciennes : la légende « Période couverte »
 });
 
 // ---------- n°316 : historique GF accessible (repliable) dans le simulateur, sans aucune projection GF ----------
-test('v7.0.1 n°316 — historique GF documenté accessible dans le panneau simulateur (GF 8→11), aucune promotion GF projetée', async ({ page }) => {
+test('v7.1.0 n°316 — historique GF documenté accessible dans le panneau simulateur (GF 8→11), aucune promotion GF projetée', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
@@ -256,7 +256,7 @@ test('v7.0.1 n°316 — historique GF documenté accessible dans le panneau simu
 });
 
 // ---------- n°317 : décisions — compétence/cible/échéance différentes ou manquantes = PAS de transfert auto ----------
-test('v7.0.1 n°317 — parcScoreRapprochement681 : compétence différente, cible différente, échéance modifiée, données manquantes -> auto=false ; tous champs identiques -> auto=true', async ({ page }) => {
+test('v7.1.0 n°317 — parcScoreRapprochement681 : compétence différente, cible différente, échéance modifiée, données manquantes -> auto=false ; tous champs identiques -> auto=true', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
@@ -295,7 +295,7 @@ test('v7.0.1 n°317 — parcScoreRapprochement681 : compétence différente, cib
 });
 
 // ---------- n°318 : historique des décisions + anti-doublonnage préservés ----------
-test('v7.0.1 n°318 — historique des décisions alimenté et conservé ; doublons intra-génération éliminés ; id stable', async ({ page }) => {
+test('v7.1.0 n°318 — historique des décisions alimenté et conservé ; doublons intra-génération éliminés ; id stable', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
@@ -322,7 +322,7 @@ test('v7.0.1 n°318 — historique des décisions alimenté et conservé ; doubl
 });
 
 // ---------- n°319 : dossiers vide / incomplet / complet — simulateur robuste, 0 appel IA ----------
-test('v7.0.1 n°319 — simulateur avec dossier vide, incomplet (1 obs) puis complet : aucun crash, messages adaptés, 0 appel IA', async ({ page }) => {
+test('v7.1.0 n°319 — simulateur avec dossier vide, incomplet (1 obs) puis complet : aucun crash, messages adaptés, 0 appel IA', async ({ page }) => {
   const r = await page.evaluate(NL => {
     window.__calls = 0;
     const E = window.__EAP681;
@@ -360,7 +360,7 @@ test('v7.0.1 n°319 — simulateur avec dossier vide, incomplet (1 obs) puis com
 });
 
 // ---------- n°320 : 1 seule obs NR + scénario perso demandé -> graphique ET tableau cohérents (aucune contradiction) ----------
-test('v7.0.1 n°320 — 1 obs NR + scénario : règle d’éligibilité commune graphique/tableau — aucune contradiction (pas de ~ ni de courbe projetée des deux côtés)', async ({ page }) => {
+test('v7.1.0 n°320 — 1 obs NR + scénario : règle d’éligibilité commune graphique/tableau — aucune contradiction (pas de ~ ni de courbe projetée des deux côtés)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP681;
     const rows = [{ date: { start: Date.UTC(2008, 8, 1), date: '01/09/2008' }, NR: 100, GF: 8 }];
@@ -388,7 +388,7 @@ test('v7.0.1 n°320 — 1 obs NR + scénario : règle d’éligibilité commune 
 });
 
 // ---------- n°321 : compétences comparées par ids COMPLETS (CPT-TR-1 ≠ CPT-TR-2), jamais de similarité textuelle ----------
-test('v7.0.1 n°321 — compétences : comparaison exacte des ids complets — CPT-TR-1 et CPT-TR-2 sont deux compétences distinctes (pas de transfert auto)', async ({ page }) => {
+test('v7.1.0 n°321 — compétences : comparaison exacte des ids complets — CPT-TR-1 et CPT-TR-2 sont deux compétences distinctes (pas de transfert auto)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
     const old = { type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-TR-1'] };
@@ -409,7 +409,7 @@ test('v7.0.1 n°321 — compétences : comparaison exacte des ids complets — C
 });
 
 // ---------- n°322 : cibles numériques comparées strictement — « 3 sur 4 » ≠ « 2 sur 4 », « 2/4 » = « 2 sur 4 » ----------
-test('v7.0.1 n°322 — cibles numériques strictes : 3 sur 4 ≠ 2 sur 4 (pas de transfert auto) ; 2/4 = 2 sur 4 (mêmes nombres, transfert OK)', async ({ page }) => {
+test('v7.1.0 n°322 — cibles numériques strictes : 3 sur 4 ≠ 2 sur 4 (pas de transfert auto) ; 2/4 = 2 sur 4 (mêmes nombres, transfert OK)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
     const base = { type: 'formation', action: 'Couvrir les chantiers fictifs', interet: 'sécurité des chantiers', resultat: 'taux de couverture 2 sur 4 chantiers', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-TR-1'] };
@@ -430,7 +430,7 @@ test('v7.0.1 n°322 — cibles numériques strictes : 3 sur 4 ≠ 2 sur 4 (pas d
 });
 
 // ---------- n°323 : identité stable inclut les compétences + migration non destructive des décisions existantes ----------
-test('v7.0.1 n°323 — id stable : les compétences changent l’identité (CPT-TR-1 ≠ CPT-TR-2) ; migration non destructive (ancien hash sans compétences → décision conservée)', async ({ page }) => {
+test('v7.1.0 n°323 — id stable : les compétences changent l’identité (CPT-TR-1 ≠ CPT-TR-2) ; migration non destructive (ancien hash sans compétences → décision conservée)', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const E67 = window.__EAP670;
