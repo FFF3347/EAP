@@ -49,7 +49,7 @@ test('v5.8.3 n°92 — bureau : menu d\u2019onglets visible en haut de la barre 
   expect(r.found).toBe(true);
   expect(r.inViewport).toBe(true);   // le menu reste dans la zone visible
   expect(r.top).toBeGreaterThanOrEqual(0);
-  expect(r.top).toBeLessThan(400);    // v7.1.0 : onglets en haut de la zone centrale, sous la barre .top
+  expect(r.top).toBeLessThan(400);    // v7.1.1 : onglets en haut de la zone centrale, sous la barre .top
 });
 
 // n°93 : même après avoir scrollé la barre latérale en bas, le menu reste collé en haut (sticky)
@@ -62,7 +62,7 @@ test('v5.8.3 n°93 — après scroll de la barre latérale en bas, le menu d\u20
   await page.waitForTimeout(400);
   const r = await tabsVisible(page);
   console.log('T583-93', JSON.stringify(r));
-  expect(r.centralScrollTop).toBeGreaterThan(50); // v7.1.0 : la zone centrale est bien scrollée
+  expect(r.centralScrollTop).toBeGreaterThan(50); // v7.1.1 : la zone centrale est bien scrollée
   expect(r.inViewport).toBe(true);               // mais le menu reste visible
   expect(r.headTop).toBeLessThanOrEqual(340);    // l'en-tête sticky reste en haut de la zone centrale (sous la barre .top)
   // et après un changement d'onglet, idem

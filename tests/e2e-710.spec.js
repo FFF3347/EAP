@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 const fs = require('fs');
 const path = require('path');
 
-// v7.1.0 SIMPLICITÉ : 4 services sur l'accueil, zone centrale pleine largeur, mobile un espace à la fois,
+// v7.1.1 SIMPLICITÉ : 4 services sur l'accueil, zone centrale pleine largeur, mobile un espace à la fois,
 // simulateur phare (graphique large), acquis conservés (5 onglets, phrase exacte, PIH, 3 niveaux, passerelle IEG, 0 appel IA).
 const root = path.join(__dirname, '..');
 const appFile = fs.readdirSync(root).find(f => /^(?:LH82SdlM|AssistRH|AssitRH)-[\w.-]+\.html$/.test(f));
@@ -40,8 +40,8 @@ async function pushDocs(page) {
   }, NL);
 }
 
-// ---------- n°330 : version 7.1.0, 5 onglets, 4 services sur l'accueil, espaces dans la zone centrale, 0 champ requis ----------
-test('v7.1.0 n°330 — 4 services sur l’accueil (entretien / simulateur GF/NR / développement pro / outils mobilité), 5 onglets conservés, espaces de travail dans la zone centrale (aside masquée), 0 champ obligatoire', async ({ page }) => {
+// ---------- n°330 : version 7.1.1, 5 onglets, 4 services sur l'accueil, espaces dans la zone centrale, 0 champ requis ----------
+test('v7.1.1 n°330 — 4 services sur l’accueil (entretien / simulateur GF/NR / développement pro / outils mobilité), 5 onglets conservés, espaces de travail dans la zone centrale (aside masquée), 0 champ obligatoire', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     const tabs = [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab'));
@@ -53,7 +53,7 @@ test('v7.1.0 n°330 — 4 services sur l’accueil (entretien / simulateur GF/NR
     return { ver: APP_VERSION, tabs, svcs, asideHidden, inCentral, required, eap710: !!window.__EAP710 && typeof window.__EAP710.svc710Go === 'function' };
   });
   console.log('V710-330', JSON.stringify(r));
-  expect(r.ver).toBe('7.1.0');
+  expect(r.ver).toBe('7.1.1');
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']);
   expect(r.svcs).toEqual(['entretien', 'gfnr', 'devpro', 'mobilite']);
   expect(r.asideHidden).toBe(true);
@@ -63,7 +63,7 @@ test('v7.1.0 n°330 — 4 services sur l’accueil (entretien / simulateur GF/NR
 });
 
 // ---------- n°331 : chaque service accessible en 1 clic, 0 appel IA ----------
-test('v7.1.0 n°331 — 4 services en 1 clic chacun : bon onglet + bonne cible atteinte ; simulateur ouvert ; 0 appel IA', async ({ page }) => {
+test('v7.1.1 n°331 — 4 services en 1 clic chacun : bon onglet + bonne cible atteinte ; simulateur ouvert ; 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(async () => {
     window.__calls = 0;
@@ -94,7 +94,7 @@ test('v7.1.0 n°331 — 4 services en 1 clic chacun : bon onglet + bonne cible a
 });
 
 // ---------- n°332 : mobile — un seul espace à la fois, aside repliée, hauteur accueil ≤ −25 % vs v7.0.1 (1878 px) ----------
-test('v7.1.0 n°332 — mobile 390 px : aside masquée (un seul espace à la fois), un seul tabpane visible, hauteur espace accueil ≤ 1408 px (−25 % vs v7.0.1 = 1878 px), 0 débordement 320/390/430', async ({ page }) => {
+test('v7.1.1 n°332 — mobile 390 px : aside masquée (un seul espace à la fois), un seul tabpane visible, hauteur espace accueil ≤ 1408 px (−25 % vs v7.0.1 = 1878 px), 0 débordement 320/390/430', async ({ page }) => {
   await pushDocs(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(300);
@@ -113,7 +113,7 @@ test('v7.1.0 n°332 — mobile 390 px : aside masquée (un seul espace à la foi
 });
 
 // ---------- n°333 : desktop — simulateur pleine largeur (svg ≥ 900 px), graphique lisible ----------
-test('v7.1.0 n°333 — desktop 1440 px : zone centrale pleine largeur (aside 0), simulateur ouvert en 1 clic, largeur utile du graphique ≥ 900 px, texte ≥ 20 px équivalent', async ({ page }) => {
+test('v7.1.1 n°333 — desktop 1440 px : zone centrale pleine largeur (aside 0), simulateur ouvert en 1 clic, largeur utile du graphique ≥ 900 px, texte ≥ 20 px équivalent', async ({ page }) => {
   await pushDocs(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.waitForTimeout(250);
@@ -145,7 +145,7 @@ test('v7.1.0 n°333 — desktop 1440 px : zone centrale pleine largeur (aside 0)
 });
 
 // ---------- n°334 : acquis conservés — phrase exacte, PIH 2030, 3 niveaux de restitution, passerelle IEG, sauvegardes ----------
-test('v7.1.0 n°334 — acquis conservés : phrase exacte « Le passé est utile pour éclairer l’avenir », socle PIH, 3 niveaux d’export, passerelle IEG cloisonnée, parcours 670 lisible (sauvegardes), 0 appel IA', async ({ page }) => {
+test('v7.1.1 n°334 — acquis conservés : phrase exacte « Le passé est utile pour éclairer l’avenir », socle PIH, 3 niveaux d’export, passerelle IEG cloisonnée, parcours 670 lisible (sauvegardes), 0 appel IA', async ({ page }) => {
   await pushDocs(page);
   const r = await page.evaluate(() => {
     window.__calls = 0;
@@ -176,7 +176,7 @@ test('v7.1.0 n°334 — acquis conservés : phrase exacte « Le passé est utile
 });
 
 // ---------- n°335 : simulateur robuste conservé (dossier vide / incomplet / complet), 0 appel IA ----------
-test('v7.1.0 n°335 — simulateur : dossier vide (message adapté), 1 obs (historique seul, graphique+tableau cohérents), complet (projections) ; 0 appel IA ; graphique 320/390/430 sans débordement', async ({ page }) => {
+test('v7.1.1 n°335 — simulateur : dossier vide (message adapté), 1 obs (historique seul, graphique+tableau cohérents), complet (projections) ; 0 appel IA ; graphique 320/390/430 sans débordement', async ({ page }) => {
   const r = await page.evaluate(() => {
     window.__calls = 0;
     const E = window.__EAP681;
@@ -218,7 +218,7 @@ test('v7.1.0 n°335 — simulateur : dossier vide (message adapté), 1 obs (hist
 });
 
 // ---------- n°336 : contrôles visibles maintenus (≤ 116, cible v7.0.1 = 94), simulateur 1 clic depuis l’accueil ----------
-test('v7.1.0 n°336 — contrôles visibles (mode défaut, par espace, mobile 390) ≤ 116 et maintenus vs v7.0.1 (94) ; simulateur 1 clic depuis l’accueil ; 0 champ requis', async ({ page }) => {
+test('v7.1.1 n°336 — contrôles visibles (mode défaut, par espace, mobile 390) ≤ 116 et maintenus vs v7.0.1 (94) ; simulateur 1 clic depuis l’accueil ; 0 champ requis', async ({ page }) => {
   await pushDocs(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(250);
