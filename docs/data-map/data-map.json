@@ -2,9 +2,9 @@
  "meta": {
   "project": "Assist'RH (ex-« Moulinette EAP »)",
   "repo": "github.com/FFF3347/EAP",
-  "version": "7.0.0",
-  "commit": "847ee83f6fa63c52e8400e7c1a83230f5c277f5b",
-  "analyzedAt": "2026-12-19T20:27:03Z",
+  "version": "7.0.1",
+  "commit": "6e64ecf84f472486760ee0e6b03e4ef73fe5054b",
+  "analyzedAt": "2026-12-19T21:38:21Z",
   "analyst": "cartographie initiale (manuelle + outillée : tools/inventory-data.py) | F10 ajoutée (mission 312ce3d6) : 12 items D71–D82, opportunités interprojets V6/V7 NON implémenté — voir docs/strategic-v6v7/ | F11 ajoutée (v6.1.1, branche vibe/gpec-competences-611-04aa88) : D83–D88 | F12 ajoutée (v6.3.0, branche vibe/plan-annuel-630-04aa88, mission 4d1455f4) : 5 items D89–D93 (valeurInitialeSource, devMoyens, doublons régénérations, plan annuel dérivé, export A4/PDF) — aucun nouveau stockage, tout dans eap_objectifs600 ou dérivé | F13 ajoutée (v6.4.0, branche vibe/suivi-annuel-640-04aa88, mission 2b16e3e4) : 3 items D94–D96 (suivi[], avancement calculé, corrections traçées) — dans eap_objectifs600 ou dérivés, 0 appel IA",
   "language": "fr",
   "countingRules": "Granularité = 1 item de items[] (une donnée ou un groupe homogène : ex. les ~30 clés localStorage = 1 item D10, pas 30). Tous les indicateurs du tableau de bord sont calculés UNIQUEMENT depuis items[] (jamais estimés) ; la règle de calcul est affichée à côté de chaque indicateur.",
@@ -49,9 +49,9 @@
    "confidential": "Confidentielle (données RH / identifiants)"
   },
   "auto": {
-   "appFile": "AssistRH-v7_0_0.html",
-   "appVersion": "7.0.0",
-   "commit": "847ee83f6fa63c52e8400e7c1a83230f5c277f5b",
+   "appFile": "AssistRH-v7_0_1.html",
+   "appVersion": "7.0.1",
+   "commit": "6e64ecf84f472486760ee0e6b03e4ef73fe5054b",
    "localStorageKeys": [
     "__t435",
     "assistrh_nexus551",
@@ -176,7 +176,7 @@
     "moulinette-coffre-",
     "referentiel-competences-v"
    ],
-   "generatedAt": "2026-12-19T20:27:03Z",
+   "generatedAt": "2026-12-19T21:38:21Z",
    "generator": "tools/inventory-data.py"
   },
   "history": [
@@ -388,6 +388,18 @@
     "date": "2026-12-19T20:27:03Z",
     "commit": "847ee83f6fa63c52e8400e7c1a83230f5c277f5b",
     "version": "7.0.0",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T21:32:38Z",
+    "commit": "e09dc09f1c6ed545b88d4458fb71d03f79d1d0f2",
+    "version": "7.0.1",
+    "note": "rescan automatique (meta.auto) — annotations métier préservées"
+   },
+   {
+    "date": "2026-12-19T21:38:21Z",
+    "commit": "6e64ecf84f472486760ee0e6b03e4ef73fe5054b",
+    "version": "7.0.1",
     "note": "rescan automatique (meta.auto) — annotations métier préservées"
    }
   ]

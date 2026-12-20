@@ -51,8 +51,8 @@ async function genStub(page, resp) {
   }, resp || RESP_GEN);
 }
 
-// ---------- n°228 : v7.0.0 — version, module exposé, boutons bilan/restitution, devise exacte, aucun nouvel onglet ----------
-test('v7.0.0 n°228 — version 7.0.0, fichier v7_0_0, __EAP650 exposé, boutons bilan + niveaux restitution, devise exacte, 5 onglets seulement', async ({ page }) => {
+// ---------- n°228 : v7.0.1 — version, module exposé, boutons bilan/restitution, devise exacte, aucun nouvel onglet ----------
+test('v7.0.1 n°228 — version 7.0.1, fichier v7_0_1, __EAP650 exposé, boutons bilan + niveaux restitution, devise exacte, 5 onglets seulement', async ({ page }) => {
   const r = await page.evaluate(() => ({
     ver: APP_VERSION,
     e650: !!window.__EAP650 && ['extraireFaitsDoc650', 'faitsDossier650', 'contradictions650', 'bilan650', 'suggestions650', 'renderBilan650', 'restitutionHtml650', 'restitutionExport650'].every(k => typeof window.__EAP650[k] === 'function'),
@@ -63,7 +63,7 @@ test('v7.0.0 n°228 — version 7.0.0, fichier v7_0_0, __EAP650 exposé, boutons
     tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab')),
   }));
   console.log('V650', JSON.stringify(r));
-  expect(r.ver).toBe('7.0.0');
+  expect(r.ver).toBe('7.0.1');
   expect(r.e650).toBe(true);
   expect(r.btnBilan).toBe(true);
   expect(r.selNiv).toEqual(['1', '2', '3']);
@@ -73,7 +73,7 @@ test('v7.0.0 n°228 — version 7.0.0, fichier v7_0_0, __EAP650 exposé, boutons
 });
 
 // ---------- n°229 : socle commun de faits + contradictions (scénarios fictifs des anomalies observées) ----------
-test('v7.0.0 n°229 — faits extraits au niveau du passage + contradictions détectées (GF 10 vs 11, atteint vs partiel, 2 échéances, collectif non individuel)', async ({ page }) => {
+test('v7.0.1 n°229 — faits extraits au niveau du passage + contradictions détectées (GF 10 vs 11, atteint vs partiel, 2 échéances, collectif non individuel)', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP650;
     const dA = { id: 'DA', year: '2026', text: 'Arrêté de nomination : échelon GF 10 au 01/03/2025. Objectif disponibilité 2025 atteint. Échéance CERNE : 30/06/2026. Prime liée à l’engagement contractuel.' };
@@ -99,7 +99,7 @@ test('v7.0.0 n°229 — faits extraits au niveau du passage + contradictions dé
 });
 
 // ---------- n°230 : bilan650 — statuts dérivés, absence de mesure = non évaluable (pas échec), qualitatif, 0 appel IA ----------
-test('v7.0.0 n°230 — bilan650 : atteint / partiel / non atteint / abandonné / non évaluable, qualitatif = constat documenté, aConfirmer, 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°230 — bilan650 : atteint / partiel / non atteint / abandonné / non évaluable, qualitatif = constat documenté, aConfirmer, 0 appel IA', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -145,7 +145,7 @@ test('v7.0.0 n°230 — bilan650 : atteint / partiel / non atteint / abandonné 
 });
 
 // ---------- n°231 : suggestions650 — orientations proposées, validation humaine requise ----------
-test('v7.0.0 n°231 — suggestions650 : orientations reconduit/consolidé/révisé/clôturé, toujours aValiderHumaine', async ({ page }) => {
+test('v7.0.1 n°231 — suggestions650 : orientations reconduit/consolidé/révisé/clôturé, toujours aValiderHumaine', async ({ page }) => {
   const r = await page.evaluate(() => {
     const E = window.__EAP650;
     const b = [
@@ -168,7 +168,7 @@ test('v7.0.0 n°231 — suggestions650 : orientations reconduit/consolidé/révi
 });
 
 // ---------- n°232 : 3 niveaux de restitution depuis les mêmes données, 0 appel IA, pagination propre ----------
-test('v7.0.0 n°232 — restitutionHtml650 niveaux 1/2/3 : tailles croissantes, sections attendues, CSS print sans texte interactif, 0 appel IA', async ({ page }) => {
+test('v7.0.1 n°232 — restitutionHtml650 niveaux 1/2/3 : tailles croissantes, sections attendues, CSS print sans texte interactif, 0 appel IA', async ({ page }) => {
   test.setTimeout(120000);
   await pushDocs(page);
   await setKey(page);
@@ -201,7 +201,7 @@ test('v7.0.0 n°232 — restitutionHtml650 niveaux 1/2/3 : tailles croissantes, 
 });
 
 // ---------- n°233 : UI bilan — bouton, contenu, À clarifier, préparer EAP, export niveau, exercice, mobile, 0 appel IA ----------
-test('v7.0.0 n°233 — UI : « Mon bilan de l’exercice » peuplé (statuts, dernière mesure, avancement), À clarifier, Préparer le prochain EAP (devise exacte), export restitution, refresh exercice, mobile 390 px', async ({ page }) => {
+test('v7.0.1 n°233 — UI : « Mon bilan de l’exercice » peuplé (statuts, dernière mesure, avancement), À clarifier, Préparer le prochain EAP (devise exacte), export restitution, refresh exercice, mobile 390 px', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await setKey(page);
@@ -254,7 +254,7 @@ test('v7.0.0 n°233 — UI : « Mon bilan de l’exercice » peuplé (statuts, d
 });
 
 // ---------- n°234 : isolation dossier × perspective du bilan + 0 appel IA à la navigation ----------
-test('v7.0.0 n°234 — bilan isolé par perspective (manager ne voit pas le bilan salarié) ; 0 appel IA à la consultation', async ({ page }) => {
+test('v7.0.1 n°234 — bilan isolé par perspective (manager ne voit pas le bilan salarié) ; 0 appel IA à la consultation', async ({ page }) => {
   test.setTimeout(150000);
   await pushDocs(page);
   await setKey(page);

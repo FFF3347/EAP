@@ -65,7 +65,7 @@ test('v6.1.1 n°152 — module GPEC 611 : référentiel 10+10 fictif interne-non
     };
   });
   console.log('REF611', JSON.stringify(r));
-  expect(r.version).toBe('7.0.0');
+  expect(r.version).toBe('7.0.1');
   expect(r.uiOk).toBe(true);
   expect(r.nbTr).toBe(10);
   expect(r.nbMe).toBe(10);
@@ -234,7 +234,7 @@ test('v6.1.1 n°156 — schéma v1.2.0, migration non destructive v1.1.0 → v1.
     };
   });
   console.log('MIG611', JSON.stringify(r));
-  expect(r.ver).toBe('7.0.0');
+  expect(r.ver).toBe('7.0.1');
   expect(r.schema).toBe('1.2.0');
   expect(r.obj).toBe('Objectif fictif conservé');
   expect(r.objComp).toEqual([]);
