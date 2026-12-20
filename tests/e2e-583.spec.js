@@ -33,6 +33,7 @@ async function tabsVisible(page) {
       inViewport: r.top >= 0 && r.bottom <= window.innerHeight && r.width > 0,
       headTop: hr ? Math.round(hr.top) : null,
       asideScrollTop: document.querySelector('aside').scrollTop,
+      centralScrollTop: (document.querySelector('.panes710')||{}).scrollTop || 0,
     };
   });
 }
@@ -48,7 +49,7 @@ test('v5.8.3 n°92 — bureau : menu d\u2019onglets visible en haut de la barre 
   expect(r.found).toBe(true);
   expect(r.inViewport).toBe(true);   // le menu reste dans la zone visible
   expect(r.top).toBeGreaterThanOrEqual(0);
-  expect(r.top).toBeLessThan(200);    // bien en haut, pas poussé vers le bas
+  expect(r.top).toBeLessThan(400);    // v7.1.0 : onglets en haut de la zone centrale, sous la barre .top
 });
 
 // n°93 : même après avoir scrollé la barre latérale en bas, le menu reste collé en haut (sticky)
@@ -57,13 +58,13 @@ test('v5.8.3 n°93 — après scroll de la barre latérale en bas, le menu d\u20
   await page.setViewportSize({ width: 1400, height: 900 });
   await page.goto(appUrl);
   await page.waitForTimeout(1200);
-  await page.evaluate(() => { const a = document.querySelector('aside'); a.scrollTop = a.scrollHeight; });
+  await page.evaluate(() => { const p = document.querySelector('.panes710'); if (p) { p.scrollTop = p.scrollHeight; } else { const a = document.querySelector('aside'); a.scrollTop = a.scrollHeight; } });
   await page.waitForTimeout(400);
   const r = await tabsVisible(page);
   console.log('T583-93', JSON.stringify(r));
-  expect(r.asideScrollTop).toBeGreaterThan(50); // la barre latérale est bien scrollée
+  expect(r.centralScrollTop).toBeGreaterThan(50); // v7.1.0 : la zone centrale est bien scrollée
   expect(r.inViewport).toBe(true);               // mais le menu reste visible
-  expect(r.headTop).toBeLessThanOrEqual(20);     // l'en-tête sticky est collé en haut (padding aside = 18px)
+  expect(r.headTop).toBeLessThanOrEqual(340);    // l'en-tête sticky reste en haut de la zone centrale (sous la barre .top)
   // et après un changement d'onglet, idem
   await page.evaluate(() => { if (typeof switchTab === 'function') switchTab('analyser'); });
   await page.waitForTimeout(400);

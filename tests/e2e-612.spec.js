@@ -55,7 +55,7 @@ test('v6.1.2 n°161 — APP_VERSION 6.1.2, ids présents, FAQ relais CORS NVIDIA
       shortFn: typeof window.provShort612 === 'function'
     };
   });
-  expect(r.ver).toBe('7.0.1');
+  expect(r.ver).toBe('7.1.0');
   expect(r.idsOk).toBe(true);
   expect(r.faqRelais).toBe(true);
   expect(r.warnRelais).toBe(true);
