@@ -704,7 +704,7 @@ main .tabpane>section{background:var(--bg);border:1px solid var(--line);border-r
           <button id="biblio-export660" type="button" title="Exporter mes bibliothèques importées en JSON (sauvegarde locale)">Exporter mes bibliothèques (JSON)</button>
         </div>
         <p id="biblio-status660" class="note" aria-live="polite"></p>
-        <p class="note" id="biblio-strat680-note">v7.1.0 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.1.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
+        <p class="note" id="biblio-strat680-note">v7.1.1 — socle stratégique <b>public</b> versionné (ex. Enedis PIH 2030 « Agir en grand ») : les orientations pertinentes pour ce dossier alimentent le <b>même</b> appel IA (0 appel supplémentaire) et s’affichent en détail replié. Mise à jour sans refonte : importer le JSON à jour (ex. <code>docs/objectifs-smart/fixtures/enedis-pih2030-v1.1.0.json</code>). Aucun appel réseau vers ces sources ; jamais de transposition directe d’une ambition nationale en objectif individuel.</p>
       </fieldset>
     </details>
         </div>
@@ -2483,7 +2483,7 @@ function rpcOutput433(text){
   .map(line=>/\bRPCM?\b/i.test(line)?line.replace(/\bversement de (?:la )?RPCM?\b/gi,'montant de la RPC').replace(/\bvers[ée]e?s?\b/gi,'annoncé'):line).join('\n');
 }
 
-const APP_VERSION='7.1.0';
+const APP_VERSION='7.1.1';
 
 /* ================= v4.3.43 : audit de fiabilité ================= */
 /* F1 : hash avec fallback FNV quand crypto.subtle est indisponible (contexte non sécurisé : http://IP-LAN) */
@@ -5586,9 +5586,9 @@ function parcIdStable670(s,avecComp){ // v6.8.0 : id STABLE d'une suggestion (ha
 function parcTokens681(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>2); }
 function parcCrit681(a,b,seuil){ const A=parcTokens681(a),B=parcTokens681(b); if(!A.length||!B.length)return false; // v7.0.1 : donnée manquante d’un côté = PAS une preuve de concordance (bloque le transfert auto)
  const B2=new Set(B); let inter=0; for(const w of A)if(B2.has(w))inter++; return inter/(A.length+B.length-inter)>=seuil; }
-function parcNumsOK681(a,b){ // v7.0.1 : cibles numériques comparées STRICTEMENT (3 sur 4 ≠ 2 sur 4) — ensembles de nombres égaux ou rien
- const A=[...new Set((String(a||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')))].sort(), B=[...new Set((String(b||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')))].sort();
- if(!A.length&&!B.length)return true; if(!A.length||!B.length)return false; // un seul côté chiffré = donnée manquante, pas une preuve
+function parcNumsOK681(a,b){ // v7.1.1 : cibles numériques comparées en SÉQUENCE ORDONNÉE (le rôle compte) — « 3 sur 4 » ≠ « 4 sur 3 » et ≠ « 2 sur 4 », mais « 2 sur 4 » = « 2/4 » ; un seul côté chiffré = donnée manquante, pas une preuve
+ const A=(String(a||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')), B=(String(b||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.'));
+ if(!A.length&&!B.length)return true; if(!A.length||!B.length)return false;
  return A.length===B.length&&A.every((x,i)=>x===B[i]); }
 function parcScoreRapprochement681(n,o){ // v6.8.1 : rapprochement MULTI-CRITÈRES — JAMAIS la seule similarité textuelle (type d'action, indicateur/cible + nombres, moyens, contexte métier, compétences, échéance)
  const sA=similariteTexte681(n.action,o.action);
@@ -5609,7 +5609,9 @@ function parcFusionner670(nouveaux){ // v6.8.0 + v6.8.1 : fusion idempotente —
  const used=new Set(); const seen=new Set();
  const preserve=(out,a)=>{ ['statut','dateStatut','integree','objectifId'].forEach(k=>{ if(a[k]!==undefined&&a[k]!==null&&a[k]!=='')out[k]=a[k]; }); };
  return (nouveaux||[]).filter(n=>{ const id0=parcIdStable670(n); if(seen.has(id0))return false; seen.add(id0); return true; }).map(n=>{
-  let id=parcIdStable670(n); let a=map.get(id); if(!a){ const idL=parcIdStable670(n,false); a=map.get(idL); if(a)id=idL; } let ambigu=null; // v7.0.1 : migration non destructive — repli sur l'ancien id (hash sans compétences) des sauvegardes existantes
+   let id=parcIdStable670(n); let a=map.get(id); let ambigu=null; // v7.0.1 : migration non destructive — v7.1.1 : le repli sur l’ancien id (hash sans compétences) ne transfère la décision QUE si le rapprochement multi-critères est confirmé (parcScoreRapprochement681 auto, compétences complètes comprises) ; sinon cas ambigu soumis à validation humaine et ancienne décision jamais écrasée
+ if(!a){ const idL=parcIdStable670(n,false); const aL=map.get(idL);
+  if(aL){ const scL=parcScoreRapprochement681(n,aL); if(scL.auto){ a=aL; id=idL; } else if(scL.ambigu||similariteTexte681(n.action,aL.action)>=0.35) ambigu={old:aL,score:scL.score}; } }
   if(!a){ // v6.8.1 : reformulation → même décision UNIQUEMENT si rapprochement multi-critères confirmé (jamais la seule similarité textuelle)
    let best=null, bs=0;
    for(const old of anciens){ if(used.has(String(old.id)))continue;
@@ -5819,9 +5821,87 @@ function stratBlocPrompt680(params,texte){ // bloc du prompt de génération : s
  lig.push('RÈGLE : ne JAMAIS transposer directement une ambition nationale en objectif individuel — déclinaisons adaptées au poste, mesurables et maîtrisables par le salarié uniquement ; en sécurité, prévention et transparence des remontées d’événements UNIQUEMENT, jamais de sous-déclaration ; cite l’id utilisé dans stratRefs[].');
  return lig.map(_ligneBiblioSur660).join(NL)+NL; }
 window.__EAP680={STRAT_FAM680:STRAT_FAM680,STRAT_BUILTIN_ID680:STRAT_BUILTIN_ID680,stratSocle680:stratSocle680,stratLibs680:stratLibs680,stratOrientations680:stratOrientations680,stratTexteContexte610:stratTexteContexte610,stratPertinentes680:stratPertinentes680,stratDetail680:stratDetail680,stratBlocPrompt680:stratBlocPrompt680,devMoyenLabel680:devMoyenLabel680,stratMotPresent680:stratMotPresent680,stratPourProposition680:stratPourProposition680,parcIdStable670:parcIdStable670,parcFusionner670:parcFusionner670};
+/* ================= v7.1.1 FIABILITÉ : chronologie consolidée des C01 — moteur unique (simulateur = TOUTES les C01 du dossier actif), inspiré du moteur éprouvé de la MoulinetteRetraiteIEG SANS recopier son arbitrage « NR max par mois » ================= */
+function c01Docs711(){ try{ return (typeof docs!=='undefined'&&Array.isArray(docs)?docs:[]).filter(d=>/C01/i.test(String((d&&d.type)||'')+' '+String((d&&d.name)||''))); }catch(e){ return []; } } // v7.1.1 : TOUTES les fiches C01 du dossier actif (le rapport peut n’en retenir qu’une partie via le filtre annuel)
+function c01Texte711(doc){ return String((doc&&doc.text)||'').replace(/\u00a0/g,' ').replace(/\r/g,'\n'); } // v7.1.1 : texte complet normalisé (un PDF extrait sur une seule ligne est lu comme les autres)
+function c01Contrat711(doc){ // suffixe de contrat (AA, AB…) — même lecture que la MoulinetteRetraiteIEG, repli sur le nom de fichier puis sur le corps du texte
+ const t=c01Texte711(doc), n=String((doc&&doc.name)||'');
+ const m=t.match(/\bE\d{5}\b[^A-Za-z]{0,12}(?:[MF]\s+)?(A[A-Z])\b/)||n.match(/\bC01[^A-Za-z0-9]{0,20}(A[A-Z])\b/i)||t.match(/\bC01\b[^A-Za-z]{0,12}(A[A-Z])\b/i);
+ return m?m[1].toUpperCase():'?';
+}
+function c01EditionTs711(doc){ const m=c01Texte711(doc).match(/[ée]dition du (\d{2}-\d{2}-\d{4})/i); if(!m)return null; const d=dateRange433(m[1]); return d?+d.start:null; } // v7.1.1 : date d’édition de la C01 (résout les éditions successives d’une même fiche — jamais l’ordre d’import)
+function c01EmbaucheTs711(doc){ const m=c01Texte711(doc).match(/(\d{2}-\d{2}-\d{4})\s+\d+\s*-\s*\d+\s+\d+\s+\d{2}-\d{4}/); if(!m)return null; const d=dateRange433(m[1]); return d?+d.start:null; }
+const C01_DATE711=/(?<!\d)(?:\d{1,2}[./-]\d{1,2}[./-](?:19|20)\d{2}|(?:19|20)\d{2}-\d{2}(?:-\d{2})?|\d{1,2}[./-](?:19|20)\d{2})(?!\d)/g;
+function c01Evenements711(doc){ // v7.1.1 : extraction sur le TEXTE COMPLET — fenêtre bornée à la ligne, à 180 caractères et à la prochaine date (évite les fausses lectures en PDF mono-ligne)
+ const text=c01Texte711(doc), contrat=c01Contrat711(doc), ed=c01EditionTs711(doc), emb=c01EmbaucheTs711(doc), year=+(doc.year||0), out=[];
+ const matches=[...text.matchAll(C01_DATE711)];
+ for(let i=0;i<matches.length;i++){
+  const m=matches[i];
+  if(i>0&&m.index<matches[i-1].index+matches[i-1][0].length)continue; // chevauchement (ex. 09/2008 dans 01/09/2008)
+  const start=m.index, end=start+m[0].length;
+  const lineStart=text.lastIndexOf('\n',start>0?start-1:0)+1;
+  const nl=text.indexOf('\n',end); const lineEnd=nl<0?text.length:nl;
+  let winEnd=Math.min(lineEnd,end+180); if(i+1<matches.length)winEnd=Math.min(winEnd,matches[i+1].index);
+  const win=text.slice(end,winEnd);
+  if(/naissance|n[ée]e? le/i.test(text.slice(Math.max(lineStart,start-40),start)))continue; // date de naissance = en-tête, pas un événement de carrière
+  let GF='',NR='',ech='';
+  const gfM=win.match(/\bGF\s*[:=]?\s*(\d{1,2})\b/i), nrM=win.match(/\bNR\s*[:=]?\s*(\d{2,4})\b/i), pairM=win.match(/(?<!\d)(\d{1,2})\s*[-–]\s*(\d{2,3})\b/);
+  if(gfM)GF=gfM[1]; if(nrM)NR=nrM[1]; if(!NR&&pairM)NR=pairM[2]; if(!GF&&pairM)GF=pairM[1];
+  const echM=win.match(/[ée]chel(?:on)?\s*[:=]?\s*(\d{1,2})\b/iu)||win.match(/(?<!\d)(\d{1,2})\s*[-–]\s*\d{2,3}\s+(\d{1,2})\b/);
+  if(echM)ech=echM[1];
+  if(!GF&&!NR)continue;
+  const date=dateRange433(m[0]); if(!date||date.date.length<7)continue;
+  if(date.start>Date.now())continue; // v7.1.1 : comme la Moulinette, une date future n’est pas un historique (aucun point inventé)
+  out.push({date:date,GF:GF,NR:NR,echelon:ech,detail:win.trim().slice(0,125),contrat:contrat,docName:String((doc&&doc.name)||''),ed:ed,embauche:emb,year:year,ordre:start});
+ }
+ return out;
+}
+function c01Chronologie711(docList){ // v7.1.1 : chronologie unique sur toute la carrière à partir des C01 fournies (défaut : dossier actif) — chaînage des contrats, doublons fusionnés, conflits résolus par date d’édition, ambiguïtés signalées et exclues des projections
+ const liste=(docList||c01Docs711()).slice();
+ const vus=new Set(), events=[], contratsVides=[];
+ for(const doc of liste){
+  const key=String((doc&&doc.name)||'')+'|'+documentFingerprint(doc);
+  if(vus.has(key))continue; vus.add(key); // même fichier importé deux fois = une seule lecture (les doublons exacts sont de toute façon fusionnés par mois)
+  const evs=c01Evenements711(doc);
+  if(!evs.length){ const emb=c01EmbaucheTs711(doc); if(emb!==null)contratsVides.push({contrat:c01Contrat711(doc),start:emb}); continue; }
+  events.push(...evs);
+ }
+ const parC=new Map();
+ for(const ev of events){ if(!parC.has(ev.contrat))parC.set(ev.contrat,[]); parC.get(ev.contrat).push(ev); }
+ const chaine=[...parC.entries()].map(([c,evs])=>{ let s=Infinity; for(const e of evs){ s=Math.min(s,e.date.start); if(Number.isFinite(e.embauche))s=Math.min(s,e.embauche); } return {contrat:c,start:s,evs:evs}; }).concat(contratsVides)
+  .sort((a,b)=>a.start-b.start||String(a.contrat).localeCompare(String(b.contrat))); // succession des contrats = (début du contrat, suffixe alphabétique) — PAS l’ordre d’import ni l’ordre alphabétique des fichiers
+ const actif=(ms)=>{ let cur=null; for(const c of chaine){ if(c.start<=ms)cur=c.contrat; else break; } return cur; }; // contrat actif à une date = dernier contrat de la chaîne commencé à cette date
+ let nbSupersedes=0;
+ for(const ev of events){ if(actif(ev.date.start)!==ev.contrat){ ev.superseded=true; nbSupersedes++; } } // lectures de l’ancien contrat à / après le début du contrat suivant = écartées (jamais arbitrées par NR max, ni dernier import, ni ordre de fichier)
+ const parMois=new Map();
+ for(const ev of events){ if(ev.superseded)continue; const mk=ev.date.date.slice(0,7); if(!parMois.has(mk))parMois.set(mk,[]); parMois.get(mk).push(ev); }
+ const points=[];
+ for(const [mk,evs] of parMois){
+  const groupes=new Map();
+  for(const ev of evs){ const gk=(ev.GF||'')+'|'+(ev.NR||'')+'|'+(ev.echelon||''); if(!groupes.has(gk))groupes.set(gk,[]); groupes.get(gk).push(ev); } // doublons exacts (même mois, mêmes valeurs) = fusionnés, références conservées
+  const distinct=[...groupes.values()].map(es=>{ const win=es.slice().sort((a,b)=>((b.ed||0)-(a.ed||0))||((b.year||0)-(a.year||0))||(b.ordre-a.ordre))[0]; return {es:es,win:win}; })
+   .sort((a,b)=>((b.win.ed||0)-(a.win.ed||0))||((b.win.year||0)-(a.win.year||0))||(b.win.ordre-a.win.ordre)); // édition la plus récente d’abord
+  const w=distinct[0].win;
+  const nrs=[...new Set(distinct.map(d=>d.win.NR).filter(Boolean))];
+  let ambigue=false;
+  if(nrs.length>1){ const other=distinct.slice(1).find(d=>d.win.NR&&d.win.NR!==w.NR);
+   if(other&&((w.ed||0)===(other.win.ed||0))&&((w.year||0)===(other.win.year||0)))ambigue=true; } // conflit même mois non résolu par une édition différente = SIGNALÉ, jamais arbitré
+  const docsU=[...new Set(distinct.flatMap(d=>d.es.map(e=>e.docName)))].filter(Boolean);
+  points.push({key:mk+'|'+(w.NR||'')+'|'+(w.GF||''),date:w.date,GF:w.GF,NR:w.NR,echelon:w.echelon,contrat:actif(w.date.start)||w.contrat,detail:w.detail,
+   refs:docsU,docs:docsU,dateSource:docsU.join(' · '),ambigue:ambigue,alternatives:ambigue?nrs:[]});
+ }
+ points.sort((a,b)=>a.date.start-b.date.start||String(a.contrat).localeCompare(String(b.contrat)));
+ return {points:points,chaine:chaine.map(c=>({contrat:c.contrat,start:c.start})),events:events,nbSupersedes:nbSupersedes,nbDocs:liste.length,nbDocsUniques:vus.size};
+}
+function c01Lignes711(chro){ // v7.1.1 : lignes compatibles avec les moteurs existants (gfnrObs681 / projections / synthèse du rapport) — un point ambigu est signalé (NRPending/NRIssue) et exclu des projections
+ return ((chro&&chro.points)||[]).map(p=>({key:p.key,date:p.date,GF:p.GF||'',NR:p.NR||'',echelon:p.echelon||'',detail:p.detail||'',refs:p.refs||[],docs:p.docs||[],dateSource:p.dateSource||'',contrat:p.contrat,ambigue:!!p.ambigue,alternatives:p.alternatives||[],order:new Map(),directions:new Map(),
+  NRPending:!!p.ambigue,NRIssue:p.ambigue?{type:'ambigue',alternatives:p.alternatives||[]}:null,GFPending:false,GFIssue:null}));
+}
+
 /* ================= v6.8.1 : simulateur GF/NR (« Mon évolution » + accueil) — moteurs RÉUTILISÉS (careerLevels433 / birth434 / projection434 / careerChart433), fenêtre 10 ans glissante DYNAMIQUE (aucune année fixe), 0 appel IA ================= */
 let gfnrScenario681=null; // scénario perso (session) — simulation, jamais une donnée réelle
-function gfnrRows681(){ try{ return careerLevels433()||[]; }catch(e){ return []; } }
+function gfnrChronologie681(){ try{ return c01Chronologie711(c01Docs711()); }catch(e){ return {points:[],chaine:[],events:[],nbSupersedes:0,nbDocs:0,nbDocsUniques:0}; } } // v7.1.1 : chronologie consolidée sur TOUTES les C01 du dossier actif
+function gfnrRows681(){ try{ return c01Lignes711(gfnrChronologie681()); }catch(e){ return []; } } // v7.1.1 : périmètre = dossier actif entier (le rapport peut n’en retenir qu’une partie via le filtre annuel) — même moteur pour le simulateur et la synthèse du rapport
 function gfnrBirth681(){ try{ return birth434(); }catch(e){ return null; } }
 function gfnrCfg681(){ try{ return (readLocal410('eap434-projection',{})||{})[dossierSignature()]||{}; }catch(e){ return {}; } }
 function gfnrSaveCfg681(c){ try{ const st=readLocal410('eap434-projection',{})||{}; st[dossierSignature()]=c; writeLocal410('eap434-projection',st); }catch(e){} }
@@ -5869,7 +5949,7 @@ function gfnrEligible681(rows,birth,age){ // v7.0.1 : RÈGLE UNIQUE d’éligibi
 
 function gfnrChart681(rows,opts){ // v7.1.0 : graphique principal élargi (viewBox 480x400, pleine largeur ~1080px desktop) ; v7.0.1 : éligibilité centralisée (gfnrEligible681), historique seul si données insuffisantes, repères 60/62/64 sans chevauchement, aucune projection pour un âge déjà dépassé
  opts=opts||{};
- const obs=gfnrObs681(rows); if(!obs.length)return '<p class="note">Aucun NR documenté dans les C01 sélectionnés.</p>';
+ const obs=gfnrObs681(rows); if(!obs.length)return '<p class="note">Aucun NR documenté dans les C01 du dossier.</p>';
  const birth=(opts.birth||gfnrBirth681()), age=opts.age||64;
  const el=gfnrEligible681(rows,birth,age); const car=el.car, fen=el.fen;
  const pts=obs.map(r=>({x:anneeDec681(r.date.start), y:+r.NR})); const last=pts[pts.length-1];
@@ -5943,6 +6023,7 @@ function gfnrSyntheseHtml681(){ // v6.8.1 : synthèse du simulateur dans le rapp
 function renderGfnr681(){
  const host=$('gfnr-panel681'); if(!host)return;
  const rows=gfnrRows681(), birth=gfnrBirth681(), cfg=gfnrCfg681();
+ const chro=gfnrChronologie681(); const ambigues=rows.filter(r=>r.ambigue||r.NRIssue); // v7.1.1 : périmètre dossier entier + mois non résolus signalés
  const age=Math.min(80,Math.max(45,Number(cfg.age||64)||64));
  const lastNR=[...rows].reverse().find(r=>r.NR&&!r.NRPending&&!r.NRIssue);
  const lastGF=[...rows].reverse().find(r=>r.GF&&!r.GFPending);
@@ -5952,7 +6033,7 @@ function renderGfnr681(){
  const opts={age:age, scenario:gfnrScenario681};
  let html='<p class="note"><b>Dernier documenté :</b> '+(lastGF?('GF '+lastGF.GF+' · '):'GF non documenté · ')+(lastNR?('NR '+lastNR.NR+' au '+lastNR.date.date+(lastNR.dateSource?' ('+lastNR.dateSource+')':'')):'NR non documenté')+'</p>';
  if(!rows.length){
-  html+='<p class="note">Aucune donnée GF/NR lisible dans les fiches C01 sélectionnées — importe tes C01 (onglet « Mes documents ») pour activer le simulateur. Aucune donnée n’est inventée, aucune extrapolation.</p>';
+  html+='<p class="note">Aucune donnée GF/NR lisible dans les fiches C01 du dossier actif — importe tes C01 (onglet « Mes documents ») pour activer le simulateur. Aucune donnée n’est inventée, aucune extrapolation.</p>';
  }else{
   html+='<details open><summary>Graphique — historique NR (C01) puis projections (un seul graphique)</summary>'+gfnrChart681(rows,opts)+'</details>'; // v6.8.1 : graphique non redondant (careerChart433 reste dans le rapport)
   html+=gfnrTableau681(rows,{age:age,birth:birth,scenario:opts.scenario});
@@ -5966,7 +6047,10 @@ function renderGfnr681(){
    +'<button type="submit">Appliquer</button></form></details>';
   const srcs=[...new Set(rows.map(r=>r.dateSource).filter(Boolean))];
   html+='<details><summary>Sources et hypothèses</summary><ul class="note">'
-   +'<li>Sources : '+(srcs.length?srcs.map(s2=>'« '+s2+' »').join(', '):'fiches C01 sélectionnées')+' — historique réel chaîné depuis l’embauche (chaque C01).</li>'
+   +'<li>Sources : '+(srcs.length?srcs.map(s2=>'« '+s2+' »').join(', '):'fiches C01 du dossier actif')+' — historique réel chaîné depuis l’embauche (chaque C01).</li>'
+   +(ambigues.length?'<li><b>'+ambigues.length+' mois non résolu(s)</b> (lectures contradictoires : '+ambigues.map(r=>r.date.date+' « '+(r.alternatives&&r.alternatives.length?r.alternatives.join(' / '):'?')+' »').join(' ; ')+') : signalé(s), exclus des projections et jamais présentés comme fiables — à vérifier dans les C01.</li>':'') // v7.1.1 : ambiguïtés signalées, jamais arbitrées (ni NR max, ni dernier import, ni ordre alphabétique des fichiers)
+   +'<li>Périmètre : le simulateur consolide <b>toutes les fiches C01 du dossier actif</b> ('+chro.nbDocsUniques+' fichier(s) distinct(s) → '+rows.length+' mois documentés'+(chro.nbSupersedes?', '+chro.nbSupersedes+' lecture(s) d’ancien contrat écartée(s) par chaînage des contrats (succession AA → AB…)':'')+'). Le rapport peut n’en retenir qu’une partie (filtre annuel) : cette différence de périmètre est indiquée ici.</li>'
+   +'<li>Date de référence de la fenêtre de 10 ans : la dernière observation NR documentée (jamais une année fixe) ; si la fenêtre contient moins de 2 points, aucune courbe 10 ans n’est tracée — jamais de substitution silencieuse par la tendance carrière.</li>'
    +'<li>Méthode : régression linéaire du NR (années décimales), <b>ancrée sur le dernier NR documenté</b> ; tendance carrière (toute la carrière) + tendance <b>fenêtre de 10 ans glissante calculée dynamiquement</b> (aucune année fixe).</li>'
    +'<li>Âges 60 / 62 / 64 calculés depuis la date de naissance ; horizon personnalisable ci-dessus (aucun chiffre pour un âge déjà dépassé).</li>'
    +'<li>La période réellement couverte par chaque tendance est affichée sous le graphique (carrière / 10 ans glissants).</li>'
@@ -6046,7 +6130,7 @@ function dockPanes710(){ // v7.1.0 : en-tête + 5 espaces de travail déplacés 
 try{ dockPanes710(); }catch(e){}
 window.__EAP700={itin700Go:itin700Go,init700:init700};
 window.__EAP710={svc710Go:svc710Go,init710:init710,dockPanes710:dockPanes710};
-window.__EAP681={gfnrRows681:gfnrRows681,gfnrObs681:gfnrObs681,gfnrAgeActuel681:gfnrAgeActuel681,gfnrBirth681:gfnrBirth681,projectionCarriere681:projectionCarriere681,projectionFenetre681:projectionFenetre681,gfnrChart681:gfnrChart681,gfnrTableau681:gfnrTableau681,gfnrVerdict681:gfnrVerdict681,gfnrEstime681:gfnrEstime681,gfnrXAge681:gfnrXAge681,gfnrEligible681:gfnrEligible681,gfnrSyntheseHtml681:gfnrSyntheseHtml681,renderGfnr681:renderGfnr681,majGfnr681:majGfnr681,majGpecSynthese681:majGpecSynthese681,initGfnr681:initGfnr681,similariteTexte681:similariteTexte681};
+window.__EAP681={gfnrRows681:gfnrRows681,gfnrChronologie681:gfnrChronologie681,c01Docs711:c01Docs711,c01Chronologie711:c01Chronologie711,c01Lignes711:c01Lignes711,c01Contrat711:c01Contrat711,gfnrObs681:gfnrObs681,gfnrAgeActuel681:gfnrAgeActuel681,gfnrBirth681:gfnrBirth681,projectionCarriere681:projectionCarriere681,projectionFenetre681:projectionFenetre681,gfnrChart681:gfnrChart681,gfnrTableau681:gfnrTableau681,gfnrVerdict681:gfnrVerdict681,gfnrEstime681:gfnrEstime681,gfnrXAge681:gfnrXAge681,gfnrEligible681:gfnrEligible681,gfnrSyntheseHtml681:gfnrSyntheseHtml681,renderGfnr681:renderGfnr681,majGfnr681:majGfnr681,majGpecSynthese681:majGpecSynthese681,initGfnr681:initGfnr681,similariteTexte681:similariteTexte681};
 
 
 

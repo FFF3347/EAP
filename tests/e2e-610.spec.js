@@ -70,7 +70,7 @@ test('v6.1.0 n°132 — version 6.1.0, schéma 1.1.0, UI #sec-gen610, migration 
     return out;
   }, FIX);
   console.log('V610', JSON.stringify({ ver: r.ver, schema: r.schema, migre: r.migre }));
-  expect(r.ver).toBe('7.1.0');
+  expect(r.ver).toBe('7.1.1');
   expect(r.schema).toBe('1.2.0');
   expect(r.schema).toBe(SCHEMA11.schemaVersion);
   expect(r.gen).toBe(true);
