@@ -22,6 +22,8 @@
 - `tests/check-html.js` : syntaxe JS de chaque bloc inline, ids, régression du routeur Gemini (harnais).
 - Playwright (`tests/e2e*.spec.js`) : chargement, import, persistance IndexedDB, palette, FAQ, diagnostics, brouillons hors ligne, non-régression. Gemini **simulé** en CI (les durées ne sont pas représentatives de la production).
 - Captures : `tests/e2e-shots.spec.js` → `shots/` (artefact CI, non commité).
+- Captures **commitées** dans `docs/captures-v*/` : toujours les **compresser avant commit** (Pillow : `img.convert("RGB").quantize(colors=256, method=Image.MEDIANCUT, dither=Image.Dither.NONE)` puis `save(optimize=True, compress_level=9)`, réécrire uniquement si plus petit ; alpha conservé si utilisé). Chemins stables (référencés par les rapports) : compresser en place, ne jamais renommer. Le 2026-12-20 : 67 PNG 9,2 Mo → 3,6 Mo (−61 %) sans perte visible (diff moyenne < 0,01).
+- Maintenance du dépôt (nettoyage/compression) : `git gc --aggressive --prune=now` après les commits de masse ; `shots/`, `test-results/`, `playwright-report/`, `node_modules/`, `*.log`, `lib/*.min.js|web-llm-*.mjs|ocr/` restent **ignorés** (jamais commités).
 
 ## CI
 
