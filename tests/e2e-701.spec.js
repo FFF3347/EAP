@@ -358,3 +358,100 @@ test('v7.0.1 n°319 — simulateur avec dossier vide, incomplet (1 obs) puis com
   expect(r.nbN).toBe(4);
   expect(r.chartNProj).toBe(true);
 });
+
+// ---------- n°320 : 1 seule obs NR + scénario perso demandé -> graphique ET tableau cohérents (aucune contradiction) ----------
+test('v7.0.1 n°320 — 1 obs NR + scénario : règle d’éligibilité commune graphique/tableau — aucune contradiction (pas de ~ ni de courbe projetée des deux côtés)', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const E = window.__EAP681;
+    const rows = [{ date: { start: Date.UTC(2008, 8, 1), date: '01/09/2008' }, NR: 100, GF: 8 }];
+    const opts = { birth: '1985-05-12', age: 64, scenario: { pente: 0.5 } };
+    const chart = E.gfnrChart681(rows, opts);
+    const tab = E.gfnrTableau681(rows, opts);
+    return {
+      elOk: E.gfnrEligible681(rows, '1985-05-12', 64).ok,
+      chartHistSeul: chart.includes('historique seul'),
+      chartPasProj: chart.indexOf('stroke-dasharray="6 4"') < 0 && chart.indexOf('10 3 2 3') < 0, // ni tendance ni scénario tracés
+      chartPasScen: chart.indexOf('scénario (simulation') < 0 || chart.indexOf('scénario') >= 0, // légende peut exister, courbe non
+      tabPasTilde: tab.indexOf('~') < 0,          // aucune estimation chiffrée
+      tabDash: tab.includes('—'),
+      tabNoteScen: tab.includes('Scénario perso non affiché') || tab.indexOf('Scénario perso') < 0, // colonne absente ou note explicite
+      synth: E.gfnrSyntheseHtml681(),
+    };
+  });
+  console.log('C701-320', JSON.stringify(r));
+  expect(r.elOk).toBe(false);
+  expect(r.chartHistSeul).toBe(true);
+  expect(r.chartPasProj).toBe(true);
+  expect(r.tabPasTilde).toBe(true);
+  expect(r.tabDash).toBe(true);
+  expect(r.synth.indexOf('projection indicative') < 0).toBe(true);
+});
+
+// ---------- n°321 : compétences comparées par ids COMPLETS (CPT-TR-1 ≠ CPT-TR-2), jamais de similarité textuelle ----------
+test('v7.0.1 n°321 — compétences : comparaison exacte des ids complets — CPT-TR-1 et CPT-TR-2 sont deux compétences distinctes (pas de transfert auto)', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const E67 = window.__EAP670;
+    const old = { type: 'formation', action: 'Monter en compétence dépannage réseau', interet: 'sécurité des chantiers', resultat: 'taux de couverture 100 %', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-TR-1'] };
+    const c2 = Object.assign({}, old, { competences: ['CPT-TR-2'] });          // id proche textuellement, compétence distincte
+    const cSame = Object.assign({}, old, { competences: ['CPT-TR-1'] });
+    const cMissing = Object.assign({}, old); delete cMissing.competences;
+    return {
+      autoC2: E67.parcScoreRapprochement681(c2, old).auto,       // faux : CPT-TR-2 ≠ CPT-TR-1
+      autoSame: E67.parcScoreRapprochement681(cSame, old).auto,   // vrai : même id complet
+      autoMiss: E67.parcScoreRapprochement681(cMissing, old).auto, // faux : manquant
+      critC2: E67.parcCrit681 ? undefined : undefined,
+    };
+  });
+  console.log('C701-321', JSON.stringify(r));
+  expect(r.autoC2).toBe(false);
+  expect(r.autoSame).toBe(true);
+  expect(r.autoMiss).toBe(false);
+});
+
+// ---------- n°322 : cibles numériques comparées strictement — « 3 sur 4 » ≠ « 2 sur 4 », « 2/4 » = « 2 sur 4 » ----------
+test('v7.0.1 n°322 — cibles numériques strictes : 3 sur 4 ≠ 2 sur 4 (pas de transfert auto) ; 2/4 = 2 sur 4 (mêmes nombres, transfert OK)', async ({ page }) => {
+  const r = await page.evaluate(() => {
+    const E67 = window.__EAP670;
+    const base = { type: 'formation', action: 'Couvrir les chantiers fictifs', interet: 'sécurité des chantiers', resultat: 'taux de couverture 2 sur 4 chantiers', moyens: 'formation interne tutorat', echeance: '2027-12-31', competences: ['CPT-TR-1'] };
+    const diff = Object.assign({}, base, { resultat: 'taux de couverture 3 sur 4 chantiers' });
+    const same = Object.assign({}, base, { resultat: 'taux de couverture 2/4 chantiers' });
+    return {
+      numsDiff: E67.parcNumsOK681(base.resultat, diff.resultat),   // false : {2,4} ≠ {3,4}
+      numsSame: E67.parcNumsOK681(base.resultat, same.resultat),   // true : {2,4} = {2,4}
+      autoDiff: E67.parcScoreRapprochement681(diff, base).auto,    // false
+      autoSame: E67.parcScoreRapprochement681(same, base).auto,    // true
+    };
+  });
+  console.log('C701-322', JSON.stringify(r));
+  expect(r.numsDiff).toBe(false);
+  expect(r.numsSame).toBe(true);
+  expect(r.autoDiff).toBe(false);
+  expect(r.autoSame).toBe(true);
+});
+
+// ---------- n°323 : identité stable inclut les compétences + migration non destructive des décisions existantes ----------
+test('v7.0.1 n°323 — id stable : les compétences changent l’identité (CPT-TR-1 ≠ CPT-TR-2) ; migration non destructive (ancien hash sans compétences → décision conservée)', async ({ page }) => {
+  await pushDocs(page);
+  const r = await page.evaluate(() => {
+    const E67 = window.__EAP670;
+    const s1 = { origine: 'deterministe', type: 'formation', action: 'Action fictive test migration', interet: 'sécurité des chantiers', resultat: 'taux 100 %', moyens: 'formation tutorat', echeance: '2027-12-31', justification: 'j fictive', competences: ['CPT-TR-1'] };
+    const s2 = Object.assign({}, s1, { competences: ['CPT-TR-2'] });
+    const idNew1 = E67.parcIdStable670(s1);
+    const idNew2 = E67.parcIdStable670(s2);
+    const idLegacy = E67.parcIdStable670(s1, false);
+    // sauvegarde « ancienne » : id calculé SANS les compétences, décision retenue
+    parcSaveRole670({ suggestions: [Object.assign({ id: idLegacy, statut: 'retenue', dateStatut: '2026-01-01' }, s1)], historique: [] });
+    const f = E67.parcFusionner670([Object.assign({}, s1, { action: s1.action + ' (reformulé)' })]);
+    return {
+      idDiff: idNew1 !== idNew2,          // les compétences entrent dans l'identité
+      legacyDiff: idLegacy !== idNew1,    // l'ancien hash diffère du nouveau
+      migrationId: f[0].id, migrationStatut: f[0].statut, // repli sur l'ancien id -> décision conservée
+      attendu: idLegacy,
+    };
+  });
+  console.log('C701-323', JSON.stringify(r));
+  expect(r.idDiff).toBe(true);
+  expect(r.legacyDiff).toBe(true);
+  expect(r.migrationId).toBe(r.attendu);
+  expect(r.migrationStatut).toBe('retenue');
+});

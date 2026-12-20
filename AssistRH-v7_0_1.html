@@ -5541,22 +5541,25 @@ function similariteTexte681(a,b){ // v6.8.1 : similarité de Jaccard sur tokens 
  let inter=0; for(const w of A)if(B.has(w))inter++;
  return inter/(A.size+B.size-inter);
 }
-function parcIdStable670(s){ // v6.8.0 : id STABLE d'une suggestion (hash FNV du contenu métier) — les décisions (retenue/écartée/intégrée) survivent aux recalculs et à l'IA
- let h=2166136261; const t=String((s&&s.origine)||'')+'|'+String((s&&s.type)||'')+'|'+String((s&&s.action)||'')+'|'+String((s&&s.interet)||'')+'|'+String((s&&s.resultat)||'')+'|'+String((s&&s.moyens)||'')+'|'+String((s&&s.echeance)||'')+'|'+String((s&&s.justification)||'').slice(0,300);
+function parcIdStable670(s,avecComp){ // v6.8.0 : id STABLE d'une suggestion (hash FNV du contenu métier) — v7.0.1 : les ids de compétences COMPLETS entrent dans l'identité (avecComp=false = ancien hash, pour la migration non destructive des sauvegardes)
+ let h=2166136261; const t=String((s&&s.origine)||'')+'|'+String((s&&s.type)||'')+'|'+String((s&&s.action)||'')+'|'+String((s&&s.interet)||'')+'|'+String((s&&s.resultat)||'')+'|'+String((s&&s.moyens)||'')+'|'+String((s&&s.echeance)||'')+'|'+(avecComp===false?'':(((s&&s.competences)||[]).map(String).join(',').slice(0,200))+'|')+String((s&&s.justification)||'').slice(0,300);
  for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); }
  return 'S670-'+((h>>>0).toString(36));
 }
 function parcTokens681(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(w=>w.length>2); }
 function parcCrit681(a,b,seuil){ const A=parcTokens681(a),B=parcTokens681(b); if(!A.length||!B.length)return false; // v7.0.1 : donnée manquante d’un côté = PAS une preuve de concordance (bloque le transfert auto)
  const B2=new Set(B); let inter=0; for(const w of A)if(B2.has(w))inter++; return inter/(A.length+B.length-inter)>=seuil; }
-function parcNumsOK681(a,b){ const A=(String(a||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')), B=(String(b||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')); if(!A.length&&!B.length)return true; if(!A.length||!B.length)return false; return A.some(x=>B.indexOf(x)>=0); } // v7.0.1 : un seul côté chiffré = donnée manquante (pas une preuve) ; cibles chiffrées différentes = contradiction
+function parcNumsOK681(a,b){ // v7.0.1 : cibles numériques comparées STRICTEMENT (3 sur 4 ≠ 2 sur 4) — ensembles de nombres égaux ou rien
+ const A=[...new Set((String(a||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')))].sort(), B=[...new Set((String(b||'').match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>x.replace(',','.')))].sort();
+ if(!A.length&&!B.length)return true; if(!A.length||!B.length)return false; // un seul côté chiffré = donnée manquante, pas une preuve
+ return A.length===B.length&&A.every((x,i)=>x===B[i]); }
 function parcScoreRapprochement681(n,o){ // v6.8.1 : rapprochement MULTI-CRITÈRES — JAMAIS la seule similarité textuelle (type d'action, indicateur/cible + nombres, moyens, contexte métier, compétences, échéance)
  const sA=similariteTexte681(n.action,o.action);
  const tN=String(n.type||'').trim(), tO=String(o.type||'').trim(); const typeOK=!!tN&&!!tO&&tN===tO; // v7.0.1 : type manquant d’un côté = pas de preuve
  const critR=parcCrit681(n.resultat,o.resultat,0.5)&&parcNumsOK681(n.resultat,o.resultat); // indicateur/cible (texte + nombres)
  const critM=parcCrit681(n.moyens,o.moyens,0.4);       // moyens de développement
  const critI=parcCrit681(n.interet,o.interet,0.5);     // contexte métier / intérêt
- const critC=parcCrit681((n.competences||[]).join(' '),(o.competences||[]).join(' '),0.5); // compétences visées
+ const CA=new Set((n.competences||[]).map(String)), CB=new Set((o.competences||[]).map(String)); const critC=CA.size>0&&CB.size>0&&CA.size===CB.size&&[...CA].every(x=>CB.has(x)); // v7.0.1 : ids COMPLETS comparés en égalité exacte — CPT-TR-1 ≠ CPT-TR-2, jamais de similarité textuelle
  const eN=String(n.echeance||'').trim(), eO=String(o.echeance||'').trim(); const critE=!!eN&&!!eO&&eN===eO; // v7.0.1 : échéance manquante ou modifiée = PAS de transfert auto
  const score=(2*sA+(typeOK?1:0)+(critR?1:0)+(critM?1:0)+(critI?1:0)+(critC?1:0)+(critE?0.5:0))/7.5;
  const auto=sA>=0.5&&typeOK&&critR&&critM&&critI&&critC&&critE; // v7.0.1 : transfert AUTO uniquement si action + type + cible + moyens + contexte + compétences + échéance concordent TOUS
@@ -5569,7 +5572,7 @@ function parcFusionner670(nouveaux){ // v6.8.0 + v6.8.1 : fusion idempotente —
  const used=new Set(); const seen=new Set();
  const preserve=(out,a)=>{ ['statut','dateStatut','integree','objectifId'].forEach(k=>{ if(a[k]!==undefined&&a[k]!==null&&a[k]!=='')out[k]=a[k]; }); };
  return (nouveaux||[]).filter(n=>{ const id0=parcIdStable670(n); if(seen.has(id0))return false; seen.add(id0); return true; }).map(n=>{
-  let id=parcIdStable670(n); let a=map.get(id); let ambigu=null;
+  let id=parcIdStable670(n); let a=map.get(id); if(!a){ const idL=parcIdStable670(n,false); a=map.get(idL); if(a)id=idL; } let ambigu=null; // v7.0.1 : migration non destructive — repli sur l'ancien id (hash sans compétences) des sauvegardes existantes
   if(!a){ // v6.8.1 : reformulation → même décision UNIQUEMENT si rapprochement multi-critères confirmé (jamais la seule similarité textuelle)
    let best=null, bs=0;
    for(const old of anciens){ if(used.has(String(old.id)))continue;
@@ -5874,15 +5877,15 @@ function gfnrTableau681(rows,o){ // tableau comparatif NR à 60/62/64 + horizon 
  const obs=el.obs; const lastRow=obs.length?obs[obs.length-1]:null; const last=lastRow?+lastRow.NR:null; const lastX=lastRow?anneeDec681(lastRow.date.start):null;
  const nowX=el.nowX;
  const ages=[60,62,64]; if(age&&ages.indexOf(age)<0)ages.push(age);
- let h='<table class="gfnr-tab681" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left">Âge</th><th>NR estimé · tendance carrière</th><th>NR estimé · 10 ans glissants</th>'+(o.scenario?'<th>Scénario perso (simulation'+(o.scenario.pente===0?', progression nulle':'')+')</th>':'')+'</tr>';
+ let h='<table class="gfnr-tab681" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th style="text-align:left">Âge</th><th>NR estimé · tendance carrière</th><th>NR estimé · 10 ans glissants</th>'+(o.scenario&&el.ok?'<th>Scénario perso (simulation'+(o.scenario.pente===0?', progression nulle':'')+')</th>':'')+'</tr>';
  for(const a of ages){
   const xa=birth?gfnrXAge681(birth,a):null; const passe=xa!==null&&xa<=nowX; // v6.8.1 : âge déjà dépassé = aucune projection future
   const c=(birth&&car&&!passe)?Math.round(gfnrEstime681(car,birth,a)):null;
   const f=(birth&&fen&&!fen.insuffisant&&!passe)?Math.round(gfnrEstime681(fen,birth,a)):null;
-  const sc=(birth&&o.scenario&&last!==null&&!passe)?Math.round(last+o.scenario.pente*(xa-lastX)):null;
-  h+='<tr><td>'+a+' ans'+(a===age?' (horizon perso)':'')+(passe?' — déjà atteint':'')+'</td><td>'+(passe?'— (âge déjà atteint)':(c===null?'—':'~'+c))+'</td><td>'+(passe?'—':(fen&&fen.insuffisant?'données insuffisantes (10 ans)':(f===null?'—':'~'+f)))+'</td>'+(o.scenario?'<td>'+(passe?'—':(sc===null?'—':'~'+sc))+'</td>':'')+'</tr>';
+  const sc=(el.ok&&o.scenario&&last!==null&&!passe)?Math.round(last+o.scenario.pente*(xa-lastX)):null; // v7.0.1 : scénario affiché seulement si éligible (gfnrEligible681, même règle que le graphique)
+  h+='<tr><td>'+a+' ans'+(a===age?' (horizon perso)':'')+(passe?' — déjà atteint':'')+'</td><td>'+(passe?'— (âge déjà atteint)':(c===null?'—':'~'+c))+'</td><td>'+(passe?'—':(fen&&fen.insuffisant?'données insuffisantes (10 ans)':(f===null?'—':'~'+f)))+'</td>'+(o.scenario&&el.ok?'<td>'+(passe?'—':(sc===null?'—':'~'+sc))+'</td>':'')+'</tr>';
  }
- h+='</table><p class="note">Rythme moyen de progression du NR : carrière '+(car?(car.pente.toFixed(2)+' NR/an'):'—')+' · 10 ans glissants '+(fen&&!fen.insuffisant?(fen.pente.toFixed(2)+' NR/an'):'données insuffisantes')+' — verdict factuel : <b>'+gfnrVerdict681(car,fen)+'</b>. Période couverte : carrière '+(car?Math.round(car.from)+'–'+Math.round(car.to):'—')+' ('+(car?car.nbPts:0)+' pts'+(lastRow?', dernière obs. '+Math.round(lastX):'')+') · 10 ans '+(fen&&!fen.insuffisant?Math.round(fen.from)+'–'+Math.round(fen.to)+' ('+fen.nbPts+' pts)':'insuffisante')+'.</p>';
+ h+='</table><p class="note">'+(o.scenario&&!el.ok?'Scénario perso non affiché : '+el.raisons.join(' ; ')+'. ':'')+'Rythme moyen de progression du NR : carrière '+(car?(car.pente.toFixed(2)+' NR/an'):'—')+' · 10 ans glissants '+(fen&&!fen.insuffisant?(fen.pente.toFixed(2)+' NR/an'):'données insuffisantes')+' — verdict factuel : <b>'+gfnrVerdict681(car,fen)+'</b>. Période couverte : carrière '+(car?Math.round(car.from)+'–'+Math.round(car.to):'—')+' ('+(car?car.nbPts:0)+' pts'+(lastRow?', dernière obs. '+Math.round(lastX):'')+') · 10 ans '+(fen&&!fen.insuffisant?Math.round(fen.from)+'–'+Math.round(fen.to)+' ('+fen.nbPts+' pts)':'insuffisante')+'.</p>';
  return h;
 }
 
