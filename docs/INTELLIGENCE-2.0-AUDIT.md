@@ -111,3 +111,32 @@ Jeu de dossiers de référence anonymisés, résultats attendus relus humainemen
 ## 6. Première réalisation retenue
 
 Commencer par la Phase 1, isolée dans un module et son banc de tests. Ne modifier ni le moteur d’indexation actuel ni les appels IA avant validation du socle. Le branchement à l’interface se fera ensuite en mode comparaison, avec possibilité de désactivation immédiate.
+
+
+## 7. Phase 2 — comparaison parallèle (implémentée)
+
+Le moteur I2 est embarqué dans le HTML principal afin de préserver le mode fichier autonome. Le fichier séparé dans `lib/` reste la source lisible et testable du module.
+
+Le diagnostic est **désactivé par défaut** et ne modifie ni les passages transmis au modèle, ni le texte de contexte, ni les réponses.
+
+Pour l'activer volontairement dans la console du navigateur, sur la page Assist’RH ouverte :
+```js
+eapI2Compare(true)
+```
+Lancer ensuite une analyse habituelle. Chaque comparaison affiche uniquement des métriques agrégées (nombre de termes, passages candidats, résultats de l'ancien/nouveau classement, recouvrement des 8 premiers). Aucun prompt, extrait de document, nom de fichier ou contenu RH n'est enregistré par ce diagnostic.
+
+Consulter les résultats de la session :
+```js
+eapI2CompareReport()
+```
+Désactiver :
+```js
+eapI2Compare(false)
+```
+
+Les résultats restent uniquement en mémoire dans l'onglet et sont limités aux 50 dernières comparaisons. Fermer l'onglet les efface.
+
+Validation technique effectuée sur cette livraison :
+- syntaxe du bloc I2 embarqué vérifiée ;
+- 8 contrôles de non-régression du moteur passés ;
+- point d'appel placé après le classement historique, sans modifier la sélection historique ni le contexte retourné.
