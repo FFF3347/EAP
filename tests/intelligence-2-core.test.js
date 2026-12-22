@@ -40,4 +40,4 @@ const overlaps=I.detectOverlaps([
 assert.equal(overlaps.length,1);
 assert.equal(overlaps[0].kind,'overlap');
 
-console.log('Assist’RH Intelligence 2.0 : 14 assertions réussies.');
+console.log('Assist’RH Intelligence 2.0 : 16 assertions réussies.');
