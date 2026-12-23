@@ -16,5 +16,7 @@ jobs:
           node-version: '22'
       - name: Vérifier le HTML mono-fichier (syntaxe JS des blocs inline, ids, régression routeur Gemini)
         run: node tests/check-html.js
+      - name: Tester le moteur métier déterministe
+        run: node --test tests/rules-core.test.cjs
       - name: Vérifier la cartographie de données
         run: python3 tools/inventory-data.py --check
