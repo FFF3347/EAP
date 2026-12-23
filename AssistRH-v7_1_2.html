@@ -4972,10 +4972,7 @@ function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confir
    return '<p><b>'+(i+1)+'. '+escM(p.intitule)+'</b></p><p class="note">'+(js.length?js.map(j=>'DOC '+escM(j.doc)+(j.extrait?' \u2014 \u00ab '+escM(String(j.extrait).slice(0,200))+' \u00bb':'')).join('<br>'):'Aucune source vérifiée.')+'</p>';
   }).join('');
  }
- html+='
-
-
-</body></html>';
+ html+='</body></html>';
  return html;
 }
 function planExport630(){ // v6.3.0 : même moteur d'export que le rapport (popup + impression => PDF enregistrable) — 0 appel IA
