@@ -61,8 +61,8 @@ test('v6.2.1 n°185 — version 6.2.1, fichier v6_2_1, 3 temps et devise exacte 
     e620: !!window.__EAP620 && typeof window.__EAP620.repere620 === 'function',
   }));
   console.log('V621', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.steps.length).toBe(3);
   expect(r.ids).toBe(true);

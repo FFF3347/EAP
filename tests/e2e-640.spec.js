@@ -60,8 +60,8 @@ test('v7.1.1 n°210 — version 7.1.1, fichier v7_1_1, __EAP640 exposé, devise 
     tabs: [...document.querySelectorAll('.tabs [data-tab]')].map(b => b.getAttribute('data-tab')),
   }));
   console.log('V640', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.e640).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.btnPlan.sort()).toEqual(['plan-export630', 'plan-view630']);

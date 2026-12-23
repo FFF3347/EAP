@@ -62,8 +62,8 @@ test('v7.1.1 n°235 — version 7.1.1, fichier v7_1_1, __EAP650 + clotureExercic
     orientUI: !!document.getElementById('gen-orient650') && !!document.getElementById('gen-orient-reuse650'),
   }));
   console.log('V651', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.e650).toBe(true);
   expect(r.motto).toBe('Le passé est utile pour éclairer l’avenir');
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']);

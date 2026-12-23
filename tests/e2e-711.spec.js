@@ -73,7 +73,7 @@ test('v7.1.1 n°337 — cas de référence (2004 NR100 AA · 2010 NR120 AA · 20
   });
   const ref = moulinetteNr([C01_AA, C01_AB]).nrs;
   console.log('V711-337', JSON.stringify({ r, moulinette: ref }));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
   expect(r.calls).toBe(0);
   expect(r.nrs).toEqual([100, 120, 150, 155]);       // 100 → 120 → 150 → 155 (succession de contrats établie)
   expect(r.obsNrs).toEqual([100, 120, 150, 155]);

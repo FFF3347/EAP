@@ -72,8 +72,8 @@ test('v7.1.1 n°247 — version 7.1.1, __EAP660 exposé, 4 familles (label APA =
     };
   });
   console.log('V660', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.e660).toBe(true);
   expect(r.familles.sort()).toEqual(['agences-interventions', 'apa', 'qf', 'strategie']); // v7.1.1 : 4e famille « strategie »
   expect(r.apaLabel).toBe('APA');                      // intitulé exact non confirmé = « APA » seul

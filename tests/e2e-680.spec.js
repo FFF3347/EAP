@@ -68,8 +68,8 @@ test('v7.1.1 n°264 — version 7.1.1, __EAP680 exposé, famille « strategie »
     };
   }, FIXS);
   console.log('V680', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.ok).toBe(true);
   expect(r.calls).toBe(0);
   expect(r.fams).toEqual(['apa', 'qf', 'agences-interventions', 'strategie']);

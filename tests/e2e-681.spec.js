@@ -67,8 +67,8 @@ test('v7.1.1 n°280 — version 7.1.1, __EAP681 exposé, bouton « Simulateur GF
     calls: window.__calls || 0,
   }));
   console.log('V681', JSON.stringify({ r, r2 }));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.ok).toBe(true);
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']); // 5 onglets, aucun ajout
   expect(r.btnAccueil).toBe(true);
@@ -394,7 +394,7 @@ test('v7.1.1 n°289 — acquis conservés : socle PIH v1.1.0 (10 orientations, f
   expect(r.fams).toContain('strategie');
   expect(r.parcours).toBe(true);
   expect(r.devise).toContain('Le passé est utile pour éclairer l’avenir');
-  expect(r.note).toContain('v7.1.1');
+  expect(r.note).toContain('v7.1.2');
   expect(r.note).toContain('enedis-pih2030-v1.1.0.json');
 });
 

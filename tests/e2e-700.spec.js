@@ -59,8 +59,8 @@ test('v7.1.1 n°300 — version 7.1.1, itinéraire « Où en suis-je / Où puis-
     };
   });
   console.log('V700', JSON.stringify(r));
-  expect(appFile).toMatch(/AssistRH-v7_1_1\.html$/);
-  expect(r.ver).toBe('7.1.1');
+  expect(appFile).toMatch(/AssistRH-v7_1_2\.html$/);
+  expect(r.ver).toBe('7.1.2');
   expect(r.E700).toBe(true);
   expect(r.tabs).toEqual(['accueil', 'dossier', 'analyser', 'evopro', 'reglages']); // 5 onglets, aucun ajout
   expect(r.itin).toEqual(['bilan|1 · Où en suis-je ?', 'aller|2 · Où puis-je aller ?', 'parvenir|3 · Comment y parvenir ?']);
