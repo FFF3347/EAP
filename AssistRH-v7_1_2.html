@@ -3712,7 +3712,7 @@ function renderGeminiHealth439(){
     const label=document.createElement('strong');label.textContent=model;
     const status=document.createElement('span');
     const reason={ok:'Réponse reçue',daily:'Quota quotidien',rate:'Limite temporaire',transient:'Surcharge / délai',network:'Problème réseau',unavailable:'Modèle indisponible',global:'Limite commune',fatal:'Erreur',running:'En cours'}[state.kind]||state.kind;
-    status.textContent=reason+(state.status?' · HTTP '+state.status:'')+(state.until>Date.now()?' · réessai après '+new Date(state.until).toLocaleTimeString('fr-FR'):'');
+    status.textContent=reason+(state.status?' · HTTP '+state.status:'')+(state.kind==='unavailable'?' · exclu jusqu’à actualisation de la liste':(Number.isFinite(state.until)&&state.until>Date.now()?' · réessai après '+new Date(state.until).toLocaleTimeString('fr-FR'):''));
     if(state.description)status.title=state.description;
     row.append(label,status);root.appendChild(row);
   }
@@ -3774,14 +3774,14 @@ function geminiWait(ms,signal){
 function geminiCandidates(selected,job,auto){
  if(typeof provKind595==='function'&&isOaic595()){const chosen=manualGemini430||selected;const last=geminiWorkingModel.get(job);return [...new Set([chosen,last,...verifiedGeminiModels].filter(Boolean))];} // v5.9.5
  if(!auto)return [selected];
- const stable=verifiedGeminiModels.filter(m=>/^gemini-[0-9].*flash/i.test(m)&&!/omni|preview|exp|thinking|latest|tts|image|audio|live/i.test(m));
+ const stable=verifiedGeminiModels.filter(m=>/^gemini-[0-9].*flash/i.test(m)&&!/omni|preview|exp|thinking|latest|tts|image|audio|live/i.test(m)&&!/^gemini-2\.5-/i.test(m)&&!/^gemini-3\.7-/i.test(m));
  const lite=m=>/flash-lite/i.test(m);
  const preferred=stable.filter(m=>job==='index'||job==='evidence'?lite(m):!lite(m));
  const rest=stable.filter(m=>!preferred.includes(m));
  const last=geminiWorkingModel.get(job);
  // Respecte toujours le choix explicite avant le dernier modèle fonctionnel.
  const chosen=manualGemini430||selected;
- return [...new Set([chosen,last,...preferred,...rest].filter(Boolean))];
+ return [...new Set([chosen,last,...preferred,...rest].filter(m=>m&&stable.includes(m)))];
 }
 function geminiCooldown439(kind,failures,delay){
  if(kind==='unavailable')return Infinity; // 404 : attendre l'actualisation de la liste
@@ -6618,7 +6618,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
    }
   }
   if(pass>=2||Date.now()-routeStart>600000)break;
-  const retryable=candidates.map(m=>({model:m,info:geminiAvailability.get(m)})).filter(x=>x.info&&Number.isFinite(x.info.until)&&(x.info.kind==='rate'||x.info.kind==='transient'||x.info.kind==='network'));
+  const retryable=candidates.map(m=>({model:m,info:geminiAvailability.get(m)})).filter(x=>x.info&&Number.isFinite(x.info.until)&&x.info.until>Date.now()&&(x.info.kind==='rate'||x.info.kind==='transient'||x.info.kind==='network'));
   if(!retryable.length)break;
   const earliest=Math.min(...retryable.map(x=>x.info.until));
   const wait=earliest-Date.now();
@@ -6629,7 +6629,7 @@ async function routeGemini(job,request,signal=ctrl?.signal,progress){
   }
  }
  const blocks=candidates.map(m=>({model:m,info:geminiAvailability.get(m)})).filter(x=>x.info);
- const next=blocks.filter(x=>Number.isFinite(x.info.until)).sort((a,b)=>a.info.until-b.info.until)[0];
+ const next=blocks.filter(x=>Number.isFinite(x.info.until)&&x.info.until>Date.now()).sort((a,b)=>a.info.until-b.info.until)[0];
  const when=next?' Premier nouvel essai possible : '+next.model+' après '+new Date(next.info.until).toLocaleString('fr-FR')+'.':'';
  const reasons=blocks.map(({model,info})=>model+' (HTTP '+info.status+', '+({daily:'quota quotidien',rate:'quota temporaire',transient:'surcharge / délai',network:'problème réseau',unavailable:'modèle indisponible'})[info.kind]+')').join(', ');
  if(next)geminiGlobalPauseUntil439=Math.min(next.info.until,Date.now()+600000);
@@ -11280,5 +11280,48 @@ try{ $('ultra-rapports580').addEventListener('click',function(){ try{ switchTab(
 try{ $('launch-fab580').addEventListener('click',function(){ var s=$('sec-launch580'); if(s) s.classList.toggle('show-picker580'); }); }catch(e){}
 try{applyLaunchMode580(launchMode580(),{silent:true});if(launchMode580()==='ultra'){try{switchTab('accueil');}catch(e){}}else if(!localStorage.getItem(LAUNCH_KEY580)){try{switchTab('accueil');}catch(e){}}}catch(e){}
 </script>
+
+<!-- Assist’RH UX refonte — couche de mise en page unifiée (sans modification du moteur métier) -->
+<style id="eap-ux-refonte">
+/* Une seule zone de travail, réellement exploitable sur écran large. */
+body.eap410 #eap-header410 { position:sticky; top:0; z-index:40; padding-inline:clamp(16px,3vw,40px); }
+body.eap410 #eap-work410 { width:min(100% - 32px, 1360px); margin:24px auto 64px; }
+body.eap410 #eap-work410 > section { min-width:0; }
+body.eap410 .eap-tabs410 { position:sticky; top:61px; z-index:35; background:#f5f8f4; padding:8px 0 0; margin-bottom:22px; }
+body.eap410 .eap-tabs410 button { min-height:46px; padding:10px clamp(12px,2vw,24px); font-size:15px; }
+body.eap410 .flow-title { max-width:100%; }
+body.eap410 .eap-box410 { box-sizing:border-box; width:100%; padding:clamp(14px,2vw,22px); }
+body.eap410 #drop { min-height:150px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+body.eap410 #thread, body.eap410 #prog, body.eap410 #visualdashboard,
+body.eap410 #tocpanel, body.eap410 #historypanel, body.eap410 #sourceviewer,
+body.eap410 #quality-panel, body.eap410 #indexpanel, body.eap410 #docdashboard,
+body.eap410 #searchpanel { box-sizing:border-box; width:100%; max-width:100%; min-width:0; }
+body.eap410 .report-reader430 { display:flex; flex-direction:column; gap:12px; width:100%; }
+body.eap410 .report-reader430 > * { width:100%; min-width:0; }
+body.eap410 .report-toc430 { position:static; max-height:none; overflow:visible; order:0; }
+body.eap410 .report-toc430[open] { padding-bottom:10px; }
+body.eap410 #sourceviewer { position:static; inset:auto; max-height:min(65vh,680px); overflow:auto; margin:12px 0; box-shadow:none; border-width:1px; }
+body.eap410 #eap-actions430 { position:static; inset:auto; width:100%; justify-content:flex-start; flex-wrap:wrap; margin:18px 0; padding:12px 0; border-top:1px solid var(--line); background:transparent; }
+body.eap410 #eap-actions430 button { min-height:44px; }
+body.eap410 .export-dialog { width:min(760px,100%); max-height:88vh; }
+body.eap410 #eap-settings410, body.eap410 #eap-review410 { width:min(900px,calc(100% - 24px)); max-height:88vh; box-sizing:border-box; }
+body.eap410 input, body.eap410 select, body.eap410 textarea { max-width:100%; box-sizing:border-box; }
+body.eap410 .eap-row410 { min-width:0; }
+body.eap410 .eap-row410 > * { min-width:0; }
+body.eap410 button { min-height:40px; }
+body.eap410 :focus-visible { scroll-margin-block:100px; }
+@media (max-width:760px) {
+ body.eap410 #eap-work410 { width:calc(100% - 24px); margin:14px auto 48px; }
+ body.eap410 .eap-tabs410 { top:57px; gap:0; justify-content:stretch; }
+ body.eap410 .eap-tabs410 button { flex:1 1 0; padding:10px 6px; font-size:13px; }
+ body.eap410 .eap-box410 { padding:13px; }
+ body.eap410 #eap-actions430 { gap:7px; }
+ body.eap410 #eap-actions430 button { flex:1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+ body.eap410 *, body.eap410 *::before, body.eap410 *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
+}
+</style>
+
 </body>
 </html>
