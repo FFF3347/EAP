@@ -4973,47 +4973,7 @@ function planExportHtml630(annexe){ // v6.3.0 : document A4 — objectifs confir
   }).join('');
  }
  html+='
-<!-- Assist’RH UX refonte — couche de mise en page unifiée (sans modification du moteur métier) -->
-<style id="eap-ux-refonte">
-/* Une seule zone de travail, réellement exploitable sur écran large. */
-body.eap410 #eap-header410 { position:sticky; top:0; z-index:40; padding-inline:clamp(16px,3vw,40px); }
-body.eap410 #eap-work410 { width:min(100% - 32px, 1360px); margin:24px auto 64px; }
-body.eap410 #eap-work410 > section { min-width:0; }
-body.eap410 .eap-tabs410 { position:sticky; top:61px; z-index:35; background:#f5f8f4; padding:8px 0 0; margin-bottom:22px; }
-body.eap410 .eap-tabs410 button { min-height:46px; padding:10px clamp(12px,2vw,24px); font-size:15px; }
-body.eap410 .flow-title { max-width:100%; }
-body.eap410 .eap-box410 { box-sizing:border-box; width:100%; padding:clamp(14px,2vw,22px); }
-body.eap410 #drop { min-height:150px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
-body.eap410 #thread, body.eap410 #prog, body.eap410 #visualdashboard,
-body.eap410 #tocpanel, body.eap410 #historypanel, body.eap410 #sourceviewer,
-body.eap410 #quality-panel, body.eap410 #indexpanel, body.eap410 #docdashboard,
-body.eap410 #searchpanel { box-sizing:border-box; width:100%; max-width:100%; min-width:0; }
-body.eap410 .report-reader430 { display:flex; flex-direction:column; gap:12px; width:100%; }
-body.eap410 .report-reader430 > * { width:100%; min-width:0; }
-body.eap410 .report-toc430 { position:static; max-height:none; overflow:visible; order:0; }
-body.eap410 .report-toc430[open] { padding-bottom:10px; }
-body.eap410 #sourceviewer { position:static; inset:auto; max-height:min(65vh,680px); overflow:auto; margin:12px 0; box-shadow:none; border-width:1px; }
-body.eap410 #eap-actions430 { position:static; inset:auto; width:100%; justify-content:flex-start; flex-wrap:wrap; margin:18px 0; padding:12px 0; border-top:1px solid var(--line); background:transparent; }
-body.eap410 #eap-actions430 button { min-height:44px; }
-body.eap410 .export-dialog { width:min(760px,100%); max-height:88vh; }
-body.eap410 #eap-settings410, body.eap410 #eap-review410 { width:min(900px,calc(100% - 24px)); max-height:88vh; box-sizing:border-box; }
-body.eap410 input, body.eap410 select, body.eap410 textarea { max-width:100%; box-sizing:border-box; }
-body.eap410 .eap-row410 { min-width:0; }
-body.eap410 .eap-row410 > * { min-width:0; }
-body.eap410 button { min-height:40px; }
-body.eap410 :focus-visible { scroll-margin-block:100px; }
-@media (max-width:760px) {
- body.eap410 #eap-work410 { width:calc(100% - 24px); margin:14px auto 48px; }
- body.eap410 .eap-tabs410 { top:57px; gap:0; justify-content:stretch; }
- body.eap410 .eap-tabs410 button { flex:1 1 0; padding:10px 6px; font-size:13px; }
- body.eap410 .eap-box410 { padding:13px; }
- body.eap410 #eap-actions430 { gap:7px; }
- body.eap410 #eap-actions430 button { flex:1 1 auto; }
-}
-@media (prefers-reduced-motion: reduce) {
- body.eap410 *, body.eap410 *::before, body.eap410 *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
-}
-</style>
+
 
 </body></html>';
  return html;
@@ -11323,5 +11283,48 @@ try{ $('ultra-rapports580').addEventListener('click',function(){ try{ switchTab(
 try{ $('launch-fab580').addEventListener('click',function(){ var s=$('sec-launch580'); if(s) s.classList.toggle('show-picker580'); }); }catch(e){}
 try{applyLaunchMode580(launchMode580(),{silent:true});if(launchMode580()==='ultra'){try{switchTab('accueil');}catch(e){}}else if(!localStorage.getItem(LAUNCH_KEY580)){try{switchTab('accueil');}catch(e){}}}catch(e){}
 </script>
+
+<!-- Assist’RH UX refonte — couche de mise en page unifiée (sans modification du moteur métier) -->
+<style id="eap-ux-refonte">
+/* Une seule zone de travail, réellement exploitable sur écran large. */
+body.eap410 #eap-header410 { position:sticky; top:0; z-index:40; padding-inline:clamp(16px,3vw,40px); }
+body.eap410 #eap-work410 { width:min(100% - 32px, 1360px); margin:24px auto 64px; }
+body.eap410 #eap-work410 > section { min-width:0; }
+body.eap410 .eap-tabs410 { position:sticky; top:61px; z-index:35; background:#f5f8f4; padding:8px 0 0; margin-bottom:22px; }
+body.eap410 .eap-tabs410 button { min-height:46px; padding:10px clamp(12px,2vw,24px); font-size:15px; }
+body.eap410 .flow-title { max-width:100%; }
+body.eap410 .eap-box410 { box-sizing:border-box; width:100%; padding:clamp(14px,2vw,22px); }
+body.eap410 #drop { min-height:150px; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+body.eap410 #thread, body.eap410 #prog, body.eap410 #visualdashboard,
+body.eap410 #tocpanel, body.eap410 #historypanel, body.eap410 #sourceviewer,
+body.eap410 #quality-panel, body.eap410 #indexpanel, body.eap410 #docdashboard,
+body.eap410 #searchpanel { box-sizing:border-box; width:100%; max-width:100%; min-width:0; }
+body.eap410 .report-reader430 { display:flex; flex-direction:column; gap:12px; width:100%; }
+body.eap410 .report-reader430 > * { width:100%; min-width:0; }
+body.eap410 .report-toc430 { position:static; max-height:none; overflow:visible; order:0; }
+body.eap410 .report-toc430[open] { padding-bottom:10px; }
+body.eap410 #sourceviewer { position:static; inset:auto; max-height:min(65vh,680px); overflow:auto; margin:12px 0; box-shadow:none; border-width:1px; }
+body.eap410 #eap-actions430 { position:static; inset:auto; width:100%; justify-content:flex-start; flex-wrap:wrap; margin:18px 0; padding:12px 0; border-top:1px solid var(--line); background:transparent; }
+body.eap410 #eap-actions430 button { min-height:44px; }
+body.eap410 .export-dialog { width:min(760px,100%); max-height:88vh; }
+body.eap410 #eap-settings410, body.eap410 #eap-review410 { width:min(900px,calc(100% - 24px)); max-height:88vh; box-sizing:border-box; }
+body.eap410 input, body.eap410 select, body.eap410 textarea { max-width:100%; box-sizing:border-box; }
+body.eap410 .eap-row410 { min-width:0; }
+body.eap410 .eap-row410 > * { min-width:0; }
+body.eap410 button { min-height:40px; }
+body.eap410 :focus-visible { scroll-margin-block:100px; }
+@media (max-width:760px) {
+ body.eap410 #eap-work410 { width:calc(100% - 24px); margin:14px auto 48px; }
+ body.eap410 .eap-tabs410 { top:57px; gap:0; justify-content:stretch; }
+ body.eap410 .eap-tabs410 button { flex:1 1 0; padding:10px 6px; font-size:13px; }
+ body.eap410 .eap-box410 { padding:13px; }
+ body.eap410 #eap-actions430 { gap:7px; }
+ body.eap410 #eap-actions430 button { flex:1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+ body.eap410 *, body.eap410 *::before, body.eap410 *::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
+}
+</style>
+
 </body>
 </html>
