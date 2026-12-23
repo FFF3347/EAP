@@ -6,6 +6,7 @@
 <title>Assist’RH — assistant carrière personnel</title>
 <!-- v5.7.1 : aucune police distante — pile de polices système uniquement (compatible hors ligne strict) -->
 <script src="lib/pdf.min.js" onload="window.__EAP_LIB_PDF=1"></script>
+<script src="lib/assist-rh-gfnr-shadow.js"></script>
 <script>
 /* v5.7.1 : garde réseau du mode « hors ligne strict », installée AVANT tout autre chargement.
    Tant que le mode strict est actif, toute requête vers un hôte externe (non local) est bloquée et comptée. */
@@ -6035,7 +6036,7 @@ function c01RapportRows712(){return c01Lignes711(c01Chronologie711(c01Docs711(pi
 /* ================= v6.8.1 : simulateur GF/NR (« Mon évolution » + accueil) — moteurs RÉUTILISÉS (careerLevels433 / birth434 / projection434 / careerChart433), fenêtre 10 ans glissante DYNAMIQUE (aucune année fixe), 0 appel IA ================= */
 let gfnrScenario681=null; // scénario perso (session) — simulation, jamais une donnée réelle
 function gfnrChronologie681(){ try{ return c01Chronologie711(c01Docs711()); }catch(e){ return {points:[],chaine:[],events:[],nbSupersedes:0,nbDocs:0,nbDocsUniques:0}; } } // v7.1.1 : chronologie consolidée sur TOUTES les C01 du dossier actif
-function gfnrRows681(){ try{ return c01Lignes711(gfnrChronologie681()); }catch(e){ return []; } } // v7.1.1 : périmètre = dossier actif entier (le rapport peut n’en retenir qu’une partie via le filtre annuel) — même moteur pour le simulateur et la synthèse du rapport
+function gfnrRows681(){ try{ const rows=c01Lignes711(gfnrChronologie681()); try{ const engine=window.AssistRHGfnrShadow; if(engine){ const now=Date.now(),birth=gfnrBirth681(),age=Number(gfnrCfg681().age||64)||64; const legacy=gfnrEligible681(rows,birth,age),shadow=engine.eligible(rows,birth,age,now); const close=(a,b)=>a===null&&b===null||Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<1e-9; window.__EAP_GFNR_SHADOW_LAST={at:now,legacyEligible:legacy.ok,shadowEligible:shadow.ok,observationsLegacy:legacy.obs.length,observationsShadow:shadow.observations.length,careerSlopeMatch:close(legacy.car?.pente??null,shadow.career?.slope??null),rollingSlopeMatch:close(legacy.fen&&!legacy.fen.insuffisant?legacy.fen.pente:null,shadow.rolling&&!shadow.rolling.insufficient?shadow.rolling.slope:null),reasons:shadow.reasons}; } }catch(shadowError){ window.__EAP_GFNR_SHADOW_ERROR=String(shadowError&&shadowError.message||shadowError); } return rows; }catch(e){ return []; } } // v7.1.2 shadow: comparaison parallèle non intrusive, aucun résultat utilisateur modifié
 function c01Birth712(liste){
  const cfg=readLocal410('eap434-projection',{})[dossierSignature()]?.birth;if(cfg)return dateRange433(cfg);
  const values=new Map();
