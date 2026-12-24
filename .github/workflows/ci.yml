@@ -20,5 +20,7 @@ jobs:
         run: node --test tests/rules-core.test.cjs
       - name: Tester le moteur de projection GF/NR en mode parallèle
         run: node --test tests/gfnr-shadow.test.cjs
+      - name: Tester la consolidation C01 déterministe en mode parallèle
+        run: node --test tests/c01-core.test.cjs
       - name: Vérifier la cartographie de données
         run: python3 tools/inventory-data.py --check
